@@ -63,8 +63,9 @@ jobs:
           hdiutil detach "$mount"
           codesign --verify --deep --strict --verbose=2 "$app"
           for binary in "$app/Contents/MacOS/Alethe" "$app/Contents/Helpers/alethe-orchestrator-mcp"; do
-            lipo -info "$binary"
-            lipo "$binary" -verify_arch arm64 x86_64
+            archs=" $(lipo -archs "$binary") "
+            echo "$binary:$archs"
+            [[ "$archs" == *" arm64 "* && "$archs" == *" x86_64 "* ]]
           done
           "$app/Contents/MacOS/Alethe" > "$RUNNER_TEMP/alethe.log" 2>&1 &
           pid=$!
