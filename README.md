@@ -40,6 +40,23 @@
   </p>
 </div>
 
+## Install
+
+**[⬇ Download Alethe for Mac (.dmg)](https://github.com/Kc1t/alethe-agents-mac/releases/latest/download/Alethe-macOS-universal.dmg)** — Apple Silicon and Intel, **macOS 26 or later**.
+
+1. Open the DMG and drag **Alethe** onto **Applications**.
+2. The app is not notarized by Apple yet, so macOS blocks it or reports it as damaged. Open **Terminal** and run:
+
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/Alethe.app
+   ```
+
+3. Open **Alethe** from Applications.
+
+Prefix the command with `sudo` if macOS asks for permission, and repeat it after installing each new version. Only do
+this for a build you made yourself or downloaded from this repository's
+[Releases page](https://github.com/Kc1t/alethe-agents-mac/releases), where each DMG has its SHA-256.
+
 > [!NOTE]
 > **This is the Mac version of Alethe** — a native app written in Swift and SwiftUI, with libghostty terminals.
 > **Looking for Windows or Linux?** Those builds live in a separate repository:
@@ -49,9 +66,9 @@
 > [`AletheNative/DIVERGENCES.md`](AletheNative/DIVERGENCES.md).
 
 > [!IMPORTANT]
-> The Mac version is in active development and has **no public release yet**: build it from source (see
-> [Run From Source](#run-from-source)). It is free, open source, and local-first, not local-only: network features such
-> as provider usage and GitHub Gist Sync are optional or action-triggered, and the Mac app has no update checker yet.
+> The Mac version is in active development and its builds are **not notarized yet**: follow the [install steps](#install)
+> above. It is free, open source, and local-first, not local-only: network features such as provider usage and GitHub
+> Gist Sync are optional or action-triggered.
 > See the [privacy and data-flow guide](./docs/PRIVACY.md) (written for the shared product).
 
 <div align="center">
@@ -213,26 +230,6 @@ A focused core with optional capabilities, closer to Obsidian than to a maximali
 features ship behind feature flags or opt-in settings, and a clean installation stays a first-class
 experience. Coherence over volume.
 
-## Install
-
-The Mac version has **no public release yet**: builds are not notarized, and the first public DMG is on the
-[roadmap](#roadmap). For now, [build it from source](#run-from-source).
-
-A build that is not notarized may be blocked by Gatekeeper, which can refuse to open the app or report it as damaged.
-Move `Alethe.app` to `/Applications` and clear the quarantine flag:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/Alethe.app
-```
-
-Prefix it with `sudo` if macOS asks for permission, and repeat it after installing each new version, since every fresh
-download is quarantined again. Only do this for a build you made yourself or downloaded from this repository's
-Releases page.
-
-> [!NOTE]
-> **Windows or Linux?** Those installers are published in
-> [Kc1t/alethe-agents → Releases](https://github.com/Kc1t/alethe-agents/releases), together with the Windows Defender notes.
-
 ## Run From Source
 
 Requirements: macOS 26 or later, Xcode 27 (Swift 6.4), [Zig](https://ziglang.org) 0.16, and Xcode's Metal Toolchain
@@ -273,7 +270,8 @@ after moving the app.
 - [x] Session resume, agent install/update, MCP and skills management, Git, PR review, orchestration board, and remote control.
 - [ ] Full parity with the Windows/Linux interface — see the [parity matrix](docs/MAC_NATIVE_V2_PLAN.md) (§8).
 - [ ] Triage of the Windows/Linux changes since the last reviewed baseline ([`AletheNative/upstream-reports/`](AletheNative/upstream-reports/)).
-- [ ] Notarized public release (DMG) and in-app updates (Sparkle).
+- [x] Public DMG release (not notarized).
+- [ ] Notarized releases and in-app updates (Sparkle).
 
 ## Contributing
 

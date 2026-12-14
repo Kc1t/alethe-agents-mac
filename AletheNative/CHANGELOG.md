@@ -9,6 +9,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+### Distribution
+- First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README
+  opens with the install steps.
+
 ### Terminal
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.
