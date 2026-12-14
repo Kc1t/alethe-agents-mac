@@ -1,0 +1,129 @@
+name: Mac release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub release with the DMG (otherwise only a build artifact)
+        type: boolean
+        default: false
+
+concurrency:
+  group: mac-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    name: Build DMG
+    runs-on: xcode-27
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+    defaults:
+      run:
+        working-directory: AletheNative
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig
+        env:
+          ZIG_VERSION: 0.16.0
+          ZIG_SHA256: b23d70deaa879b5c2d486ed3316f7eaa53e84acf6fc9cc747de152450d401489
+        run: |
+          set -euo pipefail
+          name="zig-aarch64-macos-$ZIG_VERSION"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zig.tar.xz" "https://ziglang.org/download/$ZIG_VERSION/$name.tar.xz"
+          echo "$ZIG_SHA256  $RUNNER_TEMP/zig.tar.xz" | shasum -a 256 -c -
+          tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+
+      - name: Install the Metal Toolchain
+        run: |
+          xcodebuild -version
+          xcrun -sdk macosx metal --version || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Build libghostty
+        run: Vendor/ghostty/build.sh
+
+      - name: Build the app and the DMG
+        run: Scripts/make-dmg.sh
+
+      - name: Verify the DMG
+        id: verify
+        run: |
+          set -euo pipefail
+          mount="$RUNNER_TEMP/alethe-dmg"
+          mkdir -p "$mount"
+          hdiutil attach build/Alethe-macOS-universal.dmg -nobrowse -readonly -mountpoint "$mount"
+          app="$RUNNER_TEMP/Alethe.app"
+          ditto "$mount/Alethe.app" "$app"
+          hdiutil detach "$mount"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          for binary in "$app/Contents/MacOS/Alethe" "$app/Contents/Helpers/alethe-orchestrator-mcp"; do
+            lipo -info "$binary"
+            lipo "$binary" -verify_arch arm64 x86_64
+          done
+          "$app/Contents/MacOS/Alethe" > "$RUNNER_TEMP/alethe.log" 2>&1 &
+          pid=$!
+          sleep 20
+          if ! kill -0 "$pid"; then
+            echo "::error::Alethe exited during the launch check"
+            cat "$RUNNER_TEMP/alethe.log"
+            exit 1
+          fi
+          kill "$pid"
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          cd build
+          shasum -a 256 Alethe-macOS-universal.dmg | tee Alethe-macOS-universal.dmg.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alethe-macos-dmg
+          path: |
+            AletheNative/build/Alethe-macOS-universal.dmg
+            AletheNative/build/Alethe-macOS-universal.dmg.sha256
+          if-no-files-found: error
+
+  publish:
+    name: Publish release
+    if: inputs.publish
+    needs: dmg
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: alethe-macos-dmg
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.dmg.outputs.version }}
+        run: |
+          set -euo pipefail
+          sha256sum -c Alethe-macOS-universal.dmg.sha256
+          cat > notes.md <<NOTES
+          Native macOS build of Alethe (Apple Silicon and Intel). Requires **macOS 26 or later**.
+
+          ## Install
+
+          1. Download \`Alethe-macOS-universal.dmg\` below and open it.
+          2. Drag **Alethe** onto **Applications**.
+          3. This build is not notarized by Apple, so macOS blocks it the first time. Run this once in Terminal:
+
+          \`\`\`bash
+          xattr -dr com.apple.quarantine /Applications/Alethe.app
+          \`\`\`
+
+          Then open Alethe normally. Repeat step 3 after installing each new version.
+
+          SHA-256: \`$(cut -d' ' -f1 Alethe-macOS-universal.dmg.sha256)\`
+          NOTES
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Alethe for Mac v$VERSION" --notes-file notes.md \
+            Alethe-macOS-universal.dmg Alethe-macOS-universal.dmg.sha256
