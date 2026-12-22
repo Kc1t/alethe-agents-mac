@@ -37,6 +37,7 @@ public actor ComputerLinkHost {
     private let clock: @Sendable () -> Date
     private var seen: [String: Date] = [:]
     private var calls: [String: [Date]] = [:]
+    private var repeated = RepeatedCalls()
 
     public init(store: LinkedComputerStore, identity: ComputerIdentity, handler: ComputerLinkHandler,
                 now: @escaping @Sendable () -> Date = { Date() }) {
@@ -138,11 +139,26 @@ public actor ComputerLinkHost {
             return .object([:])
         }
         guard allowed else { throw ComputerLinkError(.refused, Self.notAllowed) }
-        do {
-            return try await handler.call(link.id, tool, asked["arguments"]?.objectValue ?? [:])
-        } catch {
-            throw ComputerLinkError(.refused, String(describing: error))
+        return try await run(tool, asked, link: link.id)
+    }
+
+    private func run(
+        _ tool: String, _ asked: OrderedJSONObject, link: String
+    ) async throws(ComputerLinkError) -> OrderedJSON {
+        let arguments = asked["arguments"]?.objectValue ?? [:]
+        let call = handler.call
+        let run = { @Sendable () async -> RepeatedCalls.Answer in
+            do {
+                return .success(try await call(link, tool, arguments))
+            } catch {
+                return .failure(ComputerLinkError(.refused, String(describing: error)))
+            }
         }
+        guard let request = asked["request"]?.stringValue else { return try await run().get() }
+        guard request.utf8.count <= RepeatedCalls.requestLimit else {
+            throw ComputerLinkError(.refused, "that call has too long a request")
+        }
+        return try await repeated.once(request, of: link, at: clock(), run: run).value.get()
     }
 
     private func refused(_ request: RemoteRequest, _ hub: RemoteHub, _ message: String) async -> RemoteResponse {

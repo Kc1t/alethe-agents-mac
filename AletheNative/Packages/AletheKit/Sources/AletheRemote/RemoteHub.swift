@@ -66,7 +66,7 @@ public actor RemoteHub {
         var windowStart: Date
     }
 
-    private let resolver: RemoteHostResolver
+    let resolver: RemoteHostResolver
     private let clock: Clock
 
     private(set) var pairingToken = RemoteText.randomToken(length: RemoteLimits.pairingTokenLength)

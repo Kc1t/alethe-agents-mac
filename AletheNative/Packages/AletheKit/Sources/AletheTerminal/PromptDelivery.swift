@@ -8,6 +8,7 @@ public enum PromptDelivery {
         public var isRunning: @Sendable () -> Bool
         public var readScreen: @Sendable () async -> String
         public var write: @Sendable (String) async -> Void
+        private(set) var mayWrite: Gate = { _ in true }
 
         public init(now: @escaping @Sendable () -> Duration, sleep: @escaping @Sendable (Duration) async -> Void,
                     quietFor: @escaping @Sendable () -> Duration, isRunning: @escaping @Sendable () -> Bool,
@@ -19,7 +20,16 @@ public enum PromptDelivery {
             self.readScreen = readScreen
             self.write = write
         }
+
+        func asking(_ gate: Gate?) -> IO {
+            guard let gate else { return self }
+            var copy = self
+            copy.mayWrite = gate
+            return copy
+        }
     }
+
+    public typealias Gate = @Sendable (_ isFirst: Bool) async -> Bool
 
     public enum Style: Sendable {
         case paste
@@ -44,14 +54,16 @@ public enum PromptDelivery {
         let text = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return false }
         let start = io.now()
-        guard await waitUntilReady(style: style, io: io, deadline: deadline) else { return false }
+        guard await waitUntilReady(style: style, io: io, deadline: deadline), await io.mayWrite(true) else {
+            return false
+        }
         if case .paste = style {
             await io.write("\u{1b}[200~" + text + "\u{1b}[201~")
             await io.sleep(.milliseconds(150))
             await io.write("\r")
             Task {
                 await io.sleep(.milliseconds(1200))
-                if io.isRunning() { await io.write("\r") }
+                if io.isRunning(), await io.mayWrite(false) { await io.write("\r") }
             }
             return true
         }

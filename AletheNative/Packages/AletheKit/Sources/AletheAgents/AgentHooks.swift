@@ -11,11 +11,21 @@ public struct AgentHookEvent: Equatable, Sendable {
     public var activity: AgentActivity?
     public var sessionID: String?
     public var message: String?
+    public var finishedTool: String?
 
     public init(activity: AgentActivity? = nil, sessionID: String? = nil, message: String? = nil) {
         self.activity = activity
         self.sessionID = sessionID
         self.message = message
+    }
+
+    private static let toolsWithOwnAgents: Set<String> = ["Agent", "Task"]
+
+    public func activity(after current: AgentActivity?, asked question: String?) -> AgentActivity? {
+        guard let finishedTool else { return activity }
+        guard current == .needsInput, !Self.toolsWithOwnAgents.contains(finishedTool) else { return nil }
+        let asked = question?.firstRange(of: "permission to use ").map { question?[$0.upperBound...] ?? "" }
+        return asked.map { $0.hasPrefix(finishedTool) } == false ? nil : activity
     }
 
     public static func claude(_ body: Data) -> AgentHookEvent? {
@@ -26,8 +36,15 @@ public struct AgentHookEvent: Equatable, Sendable {
             return AgentHookEvent(activity: .idle, sessionID: session)
         } else if case "UserPromptSubmit" = name {
             return AgentHookEvent(activity: .working, sessionID: session)
-        } else if case "Stop" = name {
+        } else if ["Stop", "Interrupt"].contains(name) {
             return AgentHookEvent(activity: .done)
+        } else if case "StopFailure" = name {
+            return AgentHookEvent(activity: .done, message: object["last_assistant_message"] as? String)
+        } else if ["PostToolUse", "PostToolUseFailure"].contains(name) {
+            guard (object["agent_id"] as? String ?? "").isEmpty else { return nil }
+            var event = AgentHookEvent(activity: .working)
+            event.finishedTool = object["tool_name"] as? String ?? ""
+            return event
         } else if case "Notification" = name {
             let message = object["message"] as? String
             let idle = message?.lowercased().contains("waiting for your input") == true
@@ -46,19 +63,26 @@ public struct AgentHookEvent: Equatable, Sendable {
 }
 
 public enum AgentHookWiring {
-    public static let events = ["SessionStart", "UserPromptSubmit", "Stop", "Notification"]
+    public static let events = ["SessionStart", "UserPromptSubmit", "Stop", "StopFailure", "Notification",
+                                "PostToolUse", "PostToolUseFailure"]
+    public static let interruptEvent = "Interrupt"
 
-    public static let orchestratorEvents = ["SubagentStart", "SubagentStop", "PreToolUse", "PostToolUse",
+    public static let orchestratorEvents = ["SubagentStart", "SubagentStop", "PreToolUse",
                                             "TeammateIdle", "TaskCreated", "TaskCompleted"]
 
-    public static func claudeSettings(endpoint: String, token: String, tab: String, orchestrator: Bool = false) -> Data {
+    public static func claudeSettings(
+        endpoint: String, token: String, tab: String, orchestrator: Bool = false, reportsInterrupts: Bool = false
+    ) -> Data {
         let hook: [[String: Any]] = [["hooks": [[
             "type": "http", "url": "\(endpoint)/hook/claude", "timeout": 5,
             "headers": ["X-Alethe-Token": token, "X-Alethe-Tab": tab],
         ]]]]
-        let names = orchestrator ? events + orchestratorEvents : events
+        let names = events + (orchestrator ? orchestratorEvents : []) + (reportsInterrupts ? [interruptEvent] : [])
         var settings: [String: Any] = ["hooks": Dictionary(uniqueKeysWithValues: names.map { ($0, hook) })]
-        if orchestrator { settings["teammateMode"] = "in-process" }
+        if orchestrator {
+            settings["teammateMode"] = "in-process"
+            settings["permissions"] = ["allow": ["mcp__alethe__alethe_report"]]
+        }
         return (try? JSONSerialization.data(withJSONObject: settings, options: [.prettyPrinted, .sortedKeys])) ?? Data()
     }
 

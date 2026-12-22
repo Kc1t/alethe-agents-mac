@@ -30,7 +30,7 @@ struct LinkedComputersFile: Codable, Equatable {
 
 public struct ComputerLinkError: Error, Equatable, Sendable, LocalizedError {
     public enum Reason: Sendable {
-        case invalidLink, expiredLink, ownLink, limitReached, unsupported, unreachable, refused
+        case invalidLink, expiredLink, ownLink, limitReached, unsupported, unreachable, unanswered, refused
     }
 
     public var reason: Reason
@@ -42,4 +42,5 @@ public struct ComputerLinkError: Error, Equatable, Sendable, LocalizedError {
     }
 
     public var errorDescription: String? { message }
+    public var isSilence: Bool { [.unreachable, .unanswered].contains(reason) }
 }

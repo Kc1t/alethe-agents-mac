@@ -122,6 +122,10 @@ public struct AgentLauncher: Sendable {
                             sessionID: session.sessionID, createdSession: session.createdSession, executable: executable)
     }
 
+    public func executable(for kind: AgentKind) -> String? {
+        registry.descriptor(for: kind)?.cliCommand.flatMap { launchers.resolve($0, override: overrides[kind.rawValue]) }
+    }
+
     static func quoted(_ value: String) -> String {
         "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }

@@ -4,14 +4,24 @@ import Foundation
 public struct ComputerLinkClient: Sendable {
     public typealias Transport = @Sendable (URLRequest) async throws -> (status: Int, body: Data)
 
-    public static let callTimeout: TimeInterval = 40
-    static let helloTimeout: TimeInterval = 4
+    struct Patience: Sendable {
+        var limit = Duration.seconds(40)
+        var attempt = Duration.seconds(20)
+        var pause = Duration.seconds(1)
+    }
+
+    static let helloTimeout = Duration.seconds(4)
     static let nonceLength = 24
+    static let changingTools: Set<String> = [
+        "alethe_open_project", "alethe_open_grid", "alethe_describe", "alethe_create_folder",
+        "alethe_open_terminal", "alethe_prompt_terminal", "alethe_suspend_terminals", "alethe_resume_terminal",
+    ]
 
     private let store: LinkedComputerStore
     private let identity: ComputerIdentity
     private let ownURL: @Sendable () async -> String?
     private let transport: Transport
+    var patience = Patience()
 
     public init(store: LinkedComputerStore, identity: ComputerIdentity, ownURL: @escaping @Sendable () async -> String?,
                 transport: @escaping Transport = Self.network) {
@@ -36,24 +46,72 @@ public struct ComputerLinkClient: Sendable {
                                      platform: other["platform"]?.stringValue ?? "")
         let computer = LinkedComputer(id: id, machineId: machine, name: named.name, platform: named.platform,
                                       url: address, linkedAt: Date(), secret: secret)
-        try store.add(computer)
+        do throws(ComputerLinkError) { try store.add(computer) } catch {
+            _ = try? await ask(computer, Question(tool: ComputerLinkHost.goodbye), within: Self.helloTimeout)
+            throw error
+        }
         return computer
     }
 
-    public func call(_ computer: LinkedComputer, tool: String, arguments: OrderedJSONObject = [:],
-                     timeout: TimeInterval = Self.callTimeout) async throws(ComputerLinkError) -> OrderedJSON {
-        guard let address = computer.url else {
+    public func call(
+        _ computer: LinkedComputer, tool: String, arguments: OrderedJSONObject = [:]
+    ) async throws(ComputerLinkError) -> OrderedJSON {
+        let isChange = Self.changingTools.contains(tool)
+        let request = isChange ? RemoteText.randomToken(length: Self.nonceLength) : nil
+        let question = Question(tool: tool, arguments: arguments, request: request)
+        let deadline = ContinuousClock.now + patience.limit
+        var hasArrived = false
+        while true {
+            do throws(ComputerLinkError) {
+                return try await ask(computer, question, within: min(deadline - .now, patience.attempt))
+            } catch {
+                hasArrived = hasArrived || error.reason == .unanswered
+                guard hasArrived, error.isSilence, !Task.isCancelled else { throw error }
+                guard ContinuousClock.now + patience.pause < deadline else {
+                    throw isChange ? Self.mayHaveRun(computer.name) : error
+                }
+            }
+            try? await Task.sleep(for: patience.pause)
+        }
+    }
+
+    public func allowsControl(_ computer: LinkedComputer) async throws(ComputerLinkError) -> Bool {
+        let reply = try await ask(computer, Question(tool: ComputerLinkHost.hello), within: Self.helloTimeout)
+        return reply.objectValue?["allowsControl"]?.boolValue == true
+    }
+
+    public func remove(_ computer: LinkedComputer) async {
+        let computer = known(computer)
+        store.remove(computer.id)
+        _ = try? await ask(computer, Question(tool: ComputerLinkHost.goodbye), within: Self.helloTimeout)
+    }
+
+    private struct Question {
+        var tool: String
+        var arguments: OrderedJSONObject = [:]
+        var request: String?
+    }
+
+    private func known(_ computer: LinkedComputer) -> LinkedComputer {
+        store.computers.first { $0.id == computer.id } ?? computer
+    }
+
+    private func ask(
+        _ computer: LinkedComputer, _ question: Question, within limit: Duration
+    ) async throws(ComputerLinkError) -> OrderedJSON {
+        guard let address = known(computer).url else {
             throw ComputerLinkError(.unreachable, "\(computer.name) has no known address: link it again from there")
         }
         let nonce = RemoteText.randomToken(length: Self.nonceLength)
         var asked: OrderedJSONObject = ["from": .string(store.machineID), "nonce": .string(nonce)]
-        asked["tool"] = .string(tool)
+        asked["tool"] = .string(question.tool)
         asked["url"] = await ownURL().map { .string($0) } ?? .null
         asked["time"] = .integer(Int(Date().timeIntervalSince1970 * 1_000))
-        asked["arguments"] = .object(arguments)
+        asked["arguments"] = .object(question.arguments)
+        asked["request"] = question.request.map { .string($0) }
         let sealed = ComputerLinkBox(secret: computer.secret, purpose: .call)
         let answer = try await post(Post(url: "\(address)/api/computers/call", name: computer.name, sealed: sealed,
-                                         link: computer.id, timeout: timeout), asked)
+                                         link: computer.id, limit: limit), asked)
         guard answer["nonce"]?.stringValue == nonce else {
             throw ComputerLinkError(.refused, "\(computer.name) answered a different call")
         }
@@ -61,14 +119,9 @@ public struct ComputerLinkClient: Sendable {
         return answer["result"] ?? .object([:])
     }
 
-    public func allowsControl(_ computer: LinkedComputer) async -> Bool? {
-        let reply = try? await call(computer, tool: ComputerLinkHost.hello, timeout: Self.helloTimeout)
-        return reply.map { $0.objectValue?["allowsControl"]?.boolValue == true }
-    }
-
-    public func remove(_ computer: LinkedComputer) async {
-        store.remove(computer.id)
-        _ = try? await call(computer, tool: ComputerLinkHost.goodbye, timeout: Self.helloTimeout)
+    private static func mayHaveRun(_ name: String) -> ComputerLinkError {
+        ComputerLinkError(.unanswered, "\(name) did not answer in time, so it may have run: "
+            + "check with alethe_terminals or alethe_read_terminal there before sending it again")
     }
 
     private struct Post {
@@ -76,7 +129,7 @@ public struct ComputerLinkClient: Sendable {
         var name: String
         var sealed: ComputerLinkBox
         var link: String?
-        var timeout = ComputerLinkClient.callTimeout
+        var limit = Patience().attempt
     }
 
     private func post(_ post: Post, _ asked: OrderedJSONObject) async throws(ComputerLinkError) -> OrderedJSONObject {
@@ -85,7 +138,7 @@ public struct ComputerLinkClient: Sendable {
         }
         var envelope: OrderedJSONObject = ["box": .string(box)]
         envelope["id"] = post.link.map { .string($0) }
-        var request = URLRequest(url: target, timeoutInterval: post.timeout)
+        var request = URLRequest(url: target, timeoutInterval: max(0.1, post.limit / .seconds(1)))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = Data(OrderedJSON.object(envelope).compactRendered().utf8)
@@ -94,7 +147,10 @@ public struct ComputerLinkClient: Sendable {
         }
         let answer: (status: Int, body: Data)
         do { answer = try await transport(request) } catch {
-            throw ComputerLinkError(.unreachable, "\(post.name) did not answer: Alethe must be open there, with remote control on")
+            throw ComputerLinkError(
+                Self.neverConnected.contains((error as? URLError)?.code) ? .unreachable : .unanswered,
+                "\(post.name) did not answer: Alethe must be open there, with remote control on"
+            )
         }
         guard answer.status == 200 else { throw Self.failure(answer.status, answer.body, name: post.name) }
         guard let text = try? OrderedJSON.parse(answer.body).objectValue?["box"]?.stringValue,
@@ -103,6 +159,10 @@ public struct ComputerLinkClient: Sendable {
         }
         return opened
     }
+
+    private static let neverConnected: Set<URLError.Code?> = [
+        .cannotConnectToHost, .cannotFindHost, .notConnectedToInternet, .badURL,
+    ]
 
     private static func failure(_ status: Int, _ body: Data, name: String) -> ComputerLinkError {
         let said = (try? OrderedJSON.parse(body).objectValue?["error"]?.stringValue) ?? "error \(status)"
@@ -122,6 +182,13 @@ public struct ComputerLinkClient: Sendable {
     }
 
     public static let network: Transport = { request in
+        let started = ContinuousClock.now
+        let limit = Duration.seconds(request.timeoutInterval)
+        guard await ComputerLinkReach.reaches(request.url, within: min(limit, ComputerLinkReach.limit)) else {
+            throw URLError(.cannotConnectToHost)
+        }
+        var request = request
+        request.timeoutInterval = max(0.1, (limit - (ContinuousClock.now - started)) / .seconds(1))
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         return (http.statusCode, data)

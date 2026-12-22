@@ -71,6 +71,7 @@ final class LinkedComputersController {
         let known: [ComputerLinkError.Reason: String.LocalizationValue] = [
             .invalidLink: "settings.computers.error.invalid", .expiredLink: "settings.computers.error.expired",
             .unsupported: "settings.computers.error.unsupported", .unreachable: "settings.computers.error.unreachable",
+            .unanswered: "settings.computers.error.unreachable",
         ]
         return known[error.reason].map { String(localized: $0) } ?? error.message
     }
@@ -87,15 +88,23 @@ struct AppLinkedComputerCalls: LinkedComputerCalls {
         await withTaskGroup(of: LinkedComputerStatus.self) { group in
             let computers = store.computers
             for computer in computers {
-                group.addTask {
-                    let allows = await client.allowsControl(computer)
-                    return LinkedComputerStatus(id: computer.id, name: computer.name, platform: computer.platform,
-                                                isOnline: allows != nil, allowsControl: allows)
-                }
+                group.addTask { await status(of: computer) }
             }
             let found = await group.reduce(into: [String: LinkedComputerStatus]()) { $0[$1.id] = $1 }
             return computers.compactMap { found[$0.id] }
         }
+    }
+
+    private func status(of computer: LinkedComputer) async -> LinkedComputerStatus {
+        var status = LinkedComputerStatus(id: computer.id, name: computer.name, platform: computer.platform,
+                                          isOnline: false)
+        do throws(ComputerLinkError) {
+            status.allowsControl = try await client.allowsControl(computer)
+            status.isOnline = true
+        } catch {
+            status.problem = error.isSilence ? nil : error.message
+        }
+        return status
     }
 
     func call(_ computer: String, tool: String, arguments: OrderedJSONObject) async throws -> LinkedComputerAnswer {

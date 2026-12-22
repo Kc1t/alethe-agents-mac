@@ -5,7 +5,7 @@ import Foundation
 import Synchronization
 import Testing
 
-private final class Machine: Sendable {
+final class Machine: Sendable {
     let folder = FileManager.default.temporaryDirectory.appending(path: "link-\(UUID().uuidString)")
     let store: LinkedComputerStore
     let host: ComputerLinkHost
@@ -47,12 +47,16 @@ private final class Machine: Sendable {
         to other: Machine, tamper: @escaping @Sendable (URLRequest) -> Data? = { _ in nil }
     ) -> ComputerLinkClient {
         ComputerLinkClient(store: store, identity: identity, ownURL: { "http://127.0.0.1:9350" }, transport: { request in
-            let body = tamper(request) ?? request.httpBody ?? Data()
-            let response = await other.api.route(RemoteRequest(
-                method: "POST", target: request.url?.path ?? "", body: body, peerAddress: "127.0.0.1:50000"
-            ))
-            return (response.status, response.body)
+            await other.answer(request, body: tamper(request))
         })
+    }
+
+    func answer(_ request: URLRequest, body: Data? = nil) async -> (status: Int, body: Data) {
+        let response = await api.route(RemoteRequest(
+            method: "POST", target: request.url?.path ?? "", body: body ?? request.httpBody ?? Data(),
+            peerAddress: "127.0.0.1:50000"
+        ))
+        return (response.status, response.body)
     }
 
     private final class Box: @unchecked Sendable { weak var machine: Machine? }
@@ -62,7 +66,7 @@ private struct NoAssets: RemoteAssetSource {
     func asset(at path: String, appIconTheme: String) async -> RemoteAsset? { nil }
 }
 
-private func reason(_ body: () async throws -> Void) async -> String {
+func reason(_ body: () async throws -> Void) async -> String {
     do { try await body() } catch { return (error as? ComputerLinkError)?.message ?? "\(error)" }
     return "accepted"
 }
@@ -136,9 +140,9 @@ private func reason(_ body: () async throws -> Void) async -> String {
         let because837 = await reason { _ = try await callTower(computer, tool: "alethe_terminals") }
         #expect(because837.contains("turn it on there"))
         #expect(tower.received.withLock { $0.isEmpty })
-        #expect(await mac.client(to: tower).allowsControl(computer) == false)
+        #expect(try await mac.client(to: tower).allowsControl(computer) == false)
         tower.isAllowed.withLock { $0 = true }
-        #expect(await mac.client(to: tower).allowsControl(computer) == true)
+        #expect(try await mac.client(to: tower).allowsControl(computer) == true)
     }
 
     @Test func aRepeatedOrOldCallIsRefused() async throws {

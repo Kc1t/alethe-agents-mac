@@ -324,6 +324,23 @@
         }
       }
     },
+    "settings.computers.status.refused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It answered, but refused: check that both clocks are right, or link it again"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondeu, mas recusou: confira o relógio dos dois ou vincule de novo"
+          }
+        }
+      }
+    },
     "terminal.input.clear" : {
       "localizations" : {
         "en" : {

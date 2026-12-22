@@ -51,7 +51,7 @@ import Testing
     @Test func onlyCodexIsToldAtLaunchWhichFolderIsTrusted() throws {
         let codex = try Self.command(AgentLaunchRequest(kind: .codex, trustedFolder: #"/work/a "b".c"#))
         #expect(codex.shellCommand?.hasSuffix(
-            #"'-c' 'projects={"/work/a \"b\".c"={trust_level="trusted"}}'"#
+            #"'-c' 'projects={"/work/a \"b\".c"={trust_level="trusted"}}' '-c' 'check_for_update_on_startup=false'"#
         ) == true)
         let claude = try Self.command(AgentLaunchRequest(kind: .claude, sessionID: "s1", trustedFolder: "/work/a"))
         #expect(claude.shellCommand?.contains("/work/a") == false)

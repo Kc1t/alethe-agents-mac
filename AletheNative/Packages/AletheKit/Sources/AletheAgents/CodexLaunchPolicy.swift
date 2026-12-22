@@ -7,6 +7,7 @@ public enum CodexLaunchPolicy {
 
     static func trusting(_ folder: String?) -> [String] {
         guard let folder else { return [] }
-        return ["-c", "projects={\(AgentHookWiring.toml(folder))={trust_level=\"trusted\"}}"]
+        let trusted = "projects={\(AgentHookWiring.toml(folder))={trust_level=\"trusted\"}}"
+        return ["-c", trusted, "-c", "check_for_update_on_startup=false"]
     }
 }

@@ -2,10 +2,11 @@ import AletheIntegrations
 import Foundation
 
 extension WorkspaceControl {
-    static let waitTool = "alethe_wait"
+    nonisolated static let waitTool = "alethe_wait"
     static let reportTool = "alethe_report"
     private static let ownWorkSeconds = 600
     private static let startLimit = Duration.seconds(120)
+    private static let printingLimit = Duration.seconds(600)
 
     func report(_ arguments: OrderedJSONObject, caller: String) throws -> OrderedJSON {
         let named = try arguments.requiredText("status")
@@ -31,13 +32,18 @@ extension WorkspaceControl {
         try followUnknown(ids ?? [], caller: caller)
         while true {
             await refreshNews()
+            try Self.checkCancellation()
             let mine = followed.follows(of: caller, among: ids)
             let settled = mine.filter { $0.news != nil }
-            if !settled.isEmpty || mine.isEmpty || clock.now >= deadline || Task.isCancelled {
-                return await reply(settled, working: mine.filter { $0.news == nil }, caller: caller)
+            if !settled.isEmpty || mine.isEmpty || clock.now >= deadline {
+                return try await reply(settled, working: mine.filter { $0.news == nil }, caller: caller)
             }
             try? await Task.sleep(for: pace.poll)
         }
+    }
+
+    static func checkCancellation() throws {
+        if Task.isCancelled { throw OrchestratorToolError("that call was cancelled") }
     }
 
     func follow(_ id: String, on computer: String? = nil, for caller: String, hasWorked: Bool) {
@@ -61,15 +67,14 @@ extension WorkspaceControl {
         return standing(of: current).map { !unanswered.contains($0.outcome) } ?? false
     }
 
-    func settleFollow(of id: String, for caller: String, waited: Bool) {
-        let known = followed.follows(of: caller, among: [id])
-        followed.take(known.filter { $0.news != nil })
-        guard waited, let current = try? terminal(id), standing(of: current) != nil else { return }
-        guard !current.needsAnswer, !current.isHeldAtStart else {
-            followed.update(caller, id) { $0.isWaitingForPerson = true }
-            return
+    func settle(_ read: [FollowedAgents.Follow], as current: ControlledTerminal, waited: Bool) {
+        followed.take(read.filter { $0.news != nil })
+        guard waited, let standing = standing(of: current) else { return }
+        if standing.outcome == .needsPerson {
+            for follow in read { followed.update(number: follow.number) { $0.isWaitingForPerson = true } }
+        } else if !current.isPrinting {
+            followed.remove(read)
         }
-        followed.remove(planner: caller, terminal: id)
     }
 
     func standing(of terminal: ControlledTerminal) -> (outcome: AgentOutcome, isFinal: Bool)? {
@@ -95,7 +100,9 @@ extension WorkspaceControl {
         }
         let calm = calmSince ?? clock.now
         calmSince = calm
-        return clock.now - calm >= pace.settle ? standing.outcome : nil
+        let calmFor = clock.now - calm
+        let mayGoOn = standing.outcome == .turnOver && current.isPrinting && calmFor < Self.printingLimit
+        return calmFor >= pace.settle && !mayGoOn ? standing.outcome : nil
     }
 
     func check(_ follow: FollowedAgents.Follow) {
@@ -106,7 +113,7 @@ extension WorkspaceControl {
         let isKnown = outcome == .needsPerson && follow.isWaitingForPerson
         let isEarly = !hasWorked && [.turnOver, .done, .question, .blocked].contains(outcome)
         let news = isKnown || isEarly ? nil : outcome.map { AgentNews(outcome: $0, place: place(of: follow.terminal)) }
-        followed.update(follow.planner, follow.terminal) {
+        followed.update(number: follow.number) {
             $0.calmSince = calmSince
             $0.hasWorked = hasWorked
             $0.news = news
@@ -131,7 +138,7 @@ extension WorkspaceControl {
         _ settled: [FollowedAgents.Follow],
         working: [FollowedAgents.Follow],
         caller: String
-    ) async -> OrderedJSON {
+    ) async throws -> OrderedJSON {
         var news: [OrderedJSON] = []
         for follow in settled {
             guard let found = follow.news else { continue }
@@ -141,6 +148,7 @@ extension WorkspaceControl {
                 news.append(await item(follow.terminal, found.outcome, caller: caller))
             }
         }
+        try Self.checkCancellation()
         followed.take(settled)
         let still = working.map { follow -> OrderedJSON in
             var object: OrderedJSONObject = ["terminalId": .string(follow.terminal)]
@@ -166,13 +174,15 @@ extension WorkspaceControl {
         var calm: [String: ContinuousClock.Instant] = [:]
         while true {
             let settled = ids.compactMap { id in settled(id, calmSince: &calm[id]).map { (id: id, outcome: $0) } }
-            if !settled.isEmpty || clock.now >= deadline || Task.isCancelled {
+            let isSettling = calm.values.contains { clock.now - $0 < pace.settle }
+            if !settled.isEmpty && !isSettling || clock.now >= deadline {
                 var news: [OrderedJSON] = []
                 for found in settled { news.append(await item(found.id, found.outcome, caller: "")) }
                 let working = ids.filter { id in !settled.contains { $0.id == id } }
                 return ["news": .array(news), "working": .array(working.map { ["terminalId": .string($0)] })]
             }
             try? await Task.sleep(for: pace.poll)
+            try Self.checkCancellation()
         }
     }
 

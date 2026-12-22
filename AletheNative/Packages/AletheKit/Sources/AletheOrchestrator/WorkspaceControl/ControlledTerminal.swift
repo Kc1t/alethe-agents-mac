@@ -3,12 +3,19 @@ import AletheIntegrations
 public struct ControlledTerminal: Hashable, Sendable, Identifiable {
     public enum State: String, Sendable {
         case running, suspended, stopped, exited, failed
+
+        public static func shown(_ known: State?, isPreparing: Bool, isHibernated: Bool) -> State {
+            guard !isPreparing else { return .running }
+            return known ?? (isHibernated ? .suspended : .stopped)
+        }
     }
 
     public enum Activity: String, Sendable {
         case starting, idle, working, done
         case needsInput = "needs_input"
     }
+
+    static let quietAfterTurnSeconds = 5
 
     public var id: String
     public var title: String
@@ -36,6 +43,7 @@ public struct ControlledTerminal: Hashable, Sendable, Identifiable {
     }
 
     public var isRunning: Bool { state == .running }
+    var isPrinting: Bool { isRunning && quietSeconds.map { $0 < Self.quietAfterTurnSeconds } == true }
     public var isBusy: Bool { isRunning && (activity == .working || activity == .starting) }
     public var needsAnswer: Bool { isRunning && activity == .needsInput }
     var isHeldAtStart: Bool { isRunning && !isBusy && hasPendingMessage }
@@ -53,6 +61,7 @@ public struct ControlledTerminal: Hashable, Sendable, Identifiable {
         object["onScreen"] = isVisible ? true : nil
         object["liveWorkers"] = liveWorkers > 0 ? .integer(liveWorkers) : nil
         object["firstMessagePending"] = hasPendingMessage ? true : nil
+        object["backgroundCommand"] = runsBackgroundCommand ? true : nil
         object["report"] = report?.json
         object["gridId"] = gridID.map { .string($0) }
         object["you"] = id == caller ? true : nil

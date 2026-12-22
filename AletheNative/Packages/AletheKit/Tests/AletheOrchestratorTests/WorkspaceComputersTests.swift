@@ -4,7 +4,7 @@ import Foundation
 import Synchronization
 import Testing
 
-private final class FakeComputers: LinkedComputerCalls {
+final class FakeComputers: LinkedComputerCalls {
     struct Received {
         var computer: String
         var tool: String
@@ -14,6 +14,7 @@ private final class FakeComputers: LinkedComputerCalls {
     let received = Mutex<[Received]>([])
     let busyAnswers = Mutex(0)
     let waitAnswers = Mutex<[OrderedJSON]>([])
+    let extra = Mutex<OrderedJSONObject>([:])
     var thisComputer: (name: String, platform: String) { ("Desk", "macos") }
 
     func statuses() async -> [LinkedComputerStatus] {
@@ -32,7 +33,9 @@ private final class FakeComputers: LinkedComputerCalls {
             defer { left = max(0, left - 1) }
             return left > 0
         }
-        return LinkedComputerAnswer(name: "Tower", reply: ["terminal": ["activity": busy ? "working" : "done"]])
+        var terminal: OrderedJSONObject = ["activity": busy ? "working" : "done"]
+        for member in extra.withLock({ $0 }) { terminal[member.key] = member.value }
+        return LinkedComputerAnswer(name: "Tower", reply: ["terminal": .object(terminal)])
     }
 }
 
@@ -134,13 +137,49 @@ private final class FakeComputers: LinkedComputerCalls {
     @Test func anOldOutageDoesNotCountForLaterWork() async throws {
         let followed = FollowedAgents()
         let control = WorkspaceControl(host: host, computers: computers, followed: followed)
-        followed.failingSince["tower"] = .now - .seconds(700)
+        let old = ContinuousClock.now - .seconds(700)
+        for _ in 0..<5 { #expect(!followed.isOut("tower", failedAt: old, for: .seconds(600))) }
         await control.refreshNews()
         control.follow("far", on: "tower", for: "me", hasWorked: true)
         await control.refreshNews()
         for _ in 0..<20 where !followed.asking.isEmpty { try await Task.sleep(for: .milliseconds(5)) }
         #expect(followed.follows.first?.news == nil)
-        #expect(followed.failingSince["tower"] != nil)
+        #expect(followed.outages["tower"]?.failures == 1)
+    }
+
+    @Test func timeAsleepIsNotAnOutage() {
+        let followed = FollowedAgents()
+        let start = ContinuousClock.now
+        let limit = Duration.seconds(600)
+        for _ in 0..<3 { #expect(!followed.isOut("tower", failedAt: start, for: limit)) }
+        #expect(!followed.isOut("tower", failedAt: start + .seconds(9_000), for: limit))
+        #expect(followed.isOut("tower", failedAt: start + .seconds(9_030), for: limit))
+        followed.answered("tower")
+        #expect(!followed.isOut("tower", failedAt: start + .seconds(9_060), for: limit))
+    }
+
+    @Test func readingThereEndsTheFollowOnlyWhenTheTurnIsOver() async throws {
+        let unfinished: [OrderedJSONObject] = [
+            ["firstMessagePending": true], ["backgroundCommand": true], ["liveWorkers": 1], ["quietSeconds": 4],
+            ["activity": "needs_input"],
+        ]
+        for (extra, isKept) in unfinished.map({ ($0, true) }) + [(["quietSeconds": 5], false), ([:], false)] {
+            let followed = FollowedAgents()
+            let control = WorkspaceControl(host: host, computers: computers, followed: followed)
+            control.follow("far", on: "tower", for: "me", hasWorked: true)
+            computers.extra.withLock { $0 = extra }
+            let reading: OrderedJSONObject = ["terminalId": "far", "wait": true, "computer": "tower"]
+            _ = try await control.callTool(name: "alethe_read_terminal", arguments: reading, planner: "me")
+            #expect(followed.isEmpty != isKept, "\(extra)")
+        }
+    }
+
+    @Test func aComputerThatRefusesSaysWhy() {
+        var status = LinkedComputerStatus(id: "l1", name: "Tower", platform: "linux", isOnline: false)
+        #expect(status.json.objectValue?["problem"] == nil)
+        status.problem = "Tower: the clocks of the two computers are too far apart"
+        #expect(status.json.objectValue?["online"] == false)
+        #expect(status.json.objectValue?["problem"]?.stringValue?.contains("clocks") == true)
     }
 
     @Test func waitingForTheEndThereLeavesNothingToTell() async throws {

@@ -8,7 +8,9 @@ public struct WorkspaceFolders: Sendable {
     static let defaultLines = 400
     static let maximumLines = 2_000
     private static let privateFolders: Set<String> = [".ssh", ".aws", ".gnupg"]
-    private static let privateNames: Set<String> = [".npmrc", ".netrc", ".git-credentials"]
+    private static let privateNames: Set<String> = [".npmrc", ".netrc", ".git-credentials", ".credentials.json"]
+    private static let codexLogin = [".codex", "auth.json"]
+    private static let aletheData = "com.kc1t.alethe"
     private static let privatePrefixes = [".env", "id_rsa", "id_ed25519", "id_ecdsa"]
     private static let privateSuffixes = [".pem", ".key", ".p12", ".pfx"]
 
@@ -34,7 +36,14 @@ public struct WorkspaceFolders: Sendable {
         let components = path.lowercased().split(separator: "/").map(String.init)
         guard let name = components.last else { return false }
         return !privateFolders.isDisjoint(with: components) || privateNames.contains(name)
+            || components.contains { $0.hasPrefix(aletheData) } || components.suffix(2) == codexLogin[...]
             || privatePrefixes.contains(where: name.hasPrefix) || privateSuffixes.contains(where: name.hasSuffix)
+    }
+
+    func mayBeProject(_ folder: String) -> Bool {
+        let folder = Self.resolved(folder)
+        return projects.contains { $0.caseInsensitiveCompare(folder) == .orderedSame }
+            || !(folder == "/" || Self.contains(home, in: folder))
     }
 
     func list(_ folder: String?) throws -> OrderedJSON {

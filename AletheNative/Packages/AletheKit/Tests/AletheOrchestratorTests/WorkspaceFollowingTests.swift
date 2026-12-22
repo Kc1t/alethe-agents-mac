@@ -155,7 +155,9 @@ import Testing
         for _ in 0..<25 {
             host.change("me") { $0.activity = .done }
             followed.follow(FollowedAgents.Follow(planner: "me", terminal: "a", since: .now, hasWorked: true))
-            followed.update("me", "a") { $0.news = AgentNews(outcome: .done, place: "Site") }
+            for follow in followed.follows {
+                followed.update(number: follow.number) { $0.news = AgentNews(outcome: .done, place: "Site") }
+            }
             followed.calmPlanners["me"] = .now - .seconds(5)
             await control.wakePlanners()
         }

@@ -24,10 +24,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   from the menu of the project or grid tab. See MD-032.
 - [Mac-only] Link another computer running Alethe in Preferences › Remote and your agents can work on it too: paste
   the pairing link of the other computer, and choose on each one whether linked computers may control it. The calls
-  are encrypted and travel only between the two computers, on your network or Tailscale. See MD-032.
+  are encrypted and travel only between the two computers, on your network or Tailscale. A computer that is off is
+  given up on after five seconds. See MD-032.
 - [Mac-only] Trusted folders, in Preferences › Orchestration: agents opened inside the folders you list start without
   asking whether you trust them, so an agent can open another one and get its answer with nobody at the keyboard. A
-  Codex opened that way has its approvals reviewed automatically, inside its sandbox. The list is empty until you add a
+  Codex opened that way has its approvals reviewed automatically, inside its sandbox, and does not stop to offer an update. The list is empty until you add a
   folder, cannot hold your whole home folder, and is never synced to another computer. See MD-032.
 - [Mac-only] An agent that puts others to work no longer has to keep checking on them: Alethe watches them, on this
   computer and on linked ones, and writes to it when one is done, asks it something, is blocked, waits for you or
@@ -37,6 +38,18 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   work, how each one stands and what it last reported, and an Agents tab at the top shows only their terminals, side by
   side, with the project of each. The tab appears by itself when an agent is put to work, without taking the screen from
   you; suspended agents leave it, and you can clear the finished ones. See MD-032.
+- [Mac-only] Work between agents holds up when something goes wrong. An answer lost on the network is asked for again
+  and nothing runs twice on the other computer; remote control follows this Mac to another network and, while a
+  computer is linked, tries again by itself; a planner you interrupt still gets the news it was waiting for; and a
+  linked computer that answers but refuses says so in Preferences › Remote. See MD-032.
+- [Mac-only] Agents are told more exactly how another one stands: a question on its screen counts even while the
+  screen blinks, one that is still printing or starting is not taken for finished or stopped, and one that waits for
+  you no longer hides the end of the others. A message is never typed over a question or over what you are writing, and
+  leaving a report no longer needs your permission. See MD-032.
+- [Mac-only] Agents no longer add your home folder as a project, nor read the sign-in files other tools keep in it.
+  See MD-032.
+- A Claude terminal stops showing as working when you interrupt it (Claude Code 2.1.335 or newer) or when its answer
+  fails, and stops asking for you once the tool you approved has run.
 - A Codex terminal no longer takes the automatic approval reviewer's own session for its conversation, which could
   title the tab and resume it with the wrong one.
 - Codex no longer stops at "Hooks need review" in every new terminal: Alethe tells it to trust the two hooks Alethe

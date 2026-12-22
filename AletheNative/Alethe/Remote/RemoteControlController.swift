@@ -19,6 +19,7 @@ final class RemoteControlController {
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
     @ObservationIgnored private var contactTask: Task<Void, Never>?
     @ObservationIgnored private var queue: Task<Void, Never>?
+    @ObservationIgnored private let retries = RemoteStartRetries()
     @ObservationIgnored private var pushed: RemoteControlSettings?
     @ObservationIgnored private let sharedIDs = SharedTabIDs()
 
@@ -43,14 +44,15 @@ final class RemoteControlController {
         observeSettings()
         observeSharing()
         linkedComputersChanged()
-        if environment.preferences?.document.remoteSettings.allowComputerControl == true, !computers.computers.isEmpty {
-            setEnabled(true)
-        }
+        if servesComputers { setEnabled(true) }
         contactTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(60))
                 guard let self else { return }
-                if self.isEnabled { await self.computers.refreshStatuses() }
+                guard self.isEnabled else { continue }
+                self.enqueue { await $0.followAddress() }
+                await self.queue?.value
+                await self.computers.refreshStatuses()
             }
         }
     }
@@ -66,6 +68,7 @@ final class RemoteControlController {
 
     func stop() async {
         contactTask?.cancel()
+        retries.stop()
         queue?.cancel()
         queue = nil
         isEnabled = false
@@ -76,6 +79,7 @@ final class RemoteControlController {
 
     func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
+        retries.stop()
         enqueue { await $0.setEnabled(enabled) }
     }
 
@@ -132,6 +136,7 @@ final class RemoteControlController {
             self.info = info
             if hasMoved { Task { await self.computers.refreshStatuses() } }
             self.isEnabled = info.enabled
+            if info.enabled { self.retries.stop() }
         }
     }
 
@@ -140,6 +145,10 @@ final class RemoteControlController {
         return RemoteControlSettings(maxDevices: remote.maxDevices, sessionExpirySecs: remote.sessionExpirySecs,
                                      readOnly: remote.readOnly, allowShellInput: remote.allowShellInput,
                                      reachMode: remote.useTailscale ? .tailscale : .lan)
+    }
+
+    private var servesComputers: Bool {
+        environment?.preferences?.document.remoteSettings.allowComputerControl == true && !computers.computers.isEmpty
     }
 
     private func observeSettings() {
@@ -172,9 +181,12 @@ final class RemoteControlController {
                           body: message.preview, tab: known ? tab : nil)
         } else if case .startFailed = event {
             isEnabled = false
-            notifier.post(title: String(localized: "remote.notify.startFailed.title"),
-                          body: String(localized: "remote.notify.startFailed.body"))
+            if !retries.isTrying {
+                notifier.post(title: String(localized: "remote.notify.startFailed.title"),
+                              body: String(localized: "remote.notify.startFailed.body"))
+            }
             refresh()
+            if servesComputers { retries.schedule { [weak self] in self?.enqueue { await $0.setEnabled(true) } } }
         } else if case .autoDisabled = event {
             isEnabled = false
             notifier.post(title: String(localized: "remote.notify.autoDisabled.title"),

@@ -37,15 +37,19 @@ extension WorkspaceControl {
 
     func read(_ arguments: OrderedJSONObject, caller: String) async throws -> OrderedJSON {
         let id = try terminal(arguments.requiredText("terminalId")).id
-        if arguments["wait"]?.boolValue == true {
+        let waits = arguments["wait"]?.boolValue == true
+        let known = followed.follows(of: caller, among: [id]).map(\.number)
+        if waits {
             guard id != caller else { throw OrchestratorToolError("you cannot wait for your own terminal") }
             let timeout = arguments["timeoutMs"]?.uint64Value ?? OrchestratorLimits.defaultCheckWaitMs
             await waitUntilSettled(id, for: .milliseconds(min(timeout, OrchestratorLimits.maxWaitMs)))
+            try Self.checkCancellation()
         }
         let limit = min(max(arguments["messages"]?.intValue ?? Self.defaultMessages, 1), Self.maximumMessages)
         let messages = await host.messages(of: id, limit: limit)
         let current = try terminal(id)
-        settleFollow(of: id, for: caller, waited: arguments["wait"]?.boolValue == true)
+        if waits { try Self.checkCancellation() }
+        settle(followed.follows(numbered: known), as: current, waited: waits)
         var reply: OrderedJSONObject = ["terminal": current.json(caller: caller)]
         reply["messages"] = messages.isEmpty ? nil : .array(messages.map(\.json))
         if messages.isEmpty || current.needsAnswer {
@@ -90,7 +94,7 @@ extension WorkspaceControl {
         while clock.now < deadline, !Task.isCancelled {
             guard let current = try? terminal(id), current.isRunning, !current.needsAnswer else { return }
             let calm = current.isBusy ? nil : calmSince ?? clock.now
-            if let calm, clock.now - calm >= pace.settle { return }
+            if let calm, clock.now - calm >= pace.settle, !current.isPrinting { return }
             calmSince = calm
             try? await Task.sleep(for: pace.poll)
         }

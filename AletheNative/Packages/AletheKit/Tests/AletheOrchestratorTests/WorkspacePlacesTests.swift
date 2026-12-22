@@ -68,10 +68,23 @@ private func refusedRead(_ disk: Disk, _ path: String) -> String {
     @Test func credentialsAreRefusedByName() throws {
         let disk = try Disk()
         #expect(refusedRead(disk, "/.env.local").contains("credentials"))
-        for path in ["/p/.ssh/config", "/p/ID_RSA", "/p/cert.PEM", "/p/.npmrc", "/p/.aws/credentials"] {
+        for path in ["/p/.ssh/config", "/p/ID_RSA", "/p/cert.PEM", "/p/.npmrc", "/p/.aws/credentials",
+                     "/p/.claude/.credentials.json", "/h/.codex/auth.json", "/L/com.kc1t.alethe.dev/x/a.json"] {
             #expect(WorkspaceFolders.isPrivate(path), "\(path)")
         }
         #expect(!WorkspaceFolders.isPrivate("/p/environment.ts"))
+        #expect(!WorkspaceFolders.isPrivate("/p/src/auth.json"))
+    }
+
+    @Test func theHomeFolderAndTheOnesAboveItAreNoProject() throws {
+        let disk = try Disk()
+        for folder in ["/", disk.home, disk.root.path, disk.home + "/Notes/..", disk.home + "/"] {
+            #expect(!disk.folders.mayBeProject(folder), "\(folder)")
+        }
+        for folder in [disk.home + "/Notes", disk.root.path + "/outside", disk.root.path + "/home2"] {
+            #expect(disk.folders.mayBeProject(folder), "\(folder)")
+        }
+        #expect(WorkspaceFolders(home: disk.home, projects: [disk.home]).mayBeProject(disk.home.uppercased()))
     }
 
     @Test func createsOnlyNearTheHomeFolderAndTheProjects() throws {
@@ -120,6 +133,14 @@ private func refusedRead(_ disk: Disk, _ path: String) -> String {
         await #expect(throws: OrchestratorToolError.self) {
             try await call("alethe_describe", ["project": "Shop", "grid": "none", "description": "x"])
         }
+    }
+
+    @Test func theHomeFolderIsNotOpenedAsAProject() async throws {
+        let error = await #expect(throws: OrchestratorToolError.self) {
+            try await call("alethe_open_project", ["folder": "~"])
+        }
+        #expect(error?.description == "open a project folder, not the home folder or one above it")
+        #expect(host.list.count == 1)
     }
 
     @Test func aTerminalOpensInTheGridAsked() async throws {

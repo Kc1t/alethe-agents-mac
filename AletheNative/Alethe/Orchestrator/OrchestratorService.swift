@@ -18,6 +18,7 @@ final class OrchestratorService {
 
     @ObservationIgnored let followed = FollowedAgents()
     @ObservationIgnored var following: Task<Void, Never>?
+    @ObservationIgnored nonisolated private let waiting = WaitingCalls()
 
     @ObservationIgnored private var setup: Setup?
     @ObservationIgnored private var isEnabled: @MainActor () -> Bool = { false }
@@ -95,7 +96,9 @@ final class OrchestratorService {
     nonisolated func handleMcp(body: Data, planner: String?) async -> AgentHookServer.McpReply {
         guard let core = await coreIfEnabled() else { return .unavailable }
         let router = PlannerToolRouter(core: core, workspace: await workspaceControl())
-        let reply = await OrchestratorMCP.handle(body: body, planner: planner, handler: router, tools: router.tools)
+        let reply = await waiting.answer(body, planner: planner) {
+            await OrchestratorMCP.handle(body: body, planner: planner, handler: router, tools: router.tools)
+        }
         await followAgents()
         return reply.map { .body($0) } ?? .accepted
     }

@@ -36,7 +36,7 @@ import Testing
         #expect(plain["teammateMode"] == nil)
         let planner = try settings(true)
         let hooks = try #require(planner["hooks"] as? [String: Any])
-        #expect(Set(hooks.keys) == Set(AgentHookWiring.events + ["SubagentStart", "SubagentStop", "PreToolUse", "PostToolUse",
+        #expect(Set(hooks.keys) == Set(AgentHookWiring.events + ["SubagentStart", "SubagentStop", "PreToolUse",
                                                                  "TeammateIdle", "TaskCreated", "TaskCompleted"]))
         #expect(planner["teammateMode"] as? String == "in-process")
         let start = try #require((hooks["SubagentStart"] as? [[String: Any]])?.first?["hooks"] as? [[String: Any]])

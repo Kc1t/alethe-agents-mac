@@ -41,13 +41,13 @@ extension WorkspaceControl {
         let untold = followed.follows(of: planner, among: nil).filter { !$0.isAnnounced }
         let news = untold.compactMap { follow in follow.news.map { (terminal: follow.terminal, news: $0) } }
         guard !news.isEmpty else { return }
-        for told in news { followed.update(planner, told.terminal) { $0.isAnnounced = true } }
-        followed.countWake(planner, at: clock.now)
+        for told in untold { followed.update(number: told.number) { $0.isAnnounced = $0.news != nil } }
         followed.calmPlanners[planner] = nil
         guard await host.wake(planner, with: AgentNotice.text(news)) else {
-            for told in news { followed.update(planner, told.terminal) { $0.isAnnounced = false } }
+            for told in untold { followed.update(number: told.number) { $0.isAnnounced = false } }
             return
         }
+        followed.countWake(planner, at: clock.now)
     }
 
     private func ask(_ computer: String, about asked: [FollowedAgents.Follow]) async {
@@ -59,14 +59,14 @@ extension WorkspaceControl {
         ]
         do {
             let answer = try await computers.call(computer, tool: Self.waitTool, arguments: arguments)
-            followed.failingSince[computer] = nil
+            followed.answered(computer)
             let learned = learn(answer, about: asked)
             followed.nextQuestion[computer] = learned ? nil : clock.now.advanced(by: Self.pauseAfterAnswer)
         } catch {
-            let since = followed.failingSince[computer] ?? clock.now
-            followed.failingSince[computer] = since
             followed.nextQuestion[computer] = clock.now.advanced(by: Self.pauseAfterFailure)
-            if clock.now - since >= Self.outageLimit { giveUp(on: computer, about: asked) }
+            if followed.isOut(computer, failedAt: clock.now, for: Self.outageLimit) {
+                giveUp(on: computer, about: asked)
+            }
         }
     }
 

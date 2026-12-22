@@ -65,11 +65,18 @@ public actor RemoteControlService {
     }
 
     @discardableResult
-    public func openPairing() async -> RemoteInfo {
-        if await hub.isEnabled {
-            await hub.refreshHost()
-            await hub.openPairingWindow()
+    public func followAddress() async -> RemoteInfo {
+        if await hub.hasMoved() {
+            await transport.stop()
+            await transport.start()
         }
+        return await hub.info()
+    }
+
+    @discardableResult
+    public func openPairing() async -> RemoteInfo {
+        await followAddress()
+        if await hub.isEnabled { await hub.openPairingWindow() }
         return await hub.info()
     }
 

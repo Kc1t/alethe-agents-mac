@@ -19,11 +19,15 @@ public struct TypedDraft: Sendable {
 
     public init() {}
 
-    public func isOpen(at now: TimeInterval) -> Bool { characters > 0 || now - typedAt < Self.pause }
+    public var hasText: Bool { characters > 0 }
+
+    public func isOpen(at now: TimeInterval) -> Bool { characters > 1 || now - typedAt < Self.pause }
 
     public mutating func input(_ text: String, at now: TimeInterval) {
         for scalar in text.unicodeScalars { read(scalar, at: now) }
-        if sequence == .escape { sequence = .none }
+        guard sequence == .escape else { return }
+        sequence = .none
+        typedAt = now
     }
 
     private mutating func read(_ scalar: Unicode.Scalar, at now: TimeInterval) {
@@ -32,12 +36,12 @@ public struct TypedDraft: Sendable {
         } else if sequence == .escape {
             sequence = Self.introducers[scalar] ?? .none
             parameters = ""
-            if sequence == .none { type(at: now) }
+            if sequence == .none { typeText(at: now) }
         } else if sequence == .control {
             readControl(scalar, at: now)
         } else if sequence == .function {
             sequence = .none
-            if Self.recalling.contains(scalar) { type(at: now) }
+            if Self.recalling.contains(scalar) { typeText(at: now) }
         } else if sequence == .stringEscape {
             sequence = scalar == "\\" ? .none : .string
         } else if scalar == "\u{7}" {
@@ -57,7 +61,9 @@ public struct TypedDraft: Sendable {
         } else if ["\u{8}", "\u{7F}"].contains(scalar) {
             characters = max(0, characters - 1)
             typedAt = now
-        } else if scalar.value >= 0x20 || ["\n", "\t", "\u{16}"].contains(scalar) {
+        } else if ["\n", "\t", "\u{16}"].contains(scalar) {
+            typeText(at: now)
+        } else if scalar.value >= 0x20 {
             type(at: now)
         }
     }
@@ -73,8 +79,13 @@ public struct TypedDraft: Sendable {
         } else if Self.clearing.contains(parameters + String(scalar)) {
             characters = 0
         } else if Self.recalling.contains(scalar) {
-            type(at: now)
+            typeText(at: now)
         }
+    }
+
+    private mutating func typeText(at now: TimeInterval) {
+        characters = max(characters, 1)
+        type(at: now)
     }
 
     private mutating func type(at now: TimeInterval) {

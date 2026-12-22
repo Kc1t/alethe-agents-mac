@@ -80,16 +80,8 @@ public final class AgentHookServer: @unchecked Sendable {
                 if case .status(let status) = route {
                     self.respond(connection, status: status)
                 } else if case .mcp(let handler, let body, let planner) = route {
-                    Task {
-                        let reply = await handler(body, planner)
-                        if case .body(let reply) = reply {
-                            self.respond(connection, status: 200, json: reply)
-                        } else if case .accepted = reply {
-                            self.respond(connection, status: 202)
-                        } else {
-                            self.respond(connection, status: 404)
-                        }
-                    }
+                    let answering = Task { self.respond(connection, with: await handler(body, planner)) }
+                    self.watch(connection, answering)
                 } else {
                     preconditionFailure("Unhandled value")
                 }
@@ -98,6 +90,13 @@ public final class AgentHookServer: @unchecked Sendable {
             } else {
                 self.respond(connection, status: 400)
             }
+        }
+    }
+
+    private func watch(_ connection: NWConnection, _ answering: Task<Void, Never>) {
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 1024) { [weak self] _, _, isOver, error in
+            guard !isOver, error == nil else { return answering.cancel() }
+            self?.watch(connection, answering)
         }
     }
 
@@ -118,6 +117,14 @@ public final class AgentHookServer: @unchecked Sendable {
               let tab = request.headers["x-alethe-tab"], !tab.isEmpty else { return .status(404) }
         handler(String(request.path.dropFirst("/hook/".count)), tab, request.body)
         return .status(200)
+    }
+
+    private func respond(_ connection: NWConnection, with reply: McpReply) {
+        if case .body(let reply) = reply {
+            respond(connection, status: 200, json: reply)
+        } else {
+            respond(connection, status: reply == .accepted ? 202 : 404)
+        }
     }
 
     private func respond(_ connection: NWConnection, status: Int, json: String? = nil) {

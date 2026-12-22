@@ -94,6 +94,7 @@ struct LinkedComputersSection: View {
 
     private func status(of computer: LinkedComputer) -> LocalizedStringKey {
         guard let status = computers.statuses[computer.id] else { return "settings.computers.status.checking" }
+        guard status.problem == nil else { return "settings.computers.status.refused" }
         guard status.isOnline else { return "settings.computers.status.offline" }
         return status.allowsControl == true ? "settings.computers.status.ready" : "settings.computers.status.notAllowed"
     }

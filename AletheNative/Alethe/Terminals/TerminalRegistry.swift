@@ -37,7 +37,7 @@ final class TerminalRegistry {
     @ObservationIgnored private var retriedFresh: Set<TabID> = []
     @ObservationIgnored private var scrollbacks: [TabID: ScrollbackFile] = [:]
     @ObservationIgnored private var discoveries: [TabID: Task<Void, Never>] = [:]
-    @ObservationIgnored private var preparing: Set<TabID> = []
+    @ObservationIgnored private(set) var preparing: Set<TabID> = []
     @ObservationIgnored let output = TerminalOutputRelay()
 
     func view(for tab: TabID) -> TerminalPaneView? { views[tab] }
@@ -95,7 +95,7 @@ final class TerminalRegistry {
             claims.register(AgentKind(rawValue: item.agent), cwd: cwd, sessionID: session, owner: tab.rawValue)
             environment.workspace?.update { $0.updateTab(tab) { $0.sessionID = session } }
         }
-        if let next = event.activity { setActivity(next, for: tab, event: event) }
+        if let next = watches[tab]?.next(event, after: activity[tab]) { setActivity(next, for: tab, event: event) }
     }
 
     @ObservationIgnored weak var hookEnvironment: AppEnvironment?
@@ -211,7 +211,7 @@ final class TerminalRegistry {
     private func deliver(_ prompt: String, to view: TerminalPaneView, tab: TabID,
                          style: PromptDelivery.Style, environment: AppEnvironment) {
         Task { [weak environment] in
-            guard await view.deliverPrompt(prompt, style: style) else { return }
+            guard await view.deliverPrompt(prompt, style: style, gate: nil) else { return }
             environment?.workspace?.update { $0.updateTab(tab) { $0.initialPrompt = nil } }
         }
     }
@@ -288,7 +288,7 @@ final class TerminalRegistry {
             extraArguments: tab.extraArguments,
             sessionID: sessionID,
             unrestricted: tab.unrestricted,
-            hooks: hooks.launch(for: tab.id, kind: kind, orchestrator: environment.features.isOn(.orchestrator)),
+            hooks: hooks.launch(for: tab.id, kind: kind, environment: environment),
             mcpServers: servers.servers,
             mcpConfigPath: servers.configPath,
             environment: routing, trustedFolder: environment.trustedFolder(for: cwd, agent: kind)

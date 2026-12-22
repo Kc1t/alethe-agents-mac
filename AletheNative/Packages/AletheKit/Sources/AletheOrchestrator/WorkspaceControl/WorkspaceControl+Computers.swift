@@ -3,7 +3,7 @@ import Foundation
 
 extension WorkspaceControl {
     static let computersTool = "alethe_computers"
-    static let readTool = "alethe_read_terminal"
+    nonisolated static let readTool = "alethe_read_terminal"
     private static let thisComputer = "this"
     private static let remoteWaitMs = 15_000
 
@@ -49,24 +49,30 @@ extension WorkspaceControl {
         guard ![Self.waitTool, Self.reportTool].contains(tool) else {
             throw OrchestratorToolError("\(tool) takes no computer: it already covers the linked ones")
         }
+        let known = followed.follows(of: caller, among: arguments.text("terminalId").map { [$0] } ?? []).map(\.number)
         let reply = try await relay(tool, arguments, to: computer)
-        track(tool, arguments, reply: reply, on: computer, caller: caller)
+        if tool == Self.readTool {
+            try settle(followed.follows(numbered: known), with: reply, waited: arguments["wait"]?.boolValue == true)
+        } else if Self.sendingTools.contains(tool), arguments.text("message") != nil,
+                  let id = reply.objectValue?["terminalId"]?.stringValue {
+            follow(id, on: computer, for: caller, hasWorked: true)
+        }
         return reply
     }
 
-    private func track(
-        _ tool: String, _ arguments: OrderedJSONObject, reply: OrderedJSON, on computer: String, caller: String
-    ) {
-        let isSending = Self.sendingTools.contains(tool) && arguments.text("message") != nil
-        if isSending, let id = reply.objectValue?["terminalId"]?.stringValue {
-            follow(id, on: computer, for: caller, hasWorked: true)
-        } else if tool == Self.readTool, let id = arguments.text("terminalId"), !Self.isStillWorking(reply) {
-            let isAsking = reply.objectValue?["terminal"]?.objectValue?["activity"]?.stringValue == "needs_input"
-            let hasWaited = arguments["wait"]?.boolValue == true && !isAsking
-            let known = followed.follows(of: caller, among: [id])
-            followed.take(known.filter { $0.news != nil })
-            if hasWaited { followed.remove(planner: caller, terminal: id) }
-        }
+    private func settle(_ read: [FollowedAgents.Follow], with reply: OrderedJSON, waited: Bool) throws {
+        if waited { try Self.checkCancellation() }
+        guard !Self.isStillWorking(reply) else { return }
+        followed.take(read.filter { $0.news != nil })
+        if waited, Self.isOver(reply) { followed.remove(read) }
+    }
+
+    private static func isOver(_ reply: OrderedJSON) -> Bool {
+        let terminal = reply.objectValue?["terminal"]?.objectValue ?? [:]
+        return terminal["activity"]?.stringValue != ControlledTerminal.Activity.needsInput.rawValue
+            && terminal["firstMessagePending"]?.boolValue != true && terminal["backgroundCommand"]?.boolValue != true
+            && (terminal["liveWorkers"]?.intValue ?? 0) == 0
+            && terminal["quietSeconds"]?.intValue.map { $0 < ControlledTerminal.quietAfterTurnSeconds } != true
     }
 
     private func relay(

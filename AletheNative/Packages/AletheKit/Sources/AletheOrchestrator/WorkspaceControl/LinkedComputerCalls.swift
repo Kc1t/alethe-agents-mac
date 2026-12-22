@@ -6,19 +6,23 @@ public struct LinkedComputerStatus: Hashable, Sendable, Identifiable {
     public var platform: String
     public var isOnline: Bool
     public var allowsControl: Bool?
+    public var problem: String?
 
-    public init(id: String, name: String, platform: String, isOnline: Bool, allowsControl: Bool? = nil) {
+    public init(id: String, name: String, platform: String, isOnline: Bool, allowsControl: Bool? = nil,
+                problem: String? = nil) {
         self.id = id
         self.name = name
         self.platform = platform
         self.isOnline = isOnline
         self.allowsControl = allowsControl
+        self.problem = problem
     }
 
     var json: OrderedJSON {
         var object: OrderedJSONObject = ["computer": .string(id), "name": .string(name), "platform": .string(platform)]
         object["online"] = .bool(isOnline)
         object["allowsControl"] = allowsControl.map { .bool($0) }
+        object["problem"] = problem.map { .string($0) }
         return .object(object)
     }
 }

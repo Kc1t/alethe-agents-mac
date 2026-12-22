@@ -55,12 +55,15 @@ final class AgentHookHub {
         }
     }
 
-    func launch(for tab: TabID, kind: AgentKind, orchestrator: Bool = false) -> AgentLaunchRequest.HookLaunch? {
+    func launch(for tab: TabID, kind: AgentKind, environment: AppEnvironment) -> AgentLaunchRequest.HookLaunch? {
         guard let endpoint, let server else { return nil }
+        let orchestrator = environment.features.isOn(.orchestrator)
         if case .claude = kind {
             let file = folder.appending(path: "claude-\(tab.rawValue).json")
+            let executable = environment.agentLauncher.executable(for: kind)
             guard (try? AgentHookWiring.claudeSettings(endpoint: endpoint, token: server.token, tab: tab.rawValue,
-                                                       orchestrator: orchestrator)
+                                                       orchestrator: orchestrator,
+                                                       reportsInterrupts: ClaudeVersion.reportsInterrupts(executable))
                 .write(to: file)) != nil else { return nil }
             try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
             return AgentLaunchRequest.HookLaunch(claudeSettingsPath: file.path)

@@ -18,7 +18,13 @@ public final class FollowedAgents {
         var isWaitingForPerson = false
     }
 
+    struct Outage {
+        var since: Instant
+        var failures = 0
+    }
+
     private static let wakesPerHour = 20
+    private static let failuresOfAnOutage = 5
     private static let hour = Duration.seconds(3600)
 
     public internal(set) var links: [AgentLink] = []
@@ -26,7 +32,7 @@ public final class FollowedAgents {
     @ObservationIgnored private(set) var follows: [Follow] = []
     @ObservationIgnored var asking: Set<String> = []
     @ObservationIgnored var nextQuestion: [String: Instant] = [:]
-    @ObservationIgnored var failingSince: [String: Instant] = [:]
+    @ObservationIgnored private(set) var outages: [String: Outage] = [:]
     @ObservationIgnored var calmPlanners: [String: Instant] = [:]
     @ObservationIgnored private var lastNumber = 0
     @ObservationIgnored private var wakes: [String: [Instant]] = [:]
@@ -43,15 +49,20 @@ public final class FollowedAgents {
     }
 
     func follow(_ follow: Follow) {
-        remove(planner: follow.planner, terminal: follow.terminal)
+        follows.removeAll { $0.planner == follow.planner && $0.terminal == follow.terminal }
+        if let computer = follow.computer, !follows.contains(where: { $0.computer == computer && $0.news == nil }) {
+            outages[computer] = nil
+            nextQuestion[computer] = nil
+        }
         lastNumber += 1
         var follow = follow
         follow.number = lastNumber
         follows.append(follow)
     }
 
-    func remove(planner: String, terminal: String) {
-        follows.removeAll { $0.planner == planner && $0.terminal == terminal }
+    func remove(_ removed: [Follow]) {
+        let numbers = Set(removed.map(\.number))
+        follows.removeAll { numbers.contains($0.number) }
     }
 
     func forget(planner: String) {
@@ -59,13 +70,6 @@ public final class FollowedAgents {
         links.removeAll { $0.planner == planner }
         calmPlanners[planner] = nil
         wakes[planner] = nil
-    }
-
-    func update(_ planner: String, _ terminal: String, _ body: (inout Follow) -> Void) {
-        for index in follows.indices where follows[index].planner == planner && follows[index].terminal == terminal {
-            body(&follows[index])
-            learn(from: follows[index])
-        }
     }
 
     func update(number: Int, _ body: (inout Follow) -> Void) {
@@ -76,13 +80,15 @@ public final class FollowedAgents {
     }
 
     func keepOutages(of computers: Set<String>) {
-        failingSince = failingSince.filter { computers.contains($0.key) }
+        outages = outages.filter { computers.contains($0.key) }
         nextQuestion = nextQuestion.filter { computers.contains($0.key) }
     }
 
     func follows(of planner: String, among terminals: [String]?) -> [Follow] {
         follows.filter { $0.planner == planner && terminals?.contains($0.terminal) != false }
     }
+
+    func follows(numbered numbers: [Int]) -> [Follow] { follows.filter { numbers.contains($0.number) } }
 
     func write(_ report: AgentReport?, for terminal: String) {
         reports[terminal] = report
@@ -91,15 +97,24 @@ public final class FollowedAgents {
     func take(_ taken: [Follow]) {
         for follow in taken {
             guard follow.news?.outcome == .needsPerson else {
-                remove(planner: follow.planner, terminal: follow.terminal)
+                remove([follow])
                 continue
             }
-            update(follow.planner, follow.terminal) {
+            update(number: follow.number) {
                 $0.news = nil
                 $0.isAnnounced = false
                 $0.isWaitingForPerson = true
             }
         }
+    }
+
+    func answered(_ computer: String) { outages[computer] = nil }
+
+    func isOut(_ computer: String, failedAt now: Instant, for limit: Duration) -> Bool {
+        var outage = outages[computer] ?? Outage(since: now)
+        outage.failures += 1
+        outages[computer] = outage
+        return outage.failures >= Self.failuresOfAnOutage && now - outage.since >= limit
     }
 
     func mayWake(_ planner: String, at now: Instant) -> Bool {

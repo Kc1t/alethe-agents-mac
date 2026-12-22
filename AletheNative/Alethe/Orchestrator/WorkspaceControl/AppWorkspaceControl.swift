@@ -2,7 +2,6 @@ import AletheAgents
 import AletheIntegrations
 import AletheModel
 import AletheOrchestrator
-import AletheTerminal
 import Foundation
 
 @MainActor
@@ -13,7 +12,9 @@ final class AppWorkspaceControl: WorkspaceControlHost {
     private static let conversationRoles: Set<Handoff.Event.Role> = [.user, .assistant, .question]
     nonisolated private static let transcriptLimit = 2_000
 
-    private weak var environment: AppEnvironment?
+    private(set) weak var environment: AppEnvironment?
+    var typing: Set<TabID> = []
+    var questions = OpenQuestions()
     private let stage = TerminalStage()
     private var launchedWithPrompt: Set<TabID> = []
 
@@ -181,14 +182,7 @@ extension AppWorkspaceControl {
         return environment
     }
 
-    private func type(_ message: String, into id: TabID) async -> Bool {
-        guard let terminals = environment?.terminals, terminals.states[id] == .running,
-              let view = terminals.view(for: id), let agent = try? locate(id).tab.agent else { return false }
-        let style: PromptDelivery.Style = agent == AgentKind.opencode.rawValue ? .typeAndConfirm : .paste
-        return await view.deliverPrompt(message, style: style)
-    }
-
-    private func locate(_ id: TabID) throws -> (tab: PaneTab, folder: String) {
+    func locate(_ id: TabID) throws -> (tab: PaneTab, folder: String) {
         guard let (project, pane) = environment?.workspace?.document.paneHolding(id),
               let tab = pane.tabs.first(where: { $0.id == id }) else {
             throw OrchestratorToolError("unknown terminal \(id.rawValue)")
@@ -246,12 +240,14 @@ extension AppWorkspaceControl {
         result.isVisible = mounted.contains(tab.id)
         result.isInUse = terminals.isInFront(tab.id)
         result.isBeingTyped = terminals.isBeingTyped(tab.id)
+        result.activity = terminals.preparing.contains(tab.id) ? .starting : nil
         guard result.isRunning, let view = terminals.view(for: tab.id) else { return result }
         let age = Int(Date().timeIntervalSince(view.startedAt))
         let usage = environment.resources.terminals.first { $0.tab == tab.id }
         let quiet = Int(view.quietFor.components.seconds)
         let isStarting = isStarting(tab, activity: terminals.activity[tab.id], age: age, quiet: quiet)
         result.activity = isStarting ? .starting : terminals.activity[tab.id].flatMap(Self.activity)
+        if isAsking(tab, on: view) { result.activity = .needsInput }
         result.quietSeconds = quiet
         result.hasPendingMessage = launchedWithPrompt.contains(tab.id) && terminals.activity[tab.id] == .idle
         result.ageSeconds = age
@@ -279,14 +275,5 @@ extension AppWorkspaceControl {
             .idle: .idle, .working: .working, .needsInput: .needsInput, .done: .done,
         ]
         return known[activity]
-    }
-
-    private func state(of tab: TabID, in terminals: TerminalRegistry) -> ControlledTerminal.State {
-        guard let state = terminals.states[tab] else {
-            return terminals.hibernated.contains(tab) ? .suspended : .stopped
-        }
-        if state == .running { return .running }
-        if case .exited = state { return .exited }
-        return state == .forceKilled ? .exited : .failed
     }
 }

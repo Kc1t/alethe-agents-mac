@@ -8,6 +8,9 @@ extension WorkspaceControl {
     func openProject(_ arguments: OrderedJSONObject) throws -> OrderedJSON {
         var folder = try WorkspaceFolders.absolute(arguments.requiredText("folder"))
         if arguments["create"]?.boolValue == true { folder = try folders.create(folder).path }
+        guard folders.mayBeProject(folder) else {
+            throw OrchestratorToolError("open a project folder, not the home folder or one above it")
+        }
         let known = Set(projects.map(\.id))
         let id = try host.openProject(folder: folder, name: arguments.text("name"))
         if let description = arguments.text("description") {

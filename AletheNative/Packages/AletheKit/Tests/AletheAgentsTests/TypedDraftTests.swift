@@ -14,7 +14,7 @@ import Testing
         #expect(!isOpen("fix", "\u{3}"))
         #expect(!isOpen("fix", "\u{1B}[99;5u"))
         #expect(!isOpen("ab", "\u{7F}\u{7F}"))
-        #expect(isOpen("ab", "\u{7F}"))
+        #expect(isOpen("abc", "\u{7F}"))
     }
 
     @Test func aPastedReturnDoesNotSendIt() {
@@ -37,6 +37,24 @@ import Testing
         #expect(!isOpen("\u{1B}[I", "\u{1B}[O", "\u{1B}[?62;4c", "\u{1B}[24;80R", after: 0))
         #expect(!isOpen("\u{1B}[<35;10;12M", "\u{1B}[<0;1;1m", after: 0))
         #expect(!isOpen("\u{1B}]11;rgb:0/0/0\u{1B}\\", "\u{1B}P>|ghostty\u{1B}\\", "\u{1B}]10;x\u{7}", after: 0))
+    }
+
+    @Test func aKeyThatAnsweredAMenuIsNoDraft() {
+        #expect(isOpen("2", after: 1))
+        for key in ["2", "y"] { #expect(!isOpen(key)) }
+        #expect(isOpen("2x"))
+        #expect(isOpen("\u{16}"))
+        #expect(isOpen("\u{1B}", after: 1))
+        #expect(!isOpen("\u{1B}"))
+    }
+
+    @Test func textLeftAfterThePromptIsSeenAtOnce() {
+        var draft = TypedDraft()
+        draft.input("\u{1B}[200~go\u{1B}[201~", at: 0)
+        draft.input("\r", at: 0)
+        #expect(!draft.hasText)
+        draft.input("h", at: 1)
+        #expect(draft.hasText)
     }
 
     @Test func aRecentKeyKeepsItOpenForAMoment() {
