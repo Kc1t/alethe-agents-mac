@@ -98,13 +98,13 @@ extension WorkspaceDocument {
         if let fullscreen = open.first(where: { $0.id == state.fullscreenProjectID }) {
             return state.isolatedPaneID == nil ? shownPaneCount(fullscreen, web: web) : 1
         }
-        if state.flat { return open.reduce(0) { $0 + $1.visiblePanes.count } }
+        if state.flat { return open.reduce(0) { $0 + shownPanes(of: $1).count } }
         let collapsed = Set(state.collapsedProjectIDs)
         return open.filter { !collapsed.contains($0.id) }.reduce(0) { $0 + shownPaneCount($1, web: web) }
     }
 
     private func shownPaneCount(_ project: Project, web: Bool) -> Int {
-        guard web, let isolated = activeWorkspaceTab?.webPaneID else { return project.visiblePanes.count }
+        guard web, let isolated = activeWorkspaceTab?.webPaneID else { return shownPanes(of: project).count }
         return project.panes.contains { $0.id == isolated } ? 1 : 0
     }
 }

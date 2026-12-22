@@ -10,7 +10,7 @@ final class PaneHostView: NSView {
     private var collapsed: Set<ProjectID> = []
     private var dividers: [DividerView] = []
     private var weights: [Double] = []
-    private var openIDs: [ProjectID] = []
+    var openIDs: [ProjectID] = []
     private var context: PaneHostContext?
     private var containerGrid: CustomGrid?
     private lazy var animator = FrameAnimator(host: self)
@@ -22,7 +22,7 @@ final class PaneHostView: NSView {
     private var selectedPane: (project: ProjectID, pane: PaneID)?
     private var mouseMonitor: Any?
     private var keyMonitor: Any?
-    private var flatOwners: [PaneID: Project] = [:]
+    var flatOwners: [PaneID: Project] = [:]
     private var focusModePane: PaneID?
     private var backdrop: FocusBackdropView?
     private var focusOverlay: FocusOverlayView?
@@ -341,29 +341,6 @@ final class PaneHostView: NSView {
                 context.focus(pane.paneID, in: owner)
             }
         }
-    }
-    private func visibleProjects(document: WorkspaceDocument, flat: Bool,
-                                 context: PaneHostContext) -> [ProjectID: Project] {
-        var projects: [ProjectID: Project] = [:]
-        flatOwners = [:]
-        if flat {
-            let open = openIDs.compactMap(document.project)
-            for project in open { for pane in project.visiblePanes { flatOwners[pane.id] = project } }
-            var combined = Project(id: Self.flatID, name: "", folder: "", panes: open.flatMap(\.visiblePanes))
-            combined.paneGroups = open.flatMap { $0.paneGroups ?? [] }
-            projects[Self.flatID] = combined
-        } else {
-            for id in openIDs {
-                guard var project = document.project(id) else { continue }
-                if context.metrics.isWebInterface, let isolated = document.activeWorkspaceTab?.webPaneID {
-                    project.panes = project.panes.filter { $0.id == isolated }
-                    for index in project.panes.indices { project.panes[index].gridID = nil }
-                    project.activeGridID = nil
-                }
-                projects[id] = project
-            }
-        }
-        return projects
     }
 }
 

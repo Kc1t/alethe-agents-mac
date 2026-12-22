@@ -26,11 +26,17 @@ public enum ClaudeSessions {
         return String(path.map { ":\\/.".contains($0) ? "-" : $0 })
     }
 
+    static func projectFolderNames(for cwd: String) -> Set<String> {
+        let resolved = SessionPaths.normalize(cwd)
+        let paths = [cwd, resolved, resolved.hasPrefix("/") ? "/private" + resolved : ""]
+        return Set(paths.filter { !$0.isEmpty }.map(projectFolderName(for:)))
+    }
+
     public static func snapshot(cwd: String, homeDirectory: String = NSHomeDirectory(),
                                 fileManager: FileManager = .default) -> [SessionSnapshot] {
         let projects = "\(homeDirectory)/.claude/projects"
         guard let folders = try? fileManager.contentsOfDirectory(atPath: projects) else { return [] }
-        let names = Set([cwd, SessionPaths.normalize(cwd)].filter { !$0.isEmpty }.map(projectFolderName(for:)))
+        let names = projectFolderNames(for: cwd)
         let folder = folders.first(where: names.contains)
             ?? folders.first { folder in names.contains { $0.caseInsensitiveCompare(folder) == .orderedSame } }
         guard let folder else { return [] }
@@ -72,6 +78,7 @@ public enum CodexSessions {
               let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
               object["type"] as? String == "session_meta",
               let payload = object["payload"] as? [String: Any],
+              (payload["source"] as? [String: Any])?["subagent"] == nil,
               let id = payload["id"] as? String, !id.isEmpty,
               let cwd = payload["cwd"] as? String else { return nil }
         return (id, cwd)

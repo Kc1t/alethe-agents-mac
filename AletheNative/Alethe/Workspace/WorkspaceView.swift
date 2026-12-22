@@ -26,6 +26,9 @@ struct WorkspaceView: View {
         .onChange(of: environment.workspace?.document.currentSnapshot) { _, _ in
             environment.workspace?.update { $0.syncActiveTab() }
         }
+        .onChange(of: environment.conversingPanes) { old, panes in
+            environment.workspace?.update { $0.setAgentPanes(panes, opening: !Set(panes).isSubset(of: old)) }
+        }
         .onChange(of: allTabIDs) { _, tabs in environment.terminals.prune(keeping: tabs) }
         .onChange(of: frontTab) { _, tab in if let tab { environment.terminals.markRead(tab) } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

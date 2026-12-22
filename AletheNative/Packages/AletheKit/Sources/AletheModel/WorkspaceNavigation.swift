@@ -52,6 +52,7 @@ public struct WorkspaceTab: Codable, Hashable, Sendable, Identifiable {
     public var projectID: ProjectID?
     public var pinned: Bool
     public var snapshot: WorkspaceSnapshot
+    public var paneIDs: [PaneID]?
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -145,7 +146,7 @@ extension WorkspaceDocument {
 
     public mutating func openInTab(_ id: ProjectID) {
         guard project(id) != nil else { return }
-        if workspace.openProjectIDs.contains(id) {
+        if workspace.openProjectIDs.contains(id), !isShowingAgents {
             workspace.selectedProjectID = id
             syncActiveTab()
             return
@@ -190,7 +191,10 @@ extension WorkspaceDocument {
     public mutating func closeWorkspaceTab(_ id: WorkspaceTabID) {
         guard let index = workspace.tabs.firstIndex(where: { $0.id == id }) else { return }
         let closing = workspace.tabs.remove(at: index)
-        workspace.closedTabs = Array(([closing] + workspace.closedTabs.filter { $0.id != id }).prefix(Self.maxWorkspaceTabs))
+        if !closing.isAgents {
+            let closed = [closing] + workspace.closedTabs.filter { $0.id != id }
+            workspace.closedTabs = Array(closed.prefix(Self.maxWorkspaceTabs))
+        }
         let currentEntry = workspace.history.indices.contains(workspace.historyIndex)
             ? workspace.history[workspace.historyIndex].id : nil
         workspace.history.removeAll { $0.tabID == id }

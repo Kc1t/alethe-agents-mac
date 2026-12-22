@@ -102,6 +102,6 @@ public enum ResourceSupervision {
 extension WorkspaceDocument {
     public var mountedTabIDs: Set<TabID> {
         let shown = workspace.fullscreenProjectID.map { [$0] } ?? workspace.openProjectIDs
-        return Set(shown.compactMap(project).flatMap(\.visiblePanes).filter { !$0.isDisabled }.compactMap(\.activeTab?.id))
+        return Set(shown.compactMap(project).flatMap(shownPanes).filter { !$0.isDisabled }.compactMap(\.activeTab?.id))
     }
 }

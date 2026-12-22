@@ -100,9 +100,9 @@ struct OrchestrationSettings: View {
                     binding(\.roles).wrappedValue.append(.init(name: "role-\(number)"))
                 } label: { Label { label("orchestrationAddRole") } icon: { Image(systemName: "plus").font(metrics.font(size: 14)) } }
             } header: { label("orchestrationRoles") } footer: { label("orchestrationRolesDesc") }
-            OrchestrationRoutingSection(settings: Binding { settings } set: { value in
-                environment.preferences?.update { $0.orchestration = value.normalized }
-            })
+            WorkspaceControlSection(settings: binding(\.self))
+            OrchestrationRoutingSection(
+                settings: binding(\.self))
         }
         .accessibilityIdentifier("settings.orchestration")
         .onChange(of: settings) { _, value in

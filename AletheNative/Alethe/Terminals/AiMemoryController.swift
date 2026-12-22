@@ -35,6 +35,10 @@ final class AiMemoryController {
         if environment.features.isOn(.aiMemory) { refresh() }
     }
 
+    private func guessesSession(_ kind: AgentKind) -> Bool {
+        environment?.terminals.hooks.reportsTurns(kind) == false
+    }
+
     private func reconcileTerminals() async {
         guard let environment, let workspace = environment.workspace else { return }
         let running = environment.terminals.running
@@ -60,7 +64,7 @@ final class AiMemoryController {
                 return otherItem.agent == item.agent
                     && SessionPaths.normalize(otherItem.workingDirectory ?? otherProject.folder) == SessionPaths.normalize(cwd)
             }
-            guard siblings.isEmpty else { sessionWatches.removeValue(forKey: tab); continue }
+            guard siblings.isEmpty, guessesSession(kind) else { sessionWatches.removeValue(forKey: tab); continue }
             let pid = view.processID
             guard pid > 0 else { continue }
             let command = AgentRegistry.builtin.descriptor(for: kind)?.cliCommand

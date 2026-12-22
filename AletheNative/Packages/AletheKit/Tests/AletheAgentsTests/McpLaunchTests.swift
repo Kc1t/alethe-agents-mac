@@ -48,6 +48,15 @@ import Testing
         #expect(command.environment["OPENCODE_CONFIG"] == nil)
     }
 
+    @Test func onlyCodexIsToldAtLaunchWhichFolderIsTrusted() throws {
+        let codex = try Self.command(AgentLaunchRequest(kind: .codex, trustedFolder: #"/work/a "b".c"#))
+        #expect(codex.shellCommand?.hasSuffix(
+            #"'-c' 'projects={"/work/a \"b\".c"={trust_level="trusted"}}'"#
+        ) == true)
+        let claude = try Self.command(AgentLaunchRequest(kind: .claude, sessionID: "s1", trustedFolder: "/work/a"))
+        #expect(claude.shellCommand?.contains("/work/a") == false)
+    }
+
     @Test func codexArgumentsQuoteTomlAndSanitizeNames() {
         let server = McpLaunchServer(name: "my.server", command: #"C:\bin\"x""#, arguments: ["a\nb"],
                                      environment: ["B": "2", "A": "1"])

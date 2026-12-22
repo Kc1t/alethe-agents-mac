@@ -70,8 +70,8 @@ final class AgentNotifier: NSObject, UNUserNotificationCenterDelegate {
 
     func open(_ tab: TabID) {
         environment?.workspace?.update { doc in
-            guard let project = doc.paneHolding(tab)?.project else { return }
-            doc.openInTab(project.id)
+            guard let (project, pane) = doc.paneHolding(tab) else { return }
+            if doc.activeWorkspaceTab?.paneIDs?.contains(pane.id) != true { doc.openInTab(project.id) }
             doc.activateTab(tab)
         }
         environment?.terminals.markRead(tab)

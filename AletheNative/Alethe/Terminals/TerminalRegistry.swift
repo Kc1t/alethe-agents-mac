@@ -29,7 +29,7 @@ final class TerminalRegistry {
     @ObservationIgnored let mcp = McpLaunchWiring()
     private(set) var titles: [TabID: String] = [:]
     private(set) var unread: Set<TabID> = []
-    @ObservationIgnored private var watches: [TabID: ActivityWatch] = [:]
+    @ObservationIgnored private(set) var watches: [TabID: ActivityWatch] = [:]
     @ObservationIgnored private var ticker: Timer?
     @ObservationIgnored private var views: [TabID: TerminalPaneView] = [:]
     @ObservationIgnored private var claims = SessionClaims()
@@ -291,7 +291,7 @@ final class TerminalRegistry {
             hooks: hooks.launch(for: tab.id, kind: kind, orchestrator: environment.features.isOn(.orchestrator)),
             mcpServers: servers.servers,
             mcpConfigPath: servers.configPath,
-            environment: routing
+            environment: routing, trustedFolder: environment.trustedFolder(for: cwd, agent: kind)
         )
         do {
             let command = try environment.agentLauncher.command(for: request)
@@ -305,7 +305,7 @@ final class TerminalRegistry {
             let variables = command.environment.keys.sorted().joined(separator: ",")
             Diagnostics.shared.recordSpawn("started agent=\(kind.rawValue) pid=\(view.processID) cwd=\(cwd) "
                 + "executable=\(command.executable ?? "-") resumed=\(sessionID != nil) env=[\(variables)] "
-                + "command=\(command.shellCommand ?? "login shell")")
+                + "command=\(command.loggedCommand)")
             if kind != .shell {
                 watch(tab.id, view: view, heuristicTurns: !hooks.reportsTurns(kind))
                 if tab.sessionID != nil { refreshTitle(tab.id) }
@@ -443,42 +443,5 @@ final class TerminalOutputRelay: @unchecked Sendable {
     private func send(_ event: Event) {
         let current = lock.withLock { Array(observers.values) }
         for observer in current { observer(event) }
-    }
-}
-
-final class ActivityWatch: @unchecked Sendable {
-    private let lock = NSLock()
-    private var monitor = ActivityMonitor()
-    private let tap: TerminalIOTap
-    private var observers: [UUID] = []
-    private let endsTurns: Bool
-    private let report: @Sendable (AgentActivity) -> Void
-
-    init(tap: TerminalIOTap, endsTurns: Bool, report: @escaping @Sendable (AgentActivity) -> Void) {
-        self.tap = tap
-        self.endsTurns = endsTurns
-        self.report = report
-        observers.append(tap.observeInput { [weak self] data in
-            guard let self else { return }
-            let now = Date().timeIntervalSinceReferenceDate
-            if let next = self.lock.withLock({ self.monitor.input(String(decoding: data, as: UTF8.self), at: now) }) {
-                self.report(next)
-            }
-        })
-        observers.append(tap.observeOutput { [weak self] data in
-            guard let self else { return }
-            let now = Date().timeIntervalSinceReferenceDate
-            self.lock.withLock { self.monitor.output(String(decoding: data, as: UTF8.self), at: now) }
-        })
-    }
-
-    func tick() {
-        guard endsTurns else { return }
-        let now = Date().timeIntervalSinceReferenceDate
-        if let next = lock.withLock({ monitor.tick(at: now) }) { report(next) }
-    }
-
-    func stop() {
-        for id in observers { tap.remove(id) }
     }
 }

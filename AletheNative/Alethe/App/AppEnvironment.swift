@@ -231,7 +231,7 @@ final class AppEnvironment {
         usage.start(environment: self)
         activity.start(environment: self, file: locations.activityStats(profile))
         dictation.start(environment: self)
-        remoteControl.start(environment: self)
+        remoteControl.start(environment: self, folder: locations.root)
         discordPresence.start(environment: self)
         nowPlaying.start(environment: self)
         gistSync.start(environment: self)

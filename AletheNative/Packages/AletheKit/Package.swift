@@ -68,14 +68,14 @@ let package = Package(
         .target(
             name: "AletheOrchestrator",
             dependencies: ["AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel"],
-            resources: [.copy("Resources/orchestrator-tools.json")]
+            resources: [.copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json")]
         ),
         .executableTarget(name: "alethe-orchestrator-mcp", dependencies: ["AletheOrchestrator"]),
         // Remote control's hub, protocol types, (from P7-7) transport and the bundled upstream phone
         // client (P7-9; fonts come from AletheDesign). No UI.
         .target(
             name: "AletheRemote",
-            dependencies: ["AletheFoundation", "AletheDesign"],
+            dependencies: ["AletheFoundation", "AletheDesign", "AletheIntegrations"],
             resources: [.copy("Resources/RemoteClient")]
         ),
         .target(name: "CAlethePTY"),

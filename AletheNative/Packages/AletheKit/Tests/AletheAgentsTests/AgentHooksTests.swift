@@ -61,12 +61,24 @@ import Testing
 
     @Test func codexSubagentHooksAreOneLaunchOverride() {
         let arguments = AgentHookWiring.codexSubagentArguments(script: "/tmp/it's.sh", tab: "t1")
-        #expect(arguments == [
+        #expect(arguments.dropLast(2) == [
             "-c", #"hooks.SubagentStart=[{matcher=".*",hooks=[{type="command",command="/bin/sh '/tmp/it'\\''s.sh' 't1'",timeout=5}]}]"#,
             "-c", #"hooks.SubagentStop=[{matcher=".*",hooks=[{type="command",command="/bin/sh '/tmp/it'\\''s.sh' 't1'",timeout=5}]}]"#,
         ])
         let script = AgentHookWiring.codexHookForwarder(endpoint: "http://127.0.0.1:5000", token: "tok")
         #expect(script.contains("--data-binary @- \"http://127.0.0.1:5000/hook/codex-subagents\""))
+    }
+
+    @Test func codexIsToldToTrustOnlyTheHooksAletheAdds() throws {
+        let command = "/bin/sh '/tmp/alethe hooks/codex.sh' 'tab-1'"
+        let arguments = AgentHookWiring.codexSubagentArguments(script: "/tmp/alethe hooks/codex.sh", tab: "tab-1")
+        let trust = try #require(arguments.last)
+        #expect(trust.hasPrefix(#"hooks.state={"/<session-flags>/config.toml:subagent_start:0:0"={trusted_hash="#))
+        #expect(trust.contains(#""/<session-flags>/config.toml:subagent_stop:0:0""#))
+        #expect(trust.components(separatedBy: "trusted_hash").count == 3)
+        #expect(CodexHookTrust.hash(event: "subagent_start", command: command, timeout: 5)
+                == "sha256:9496ec2a6a4b13b542ae9d31ff33f1af0ee9351148cfa39a51f75454e6be1afd",
+                "the fingerprint codex 0.179 computes; a different one only brings its review screen back")
     }
 
     @Test func codexNotifyIsATomlArray() {

@@ -157,7 +157,7 @@ private struct ProjectRowLabel: View {
         }))
         .onHover { hovering = $0 }
         .tag(SidebarItem.project(project.id))
-        .help(Text(verbatim: project.folder))
+        .help(Text(verbatim: [project.description, project.folder].compactMap(\.self).joined(separator: "\n\n")))
         .modifier(SidebarProjectRowDrop(project: project.id, actions: actions,
                                         targeted: $dropTarget, inside: $dropInside))
         .modifier(SidebarWebDragSource(payload: SidebarDrag.payload(project.id), name: project.name))

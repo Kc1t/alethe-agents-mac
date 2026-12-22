@@ -90,10 +90,15 @@ public enum AgentHookWiring {
 
     public static func codexSubagentArguments(script: String, tab: String) -> [String] {
         func quoted(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }
-        let command = toml("/bin/sh \(quoted(script)) \(quoted(tab))")
-        return ["SubagentStart", "SubagentStop"].flatMap { event in
-            ["-c", "hooks.\(event)=[{matcher=\".*\",hooks=[{type=\"command\",command=\(command),timeout=5}]}]"]
+        let command = "/bin/sh \(quoted(script)) \(quoted(tab))"
+        let handler = "{type=\"command\",command=\(toml(command)),timeout=5}"
+        let hooks = ["SubagentStart", "SubagentStop"].flatMap { event in
+            ["-c", "hooks.\(event)=[{matcher=\".*\",hooks=[\(handler)]}]"]
         }
+        let trust = CodexHookTrust.arguments(
+            events: ["subagent_start", "subagent_stop"], command: command, timeout: 5
+        )
+        return hooks + trust
     }
 
     static func toml(_ value: String) -> String {

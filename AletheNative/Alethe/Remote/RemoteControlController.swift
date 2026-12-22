@@ -12,22 +12,27 @@ final class RemoteControlController {
     private(set) var isEnabled = false
     private(set) var info: RemoteInfo?
     private(set) var tailscale: RemoteTailscaleStatus?
+    let computers = LinkedComputersController()
 
     @ObservationIgnored private weak var environment: AppEnvironment?
     @ObservationIgnored private var service: RemoteControlService?
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
+    @ObservationIgnored private var contactTask: Task<Void, Never>?
     @ObservationIgnored private var queue: Task<Void, Never>?
     @ObservationIgnored private var pushed: RemoteControlSettings?
     @ObservationIgnored private let sharedIDs = SharedTabIDs()
 
-    func start(environment: AppEnvironment) {
+    func start(environment: AppEnvironment, folder: URL) {
         guard service == nil else { return }
         self.environment = environment
+        let hub = RemoteHub(resolver: Self.resolver)
+        computers.start(environment: environment, folder: folder) { await hub.info().httpURL }
         let service = RemoteControlService(
-            hub: RemoteHub(resolver: Self.resolver),
+            hub: hub,
             terminals: RemoteTerminalBridge(backend: Self.terminalBackend(environment, shared: sharedIDs)),
             workspace: RemoteAppWorkspace(environment: environment),
-            assets: RemoteClientBundle()
+            assets: RemoteClientBundle(),
+            computers: computers.host
         )
         self.service = service
         eventsTask = Task { [weak self] in
@@ -37,9 +42,30 @@ final class RemoteControlController {
         }
         observeSettings()
         observeSharing()
+        linkedComputersChanged()
+        if environment.preferences?.document.remoteSettings.allowComputerControl == true, !computers.computers.isEmpty {
+            setEnabled(true)
+        }
+        contactTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
+                guard let self else { return }
+                if self.isEnabled { await self.computers.refreshStatuses() }
+            }
+        }
+    }
+
+    func linkedComputersChanged() {
+        computers.reload()
+        let hasComputers = !computers.computers.isEmpty
+        enqueue { service in
+            await service.setHasLinkedComputers(hasComputers)
+            return await service.info()
+        }
     }
 
     func stop() async {
+        contactTask?.cancel()
         queue?.cancel()
         queue = nil
         isEnabled = false
@@ -102,7 +128,9 @@ final class RemoteControlController {
             guard !Task.isCancelled else { return }
             let info = await operation(service)
             guard let self, !Task.isCancelled else { return }
+            let hasMoved = info.httpURL != nil && info.httpURL != self.info?.httpURL
             self.info = info
+            if hasMoved { Task { await self.computers.refreshStatuses() } }
             self.isEnabled = info.enabled
         }
     }
@@ -158,8 +186,9 @@ final class RemoteControlController {
     private static var resolver: RemoteHostResolver {
         #if DEBUG
         let defaults = UserDefaults.standard
-        if defaults.string(forKey: "AletheUITestSeed") != nil || defaults.string(forKey: "AletheRemoteHost") == "127.0.0.1" {
-            return RemoteHostResolver(lanAddress: { "127.0.0.1" }, tailscaleAddress: { "127.0.0.1" })
+        let isTest = defaults.string(forKey: "AletheUITestSeed") != nil
+        if let host = defaults.string(forKey: "AletheRemoteHost") ?? (isTest ? "127.0.0.1" : nil) {
+            return RemoteHostResolver(lanAddress: { host }, tailscaleAddress: { host })
         }
         #endif
         return .system

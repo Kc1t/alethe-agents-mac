@@ -43,6 +43,7 @@ struct RemoteSettings: View {
             if controller.isEnabled { pairingSection }
             securitySection
             devicesSection
+            LinkedComputersSection()
         }
         .formStyle(.grouped)
         .accessibilityIdentifier("settings.remote")

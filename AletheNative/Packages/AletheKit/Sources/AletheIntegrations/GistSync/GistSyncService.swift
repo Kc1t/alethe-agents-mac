@@ -207,7 +207,10 @@ public actor GistSyncService {
 
         let folder = stagingRoot.appending(path: "profile", directoryHint: .isDirectory)
         try ProfileFiles.copyProfileFolder(from: profileFolder, to: folder)
-        for (name, text) in contents { try Data(text.utf8).write(to: folder.appending(path: name), options: .atomic) }
+        for (name, text) in contents {
+            let kept = name == Self.preferencesFile ? try keepingTrustedFolders(in: text) : text
+            try Data(kept.utf8).write(to: folder.appending(path: name), options: .atomic)
+        }
         var state = GistSyncState.load(from: folder.appending(path: GistSyncState.fileName))
         state.lastPullAt = now()
         try state.write(to: folder.appending(path: GistSyncState.fileName))
@@ -217,6 +220,17 @@ public actor GistSyncService {
         return StagedGistPull(stagingRoot: stagingRoot, profileFolder: folder,
                               operation: .importProfile(profile, stagedFolder: folder.path),
                               files: contents.keys.sorted(), projects: counts.projects, terminals: counts.terminals)
+    }
+
+    private func keepingTrustedFolders(in incoming: String) throws -> String {
+        let path = ["orchestration", "trustedFolders"]
+        let current = profileFolder.appending(path: Self.preferencesFile)
+        let local = try? JSONConfigEditor(parsing: Data(contentsOf: current))
+        var editor = try JSONConfigEditor(parsing: incoming)
+        let mine = local?.value(at: path)
+        guard editor.value(at: path) != mine else { return incoming }
+        if let mine { try editor.set(mine, at: path) } else { try editor.remove(at: path) }
+        return editor.rendered()
     }
 
     private static func validate<Document: VersionedDocument>(_: Document.Type, _ url: URL) async throws {

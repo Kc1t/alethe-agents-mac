@@ -5,25 +5,27 @@ import AlethePluginKit
 import SwiftUI
 
 struct LeftSidebar: View {
-    @Environment(AppEnvironment.self) private var environment
-    @Environment(\.theme) private var theme
-    @Environment(\.metrics) private var metrics
+    @Environment(AppEnvironment.self) var environment
+    @Environment(\.theme) var theme
+    @Environment(\.metrics) var metrics
     @SceneStorage("main.leftSidebarTab") private var selectedTab = "projects"
+
+    private static let agentsSymbol = "bubble.left.and.bubble.right"
 
     private var pluginTabs: [SidebarTabContribution] {
         guard let plugins = environment.plugins else { return [] }
         return plugins.viewPlacements.arranged(plugins.contributions.sidebarTabs).left
     }
 
-    private var selectedProject: Project? {
+    var selectedProject: Project? {
         environment.workspace.flatMap { model in
             model.document.workspace.selectedProjectID.flatMap(model.document.project)
         }
     }
 
     private var effectiveTab: String {
-        (metrics.isWebInterface && selectedTab == "git") || selectedTab == "files" || pluginTabs.contains(where: {
-            $0.id == selectedTab }) ? selectedTab : "projects"
+        let known = ["files", "agents"] + (metrics.isWebInterface ? ["git"] : []) + pluginTabs.map(\.id)
+        return known.contains(selectedTab) ? selectedTab : "projects"
     }
 
     @ViewBuilder var body: some View {
@@ -44,6 +46,8 @@ struct LeftSidebar: View {
                     .help(Text("leftSidebar.home"))
                     .accessibilityIdentifier("leftSidebar.home")
                     tabButton("projects", title: "leftSidebar.projects", symbol: "square.grid.3x3")
+                    tabButton("agents", title: "agents.title", symbol: Self.agentsSymbol) { environment.showAgents() }
+                        .overlay(alignment: .topTrailing) { SidebarAgentsBadge() }
                     tabButton("files", title: "rightSidebar.files", symbol: "folder")
                     ForEach(pluginTabs, id: \.id) { tab in
                         tabButton(tab.id, title: PluginViewRegistry.title(for: tab), symbol: tab.symbol)
@@ -87,6 +91,8 @@ struct LeftSidebar: View {
                     .help(Text("leftSidebar.home"))
                     .accessibilityIdentifier("leftSidebar.home")
                     webTab("projects", title: "leftSidebar.projects", symbol: "square.grid.3x3")
+                    webTab("agents", title: "agents.title", symbol: Self.agentsSymbol) { environment.showAgents() }
+                        .overlay(alignment: .topTrailing) { SidebarAgentsBadge() }
                     webTab("files", title: "rightSidebar.files", symbol: "folder")
                     webTab("git", title: "menu.git.control", symbol: "arrow.triangle.branch")
                     ForEach(pluginTabs, id: \.id) { tab in
@@ -143,14 +149,16 @@ struct LeftSidebar: View {
         .onAppear { if environment.showingHome { selectedTab = "projects" } }
     }
 
-    private var rule: some View {
+    var rule: some View {
         Rectangle().fill(theme[.border]).frame(height: metrics.size(1))
     }
 
-    private func webTab(_ id: String, title: LocalizedStringKey, symbol: String) -> some View {
+    private func webTab(_ id: String, title: LocalizedStringKey, symbol: String,
+                        onSelect: @escaping () -> Void = {}) -> some View {
         Button {
             selectedTab = id
             if metrics.style == .clean { environment.showingHome = false }
+            onSelect()
         } label: { Label { Text(title) } icon: { Image(systemName: symbol).webProfileSized(14) } }
         .buttonStyle(AletheSidebarMotionTabStyle(isSelected: effectiveTab == id && !environment.showingHome))
         .help(Text(title))
@@ -188,54 +196,12 @@ struct LeftSidebar: View {
         } else { content }
     }
 
-    private var webFooter: some View {
-        VStack(spacing: 0) {
-            if let project = selectedProject, project.visiblePanes.count >= 2 {
-                HStack(spacing: metrics.size(8)) {
-                    ViewThatFits(in: .horizontal) {
-                        Text("leftSidebar.organization")
-                            .textCase(.uppercase)
-                            .font(metrics.font(size: 10, weight: .semibold))
-                            .tracking(metrics.size(0.6))
-                            .foregroundStyle(theme[.fgFaint])
-                            .fixedSize()
-                        theme[.bg].opacity(0).frame(width: metrics.size(0), height: metrics.size(0))
-                    }
-                    FocusExpandSlot(side: 26, spacing: metrics.size(8))
-                    HStack(spacing: metrics.size(metrics.style == .clean ? 1 : 2)) {
-                        ForEach(PaneLayoutMode.allCases, id: \.self) { mode in
-                            Button { environment.workspace?.update { $0.setLayoutMode(mode, for: project.id) } } label: {
-                                Label { Text(mode.title) } icon: { Image(systemName: mode.symbol).webProfileSized(14) }
-                            }
-                            .buttonStyle(AletheSidebarSizeLayoutStyle(isSelected: project.layout == mode))
-                            .help(Text(mode.title))
-                            .accessibilityIdentifier("leftSidebar.layout.\(mode.rawValue)")
-                            .accessibilityAddTraits(project.layout == mode ? .isSelected : [])
-                        }
-                    }
-                    .fixedSize()
-                    .padding(metrics.size(metrics.style == .clean ? 0 : 2))
-                    .background(theme[.bgElevated].opacity(metrics.style == .clean ? 0 : 1),
-                                in: RoundedRectangle(cornerRadius: metrics.style == .clean ? 0 : metrics.radius(.md)))
-                    .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md))
-                        .strokeBorder(theme[.border].opacity(metrics.style == .clean ? 0 : 1), lineWidth: metrics.size(1)))
-                }
-                .padding(.horizontal, metrics.size(metrics.style == .clean ? 10 : 12))
-                .padding(.top, metrics.size(metrics.style == .clean ? 4 : 8))
-                .padding(.bottom, metrics.size(metrics.style == .clean ? 4 : 10))
-                .frame(minHeight: metrics.style == .clean ? metrics.size(40) : nil)
-                .overlay(alignment: .top) { rule }
-            }
-            SidebarNowPlaying()
-            SidebarUpdateChip()
-            SidebarWebProfile()
-        }
-    }
-
-    private func tabButton(_ id: String, title: LocalizedStringKey, symbol: String) -> some View {
+    private func tabButton(_ id: String, title: LocalizedStringKey, symbol: String,
+                           onSelect: @escaping () -> Void = {}) -> some View {
         Button {
             selectedTab = id
             environment.showingHome = false
+            onSelect()
         } label: {
             Label { Text(title) } icon: { Image(systemName: symbol).webProfileSized(14) }
         }
@@ -251,6 +217,8 @@ struct LeftSidebar: View {
     @ViewBuilder private var content: some View {
         if effectiveTab == "projects" {
             SidebarView()
+        } else if effectiveTab == "agents" {
+            SidebarAgents()
         } else if effectiveTab == "files" {
             VStack(alignment: .leading, spacing: 0) {
                 AletheSectionLabel(Text("leftSidebar.explorer"))
@@ -275,32 +243,6 @@ struct LeftSidebar: View {
                     .padding(metrics.space(.s))
                 PluginViewRegistry.view(for: tab.viewID)
             }
-        }
-    }
-
-    private var footer: some View {
-        VStack(spacing: 0) {
-            if let project = selectedProject, project.visiblePanes.count >= 2 {
-                HStack(spacing: metrics.space(.xs)) {
-                    Text("leftSidebar.organization")
-                        .font(metrics.font(.caption))
-                    FocusExpandSlot(side: 24, spacing: metrics.space(.xs))
-                    ForEach(PaneLayoutMode.allCases, id: \.self) { mode in
-                        Button {
-                            environment.workspace?.update { $0.setLayoutMode(mode, for: project.id) }
-                        } label: {
-                            Label { Text(mode.title) } icon: { Image(systemName: mode.symbol).webProfileSized(14) }
-                        }
-                        .buttonStyle(AletheIconButtonStyle(side: 24, isOn: project.layout == mode))
-                        .help(Text(mode.title))
-                        .accessibilityIdentifier("leftSidebar.layout.\(mode.rawValue)")
-                        .accessibilityAddTraits(project.layout == mode ? .isSelected : [])
-                    }
-                }
-                .padding(metrics.space(.s))
-            }
-            SidebarNowPlaying()
-            ProfileToolbarMenu(sidebar: true)
         }
     }
 }

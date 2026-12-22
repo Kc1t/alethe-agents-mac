@@ -41,6 +41,7 @@ public enum WebProjectFile {
         raw["defaultCwd"] = .string(project.folder)
         raw["groupId"] = group.map { .string($0.rawValue) } ?? .null
         raw["archived"] = project.archived.map(JSONValue.bool)
+        WebProjectDescription(text: project.description, writtenAt: project.describedAt).write(to: &raw)
         raw["hidden"] = project.hidden.map(JSONValue.bool)
         raw["iconUrl"] = project.iconUrl.map(JSONValue.string)
         raw["createdAt"] = .number(project.createdAt.timeIntervalSince1970 * 1000)
@@ -55,7 +56,7 @@ public enum WebProjectFile {
             main["layoutMode"] = .string((project.layoutMode ?? .auto).rawValue)
             main["gridLayout"] = try value(project.gridLayout)
             main["gridLayoutHistory"] = try value(project.gridLayoutHistory)
-            raw["grids"] = .array([.object(main)] + (try value(grids)?.arrayValue ?? []))
+            raw["grids"] = .array([.object(main)] + describedGrids(grids, encoded: try value(grids)))
         } else { raw["grids"] = nil }
         raw["activeGridId"] = project.activeGridID.map { .string($0.rawValue) }
         raw["autoWorktree"] = project.autoWorktree.map(JSONValue.bool)
@@ -99,6 +100,8 @@ public enum WebProjectFile {
 
     private static func configureProject(_ project: inout Project, from raw: JSONObject) {
         project.archived = false
+        let described = WebProjectDescription(web: raw)
+        (project.description, project.describedAt) = (described.text, described.writtenAt)
         project.hidden = boolean(raw["hidden"])
         project.iconUrl = raw["iconUrl"]?.stringValue
         project.layoutMode = raw["layoutMode"]?.stringValue.flatMap(PaneLayoutMode.init(rawValue:))
@@ -115,6 +118,8 @@ public enum WebProjectFile {
                                       gridLayout: decodeValue(grid["gridLayout"]),
                                       gridLayoutHistory: decodeValue(grid["gridLayoutHistory"]))
             decoded.archived = boolean(grid["archived"])
+            let described = WebProjectDescription(web: grid)
+            (decoded.description, decoded.describedAt) = (described.text, described.writtenAt)
             return decoded
         }
         if let main = raw["grids"]?.arrayValue?.compactMap(\.objectValue).first(where: { $0["id"]?.stringValue == "default" }) {

@@ -13,9 +13,41 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README
   opens with the install steps.
 
+### Orchestration
+- [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
+  Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send
+  messages to your other agents, read their answers, and suspend the ones idle the longest to free memory. It never
+  answers a question meant for you, interrupts a working agent or suspends one that is busy, and each action shows a
+  notification. Off by default; it applies to terminals started after you turn it on. See MD-032.
+- [Mac-only] Those agents can also create folders and grids, look through folders, read project files that are not
+  credentials, and describe each project and grid so any work can be found and continued. You can edit the same text
+  from the menu of the project or grid tab. See MD-032.
+- [Mac-only] Link another computer running Alethe in Preferences › Remote and your agents can work on it too: paste
+  the pairing link of the other computer, and choose on each one whether linked computers may control it. The calls
+  are encrypted and travel only between the two computers, on your network or Tailscale. See MD-032.
+- [Mac-only] Trusted folders, in Preferences › Orchestration: agents opened inside the folders you list start without
+  asking whether you trust them, so an agent can open another one and get its answer with nobody at the keyboard. A
+  Codex opened that way has its approvals reviewed automatically, inside its sandbox. The list is empty until you add a
+  folder, cannot hold your whole home folder, and is never synced to another computer. See MD-032.
+- [Mac-only] An agent that puts others to work no longer has to keep checking on them: Alethe watches them, on this
+  computer and on linked ones, and writes to it when one is done, asks it something, is blocked, waits for you or
+  stops. Agents say where they stand with a short report, so two of them can hold a conversation. The notice waits
+  while you are typing in that terminal, and there are at most 20 an hour for each agent. See MD-032.
+- [Mac-only] See the agents that are talking to each other: a new Agents list in the left sidebar shows who put whom to
+  work, how each one stands and what it last reported, and an Agents tab at the top shows only their terminals, side by
+  side, with the project of each. The tab appears by itself when an agent is put to work, without taking the screen from
+  you; suspended agents leave it, and you can clear the finished ones. See MD-032.
+- A Codex terminal no longer takes the automatic approval reviewer's own session for its conversation, which could
+  title the tab and resume it with the wrong one.
+- Codex no longer stops at "Hooks need review" in every new terminal: Alethe tells it to trust the two hooks Alethe
+  itself adds. Hooks from a project or from your own configuration still ask.
+
 ### Terminal
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.
+
+- A Claude terminal no longer takes over the conversation of a Claude running outside Alethe in the same folder, which
+  made it reopen the wrong conversation later. It now follows only the conversation its own Claude reports.
 
 ### Sidebar
 - Fixed the projects sidebar jumping while scrolling: rows now keep their exact height instead of being estimated.

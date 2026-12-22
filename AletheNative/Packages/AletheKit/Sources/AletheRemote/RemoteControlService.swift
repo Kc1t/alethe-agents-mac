@@ -26,11 +26,13 @@ public actor RemoteControlService {
         terminals: any RemoteTerminalSource,
         workspace: any RemoteWorkspaceSource,
         assets: any RemoteAssetSource,
+        computers: ComputerLinkHost? = nil,
         configuration: RemoteTransport.Configuration = .standard
     ) {
         self.hub = hub
         let api = RemoteAPI(hub: hub, terminals: terminals, workspace: workspace, assets: assets)
-        transport = RemoteTransport(hub: hub, router: api, terminals: terminals, workspace: workspace,
+        let router = ComputerLinkRouter(hub: hub, computers: computers, next: api)
+        transport = RemoteTransport(hub: hub, router: router, terminals: terminals, workspace: workspace,
                                     configuration: configuration)
     }
 
@@ -88,6 +90,10 @@ public actor RemoteControlService {
         await hub.revokeAll()
         await hub.closePairingWindow()
         return await hub.info()
+    }
+
+    public func setHasLinkedComputers(_ value: Bool) async {
+        await hub.setHasLinkedComputers(value)
     }
 
     public func stop() async {

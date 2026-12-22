@@ -126,6 +126,8 @@ extension TauriImport {
                 $0.conflictAgentProvider = project["conflictAgentProvider"] as? String
                 $0.conflictAgentModel = project["conflictAgentModel"] as? String
                 $0.gsdWatcherEnabled = project["gsdWatcherEnabled"] as? Bool
+                let described = WebProjectDescription(imported: project)
+                ($0.description, $0.describedAt) = (described.text, described.writtenAt)
             }
             configureProjectGrids(created, from: project, in: &workspace)
     }
@@ -143,11 +145,14 @@ extension TauriImport {
             }
             let named: [ProjectGrid] = (project["grids"] as? [[String: Any]] ?? []).compactMap { raw in
                 guard let id = raw["id"] as? String, id != "default", let gridName = raw["name"] as? String else { return nil }
-                return ProjectGrid(id: ProjectGridID(rawValue: id), name: gridName,
+                var grid = ProjectGrid(id: ProjectGridID(rawValue: id), name: gridName,
                                    layoutMode: (raw["layoutMode"] as? String).flatMap(PaneLayoutMode.init(rawValue:)).flatMap { $0 ==
                                        .auto ? nil : $0
                                    },
                                    gridLayout: raw["gridLayout"].flatMap(decodeGrid))
+                let described = WebProjectDescription(imported: raw)
+                (grid.description, grid.describedAt) = (described.text, described.writtenAt)
+                return grid
             }
             let activeNamed = (project["activeGridId"] as? String).flatMap { id in named.first { $0.id.rawValue == id } }
             if !named.isEmpty {

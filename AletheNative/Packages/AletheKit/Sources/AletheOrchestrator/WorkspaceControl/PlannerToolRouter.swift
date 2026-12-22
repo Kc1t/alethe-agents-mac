@@ -1,0 +1,23 @@
+import AletheIntegrations
+
+public struct PlannerToolRouter: OrchestratorToolHandler {
+    private let core: any OrchestratorToolHandler
+    private let workspace: WorkspaceControl?
+
+    public init(core: any OrchestratorToolHandler, workspace: WorkspaceControl?) {
+        self.core = core
+        self.workspace = workspace
+    }
+
+    public var tools: OrderedJSON {
+        guard workspace != nil else { return OrchestratorMCP.tools }
+        return .array((OrchestratorMCP.tools.arrayValue ?? []) + (WorkspaceControl.tools.arrayValue ?? []))
+    }
+
+    public func callTool(name: String, arguments: OrderedJSONObject, planner: String?) async throws -> OrderedJSON {
+        guard let workspace, await workspace.handles(name) else {
+            return try await core.callTool(name: name, arguments: arguments, planner: planner)
+        }
+        return try await workspace.callTool(name: name, arguments: arguments, planner: planner)
+    }
+}

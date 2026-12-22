@@ -51,6 +51,6 @@
 		</dict>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Alethe uses the local network only when you turn on Remote Control, so your paired phone can follow the terminals you share.</string>
+	<string>Alethe uses the local network only when you turn on Remote Control, so your paired phone can follow the terminals you share and the computers you link can reach each other.</string>
 </dict>
 </plist>
