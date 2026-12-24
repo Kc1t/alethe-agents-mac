@@ -73,6 +73,15 @@ private func codexUsage(_ primary: Double, _ secondary: Double, plan: String? = 
         #expect(AgentFitness(try claudeUsage(1, 2, 70))?.worst == "opus")
     }
 
+    @Test func aModelScopedWeeklyLimitIsNamedAfterItsModel() {
+        let usage = ProviderUsage(agent: .claude, status: .ready, windows: [
+            UsageWindow(label: "5h", usedPercent: 10, resetsAt: nil),
+            UsageWindow(label: "7d Fable", usedPercent: 90, resetsAt: nil),
+        ])
+        #expect(AgentFitness(usage)?.worst == "fable")
+        #expect(AgentFitness.windowName("7d") == "week")
+    }
+
     @Test func aTieKeepsTheEarlierWindow() throws {
         #expect(AgentFitness(try codexUsage(40, 40))?.worst == "5h")
     }

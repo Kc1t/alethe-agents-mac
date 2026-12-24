@@ -11,19 +11,25 @@ final class WebMenuSession {
         let trigger: () -> Void
     }
 
-    @ObservationIgnored var entries: [Entry] = []
+    @ObservationIgnored private var registered: [Entry] = []
+    @ObservationIgnored private var positions: [UUID: CGFloat] = [:]
     @ObservationIgnored weak var parent: WebMenuSession?
     var highlighted: UUID?
     var openSubmenu: UUID?
     @ObservationIgnored var child: WebMenuSession?
 
+    var entries: [Entry] { registered.sorted { positions[$0.id, default: 0] < positions[$1.id, default: 0] } }
+
     func register(_ entry: Entry) {
-        entries.removeAll { $0.id == entry.id }
-        entries.append(entry)
+        registered.removeAll { $0.id == entry.id }
+        registered.append(entry)
     }
 
+    func place(_ id: UUID, at top: CGFloat) { positions[id] = top }
+
     func unregister(_ id: UUID) {
-        entries.removeAll { $0.id == id }
+        registered.removeAll { $0.id == id }
+        positions[id] = nil
         if highlighted == id { highlighted = nil }
     }
 
@@ -51,6 +57,7 @@ final class WebMenuSession {
 extension EnvironmentValues {
     @Entry var webMenuSession: WebMenuSession?
     @Entry var webMenuItemDanger = false
+    @Entry var webMenuAboveModal = false
 }
 
 @MainActor @Observable
@@ -74,6 +81,8 @@ final class WebMenuHost {
     @ObservationIgnored var session: WebMenuSession?
     @ObservationIgnored var layerOrigin: CGPoint = .zero
     @ObservationIgnored weak var layerView: NSView?
+    @ObservationIgnored var windowCovered = false
+    var isCovered: Bool { windowCovered || !WebDialogCenter.shared.queue.isEmpty }
 
     func present(at point: CGPoint, content: AnyView, usesDefaultChrome: Bool = true) {
         presentation = Presentation(placement: .point(point), content: content, usesDefaultChrome: usesDefaultChrome)
@@ -129,6 +138,7 @@ private struct WebMenuItemView: View {
                     .fill(highlighted ? (danger ? theme[.statusOffline].opacity(0.12) : theme[.panelHover]) : .clear))
             .contentShape(Rectangle())
             .opacity(isEnabled ? 1 : 0.5)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { session?.place(id, at: $0) }
             .onHover { inside in
                 guard isEnabled, let session else { return }
                 if inside {
@@ -193,7 +203,7 @@ struct WebMenuDivider: View {
 }
 
 struct WebSubmenu<Content: View>: View {
-    let title: LocalizedStringKey
+    let title: Text
     let symbol: String?
     @ViewBuilder let content: () -> Content
     @Environment(\.webMenuSession) private var session
@@ -204,9 +214,16 @@ struct WebSubmenu<Content: View>: View {
     @State private var flyout = WebMenuSession()
     @State private var frame: CGRect = .zero
     @State private var flyoutSize: CGSize = .zero
+    @State private var flyoutScrolls = false
 
     init(_ title: LocalizedStringKey, symbol: String? = nil, @ViewBuilder content: @escaping () -> Content) {
-        self.title = title
+        self.title = Text(title)
+        self.symbol = symbol
+        self.content = content
+    }
+
+    init(verbatim title: String, symbol: String? = nil, @ViewBuilder content: @escaping () -> Content) {
+        self.title = Text(verbatim: title)
         self.symbol = symbol
         self.content = content
     }
@@ -217,7 +234,7 @@ struct WebSubmenu<Content: View>: View {
         if metrics.isWebInterface, let session {
             row(session)
         } else {
-            Menu(title, content: content)
+            Menu(content: content) { title }
         }
     }
 
@@ -229,7 +246,7 @@ struct WebSubmenu<Content: View>: View {
                     .frame(width: metrics.size(15), height: metrics.size(15))
                     .foregroundStyle(theme[.fgMuted])
             }
-            Text(title).lineLimit(1)
+            title.lineLimit(1)
             Spacer(minLength: metrics.size(12))
             Image(systemName: "chevron.right").webProfileSized(11)
                 .foregroundStyle(theme[.fgMuted])
@@ -243,7 +260,10 @@ struct WebSubmenu<Content: View>: View {
             .fill(highlighted ? theme[.panelHover] : .clear))
         .contentShape(Rectangle())
         .opacity(isEnabled ? 1 : 0.5)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+            frame = $0
+            session.place(id, at: $0.minY)
+        }
         .onHover { inside in
             guard isEnabled else { return }
             if inside { session.highlighted = id; open(session) }
@@ -251,28 +271,41 @@ struct WebSubmenu<Content: View>: View {
         .onTapGesture { if isEnabled { open(session) } }
         .onAppear { session.register(.init(id: id, enabled: isEnabled, opensSubmenu: true, trigger: { open(session) })) }
         .onDisappear { session.unregister(id) }
-        .overlay(alignment: .topLeading) {
-            if isOpen {
-                flyoutPanel
-                    .onGeometryChange(for: CGSize.self) { $0.size } action: { flyoutSize = $0 }
-                    .offset(x: flyoutOffsetX, y: -metrics.size(5))
-                    .opacity(flyoutSize == .zero ? 0 : 1)
-            }
-        }
+        .overlay(alignment: .topLeading) { if isOpen { placedFlyout } }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { if isEnabled { open(session) } }
     }
 
-    private var flyoutOffsetX: CGFloat {
-        let host = WebMenuHost.shared
-        let windowWidth = host.layerView?.bounds.width ?? .greatestFiniteMagnitude
-        let right = frame.maxX - host.layerOrigin.x + metrics.size(2) + flyoutSize.width
-        return right + metrics.size(8) > windowWidth ? -flyoutSize.width - metrics.size(2) : frame.width + metrics.size(2)
+    private var layerSize: CGSize {
+        WebMenuHost.shared.layerView?.bounds.size
+            ?? CGSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
+    }
+
+    private var flyoutLimit: CGFloat { layerSize.height - 2 * metrics.size(8) }
+
+    private var flyoutOffset: CGSize {
+        let row = frame.offsetBy(dx: -WebMenuHost.shared.layerOrigin.x, dy: -WebMenuHost.shared.layerOrigin.y)
+        let margin = metrics.size(8)
+        let left = MenuPlacement.submenuLeft(row: row.minX...row.maxX, width: flyoutSize.width,
+                                             windowWidth: layerSize.width, margin: margin, gap: metrics.size(2))
+        let top = MenuPlacement.submenuTop(rowTop: row.minY, height: flyoutSize.height,
+                                           windowHeight: layerSize.height, margin: margin, inset: metrics.size(5))
+        return CGSize(width: left - row.minX, height: top - row.minY)
+    }
+
+    private var placedFlyout: some View {
+        flyoutPanel
+            .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                flyoutSize = $0
+                if $0.height > flyoutLimit { flyoutScrolls = true }
+            }
+            .offset(flyoutOffset)
+            .opacity(flyoutSize == .zero ? 0 : 1)
     }
 
     private var flyoutPanel: some View {
-        WebMenuChrome {
+        WebMenuChrome(scrollHeight: flyoutScrolls ? flyoutLimit : nil) {
             content()
         }
         .environment(\.webMenuSession, flyout)

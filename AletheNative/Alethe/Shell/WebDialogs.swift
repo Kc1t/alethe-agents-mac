@@ -214,6 +214,7 @@ private struct WebDialogLayer: ViewModifier {
                         }
                     }
                     .id(request.id)
+                    .environment(\.webMenuAboveModal, true)
                 }
             }
     }
