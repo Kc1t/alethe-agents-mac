@@ -33,11 +33,15 @@ struct UsageStrip: View {
             }
             HStack(alignment: .top, spacing: metrics.space(.m)) {
                 ForEach(UsageMonitor.providers, id: \.self) { provider in
-                    card(provider).frame(maxWidth: .infinity)
+                    if environment.usage.allows(provider) {
+                        card(provider).frame(maxWidth: .infinity)
+                    } else {
+                        UsageOffNotice(provider: provider).aletheCard()
+                    }
                 }
             }
         }
-        .task { await environment.usage.refresh(environment.usage.shownProviders) }
+        .task { await environment.usage.refresh() }
     }
 
     var webBody: some View {
@@ -53,7 +57,7 @@ struct UsageStrip: View {
                 .strokeBorder(theme[.border], lineWidth: metrics.size(1)))
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
-        .task { await environment.usage.refresh(environment.usage.shownProviders) }
+        .task { await environment.usage.refresh() }
     }
 
     private var webColumns: [GridItem] {

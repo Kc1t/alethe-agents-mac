@@ -12,7 +12,7 @@ surfaces. Coding-agent CLIs and other tools started inside its terminals can als
 under their own terms and configuration.
 
 There is no first-party Alethe analytics uploader in the audited source. That does not make the app
-network-free: update checks and provider usage polling are on by default, and other integrations
+network-free: update checks are on by default, and provider usage reading and other integrations
 connect when enabled or used.
 
 ## Local data, retention, export, and deletion
@@ -78,11 +78,14 @@ Alethe does not currently move all integration secrets into an operating-system 
 - MCP credentials remain in the agent configuration files where the user adds them. Alethe masks
   environment values in normal MCP views and reveals one value only on explicit request, but config
   files and Alethe-created MCP backups can still contain plaintext secrets.
-- Claude usage polling reads a token from `CLAUDE_OAUTH_TOKEN`, Claude Code's credentials file, or the
-  OS keyring. Antigravity usage polling reads the `agy` credential from the OS keyring. Alethe uses
-  these values for the request and does not intentionally copy them into Alethe profile persistence.
-- Codex usage is requested through a short-lived `codex app-server` subprocess, so Codex remains
-  responsible for its own authentication storage.
+- Usage reading is off for each provider until the user turns it on. While a provider is off, the Mac app does not
+  look for its credential, in the Keychain or in files.
+- Claude usage reading takes a token from `CLAUDE_OAUTH_TOKEN`, `~/.claude/.credentials.json`, or Claude Code's item in
+  the macOS Keychain. Antigravity usage reading takes the `agy` credential from the Keychain. Alethe uses these values
+  for the request, keeps them in memory only, and does not copy them into its profile.
+- Codex usage reading checks `$CODEX_HOME/auth.json` (default `~/.codex/auth.json`) to know whether Codex is signed in,
+  and asks for the figures through a short-lived `codex app-server` subprocess, so Codex remains responsible for its
+  own authentication storage.
 
 File protection therefore depends on OS account permissions and the security of any destination to
 which a backup is copied. Do not place profile data, exports, logs, or agent configs in a public or
@@ -109,7 +112,7 @@ does not necessarily mean it sends a request before the stated trigger.
 | Surface | Exact current default | What happens and where data goes |
 |---|---|---|
 | Automatic update check | **On** | At startup, and when What's new or Settings › About asks for it, the Mac app requests the release list from `https://api.github.com/repos/Kc1t/alethe-agents-mac/releases`. The disk image is downloaded only after the user clicks, from `https://github.com/Kc1t/alethe-agents-mac/releases/download/`, and the user installs it by hand. Mac builds are not notarized. There is currently no preference that disables the startup check. |
-| Provider usage polling | **On** | While the title bar is mounted, Alethe schedules Claude, Codex, and Antigravity usage reads shortly after startup and every five minutes; ticks are skipped while the window is unfocused/hidden. The three topbar indicators default visible. Claude sends its bearer credential to `https://api.anthropic.com/api/oauth/usage`; Antigravity sends its bearer credential to `https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels`; Codex is queried through a short-lived `codex app-server` subprocess. The current visibility preferences hide indicators but do not gate the polling effects. |
+| Provider usage reading | **Off, per provider** | Claude Code, Codex and Antigravity each have a switch, in onboarding, Home, AI Usage and Settings › Integrations. While one is off, the Mac app does not read its credential, run its CLI for usage, or contact the provider. While it is on, usage is read at startup, every five minutes and when a usage view opens, and every minute while an orchestration board is open. Claude sends its bearer credential to `https://api.anthropic.com/api/oauth/usage`; Antigravity sends its bearer credential to `https://daily-cloudcode-pa.googleapis.com/v1internal:fetchAvailableModels`; Codex is queried through a short-lived `codex app-server` subprocess. Turning a provider off drops its readings and the credentials held in memory. A profile saved before these switches existed keeps on the providers whose toolbar indicator was visible. Hiding an indicator does not stop the reading. |
 | Discord Rich Presence | **On** | Every 30 seconds, Alethe sends generic activity text (Alethe and the current app view, not project names) to the local Discord desktop IPC client. Discord controls any onward network publication under the Discord account's settings and terms. It can be disabled in Preferences. |
 | Spotify Now Playing | **Off / unconfigured** | No Spotify request succeeds on a clean profile because credentials and OAuth tokens are absent. Connecting opens Spotify authorization, temporarily listens only on `127.0.0.1:8888`, exchanges/refreshes tokens at `accounts.spotify.com`, and polls current or recent playback at `api.spotify.com` when a Now Playing widget is enabled. Returned cover-image URLs may cause requests to Spotify's image host. |
 | GitHub Sync | **Off / disconnected; manual** | Entering a token validates it against `https://api.github.com/user`. Explicit Push uploads `projects.json` and, if present, `activity-stats.json` to a secret GitHub Gist; explicit Pull downloads them. A secret Gist is access-controlled by GitHub, not end-to-end encrypted by Alethe. Alethe does not periodically push or pull. |

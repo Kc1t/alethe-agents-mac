@@ -17,6 +17,14 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
   and Settings › About now look at this repository's Releases page.
 
+### Usage
+- [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
+  off in a new profile, and until you turn one on Alethe does not look for its sign-in, in the Keychain or in files, or
+  contact it. The switches are in onboarding, Home, AI Usage and Settings › Integrations, and say what is read. Turning
+  one off stops the readings and clears them. If you already used Alethe, the providers shown in your toolbar stay on
+  and the hidden ones stay off. See MD-034.
+- Hiding a usage indicator from the toolbar now only hides it; the switch above is what stops the reading.
+
 ### Terminal
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.

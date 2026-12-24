@@ -76,7 +76,20 @@ struct WebTitleBarUsage: View {
                     }.padding(metrics.size(8)).modifier(AletheTitleBarSurface())
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: metrics.size(260)), spacing: metrics.size(6))], spacing: metrics.size(6)) {
-                    ForEach(UsageMonitor.providers, id: \.self) { provider in card(provider) }
+                    ForEach(UsageMonitor.providers, id: \.self) { provider in
+                        Group {
+                            if environment.usage.allows(provider) {
+                                card(provider)
+                            } else {
+                                UsageOffNotice(provider: provider)
+                            }
+                        }
+                        .padding(.horizontal, metrics.size(14)).padding(.vertical, metrics.size(13))
+                        .frame(maxWidth: .infinity, minHeight: metrics.size(244), alignment: .topLeading)
+                        .background(theme[.bg].opacity(0.82), in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
+                        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md))
+                            .strokeBorder(theme[.borderSubtle], lineWidth: metrics.size(1)))
+                    }
                 }
                 .padding(metrics.size(6))
                 .background(theme[.bgSunken].opacity(0.72), in: RoundedRectangle(cornerRadius: metrics.radius(.lg)))
@@ -130,10 +143,6 @@ struct WebTitleBarUsage: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, metrics.size(14)).padding(.vertical, metrics.size(13))
-        .frame(maxWidth: .infinity, minHeight: metrics.size(244), alignment: .topLeading)
-        .background(theme[.bg].opacity(0.82), in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
-        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).strokeBorder(theme[.borderSubtle], lineWidth: metrics.size(1)))
     }
 
     private func usageWindowRow(_ window: UsageWindow, accent: ThemeToken) -> some View {

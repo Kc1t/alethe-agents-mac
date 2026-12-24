@@ -88,6 +88,9 @@ final class ToolbarSettingsTests: XCTestCase {
         app.typeKey("w", modifierFlags: .command)
 
         element(app, "usage.button").click()
+        let turnOn = element(app, "usage.turnOn.codex")
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 5), "showing the indicator does not start the reading")
+        turnOn.click()
         let pill = element(app, "usage.pillToggle.codex")
         XCTAssertTrue(pill.waitForExistence(timeout: 5))
         XCTAssertEqual(pill.value as? Int, 1)

@@ -4,14 +4,10 @@ import SwiftUI
 struct IntegrationsSettings: View {
     @Environment(\.metrics) private var metrics
     @Environment(AppEnvironment.self) private var environment
-    @State private var showingUsage = false
     var body: some View {
         SettingsPageForm {
+            UsageAccessSection()
             if metrics.isWebInterface {
-                Section {
-                    Button("usage.title") { showingUsage = true }
-                } header: { Text("settings.web.reference.prefs.usageAccess") }
-                  footer: { Text("settings.web.reference.prefs.usageAccessDesc") }
                 CommandLineToolSection()
                 Router9SettingsSection()
                 SpotifySettingsSection()
@@ -25,6 +21,5 @@ struct IntegrationsSettings: View {
         }
         .formStyle(.grouped)
         .accessibilityIdentifier("settings.integrations")
-        .sheet(isPresented: $showingUsage) { AIUsageSheet() }
     }
 }

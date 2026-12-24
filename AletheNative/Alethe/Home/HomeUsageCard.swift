@@ -12,7 +12,7 @@ struct WebHomeUsageCard: View {
 
     private var usage: ProviderUsage? { environment.usage.usage[provider] }
     private var ready: Bool { usage?.status == .ready }
-    private var enabled: Bool { environment.usage.shownProviders.contains(provider) }
+    private var enabled: Bool { environment.usage.allows(provider) }
     private var refreshing: Bool { environment.usage.refreshing.contains(provider) }
     private var accent: ThemeToken { AgentTokens.accent(for: provider.rawValue) }
 
@@ -89,12 +89,7 @@ struct WebHomeUsageCard: View {
             Text(verbatim: emptyHint)
                 .font(metrics.monoFont(size: 11)).foregroundStyle(theme[.textQuaternary])
             if !enabled {
-                Button("home.bottom.turnOnUsage") {
-                    if let item = ToolbarItemKind.usagePill(for: provider.rawValue) {
-                        environment.preferences?.update { $0.setToolbarItem(item, shown: true) }
-                    }
-                    Task { await environment.usage.refresh([provider]) }
-                }
+                Button("home.bottom.turnOnUsage") { Task { await environment.usage.turnOn(provider) } }
                 .buttonStyle(AletheButtonStyle(size: .small)).padding(.top, metrics.size(6))
             }
         }

@@ -93,6 +93,22 @@ struct OnboardingAgentsStep: View {
     }
 }
 
+struct OnboardingFeaturesStep: View {
+    @Environment(\.metrics) private var metrics
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: metrics.space(.l)) {
+            OnboardingStepTitle(title: "onboarding.features.title", subtitle: "onboarding.features.subtitle")
+            Form {
+                Section {
+                    ForEach(Feature.allCases, id: \.self) { FeatureRow(feature: $0, showsOptions: false) }
+                }
+            }
+            .formStyle(.grouped)
+        }
+    }
+}
+
 struct OnboardingMcpStep: View {
     let store: McpStore?
     @Environment(\.theme) private var theme

@@ -81,6 +81,8 @@ public actor FitnessFeed {
     func tick() async {
         let usages = await read()
         guard !Task.isCancelled else { return }
+        let known = Set(usages.map(\.agent.rawValue))
+        readings = readings.filter { known.contains($0.key) }
         for usage in usages {
             guard let fitness = AgentFitness(usage) else { continue }
             readings[usage.agent.rawValue] = fitness

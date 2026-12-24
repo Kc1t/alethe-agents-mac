@@ -81,7 +81,7 @@ struct AIUsageSheet: View {
                 Button("cost.refresh") { Task { await environment.usage.refresh() } }
             }
             ForEach(UsageMonitor.providers, id: \.self) { provider in
-                section(provider)
+                if environment.usage.allows(provider) { section(provider) } else { UsageOffNotice(provider: provider) }
                 Divider()
             }
             Toggle("usage.notifyReset", isOn: Binding {

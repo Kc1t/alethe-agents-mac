@@ -51,9 +51,7 @@ final class OrchestratorQuotaFeed {
         if let seeded = seededUsage() { return seeded }
         #endif
         let monitor = environment.usage
-        var providers: [AgentKind] = [.codex]
-        if monitor.shownProviders.contains(.claude) { providers.insert(.claude, at: 0) }
-        await monitor.refresh(providers)
+        await monitor.refresh([.claude, .codex])
         return [AgentKind.claude, .codex].compactMap { monitor.usage[$0] }
     }
 

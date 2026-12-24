@@ -98,6 +98,19 @@ private func waitUntil(_ condition: @Sendable () async -> Bool) async {
         await feed.close(board)
     }
 
+    @Test func aProviderThatIsNoLongerReadLosesItsWarning() async {
+        let recorder = Recorder()
+        await recorder.set([usage(.claude, 95), usage(.codex, 95)])
+        let feed = feed(recorder)
+        let board = UUID()
+        await feed.open(board)
+        await waitUntil { await !recorder.published.isEmpty }
+        await recorder.set([usage(.codex, 95)])
+        await waitUntil { await recorder.published.last?.count == 1 }
+        #expect(await recorder.published.last?.map(\.agent) == ["codex"])
+        await feed.close(board)
+    }
+
     @Test func theFeedStopsWhenTheLastBoardCloses() async throws {
         let recorder = Recorder()
         await recorder.set([usage(.codex, 50)])

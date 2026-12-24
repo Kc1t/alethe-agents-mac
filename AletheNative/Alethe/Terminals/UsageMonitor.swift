@@ -15,17 +15,17 @@ final class UsageMonitor {
     @ObservationIgnored private var lastRefresh: [AgentKind: Date] = [:]
     @ObservationIgnored private weak var environment: AppEnvironment?
     @ObservationIgnored private var loop: Task<Void, Never>?
+    @ObservationIgnored private lazy var reader = UsageReader { [weak self] in await self?.allows($0) ?? false }
 
     func start(environment: AppEnvironment) {
         self.environment = environment
+        environment.preferences?.update { $0.keepUsageReadingFromBeforeConsent() }
         guard loop == nil else { return }
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 if let self {
-                    let providers = self.shownProviders
-                    let detected = await Task.detached {
-                        Set(providers.filter { AIUsage.isAuthenticated($0) })
-                    }.value
+                    let providers = self.allowedProviders
+                    let detected = await self.reader.signedIn(among: providers)
                     let newlySignedIn = detected.subtracting(self.authenticated)
                     self.authenticated = detected
                     for provider in Self.providers where !detected.contains(provider) {
@@ -48,40 +48,52 @@ final class UsageMonitor {
         return Self.providers.filter { shown.contains($0.rawValue) }
     }
 
+    var allowedProviders: [AgentKind] { Self.providers.filter(allows) }
+
+    func allows(_ provider: AgentKind) -> Bool {
+        environment?.preferences?.document.allowsUsageReading(of: provider.rawValue) == true
+    }
+
+    func turnOn(_ provider: AgentKind) async {
+        environment?.preferences?.update { $0.allowUsageReading(of: provider.rawValue) }
+        await refresh([provider])
+    }
+
+    func turnOff(_ provider: AgentKind) {
+        environment?.preferences?.update { $0.stopUsageReading(of: provider.rawValue) }
+        usage[provider] = nil
+        authenticated.remove(provider)
+        AIUsage.reconnectCredentials()
+    }
+
     func refresh(_ providers: [AgentKind] = UsageMonitor.providers) async {
         guard let environment else { return }
         var jobs: [(AgentKind, String?)] = []
-        for provider in providers where shownProviders.contains(provider) && !refreshing.contains(provider) {
+        for provider in providers where allows(provider) && !refreshing.contains(provider) {
             refreshing.insert(provider)
             let executable = AgentRegistry.builtin.descriptor(for: provider)?.cliCommand.flatMap {
                 environment.launchers.resolve($0, override: environment.preferences?.document.cliPaths?[provider.rawValue])
             }
             jobs.append((provider, executable))
         }
-        await withTaskGroup(of: ProviderUsage.self) { group in
+        await withTaskGroup(of: (AgentKind, ProviderUsage?).self) { [reader] group in
             for (provider, executable) in jobs {
-                group.addTask { await Self.fetch(provider, executable: executable) }
+                group.addTask { (provider, await reader.usage(of: provider, executable: executable)) }
             }
-            for await fresh in group { store(fresh) }
-        }
-    }
-
-    nonisolated private static func fetch(_ provider: AgentKind, executable: String?) async -> ProviderUsage {
-        if case .claude = provider {
-            await AIUsage.claude()
-        } else if case .codex = provider {
-            await AIUsage.codex(executable: executable)
-        } else {
-            await AIUsage.antigravity(executable: executable)
+            for await (provider, fresh) in group {
+                refreshing.remove(provider)
+                if let fresh { store(fresh) }
+            }
         }
     }
 
     func showsPill(_ provider: AgentKind) -> Bool {
-        AIUsage.showsPill(authenticated: authenticated.contains(provider), enabled: shownProviders.contains(provider))
+        AIUsage.showsPill(authenticated: authenticated.contains(provider),
+                          enabled: allows(provider) && shownProviders.contains(provider))
     }
 
     func consumeResetCredit(_ credit: CodexResetCredit?) async -> Bool {
-        guard let environment, let executable = environment.launchers.resolve("codex",
+        guard allows(.codex), let environment, let executable = environment.launchers.resolve("codex",
             override: environment.preferences?.document.cliPaths?["codex"]),
               let fresh = await AIUsage.consumeCodexResetCredit(executable: executable, credit: credit?.id) else { return false }
         store(fresh)
@@ -90,7 +102,7 @@ final class UsageMonitor {
 
     private func store(_ fresh: ProviderUsage) {
         refreshing.remove(fresh.agent)
-        guard shownProviders.contains(fresh.agent) else { return }
+        guard allows(fresh.agent) else { return }
         lastRefresh[fresh.agent] = Date()
         if fresh.status == .ready { authenticated.insert(fresh.agent) }
         if case .unavailable = fresh.status { stale.insert(fresh.agent) } else { stale.remove(fresh.agent) }
