@@ -6,6 +6,11 @@ import SwiftUI
 
 extension MainWindow {
     func modalWidth(_ request: EditorRequest) -> CGFloat {
+        if case .computers = request { return 620 }
+        return existingModalWidth(request)
+    }
+
+    private func existingModalWidth(_ request: EditorRequest) -> CGFloat {
         if case .worktrees = request {
             620
         } else if case .branchTesting = request {
@@ -89,6 +94,11 @@ extension MainWindow {
     }
 
     func isAdditionalWebRequest(_ request: EditorRequest) -> Bool {
+        if case .computers = request { return true }
+        return isExistingAdditionalWebRequest(request)
+    }
+
+    private func isExistingAdditionalWebRequest(_ request: EditorRequest) -> Bool {
         if case .mergeCenter = request { return true }
         if case .worktrees = request { return true }
         if case .branchTesting = request { return true }
@@ -134,6 +144,11 @@ extension MainWindow {
     }
 
     func usesStandardOverlay(_ request: EditorRequest) -> Bool {
+        if case .computers = request { return true }
+        return usesExistingStandardOverlay(request)
+    }
+
+    private func usesExistingStandardOverlay(_ request: EditorRequest) -> Bool {
         if case .mcpManager = request { return true }
         if case .mcpIntro = request { return true }
         if case .skills = request { return true }

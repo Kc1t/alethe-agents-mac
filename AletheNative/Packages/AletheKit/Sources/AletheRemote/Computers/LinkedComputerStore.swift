@@ -31,7 +31,9 @@ public final class LinkedComputerStore: Sendable {
             guard others.count < Self.limit else {
                 throw ComputerLinkError(.limitReached, "at most \(Self.limit) computers can be linked")
             }
-            others.append(computer)
+            var persisted = computer
+            persisted.linkedAt = Date(timeIntervalSince1970: computer.linkedAt.timeIntervalSince1970.rounded(.down))
+            others.append(persisted)
             file.computers = others
         }
     }

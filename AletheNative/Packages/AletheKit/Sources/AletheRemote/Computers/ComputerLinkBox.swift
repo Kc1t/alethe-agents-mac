@@ -3,7 +3,7 @@ import CryptoKit
 import Foundation
 
 struct ComputerLinkBox {
-    enum Purpose: String { case pair, call }
+    enum Purpose: String { case pair, call, link }
     enum Direction: String { case request, reply }
 
     private static let version = "alethe-link/1"

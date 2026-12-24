@@ -91,8 +91,9 @@ final class PluginCatalogWebModel {
         }
         for record in host?.records ?? [] {
             let listing = catalog.first { $0.id == record.id }
-            result[record.id] = Row(id: record.id, name: record.manifest.name, version: record.manifest.version,
-                description: listing?.description ?? "", author: listing?.author ?? "",
+            result[record.id] = Row(id: record.id, name: record.manifest.displayName, version: record.manifest.version,
+                description: record.manifest.displayDescription ?? listing?.description ?? "",
+                author: listing?.author ?? "",
                 capabilities: record.manifest.capabilities.map(\.rawValue).sorted(),
                 source: "bundled", enabled: record.isEnabled, catalog: listing, native: true)
         }

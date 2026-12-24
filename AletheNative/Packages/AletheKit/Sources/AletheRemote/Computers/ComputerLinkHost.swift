@@ -31,6 +31,7 @@ public actor ComputerLinkHost {
     static let closed = "Pairing window is closed"
     static let notLinked = "This computer is not linked"
 
+    private let gate: ComputerLinkGate?
     private let store: LinkedComputerStore
     private let identity: ComputerIdentity
     private let handler: ComputerLinkHandler
@@ -40,14 +41,18 @@ public actor ComputerLinkHost {
     private var repeated = RepeatedCalls()
 
     public init(store: LinkedComputerStore, identity: ComputerIdentity, handler: ComputerLinkHandler,
-                now: @escaping @Sendable () -> Date = { Date() }) {
+                now: @escaping @Sendable () -> Date = { Date() }, gate: ComputerLinkGate? = nil) {
+        self.gate = gate
         self.store = store
-        self.identity = identity
+        self.identity = identity.resolvingLocalName()
         self.handler = handler
         clock = now
     }
 
     func route(_ request: RemoteRequest, hub: RemoteHub) async -> RemoteResponse? {
+        if request.path.hasPrefix(ComputerDeskWire.prefix), gate?.isEnabled == false {
+            return .error(403, ComputerDeskWire.off)
+        }
         guard request.method == "POST" else { return nil }
         if request.path == "/api/computers/pair" { return await pair(request, hub: hub) }
         return request.path == "/api/computers/call" ? await call(request, hub: hub) : nil

@@ -46,7 +46,9 @@ struct RemoteSecurityChecklistTests {
             }
             for line in text.split(separator: "\n") where line.contains("requiredLocalEndpoint =") {
                 let loopback = line.contains(#"host: "127.0.0.1""#)
-                let remote = ["RemoteTransport.swift", "RemoteTransport+Listeners.swift"].contains(file.name)
+                let remoteFiles = ["RemoteTransport.swift", "RemoteTransport+Listeners.swift",
+                                   "SystemComputerDeskNetwork.swift"]
+                let remote = remoteFiles.contains(file.name)
                     && line.contains("NWEndpoint.Host(host)")
                 #expect(loopback || remote, "\(file.name): \(line.trimmingCharacters(in: .whitespaces))")
             }
@@ -57,6 +59,10 @@ struct RemoteSecurityChecklistTests {
         }
         #expect(listenerFiles >= 3, "remote, hook server and Spotify callback listeners were checked")
 
+        let desk = try SourceTree.file("AletheRemote/Computers/SystemComputerDeskNetwork.swift")
+        #expect(desk.contains("guard let host = ComputerDesk.localAddress(configuration.localAddress)"))
+        #expect(desk.contains("RemoteHost.isOwnAddress(configuration.localAddress)"))
+
         let transport = try SourceTree.file("AletheRemote/RemoteTransport.swift")
         #expect(transport.contains("guard let bindHost = Self.bindableHost(host)"))
         let binds = SourceTree.count(#"await bind\(\s*host: (\w+)"#, in: transport)
@@ -65,9 +71,9 @@ struct RemoteSecurityChecklistTests {
     }
 
     @Test func tailscaleMissingResolvesToAnUnbindableHost() async {
-        let resolver = RemoteHostResolver(lanAddress: { "192.168.1.20" }, tailscaleAddress: { nil })
+        let resolver = RemoteHostResolver(lanAddress: { "192.0.2.20" }, tailscaleAddress: { nil })
         #expect(await resolver.host(for: .tailscale) == "")
-        #expect(await resolver.host(for: .lan) == "192.168.1.20")
+        #expect(await resolver.host(for: .lan) == "192.0.2.20")
         #expect(RemoteTransport.bindableHost("") == nil)
     }
 
@@ -85,7 +91,8 @@ struct RemoteSecurityChecklistTests {
         for address in ["100.64.0.1", "100.100.100.100", "100.127.255.254"] {
             #expect(RemoteHost.isTailscaleRange(address))
         }
-        for address in ["100.63.255.255", "100.128.0.1", "192.168.1.20", "10.0.0.1", "0.0.0.0", "127.0.0.1", "", "fd7a::1"] {
+        for address in ["100.63.255.255", "100.128.0.1", "192.0.2.20", "10.0.0.1",
+                        "0.0.0.0", "127.0.0.1", "", "fd7a::1"] {
             #expect(!RemoteHost.isTailscaleRange(address), "\(address) is not a Tailscale address")
         }
     }
@@ -122,7 +129,7 @@ struct RemoteSecurityChecklistTests {
             "GET /api/state Authorization: Bearer \(session)",
             #"{"sessionToken":"\#(session)","deviceId":1}"#,
             #"{"type":"hello","sessionToken":"\#(session)"}"#,
-            "open http://192.168.1.20:9340/?pair=\(pairing) on the phone",
+            "open http://192.0.2.20:9340/?pair=\(pairing) on the phone",
             "http://100.64.0.7:9340/?x=1&pair=\(pairing)",
         ]
         for line in lines {

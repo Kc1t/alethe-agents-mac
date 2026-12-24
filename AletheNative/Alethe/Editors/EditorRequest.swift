@@ -31,6 +31,7 @@ enum EditorRequest: Identifiable, Hashable {
     case welcome(WelcomeBack)
     case mcpManager(McpManagerRoute)
     case mcpIntro
+    case computers
     case remotePairing
     case gistSync
     case themePicker
@@ -67,6 +68,7 @@ enum EditorRequest: Identifiable, Hashable {
         if case .welcome = self { return "welcome" }
         if case .mcpManager = self { return "mcpManager" }
         if case .mcpIntro = self { return "mcpIntro" }
+        if case .computers = self { return "computers" }
         if case .remotePairing = self { return "remotePairing" }
         if case .gistSync = self { return "gistSync" }
         if case .themePicker = self { return "themePicker" }

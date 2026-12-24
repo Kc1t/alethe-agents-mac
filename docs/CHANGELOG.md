@@ -10,6 +10,11 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ## [Unreleased]
 
+### Computers (macOS)
+- The official Computers plugin starts off. Enable it to find nearby computers, compare a code on both screens,
+  link them and let agents work across them. Its sidebar opens the desk, link controls and trusted folders.
+  Disabling it preserves links and stops computer access and discovery. Mouse and keyboard are never shared.
+
 ### Grid archive and tab options (macOS)
 - Archive a grid and restore it later with its terminals, layout and sessions. Grid tabs can be dragged to reorder and
   hidden, and an options button at the end of the bar, or a right-click on its empty area, opens Manage grids.

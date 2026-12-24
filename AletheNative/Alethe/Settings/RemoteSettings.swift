@@ -5,24 +5,21 @@ import AppKit
 import SwiftUI
 
 struct RemoteSettings: View {
-    @Environment(AppEnvironment.self) private var environment
-    @Environment(\.theme) private var theme
-    @Environment(\.metrics) private var metrics
-    @Environment(\.openWindow) private var openWindow
-    @Environment(\.dismissWindow) private var dismissWindow
-    @State private var confirmEnable = false
-    @State private var revoking: RemoteDeviceInfo?
-    @State private var confirmRevokeAll = false
-    @State private var revealed: Set<Int> = []
-    @State private var linkCopied = false
+    @Environment(AppEnvironment.self) var environment
+    @Environment(\.theme) var theme
+    @Environment(\.metrics) var metrics
+    @Environment(\.openWindow) var openWindow
+    @Environment(\.dismissWindow) var dismissWindow
+    @State var confirmEnable = false
+    @State var revoking: RemoteDeviceInfo?
+    @State var confirmRevokeAll = false
+    @State var revealed: Set<Int> = []
+    @State var linkCopied = false
 
-    static let sessionOptions = [900, 3600, 86400]
-    static let tailscaleDownload = URL(string: "https://tailscale.com/download")!
-
-    private var controller: RemoteControlController { environment.remoteControl }
-    private var remote: RemotePreferences { environment.preferences?.document.remoteSettings ?? RemotePreferences() }
-    private var info: RemoteInfo? { controller.info }
-    private var tailscaleAvailable: Bool { controller.tailscale?.available == true }
+    var controller: RemoteControlController { environment.remoteControl }
+    var remote: RemotePreferences { environment.preferences?.document.remoteSettings ?? RemotePreferences() }
+    var info: RemoteInfo? { controller.info }
+    var tailscaleAvailable: Bool { controller.tailscale?.available == true }
 
     var body: some View {
         SettingsPageForm {
@@ -43,7 +40,6 @@ struct RemoteSettings: View {
             if controller.isEnabled { pairingSection }
             securitySection
             devicesSection
-            LinkedComputersSection()
         }
         .formStyle(.grouped)
         .accessibilityIdentifier("settings.remote")
@@ -85,7 +81,7 @@ struct RemoteSettings: View {
         }
     }
 
-    private var serviceSection: some View {
+    var serviceSection: some View {
         Section {
             Toggle(isOn: Binding(get: { controller.isEnabled }, set: setEnabled)) {
                 Text("settings.remote.enabled")
@@ -113,7 +109,7 @@ struct RemoteSettings: View {
         }
     }
 
-    private var reachSection: some View {
+    var reachSection: some View {
         Section {
             if metrics.isWebInterface {
                 WebSelectRow(title: "settings.web.reference.remote.reachTitle", selection: Binding(get: {
@@ -162,148 +158,7 @@ struct RemoteSettings: View {
         }
     }
 
-    private var pairingSection: some View {
-        let open = info?.pairingOpen == true
-        return Section {
-            LabeledContent {
-                HStack {
-                    if open {
-                        Button("settings.remote.pairing.close") { controller.closePairing() }
-                            .accessibilityIdentifier("settings.remote.pairing.close")
-                    }
-                    Button("settings.remote.pairing.pair", action: pairDevice)
-                        .accessibilityIdentifier("settings.remote.pairing.pair")
-                }
-            } label: {
-                Text(open ? "settings.remote.pairing.open" : "settings.remote.pairing.closed")
-                Text(verbatim: open
-                     ? String(format: String(localized: "settings.remote.pairing.countdown"), info?.pairingExpiresIn ?? 0)
-                     : String(localized: "settings.remote.pairing.closedHint"))
-            }
-            .accessibilityIdentifier("settings.remote.pairing")
-            .settingsRowSurface(.remote)
-        } header: {
-            Text("settings.remote.pairing")
-        }
-    }
-
-    private var securitySection: some View {
-        Section {
-            if metrics.isWebInterface {
-                WebSelectRow(title: "settings.remote.maxDevices", detail: "settings.remote.maxDevices.help",
-                             selection: Binding(get: { remote.maxDevices }, set: { value in update { $0.maxDevices = value } }),
-                             options: Array(RemotePreferences.maxDevicesRange), triggerWidth: nil,
-                             titleSize: 12, titleWeight: .medium, detailSize: 10.5, spacing: 14) { "\($0)" }
-                    .accessibilityIdentifier("settings.remote.maxDevices")
-                .settingsRowSurface(.option)
-                WebSelectRow(title: "settings.remote.expiry", detail: "settings.remote.expiry.help",
-                             selection: Binding(get: { remote.sessionExpirySecs }, set: { value in update {
-                                 $0.sessionExpirySecs = value
-                             } }),
-                             options: Self.expiryOptions(including: remote.sessionExpirySecs), triggerWidth: nil,
-                             titleSize: 12, titleWeight: .medium, detailSize: 10.5, spacing: 14) { Self.expiryLabel($0) }
-                    .accessibilityIdentifier("settings.remote.expiry")
-                .settingsRowSurface(.option)
-            } else {
-            Picker(selection: Binding(get: { remote.maxDevices }, set: { value in update { $0.maxDevices = value } })) {
-                ForEach(Array(RemotePreferences.maxDevicesRange), id: \.self) { count in
-                    Text(verbatim: "\(count)").tag(count)
-                }
-            } label: {
-                Text("settings.remote.maxDevices")
-                Text("settings.remote.maxDevices.help")
-            }
-            .accessibilityIdentifier("settings.remote.maxDevices")
-            Picker(selection: Binding(get: { remote.sessionExpirySecs }, set: { value in update { $0.sessionExpirySecs = value } })) {
-                ForEach(Self.expiryOptions(including: remote.sessionExpirySecs), id: \.self) { seconds in
-                    Text(verbatim: Self.expiryLabel(seconds)).tag(seconds)
-                }
-            } label: {
-                Text("settings.remote.expiry")
-                Text("settings.remote.expiry.help")
-            }
-            .accessibilityIdentifier("settings.remote.expiry")
-            }
-            if metrics.isWebInterface {
-                WebSelectRow(title: "settings.remote.readOnly", detail: "settings.remote.readOnly.help",
-                             selection: Binding(get: { remote.readOnly }, set: { value in update { $0.readOnly = value } }),
-                             options: [true, false], triggerWidth: nil, titleSize: 12, titleWeight: .medium,
-                             detailSize: 10.5, spacing: 14) {
-                    String(localized: $0 ? "settings.remote.readOnly.on" : "settings.remote.readOnly.off")
-                }
-                .accessibilityIdentifier("settings.remote.readOnly")
-                .settingsRowSurface(.option)
-                WebSelectRow(title: "settings.remote.shellInput", detail: "settings.remote.shellInput.help",
-                             selection: Binding(get: { remote.allowShellInput }, set: { value in update { $0.allowShellInput = value } }),
-                             options: [false, true], triggerWidth: nil, titleSize: 12, titleWeight: .medium,
-                             detailSize: 10.5, spacing: 14) {
-                    String(localized: $0 ? "settings.remote.shellInput.on" : "settings.remote.shellInput.off")
-                }
-                .disabled(remote.readOnly)
-                .accessibilityIdentifier("settings.remote.shellInput")
-                .settingsRowSurface(.option)
-            } else {
-            Toggle(isOn: Binding(get: { remote.readOnly }, set: { value in update { $0.readOnly = value } })) {
-                Text("settings.remote.readOnly")
-                Text("settings.remote.readOnly.help")
-            }
-            .accessibilityIdentifier("settings.remote.readOnly")
-            Toggle(isOn: Binding(get: { remote.allowShellInput }, set: { value in update { $0.allowShellInput = value } })) {
-                Text("settings.remote.shellInput")
-                Text("settings.remote.shellInput.help")
-            }
-            .disabled(remote.readOnly)
-            .accessibilityIdentifier("settings.remote.shellInput")
-            }
-        } header: {
-            Text("settings.remote.security")
-        } footer: {
-            Text(remote.useTailscale ? "settings.remote.securityNoteTailscale" : "settings.remote.securityNote")
-                .font((metrics.isWebInterface ? metrics.font(size: 10) : metrics.font(.footnote)))
-                .foregroundStyle(theme[.textSecondary])
-        }
-    }
-
-    private var devicesSection: some View {
-        let devices = info?.devices ?? []
-        return Section {
-            if devices.isEmpty {
-                Text("settings.remote.devices.none")
-                    .foregroundStyle(theme[.textSecondary])
-                    .accessibilityIdentifier("settings.remote.devices.none")
-            }
-            ForEach(devices) { device in
-                LabeledContent {
-                    HStack {
-                        Button(revealed.contains(device.id) ? LocalizedStringKey("settings.remote.devices.hideAddress")
-                               : "settings.remote.devices.showAddress") {
-                            if revealed.remove(device.id) == nil { revealed.insert(device.id) }
-                        }
-                        .accessibilityIdentifier("settings.remote.device.reveal")
-                        Button("settings.remote.revoke", role: .destructive) { revoking = device }
-                            .accessibilityIdentifier("settings.remote.device.revoke")
-                    }
-                } label: {
-                    Text(verbatim: device.name)
-                    Text(verbatim: detail(of: device))
-                }
-                .accessibilityIdentifier("settings.remote.device")
-                .settingsRowSurface(.remote)
-            }
-            if !devices.isEmpty {
-                Button("settings.remote.revokeAll", role: .destructive) { confirmRevokeAll = true }
-                    .accessibilityIdentifier("settings.remote.revokeAll")
-            }
-        } header: {
-            Text("settings.remote.devices")
-        } footer: {
-            Text("settings.remote.devices.help")
-                .font((metrics.isWebInterface ? metrics.font(size: 10) : metrics.font(.footnote)))
-                .foregroundStyle(theme[.textSecondary])
-        }
-    }
-
-    private var statusLine: String {
+    var statusLine: String {
         guard controller.isEnabled else { return String(localized: "settings.remote.status.off") }
         if let url = info?.httpURL, (info?.connectedDevices ?? 0) > 0 {
             return String(format: String(localized: "settings.remote.status.onAt"), url)
@@ -311,7 +166,7 @@ struct RemoteSettings: View {
         return String(localized: "settings.remote.status.on")
     }
 
-    private func detail(of device: RemoteDeviceInfo) -> String {
+    func detail(of device: RemoteDeviceInfo) -> String {
         let address = revealed.contains(device.id) ? device.address : String(localized: "settings.remote.devices.addressHidden")
         let state = device.online ? String(localized: "settings.remote.devices.online") : String(localized: "settings.remote.devices.idle")
         let expiry = String(format: String(localized: "settings.remote.devices.expires"),
@@ -319,7 +174,7 @@ struct RemoteSettings: View {
         return [address, state, expiry].joined(separator: " · ")
     }
 
-    private var revokeTitle: String {
+    var revokeTitle: String {
         String(format: String(localized: "settings.remote.revoke.confirm"), revoking?.name ?? "")
     }
 
@@ -340,7 +195,7 @@ struct RemoteSettings: View {
     }
 
     #if DEBUG
-    private var probe: String {
+    var probe: String {
         let shared = controller.snapshot().projects.flatMap(\.chats).map(\.name).sorted().joined(separator: ",")
         guard let info else { return "enabled=\(controller.isEnabled) shared=\(shared)" }
         return "enabled=\(info.enabled) readOnly=\(info.readOnly) shell=\(info.allowShellInput) max=\(info.maxDevices) "
@@ -348,11 +203,11 @@ struct RemoteSettings: View {
     }
     #endif
 
-    private func setEnabled(_ enabled: Bool) {
+    func setEnabled(_ enabled: Bool) {
         if enabled { confirmEnable = true } else { controller.setEnabled(false) }
     }
 
-    private func update(_ change: @escaping (inout RemotePreferences) -> Void) {
+    func update(_ change: @escaping (inout RemotePreferences) -> Void) {
         environment.preferences?.update { preferences in
             var remote = preferences.remoteSettings
             change(&remote)
@@ -360,14 +215,14 @@ struct RemoteSettings: View {
         }
     }
 
-    private func pairDevice() {
+    func pairDevice() {
         controller.openPairing()
         environment.editorRequest = .remotePairing
         openWindow(id: "main")
         dismissWindow()
     }
 
-    private func copyDownloadLink() {
+    func copyDownloadLink() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(Self.tailscaleDownload.absoluteString, forType: .string)
         linkCopied = true
@@ -377,7 +232,7 @@ struct RemoteSettings: View {
         }
     }
 
-    private func poll() async {
+    func poll() async {
         var tick = 0
         while !Task.isCancelled {
             if tick % 5 == 0 { controller.refreshTailscale() }
@@ -387,13 +242,13 @@ struct RemoteSettings: View {
         }
     }
 
-    private func presented<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
+    func presented<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
         Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
     }
 
-    private func presentedNative<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
+    func presentedNative<Value>(_ value: Binding<Value?>) -> Binding<Bool> {
         Binding(get: { !metrics.isWebInterface && value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
     }
 
-    private var webRevoking: Binding<Bool> { presented($revoking) }
+    var webRevoking: Binding<Bool> { presented($revoking) }
 }

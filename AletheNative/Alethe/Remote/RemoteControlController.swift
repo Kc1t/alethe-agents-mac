@@ -13,9 +13,11 @@ final class RemoteControlController {
     private(set) var info: RemoteInfo?
     private(set) var tailscale: RemoteTailscaleStatus?
     let computers = LinkedComputersController()
+    @ObservationIgnored var linksPolicyTask: Task<Void, Never>?
+    @ObservationIgnored var linksPolicy = LinkedRemoteControlPolicy()
 
-    @ObservationIgnored private weak var environment: AppEnvironment?
-    @ObservationIgnored private var service: RemoteControlService?
+    @ObservationIgnored weak var environment: AppEnvironment?
+    @ObservationIgnored var service: RemoteControlService?
     @ObservationIgnored private var eventsTask: Task<Void, Never>?
     @ObservationIgnored private var contactTask: Task<Void, Never>?
     @ObservationIgnored private var queue: Task<Void, Never>?
@@ -33,7 +35,7 @@ final class RemoteControlController {
             terminals: RemoteTerminalBridge(backend: Self.terminalBackend(environment, shared: sharedIDs)),
             workspace: RemoteAppWorkspace(environment: environment),
             assets: RemoteClientBundle(),
-            computers: computers.host
+            computers: computers.host, computerDesk: computers.desk
         )
         self.service = service
         eventsTask = Task { [weak self] in
@@ -59,7 +61,8 @@ final class RemoteControlController {
 
     func linkedComputersChanged() {
         computers.reload()
-        let hasComputers = !computers.computers.isEmpty
+        reconcileComputerControl()
+        let hasComputers = computers.pluginEnabled && !computers.computers.isEmpty
         enqueue { service in
             await service.setHasLinkedComputers(hasComputers)
             return await service.info()
@@ -67,6 +70,8 @@ final class RemoteControlController {
     }
 
     func stop() async {
+        linksPolicyTask?.cancel()
+        computers.stop()
         contactTask?.cancel()
         retries.stop()
         queue?.cancel()
@@ -136,6 +141,7 @@ final class RemoteControlController {
             self.info = info
             if hasMoved { Task { await self.computers.refreshStatuses() } }
             self.isEnabled = info.enabled
+            await self.computers.updatePresence()
             if info.enabled { self.retries.stop() }
         }
     }
@@ -148,13 +154,19 @@ final class RemoteControlController {
     }
 
     private var servesComputers: Bool {
-        environment?.preferences?.document.remoteSettings.allowComputerControl == true && !computers.computers.isEmpty
+        computers.pluginEnabled
+            && environment?.preferences?.document.remoteSettings.allowComputerControl == true
+            && !computers.computers.isEmpty
     }
 
     private func observeSettings() {
-        let current = withObservationTracking { settings } onChange: { [weak self] in
+        let current = withObservationTracking {
+            _ = environment?.preferences?.document.remoteSettings.allowComputerControl
+            return settings
+        } onChange: { [weak self] in
             Task { @MainActor in self?.observeSettings() }
         }
+        reconcileComputerControl()
         guard current != pushed else { return }
         pushed = current
         enqueue { service in
@@ -248,82 +260,4 @@ final class SharedTabIDs: Sendable {
 
     func set(_ value: Set<String>) { ids.withLock { $0 = value } }
     func contains(_ id: String) -> Bool { ids.withLock { $0.contains(id) } }
-}
-
-@MainActor
-final class RemoteAppWorkspace: RemoteWorkspaceSource {
-    private weak var environment: AppEnvironment?
-
-    init(environment: AppEnvironment) {
-        self.environment = environment
-    }
-
-    func sharedTabs() async -> [RemoteSharedTab] {
-        guard let document = environment?.workspace?.document else { return [] }
-        return document.remoteSharedTerminals.map { shared in
-            RemoteSharedTab(terminalID: shared.tab.id.rawValue, agent: shared.tab.agent, cwd: shared.cwd,
-                            sessionID: shared.tab.sessionID.flatMap { $0.isEmpty ? nil : $0 })
-        }
-    }
-
-    func snapshot() async -> RemoteWorkspaceSnapshot {
-        guard let environment, let document = environment.workspace?.document else {
-            return RemoteWorkspaceSnapshot(groups: [], projects: [])
-        }
-        return Self.snapshot(of: document, names: environment.terminals)
-    }
-
-    static func snapshot(of document: WorkspaceDocument, names: TerminalRegistry) -> RemoteWorkspaceSnapshot {
-        let groups = document.groups.map {
-            RemoteWorkspaceSnapshot.Group(id: $0.id.rawValue, name: $0.name, color: $0.color?.rawValue)
-        }
-        let projects = document.projects.map { project in
-            let chats = document.remoteSharedTerminals(in: project).map { shared in
-                RemoteWorkspaceSnapshot.Chat(id: shared.tab.id.rawValue, ptyId: shared.tab.id.rawValue,
-                                             name: names.displayName(of: shared.tab), agent: shared.tab.agent,
-                                             terminalId: shared.paneID.rawValue)
-            }
-            return RemoteWorkspaceSnapshot.Project(id: project.id.rawValue, name: project.name,
-                                                   groupId: document.groupID(holding: project.id)?.rawValue,
-                                                   color: project.color.rawValue, chats: chats)
-        }
-        return RemoteWorkspaceSnapshot(groups: groups, projects: projects)
-    }
-
-    func appearance() async -> RemoteAppearance {
-        guard let environment, let preferences = environment.preferences?.document else { return .fallback }
-        let language = environment.launchLanguage == .system
-            ? Bundle.main.preferredLocalizations.first
-            : environment.launchLanguage.rawValue
-        return .resolved(uiTheme: preferences.themeID, appIconTheme: preferences.iconTheme.rawValue,
-                         language: language, motionPreference: environment.reducesMotion ? "reduced" : "animated")
-    }
-
-    func transcript(for tab: RemoteSharedTab, since: UInt64?, limit: Int) async throws -> RemoteTranscript {
-        let kind = AgentKind(rawValue: tab.agent)
-        let snapshot = await Task.detached(priority: .utility) {
-            Handoff.transcriptSnapshot(agent: kind, folder: tab.cwd, session: tab.sessionID, since: since, limit: limit)
-        }.value
-        return RemoteTranscript(sessionId: snapshot.sessionID, revision: snapshot.revision, unchanged: snapshot.unchanged,
-                                messages: snapshot.messages.map(Self.message))
-    }
-
-    func activeQuestions(for tab: RemoteSharedTab) async -> RemoteQuestionSet? {
-        let kind = AgentKind(rawValue: tab.agent)
-        let active = await Task.detached(priority: .utility) {
-            Handoff.activeQuestions(agent: kind, folder: tab.cwd, session: tab.sessionID)
-        }.value
-        return active.map { RemoteQuestionSet(id: $0.id, questions: $0.questions.map(Self.question)) }
-    }
-
-    nonisolated static func message(_ event: Handoff.Event) -> RemoteTranscript.Message {
-        RemoteTranscript.Message(role: event.role.rawValue, text: event.text, questionSetId: event.questionSetID,
-                                 questions: event.questions?.map(question))
-    }
-
-    nonisolated static func question(_ question: Handoff.RemoteQuestion) -> RemoteQuestion {
-        RemoteQuestion(id: question.id, header: question.header, question: question.question,
-                       multiSelect: question.multiSelect,
-                       options: question.options.map { RemoteQuestionOption(label: $0.label, description: $0.description) })
-    }
 }

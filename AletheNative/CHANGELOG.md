@@ -22,10 +22,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - [Mac-only] Those agents can also create folders and grids, look through folders, read project files that are not
   credentials, and describe each project and grid so any work can be found and continued. You can edit the same text
   from the menu of the project or grid tab. See MD-032.
-- [Mac-only] Link another computer running Alethe in Preferences › Remote and your agents can work on it too: paste
-  the pairing link of the other computer, and choose on each one whether linked computers may control it. The calls
-  are encrypted and travel only between the two computers, on your network or Tailscale. A computer that is off is
-  given up on after five seconds. See MD-032.
+- Computers is an official plugin that starts off. Open its right sidebar tab to find nearby Alethe computers,
+  compare the same six-digit code on both screens and link them, or paste a pairing link. The desk shows this Mac
+  in the middle, linked computers and their status, the switch allowing their agents and trusted folders. Incoming
+  requests appear even with the screen closed. Turning the plugin off keeps links, stops discovery and refuses
+  remote calls; remote control stays on when a phone uses it or it was enabled separately. Mouse and keyboard are
+  never shared. This follows the shared Windows/Linux contract; computer linking in MD-032 has converged.
 - [Mac-only] Trusted folders, in Preferences › Orchestration: agents opened inside the folders you list start without
   asking whether you trust them, so an agent can open another one and get its answer with nobody at the keyboard. A
   Codex opened that way has its approvals reviewed automatically, inside its sandbox, and does not stop to offer an update. The list is empty until you add a
@@ -41,7 +43,7 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - [Mac-only] Work between agents holds up when something goes wrong. An answer lost on the network is asked for again
   and nothing runs twice on the other computer; remote control follows this Mac to another network and, while a
   computer is linked, tries again by itself; a planner you interrupt still gets the news it was waiting for; and a
-  linked computer that answers but refuses says so in Preferences › Remote. See MD-032.
+  linked computer that answers but refuses says so in Computers. See MD-032.
 - [Mac-only] Agents are told more exactly how another one stands: a question on its screen counts even while the
   screen blinks, one that is still printing or starting is not taken for finished or stopped, and one that waits for
   you no longer hides the end of the others. A message is never typed over a question or over what you are writing, and

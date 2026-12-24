@@ -27,11 +27,12 @@ public actor RemoteControlService {
         workspace: any RemoteWorkspaceSource,
         assets: any RemoteAssetSource,
         computers: ComputerLinkHost? = nil,
+        computerDesk: ComputerDesk? = nil,
         configuration: RemoteTransport.Configuration = .standard
     ) {
         self.hub = hub
         let api = RemoteAPI(hub: hub, terminals: terminals, workspace: workspace, assets: assets)
-        let router = ComputerLinkRouter(hub: hub, computers: computers, next: api)
+        let router = ComputerLinkRouter(hub: hub, computers: computers, next: api, desk: computerDesk)
         transport = RemoteTransport(hub: hub, router: router, terminals: terminals, workspace: workspace,
                                     configuration: configuration)
     }

@@ -20,15 +20,17 @@ public struct ComputerLinkClient: Sendable {
     private let store: LinkedComputerStore
     private let identity: ComputerIdentity
     private let ownURL: @Sendable () async -> String?
-    private let transport: Transport
+    let transport: Transport
+    var gate: ComputerLinkGate?
     var patience = Patience()
 
     public init(store: LinkedComputerStore, identity: ComputerIdentity, ownURL: @escaping @Sendable () async -> String?,
-                transport: @escaping Transport = Self.network) {
+                transport: @escaping Transport = Self.network, gate: ComputerLinkGate? = nil) {
         self.store = store
-        self.identity = identity
+        self.identity = identity.resolvingLocalName()
         self.ownURL = ownURL
         self.transport = transport
+        self.gate = gate
     }
 
     public func link(_ text: String) async throws(ComputerLinkError) -> LinkedComputer {
@@ -46,11 +48,21 @@ public struct ComputerLinkClient: Sendable {
                                      platform: other["platform"]?.stringValue ?? "")
         let computer = LinkedComputer(id: id, machineId: machine, name: named.name, platform: named.platform,
                                       url: address, linkedAt: Date(), secret: secret)
-        do throws(ComputerLinkError) { try store.add(computer) } catch {
+        try await keep(computer)
+        return computer
+    }
+
+    func keep(_ computer: LinkedComputer) async throws(ComputerLinkError) {
+        do throws(ComputerLinkError) {
+            guard let gate else {
+                try store.add(computer)
+                return
+            }
+            try gate.whileEnabled { () throws(ComputerLinkError) in try store.add(computer) }
+        } catch {
             _ = try? await ask(computer, Question(tool: ComputerLinkHost.goodbye), within: Self.helloTimeout)
             throw error
         }
-        return computer
     }
 
     public func call(
@@ -81,6 +93,7 @@ public struct ComputerLinkClient: Sendable {
     }
 
     public func remove(_ computer: LinkedComputer) async {
+        guard gate?.isEnabled != false else { return }
         let computer = known(computer)
         store.remove(computer.id)
         _ = try? await ask(computer, Question(tool: ComputerLinkHost.goodbye), within: Self.helloTimeout)
@@ -145,6 +158,7 @@ public struct ComputerLinkClient: Sendable {
         guard (request.httpBody?.count ?? 0) <= RemoteLimits.maxBody else {
             throw ComputerLinkError(.refused, "that is too long to send to another computer")
         }
+        try checkGate()
         let answer: (status: Int, body: Data)
         do { answer = try await transport(request) } catch {
             throw ComputerLinkError(
@@ -160,13 +174,15 @@ public struct ComputerLinkClient: Sendable {
         return opened
     }
 
-    private static let neverConnected: Set<URLError.Code?> = [
+    static let neverConnected: Set<URLError.Code?> = [
         .cannotConnectToHost, .cannotFindHost, .notConnectedToInternet, .badURL,
     ]
 
-    private static func failure(_ status: Int, _ body: Data, name: String) -> ComputerLinkError {
+    static func failure(_ status: Int, _ body: Data, name: String) -> ComputerLinkError {
         let said = (try? OrderedJSON.parse(body).objectValue?["error"]?.stringValue) ?? "error \(status)"
-        let reasons: [Int: ComputerLinkError.Reason] = [401: .expiredLink, 404: .unsupported, 409: .limitReached]
+        let reasons: [Int: ComputerLinkError.Reason] = [
+            401: .expiredLink, 404: .unsupported, 409: .limitReached, 429: .busy,
+        ]
         return ComputerLinkError(reasons[status] ?? .refused, "\(name) refused it: \(said)")
     }
 

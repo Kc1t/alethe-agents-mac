@@ -2,6 +2,7 @@ import Foundation
 
 public struct ComputerIdentity: Hashable, Sendable {
     public static let platform = "macos"
+    public static let systemName = "macOS"
 
     public var name: String
     public var platform: String
@@ -10,6 +11,16 @@ public struct ComputerIdentity: Hashable, Sendable {
         let cleaned = RemoteText.sanitize(name).trimmingCharacters(in: .whitespaces)
         self.name = RemoteText.truncated(cleaned.isEmpty ? "Computer" : cleaned, to: RemoteLimits.maxDeviceName)
         self.platform = platform
+    }
+
+    public func resolvingLocalName(systemName: String = Self.systemName) -> ComputerIdentity {
+        ComputerIdentity(name: Self.displayName(name, systemName: systemName), platform: platform)
+    }
+
+    static func displayName(_ name: String, systemName: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if RemoteHost.normalizedIP(trimmed) != nil || trimmed.lowercased().hasPrefix("localhost") { return systemName }
+        return name
     }
 }
 
@@ -30,7 +41,7 @@ struct LinkedComputersFile: Codable, Equatable {
 
 public struct ComputerLinkError: Error, Equatable, Sendable, LocalizedError {
     public enum Reason: Sendable {
-        case invalidLink, expiredLink, ownLink, limitReached, unsupported, unreachable, unanswered, refused
+        case invalidLink, expiredLink, ownLink, limitReached, busy, unsupported, unreachable, unanswered, refused
     }
 
     public var reason: Reason

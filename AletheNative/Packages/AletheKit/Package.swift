@@ -75,7 +75,7 @@ let package = Package(
         // client (P7-9; fonts come from AletheDesign). No UI.
         .target(
             name: "AletheRemote",
-            dependencies: ["AletheFoundation", "AletheDesign", "AletheIntegrations"],
+            dependencies: ["AletheFoundation", "AletheDesign", "AletheIntegrations", "AlethePluginKit"],
             resources: [.copy("Resources/RemoteClient")]
         ),
         .target(name: "CAlethePTY"),
@@ -112,7 +112,8 @@ let package = Package(
         ),
         .testTarget(
             name: "AletheRemoteTests",
-            dependencies: ["AletheRemote", "AletheDesign", "AletheFoundation", "AletheModel", "AletheIntegrations"]
+            dependencies: ["AletheRemote", "AletheDesign", "AletheFoundation", "AletheModel",
+                           "AletheIntegrations", "AlethePluginKit"]
         ),
         .testTarget(name: "AletheExtensionHostTests", dependencies: ["AletheExtensionHost", "AlethePluginKit", "AletheExtensionSDK"]),
     ]
