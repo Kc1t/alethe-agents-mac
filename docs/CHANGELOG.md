@@ -10,6 +10,10 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ## [Unreleased]
 
+### Update check (macOS)
+- The Mac app now looks for new versions on its own Releases page. It was asking another repository, so an update never
+  showed.
+
 ### Grid archive and tab options (macOS)
 - Archive a grid and restore it later with its terminals, layout and sessions. Grid tabs can be dragged to reorder and
   hidden, and an options button at the end of the bar, or a right-click on its empty area, opens Manage grids.
