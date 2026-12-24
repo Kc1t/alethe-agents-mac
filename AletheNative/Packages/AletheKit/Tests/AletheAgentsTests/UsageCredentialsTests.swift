@@ -64,9 +64,9 @@ struct UsageCredentialsTests {
             #expect(token() == "unchanged-token")
             #expect(!cache.reject(key: "claude", token: "unchanged-token", status: 500))
             #expect(cache.reject(key: "claude", token: "unchanged-token", status: status))
-            #expect(token() == "unchanged-token")
+            #expect(token() == nil)
             #expect(!cache.reject(key: "claude", token: "unchanged-token", status: status))
-            #expect(token() == "unchanged-token")
+            #expect(token() == nil)
             #expect(reads == 2)
         }
     }
@@ -89,6 +89,32 @@ struct UsageCredentialsTests {
             #expect(reads == 2)
             #expect(requests == ["token-1", "token-2"])
         }
+    }
+
+    @Test func expiredOrRejectedKeychainTokenIsReadAgainAfterADelay() {
+        let cache = UsageCredentialCache()
+        let start = Date(timeIntervalSince1970: 100)
+        var stored = UsageCredentialCache.Credential(token: "old", expiresAt: start.addingTimeInterval(-1))
+        var reads = 0
+        func token(_ time: TimeInterval) -> String? {
+            cache.token(key: "claude", now: start.addingTimeInterval(time), local: { nil }, secret: {
+                reads += 1
+                return stored
+            })
+        }
+        #expect(token(0) == nil)
+        #expect(token(30) == nil)
+        #expect(reads == 1)
+        stored = .init(token: "renewed", expiresAt: start.addingTimeInterval(3600))
+        #expect(token(UsageCredentialCache.recheckDelay) == "renewed")
+        #expect(reads == 2)
+        #expect(cache.reject(key: "claude", token: "renewed", status: 401))
+        #expect(token(61) == nil)
+        #expect(token(90) == nil)
+        #expect(reads == 3)
+        stored = .init(token: "renewed-again", expiresAt: nil)
+        #expect(token(61 + UsageCredentialCache.recheckDelay) == "renewed-again")
+        #expect(reads == 4)
     }
 
     @Test func localCredentialsNeverReadKeychain() {

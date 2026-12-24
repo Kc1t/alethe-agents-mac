@@ -3,6 +3,7 @@ import AppKit
 import SwiftUI
 
 struct WebMenuChrome<Content: View>: View {
+    var scrollHeight: CGFloat?
     @ViewBuilder let content: () -> Content
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
@@ -11,16 +12,24 @@ struct WebMenuChrome<Content: View>: View {
         let clean = metrics.style == .clean
         let radius = clean ? metrics.size(4) : metrics.radius(.md)
         let shadow = theme.shadow(.md)
-        VStack(alignment: .leading, spacing: 0) { content() }
+        items
             .buttonStyle(WebMenuButtonStyle())
             .labelStyle(WebMenuLabelStyle())
-            .padding(metrics.size(4))
             .frame(minWidth: metrics.size(180), alignment: .leading)
             .fixedSize()
             .background(theme[.bgElevated], in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(theme[.border], lineWidth: metrics.size(1)))
             .shadow(color: clean ? .clear : shadow.color.color, radius: metrics.size(shadow.blur / 2),
                     x: metrics.size(shadow.x), y: metrics.size(shadow.y))
+    }
+
+    @ViewBuilder private var items: some View {
+        let list = VStack(alignment: .leading, spacing: 0) { content() }.padding(metrics.size(4))
+        if let scrollHeight {
+            ScrollView { list }.webScrollStyle().frame(height: scrollHeight)
+        } else {
+            list
+        }
     }
 }
 

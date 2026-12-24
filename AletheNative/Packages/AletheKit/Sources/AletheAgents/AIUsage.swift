@@ -34,6 +34,8 @@ public struct ProviderUsage: Hashable, Sendable {
     public var plan: String?
     public var rateLimited: Bool
     public var resetCredits: [CodexResetCredit]
+    public var spend: UsageSpend?
+    public var fetchedAt: Date?
 
     public init(agent: AgentKind, status: Status, windows: [UsageWindow] = [], plan: String? = nil,
                 rateLimited: Bool = false, resetCredits: [CodexResetCredit] = []) {
@@ -84,18 +86,6 @@ public enum AIUsage {
 
     public static func showsPill(authenticated: Bool, enabled: Bool) -> Bool { authenticated && enabled }
 
-    public static func parseClaude(_ body: Data) -> ProviderUsage? {
-        guard let object = try? JSONSerialization.jsonObject(with: body) as? [String: Any] else { return nil }
-        let keys = [("five_hour", "5h"), ("seven_day", "7d"), ("seven_day_opus", "7d Opus")]
-        let windows = keys.compactMap { key, label -> UsageWindow? in
-            guard let window = object[key] as? [String: Any] else { return nil }
-            return UsageWindow(label: label, usedPercent: (window["utilization"] as? NSNumber)?.doubleValue ?? 0,
-                               resetsAt: date(window["resets_at"]))
-        }
-        return ProviderUsage(agent: .claude, status: .ready, windows: windows,
-                             rateLimited: windows.contains { $0.usedPercent >= 100 })
-    }
-
     public static func claudeToken(homeDirectory: String = NSHomeDirectory(), allowInteraction: Bool = true) -> String? {
         if let token = ProcessInfo.processInfo.environment["CLAUDE_OAUTH_TOKEN"], !token.isEmpty { return token }
         if let data = FileManager.default.contents(atPath: "\(homeDirectory)/.claude/.credentials.json"),
@@ -124,7 +114,7 @@ public enum AIUsage {
     }
 
     public static func claude(session: URLSession = .shared) async -> ProviderUsage {
-        await claudeUsage(discover: { claudeToken() }, refresh: { token, status in
+        let usage = await claudeUsage(discover: { claudeToken() }, refresh: { token, status in
             credentialCache.reject(key: "claude:\(NSHomeDirectory())", token: token, status: status)
         }, fetch: { token in
             var request = URLRequest(url: URL(string: "https://api.anthropic.com/api/oauth/usage")!, timeoutInterval: 15)
@@ -133,6 +123,7 @@ public enum AIUsage {
             guard let (data, response) = try? await session.data(for: request) else { return nil }
             return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
         })
+        return claudeSignedInFallback(usage, signedIn: { isAuthenticated(.claude) })
     }
 
     static func claudeUsage(discover: () -> String?, refresh: (String, Int) -> Bool,
