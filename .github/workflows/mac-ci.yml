@@ -92,3 +92,55 @@ jobs:
 
       - name: Build the app (Debug)
         run: Scripts/build.sh Debug
+
+  screens:
+    name: Screen captures
+    needs: mac
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: xcode-27
+    timeout-minutes: 60
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: AletheNative
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore libghostty
+        uses: actions/cache/restore@v4
+        with:
+          path: AletheNative/Vendor/GhosttyKit
+          key: ghosttykit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('AletheNative/Vendor/ghostty/build.sh', 'AletheNative/Vendor/ghostty/Package.swift.in', 'AletheNative/Vendor/ghostty/patches/**') }}
+          fail-on-cache-miss: true
+
+      - name: Install the Metal Toolchain
+        run: xcrun -sdk macosx metal --version || xcodebuild -downloadComponent MetalToolchain
+
+      - name: Capture the main screens
+        run: |
+          set -euo pipefail
+          Vendor/ghostty/build.sh
+          xcodebuild \
+            -project AletheNative.xcodeproj \
+            -scheme Alethe \
+            -destination "platform=macOS,arch=$(uname -m)" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/Screens.xcresult \
+            -only-testing:AletheUITests/ScreenCaptureTests \
+            ALETHE_SIGN_IDENTITY=- \
+            test
+
+      - name: Export the captures
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p build/screens-raw build/screens
+          xcrun xcresulttool export attachments --path build/Screens.xcresult --output-path build/screens-raw
+          python3 Scripts/name-screens.py build/screens-raw build/screens
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-screens
+          path: AletheNative/build/screens
+          if-no-files-found: warn
