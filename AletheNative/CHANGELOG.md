@@ -13,6 +13,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README
   opens with the install steps.
 
+### Development
+- Pull requests into `port/windows` and `main` that touch the Mac app now run the string, divergence and lint gates,
+  the AletheKit tests and a Debug build of the app in CI.
+
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
   and Settings › About now look at this repository's Releases page.
