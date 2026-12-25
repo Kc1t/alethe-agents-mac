@@ -49,9 +49,9 @@ import Testing
         defer { ProcessTree.kill(root); shell.waitUntilExit() }
 
         var children: [ProcessNode] = []
-        for _ in 0..<50 where children.isEmpty {
+        for _ in 0..<50 where !children.contains(where: { $0.name == "sleep" }) {
             children = ProcessInspector.children(of: root, parents: ProcessTree.currentParents())
-            if children.isEmpty { usleep(100_000) }
+            if !children.contains(where: { $0.name == "sleep" }) { usleep(100_000) }
         }
         let sleep = try #require(children.first { $0.name == "sleep" })
         #expect(sleep.parentPID == root)
