@@ -6,6 +6,7 @@ import Foundation
 enum TestSeeds {
     static func apply(_ name: String, to doc: inout WorkspaceDocument) {
         if let seed = workspaceFixtures[name] { seed(name, &doc); return }
+        if let seed = screenFixtures[name] { seed(name, &doc); return }
         seedRemote(name, into: &doc)
         seedDiscord(name, into: &doc)
         seedSpotify(name, into: &doc)

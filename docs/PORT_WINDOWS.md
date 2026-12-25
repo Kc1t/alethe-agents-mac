@@ -7,8 +7,8 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | ID | Title | State |
 | --- | --- | --- |
 | B1 | Merge what is open on the Mac | done |
-| B2 | CI that builds and tests the Swift code | in progress |
-| B3 | Screen captures in CI | todo |
+| B2 | CI that builds and tests the Swift code | done |
+| B3 | Screen captures in CI | in progress |
 | B4 | Review the pending entries of the port ledger | todo |
 | T1 | Pasting large text does not freeze the terminal | todo |
 | T2 | Closing a terminal ends everything it started | todo |
