@@ -15,7 +15,7 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ### Development
 - Pull requests into `port/windows` and `main` that touch the Mac app now run the string, divergence and lint gates,
-  the AletheKit tests and a Debug build of the app in CI.
+  the AletheKit tests and a Debug build of the app in CI, so a broken build is caught before it reaches a release.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new

@@ -6,9 +6,14 @@ on:
     paths:
       - AletheNative/**
       - .github/workflows/mac-ci.yml
+  push:
+    branches: [port/windows, main]
+    paths:
+      - AletheNative/**
+      - .github/workflows/mac-ci.yml
 
 concurrency:
-  group: mac-ci-${{ github.event.pull_request.number }}
+  group: mac-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -38,6 +43,7 @@ jobs:
 
   mac:
     name: Package tests and Debug build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: xcode-27
     timeout-minutes: 90
     defaults:
@@ -48,10 +54,10 @@ jobs:
 
       - name: Restore libghostty
         id: ghostty-cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: AletheNative/Vendor/GhosttyKit
-          key: ghosttykit-${{ runner.os }}-${{ hashFiles('AletheNative/Vendor/ghostty/build.sh', 'AletheNative/Vendor/ghostty/Package.swift.in', 'AletheNative/Vendor/ghostty/patches/**') }}
+          key: ghosttykit-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('AletheNative/Vendor/ghostty/build.sh', 'AletheNative/Vendor/ghostty/Package.swift.in', 'AletheNative/Vendor/ghostty/patches/**') }}
 
       - name: Install Zig
         if: steps.ghostty-cache.outputs.cache-hit != 'true'
@@ -73,6 +79,13 @@ jobs:
 
       - name: Build libghostty
         run: Vendor/ghostty/build.sh
+
+      - name: Save libghostty
+        if: steps.ghostty-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: AletheNative/Vendor/GhosttyKit
+          key: ${{ steps.ghostty-cache.outputs.cache-primary-key }}
 
       - name: Test AletheKit
         run: swift test --package-path Packages/AletheKit --scratch-path build/AletheKit
