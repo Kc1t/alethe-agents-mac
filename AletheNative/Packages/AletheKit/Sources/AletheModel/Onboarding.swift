@@ -5,6 +5,7 @@ public enum OnboardingStep: String, CaseIterable, Codable, Sendable {
     case importData
     case appearance
     case agents
+    case usage
     case features
     case mcp
 

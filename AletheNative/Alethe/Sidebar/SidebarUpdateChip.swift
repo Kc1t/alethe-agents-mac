@@ -1,4 +1,5 @@
 import AletheDesign
+import AletheFoundation
 import Foundation
 import SwiftUI
 
@@ -54,79 +55,30 @@ struct SidebarUpdateChip: View {
 
 struct SidebarNativeRelease: Hashable, Sendable {
     let version: String
+    let displayVersion: String
     let page: URL
-    var notes = ""
-    var published: Date?
+    let notes: String
+    let published: Date?
 
-    var displayVersion: String {
-        var text = version
-        if text.hasPrefix("mac-native-v") { text.removeFirst("mac-native-v".count) } else if text.hasPrefix("v") { text.removeFirst() }
-        return text
+    private init(_ release: NativeRelease) {
+        version = release.tag
+        displayVersion = release.version.text
+        page = release.page
+        notes = release.notes
+        published = release.published
     }
-
-    private struct Release: Decodable, Sendable {
-        let tagName: String
-        let htmlURL: URL
-        let draft: Bool
-        let prerelease: Bool
-        let assets: [Asset]
-        let body: String?
-        let publishedAt: String?
-
-        private enum CodingKeys: String, CodingKey {
-            case tagName = "tag_name"
-            case htmlURL = "html_url"
-            case draft
-            case prerelease
-            case assets
-            case body
-            case publishedAt = "published_at"
-        }
-    }
-    private struct Asset: Decodable, Sendable { let name: String }
 
     static var installedVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     }
 
     static func check() async -> Self? {
-        guard let current = versionParts(installedVersion) else { return nil }
-        let candidates = await stableReleases().filter { current.lexicographicallyPrecedes($0.1) }
-        return candidates.max(by: { $0.1.lexicographicallyPrecedes($1.1) })?.0
+        guard let releases = try? await NativeReleaseFeed.load() else { return nil }
+        return NativeReleaseFeed.update(from: installedVersion, in: releases).map(Self.init)
     }
 
     static func recent(limit: Int = 6) async -> [Self] {
-        let all = await stableReleases().sorted { $1.1.lexicographicallyPrecedes($0.1) }
-        return Array(all.prefix(limit).map(\.0))
-    }
-
-    private static func stableReleases() async -> [(Self, [Int])] {
-        guard let endpoint = URL(string: "https://api.github.com/repos/HayatoG/alethe-agents/releases?per_page=20") else { return [] }
-        do {
-            var request = URLRequest(url: endpoint)
-            request.timeoutInterval = 15
-            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-            let (data, response) = try await URLSession.shared.data(for: request)
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return [] }
-            let releases = try JSONDecoder().decode([Release].self, from: data)
-            return releases.compactMap { entry -> (Self, [Int])? in
-                guard !entry.draft, !entry.prerelease,
-                      entry.assets.contains(where: { $0.name.hasSuffix(".dmg") }),
-                      entry.htmlURL.scheme == "https", entry.htmlURL.host == "github.com",
-                      entry.htmlURL.path.hasPrefix("/HayatoG/alethe-agents/releases/"),
-                      let version = versionParts(entry.tagName) else { return nil }
-                let date = entry.publishedAt.flatMap { try? Date($0, strategy: .iso8601) }
-                return (Self(version: entry.tagName, page: entry.htmlURL, notes: entry.body ?? "", published: date), version)
-            }
-        } catch { return [] }
-    }
-
-    private static func versionParts(_ tag: String) -> [Int]? {
-        var text = tag
-        if text.hasPrefix("mac-native-v") { text.removeFirst("mac-native-v".count) } else if text.hasPrefix("v") { text.removeFirst() }
-        let fields = text.split(separator: ".", omittingEmptySubsequences: false)
-        guard fields.count == 3, fields.allSatisfy({ !$0.isEmpty && $0.allSatisfy(\.isNumber) }) else { return nil }
-        let parts = fields.compactMap { Int($0) }
-        return parts.count == 3 ? parts : nil
+        guard let releases = try? await NativeReleaseFeed.load() else { return [] }
+        return releases.prefix(limit).map(Self.init)
     }
 }

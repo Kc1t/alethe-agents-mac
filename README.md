@@ -203,7 +203,13 @@ only to terminals opened after it is switched on.
   terminal themes, EN and pt-BR.
 - **Orchestration board**: a lead agent delegates units of work to Claude and Codex workers that
   Alethe runs in parallel — each optionally in its own git worktree, each reporting status, cost,
-  tokens and diff on its card, and each able to ask you before it leaves its sandbox. Off by default.
+  tokens and diff on its card. Off by default. What a worker can do depends on the agent:
+  - **Codex** workers run in Codex's own `workspace-write` sandbox, or read-only when the lead agent asks for it.
+    They stop and ask you before going beyond it only when the task was delegated with that option.
+  - **Claude** workers have **no sandbox and no permission prompts**: they run with
+    `--permission-mode bypassPermissions`, so they can run any command and change any file your macOS user can. A
+    worktree keeps their Git changes apart, but it does not contain them. Turn the board on only for work you trust
+    them with.
 - **Voice dictation** with Apple's on-device speech recognition, and manual **GitHub Gist Sync** of your
   preferences — both optional. First-party cloud sync is not part of the Mac version.
 - **Remote Control**: an authenticated LAN web view, paired by QR code, to follow and answer agents

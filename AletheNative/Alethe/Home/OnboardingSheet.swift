@@ -110,6 +110,8 @@ struct OnboardingSheet: View {
             appearanceStep
         } else if case .agents = step {
             OnboardingWebAgentsStep()
+        } else if case .usage = step {
+            OnboardingUsageStep()
         } else if case .features = step {
             OnboardingWebFeaturesStep()
         } else {
@@ -224,8 +226,10 @@ struct OnboardingSheet: View {
             appearanceStep
         } else if case .agents = step {
             OnboardingAgentsStep()
+        } else if case .usage = step {
+            OnboardingUsageStep()
         } else if case .features = step {
-            featuresStep
+            OnboardingFeaturesStep()
         } else {
             OnboardingMcpStep(store: environment.mcpStore)
         }
@@ -293,18 +297,6 @@ struct OnboardingSheet: View {
                     ThemeGrid()
                 }
             }
-        }
-    }
-
-    private var featuresStep: some View {
-        VStack(alignment: .leading, spacing: metrics.space(.l)) {
-            OnboardingStepTitle(title: "onboarding.features.title", subtitle: "onboarding.features.subtitle")
-            Form {
-                Section {
-                    ForEach(Feature.allCases, id: \.self) { FeatureRow(feature: $0, showsOptions: false) }
-                }
-            }
-            .formStyle(.grouped)
         }
     }
 

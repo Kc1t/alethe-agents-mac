@@ -7,9 +7,9 @@ struct OnboardingTests {
 
     @Test func stepsSkipImportWithoutTauriDataAndMcpWhenOff() {
         #expect(OnboardingStep.steps(tauriDataAvailable: false, mcpEnabled: false)
-                == [.name, .appearance, .agents, .features])
+                == [.name, .appearance, .agents, .usage, .features])
         #expect(OnboardingStep.steps(tauriDataAvailable: true, mcpEnabled: true)
-                == [.name, .importData, .appearance, .agents, .features, .mcp])
+                == [.name, .importData, .appearance, .agents, .usage, .features, .mcp])
     }
 
     @Test func firstLaunchOnboardsUntilDoneThenStaysQuiet() {

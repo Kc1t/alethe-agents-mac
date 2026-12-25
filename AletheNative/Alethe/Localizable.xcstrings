@@ -41146,6 +41146,125 @@
         }
       }
     },
+    "usage.access.hint.claude" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the sign-in token Claude Code saved on this Mac, in the Keychain or in ~/.claude/.credentials.json, and sends it only to Anthropic to ask for your usage."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê o token de login que o Claude Code salvou neste Mac, nas Chaves ou em ~/.claude/.credentials.json, e envia só para a Anthropic para consultar o seu uso."
+          }
+        }
+      }
+    },
+    "usage.access.hint.codex" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checks in ~/.codex/auth.json whether Codex is signed in and runs the installed Codex CLI, which contacts OpenAI to ask for your usage."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confere em ~/.codex/auth.json se o Codex está com login e roda a CLI do Codex instalada, que contata a OpenAI para consultar o seu uso."
+          }
+        }
+      }
+    },
+    "usage.access.hint.antigravity" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads the sign-in token Antigravity saved in the Keychain and sends it only to Google to ask for your usage."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê o token de login que o Antigravity salvou nas Chaves e envia só para o Google para consultar o seu uso."
+          }
+        }
+      }
+    },
+    "usage.access.off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage reading is off."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A leitura de uso está desligada."
+          }
+        }
+      }
+    },
+    "usage.access.turnOn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar"
+          }
+        }
+      }
+    },
+    "onboarding.usage.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show your usage limits?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar seus limites de uso?"
+          }
+        }
+      }
+    },
+    "onboarding.usage.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alethe can show how much of each plan you have used. Everything is off, and nothing is read, until you turn it on. You can change this later in Settings › Integrations."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Alethe pode mostrar quanto de cada plano você já usou. Tudo fica desligado, e nada é lido, até você ligar. Você pode mudar isso depois em Ajustes › Integrações."
+          }
+        }
+      }
+    },
     "settings.web.reference.prefs.usageAccess" : {
       "extractionState" : "manual",
       "localizations" : {

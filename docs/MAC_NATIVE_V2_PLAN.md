@@ -1744,8 +1744,8 @@ ship; they run per the test cadence above.
   Antigravity (`fetchAvailableModels` with the token from its Keychain item, refreshed through `agy models`
   on 401; models bucketed by remaining quota and reset, named by family), and `resets(from:to:)` for
   windows that were at the limit and came back. Tokens are never logged. App: `UsageMonitor` refreshes
-  the providers shown in the toolbar every 5 minutes (none until the user turns a pill on, since reading
-  the Keychain can prompt) and all of them when AI Usage opens, keeping the last good figures on a
+  the providers the user allowed (`usageAccess`, off by default, MD-034; every read goes through
+  `UsageReader`) every 5 minutes and when AI Usage opens, keeping the last good figures on a
   failure; `UsagePills` in the toolbar (busiest window, tinted with the status tokens); `AIUsageSheet`
   with every window, when it resets, the Codex plan and reset credits (with confirmation), per-provider
   pill toggles and the limit-reset notification toggle; resets post through `AgentNotifier`.
@@ -2911,8 +2911,8 @@ above.
   *Done:* (`d64f52b`) pure `QuotaWarning` (≥80 % or rate-limited, same threshold as `headroomHint`;
   upstream `formatReset` countdown) and a `FitnessFeed` actor: reads every 60 s while a board is open
   (immediately on open), keeps the last good reading, pushes `setAgentFitness`, stops when the last
-  board closes. App `OrchestratorQuotaFeed.shared` reads through P3-13's `UsageMonitor` (Codex every
-  tick; Claude only while its pill is on — no new Keychain prompts). `OrchestratorSpendHeader` shows
+  board closes. App `OrchestratorQuotaFeed.shared` reads through P3-13's `UsageMonitor` (Claude and
+  Codex every tick, each only while its usage reading is allowed, MD-034). `OrchestratorSpendHeader` shows
   `AgentSpend.aggregate` chips (cost or "no price") and warning chips with their reset, theme tokens
   only. Debug `-AletheUITestUsage` fakes readings. Tests (7 U, 1 UI `OrchestratorQuotaTests`) written
   and compiled, NOT run.

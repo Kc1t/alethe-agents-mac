@@ -10,6 +10,15 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
 
 ## [Unreleased]
 
+### Update check (macOS)
+- The Mac app now looks for new versions on its own Releases page. It was asking another repository, so an update never
+  showed.
+
+### Permission to read AI usage (macOS)
+- Reading Claude Code, Codex or Antigravity usage is off until you turn it on for each provider, in onboarding, Home, AI
+  Usage or Settings › Integrations. While it is off, Alethe does not read that sign-in or contact the provider. If you
+  already used Alethe, the providers shown in your toolbar stay on.
+
 ### Grid archive and tab options (macOS)
 - Archive a grid and restore it later with its terminals, layout and sessions. Grid tabs can be dragged to reorder and
   hidden, and an options button at the end of the bar, or a right-click on its empty area, opens Manage grids.

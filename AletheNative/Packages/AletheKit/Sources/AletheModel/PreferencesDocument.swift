@@ -55,6 +55,7 @@ public struct PreferencesDocument: VersionedDocument, Hashable {
     public var appIconTheme: String?
     public var gsdSyncModelChain: [String]?
     public var toolbarItems: [String: Bool]?
+    public var usageAccess: [String: Bool]?
     public var graphifyCommand: String?
     public var onboardingDone: Bool?
     public var firstLaunchAt: Date?
@@ -77,6 +78,7 @@ public struct PreferencesDocument: VersionedDocument, Hashable {
         self.enabledAgents = enabledAgents
         self.lastAgent = lastAgent
         self.cliPaths = cliPaths
+        usageAccess = [:]
     }
 
     public var resources: ResourcePolicy { resourcePolicy ?? ResourcePolicy() }
