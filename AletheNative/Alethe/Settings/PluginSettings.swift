@@ -115,7 +115,7 @@ private struct PluginRow: View {
         VStack(alignment: .leading, spacing: metrics.space(.xs)) {
             Toggle(isOn: enabled) {
                 HStack(spacing: metrics.space(.s)) {
-                    Text(verbatim: record.manifest.name)
+                    Text(verbatim: record.manifest.displayName)
                     Text(verbatim: String(format: String(localized: "settings.plugins.version"), record.manifest.version))
                         .foregroundStyle(theme[.textSecondary])
                         .monospacedDigit()
@@ -123,6 +123,9 @@ private struct PluginRow: View {
                 capabilities
             }
             .accessibilityIdentifier("settings.plugins.\(record.id)")
+            if let description = record.manifest.displayDescription {
+                Text(verbatim: description).foregroundStyle(theme[.textSecondary])
+            }
             if case .failed(let error) = record.state {
                 Label {
                     Text(verbatim: error)

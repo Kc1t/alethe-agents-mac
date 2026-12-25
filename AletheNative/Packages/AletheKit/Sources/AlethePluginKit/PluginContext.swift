@@ -6,6 +6,7 @@ public struct PluginServices: Sendable {
     public var writeFile: (@Sendable (Data, URL) async throws -> Void)?
     public var sendTerminalInput: (@Sendable (_ text: String, _ terminalID: String) async throws -> Void)?
     public var urlSession: URLSession?
+    public var computerLinks: ComputerPluginLifecycle?
 
     public init(
         runGit: (@Sendable ([String], URL) async throws -> String)? = nil,
@@ -34,6 +35,14 @@ public final class PluginContext {
         self.manifest = manifest
         self.services = services
         self.storageProvider = storage
+    }
+
+    public func computerLinks() throws -> ComputerPluginLifecycle {
+        try require(.network)
+        guard manifest.id == ComputerPluginLifecycle.pluginID, let lifecycle = services.computerLinks else {
+            throw PluginError.serviceUnavailable(.network)
+        }
+        return lifecycle
     }
 
     public func hasCapability(_ capability: PluginCapability) -> Bool {

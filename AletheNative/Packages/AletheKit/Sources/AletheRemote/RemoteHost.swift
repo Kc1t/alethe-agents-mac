@@ -18,13 +18,16 @@ public struct RemoteTailscaleStatus: Codable, Equatable, Sendable {
 public struct RemoteHostResolver: Sendable {
     public var lanAddress: @Sendable () async -> String
     public var tailscaleAddress: @Sendable () async -> String?
+    public var isOwn: @Sendable (String) -> Bool
 
     public init(
         lanAddress: @escaping @Sendable () async -> String,
-        tailscaleAddress: @escaping @Sendable () async -> String?
+        tailscaleAddress: @escaping @Sendable () async -> String?,
+        isOwn: @escaping @Sendable (String) -> Bool = { RemoteHost.isOwnAddress($0) }
     ) {
         self.lanAddress = lanAddress
         self.tailscaleAddress = tailscaleAddress
+        self.isOwn = isOwn
     }
 
     public static let system = RemoteHostResolver(
@@ -68,7 +71,7 @@ public enum RemoteHost {
         return address == "0.0.0.0" ? "127.0.0.1" : address
     }
 
-    private static func addressString(_ buffer: [CChar]) -> String {
+    static func addressString(_ buffer: [CChar]) -> String {
         String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
     }
 

@@ -26,11 +26,14 @@ public actor RemoteControlService {
         terminals: any RemoteTerminalSource,
         workspace: any RemoteWorkspaceSource,
         assets: any RemoteAssetSource,
+        computers: ComputerLinkHost? = nil,
+        computerDesk: ComputerDesk? = nil,
         configuration: RemoteTransport.Configuration = .standard
     ) {
         self.hub = hub
         let api = RemoteAPI(hub: hub, terminals: terminals, workspace: workspace, assets: assets)
-        transport = RemoteTransport(hub: hub, router: api, terminals: terminals, workspace: workspace,
+        let router = ComputerLinkRouter(hub: hub, computers: computers, next: api, desk: computerDesk)
+        transport = RemoteTransport(hub: hub, router: router, terminals: terminals, workspace: workspace,
                                     configuration: configuration)
     }
 
@@ -63,11 +66,18 @@ public actor RemoteControlService {
     }
 
     @discardableResult
-    public func openPairing() async -> RemoteInfo {
-        if await hub.isEnabled {
-            await hub.refreshHost()
-            await hub.openPairingWindow()
+    public func followAddress() async -> RemoteInfo {
+        if await hub.hasMoved() {
+            await transport.stop()
+            await transport.start()
         }
+        return await hub.info()
+    }
+
+    @discardableResult
+    public func openPairing() async -> RemoteInfo {
+        await followAddress()
+        if await hub.isEnabled { await hub.openPairingWindow() }
         return await hub.info()
     }
 
@@ -88,6 +98,10 @@ public actor RemoteControlService {
         await hub.revokeAll()
         await hub.closePairingWindow()
         return await hub.info()
+    }
+
+    public func setHasLinkedComputers(_ value: Bool) async {
+        await hub.setHasLinkedComputers(value)
     }
 
     public func stop() async {

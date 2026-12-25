@@ -42,6 +42,15 @@ private struct FixtureHome: ~Copyable {
         #expect(ids == ["new", "old"])
     }
 
+    @Test func findsAFolderThatClaudeKnowsByItsRealPath() throws {
+        let home = FixtureHome()
+        try home.write(".claude/projects/-private-tmp-app/chat.jsonl", "{}\n")
+        #expect(ClaudeSessions.snapshot(cwd: "/tmp/app", homeDirectory: home.path).map(\.id) == ["chat"])
+        #expect(ConversationHistory.claude(cwd: "/tmp/app", homeDirectory: home.path).map(\.id) == ["chat"])
+        #expect(SessionCosts.transcript(.claude, sessionID: "chat", cwd: "/tmp/app",
+                                        homeDirectory: home.path)?.hasSuffix("chat.jsonl") == true)
+    }
+
     @Test func fallsBackToACaseInsensitiveFolderMatch() throws {
         let home = FixtureHome()
         try home.write(".claude/projects/-users-me-app/chat.jsonl", "{}\n")
@@ -51,6 +60,16 @@ private struct FixtureHome: ~Copyable {
 }
 
 @Suite struct CodexSessionsTests {
+    @Test func theReviewerOfASessionIsNotAConversationOfTheFolder() throws {
+        let home = FixtureHome()
+        try home.codexRollout("2026/12/22", id: "main", cwd: "/work/app", modified: .now - 60)
+        let source = #"{"subagent":{"other":"guardian"}}"#
+        let meta = #"{"type":"session_meta","payload":{"id":"review","cwd":"/work/app","source":\#(source)}}"#
+        try home.write(".codex/sessions/2026/12/22/rollout-review.jsonl", meta + "\n")
+        #expect(CodexSessions.snapshot(cwd: "/work/app", homeDirectory: home.path).map(\.id) == ["main"])
+        #expect(ConversationHistory.codex(cwd: "/work/app", homeDirectory: home.path).map(\.id) == ["main"])
+    }
+
     @Test func readsSessionMetaOfRolloutsInTheSameFolder() throws {
         let home = FixtureHome()
         try home.codexRollout("2026/09/22", id: "older", cwd: "/Users/me/app", modified: .now - 3600)

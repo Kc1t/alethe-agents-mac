@@ -74,6 +74,17 @@ extension MainWindow {
 
     @ViewBuilder
     private func utilityEditor(for request: EditorRequest, workspace: WorkspaceModel, closeOverlay: (() -> Void)? = nil) -> some View {
+        if case .computers = request {
+            ComputersModal()
+        } else {
+            existingUtilityEditor(for: request, workspace: workspace, closeOverlay: closeOverlay)
+        }
+    }
+
+    @ViewBuilder
+    private func existingUtilityEditor(
+        for request: EditorRequest, workspace: WorkspaceModel, closeOverlay: (() -> Void)? = nil
+    ) -> some View {
         if case .diagnostics = request {
             DiagnosticsSheet()
         } else if case .dataManagement(let action) = request {
@@ -94,7 +105,14 @@ extension MainWindow {
             McpIntroSheet()
         } else if case .remotePairing = request {
             RemotePairingSheet()
-        } else if case .gistSync = request {
+        } else {
+            remainingUtilityEditor(for: request)
+        }
+    }
+
+    @ViewBuilder
+    private func remainingUtilityEditor(for request: EditorRequest) -> some View {
+        if case .gistSync = request {
             GistSyncSheet()
         } else if case .themePicker = request {
             ThemePickerWebModal()

@@ -63,7 +63,7 @@ struct WorkspaceTabBar: View {
         let isActive = tab.id == document.workspace.activeTabID
         let isHovered = hovered == tab.id
         let label = document.label(of: tab)
-        let name = label?.name ?? String(localized: "workspaceTabs.empty")
+        let name = title(of: tab, label: label?.name)
         let radius = metrics.radius(.sm)
         return tabContents(tab, name: name, more: label?.more, isActive: isActive, isHovered: isHovered)
         .padding(.leading, metrics.size(8))
@@ -153,6 +153,31 @@ struct WorkspaceTabBar: View {
         .accessibilityIdentifier("workspaceTabs.close.\(name)")
     }
 
+    private func title(of tab: WorkspaceTab, label: String?) -> String {
+        tab.isAgents ? String(localized: "agents.title") : label ?? String(localized: "workspaceTabs.empty")
+    }
+
+    @ViewBuilder
+    private func icon(of tab: WorkspaceTab) -> some View {
+        if metrics.isWebInterface, let icon = coverSource(tab), !icon.isEmpty {
+            SidebarCoverImage(source: icon, side: 14, cornerRadius: 3) {
+                Circle().fill(document.color(of: tab).map { theme[$0.token] } ?? theme[.fgFaint])
+                    .frame(width: metrics.size(8), height: metrics.size(8))
+            }
+        } else if metrics.isWebInterface, tab.kind == .composition, tab.webGroupID == nil, tab.webPaneID == nil {
+            Image(systemName: tab.isAgents ? "bubble.left.and.bubble.right"
+                  : "point.3.connected.trianglepath.dotted")
+                .font(metrics.font(size: 14))
+                .foregroundStyle(theme[.accent])
+                .fixedSize()
+        } else {
+            Circle()
+                .fill(document.color(of: tab).map { theme[$0.token] } ?? theme[.fgFaint])
+                .frame(width: metrics.size(8), height: metrics.size(8))
+                .padding(.trailing, metrics.isWebInterface ? metrics.size(5) : 0)
+        }
+    }
+
     private func tabContents(_ tab: WorkspaceTab, name: String, more: Int?, isActive: Bool, isHovered: Bool) -> some View {
         HStack(spacing: metrics.isWebInterface ? metrics.size(2) : metrics.space(.s)) {
             if tab.pinned {
@@ -161,29 +186,14 @@ struct WorkspaceTabBar: View {
                     .rotationEffect(.degrees(45))
                     .foregroundStyle(theme[.accent])
             }
-            if metrics.isWebInterface, let icon = coverSource(tab), !icon.isEmpty {
-                SidebarCoverImage(source: icon, side: 14, cornerRadius: 3) {
-                    Circle().fill(document.color(of: tab).map { theme[$0.token] } ?? theme[.fgFaint])
-                        .frame(width: metrics.size(8), height: metrics.size(8))
-                }
-            } else if metrics.isWebInterface, tab.kind == .composition, tab.webGroupID == nil, tab.webPaneID == nil {
-                Image(systemName: "point.3.connected.trianglepath.dotted")
-                    .font(metrics.font(size: 14))
-                    .foregroundStyle(theme[.accent])
-                    .fixedSize()
-            } else {
-                Circle()
-                    .fill(document.color(of: tab).map { theme[$0.token] } ?? theme[.fgFaint])
-                    .frame(width: metrics.size(8), height: metrics.size(8))
-                    .padding(.trailing, metrics.isWebInterface ? metrics.size(5) : 0)
-            }
+            icon(of: tab)
             Text(verbatim: name)
                 .font(metrics.font(size: 11, weight: .semibold))
                 .foregroundStyle(theme[isActive || isHovered ? .fg : .fgMuted])
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if metrics.isWebInterface {
-                Text(verbatim: String(tab.snapshot.openProjectIDs.reduce(0) { total, id in
+                Text(verbatim: String(tab.paneIDs?.count ?? tab.snapshot.openProjectIDs.reduce(0) { total, id in
                     total + (tab.webPaneID == nil ? (document.projects.first(where: { $0.id == id })?.visiblePanes.count ?? 0) : 1)
                 }))
                     .font(metrics.font(size: 9, weight: metrics.style == .clean ? .medium : .bold))
@@ -205,11 +215,13 @@ struct WorkspaceTabBar: View {
                 workspace.update { $0.activateWorkspaceTab(tab.id) }
                 environment.showingHome = false
             }
-            Button("workspaceTabs.addToCurrent") {
-                workspace.update { document in
-                    for project in tab.snapshot.openProjectIDs { document.open(project) }
+            if !tab.isAgents {
+                Button("workspaceTabs.addToCurrent") {
+                    workspace.update { document in
+                        for project in tab.snapshot.openProjectIDs { document.open(project) }
+                    }
+                    environment.showingHome = false
                 }
-                environment.showingHome = false
             }
             WebMenuDivider()
             Button { workspace.update { $0.togglePinned(tab.id) } } label: {

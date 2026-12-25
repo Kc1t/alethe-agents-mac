@@ -7,6 +7,8 @@ public struct OrchestrationPreferences: Codable, Hashable, Sendable {
     public var workerDisabledPlugins: [String] = []
     public var routing = OrchestrationRouting()
     public var skill = OrchestrationSkill()
+    public var workspaceControl: Bool?
+    public var trustedFolders: [String]?
     public init() {}
 
     public static let maximumTimeout = 604_800
@@ -29,6 +31,9 @@ public struct OrchestrationPreferences: Codable, Hashable, Sendable {
         }
         seen = []
         next.workerDisabledPlugins = workerDisabledPlugins.filter { Self.isName($0) && seen.insert($0).inserted }
+        seen = []
+        let folders = (trustedFolders ?? []).filter { $0.hasPrefix("/") && seen.insert($0).inserted }
+        next.trustedFolders = folders.isEmpty ? nil : folders
         next.routing = routing.normalized
         next.skill = skill.normalized
         return next
@@ -44,7 +49,10 @@ public struct OrchestrationPreferences: Codable, Hashable, Sendable {
         return reached.contains { !role.readOnly || $0.readOnly }
     }
 
-    enum CodingKeys: String, CodingKey { case roles, maxConcurrent, defaultTimeoutSeconds, workerDisabledPlugins, routing, skill }
+    enum CodingKeys: String, CodingKey {
+        case roles, maxConcurrent, defaultTimeoutSeconds, workerDisabledPlugins, routing, skill, workspaceControl,
+             trustedFolders
+    }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         if var rows = try? c.nestedUnkeyedContainer(forKey: .roles) {
@@ -59,6 +67,8 @@ public struct OrchestrationPreferences: Codable, Hashable, Sendable {
         workerDisabledPlugins = (try? c.decode([String].self, forKey: .workerDisabledPlugins)) ?? []
         routing = (try? c.decode(OrchestrationRouting.self, forKey: .routing)) ?? .init()
         skill = (try? c.decode(OrchestrationSkill.self, forKey: .skill)) ?? .init()
+        workspaceControl = try? c.decode(Bool.self, forKey: .workspaceControl)
+        trustedFolders = try? c.decode([String].self, forKey: .trustedFolders)
         self = normalized
     }
 }

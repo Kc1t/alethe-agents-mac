@@ -42,6 +42,26 @@ struct WebProjectFileTests {
         #expect(project.healthCheckPath == "/health")
     }
 
+    @Test func descriptionsTravelInMillisecondsWithTheProjectAndItsGrids() throws {
+        var project = try WebProjectFile.decode(fixture)
+        let written = Date(timeIntervalSince1970: 1_766_000_000)
+        project.description = "Store of the client"
+        project.describedAt = written
+        var grid = ProjectGrid(name: "Checkout")
+        grid.description = "Payment page"
+        grid.describedAt = written
+        project.grids = [grid, ProjectGrid(name: "Empty")]
+        let data = try WebProjectFile.data(project)
+        let raw = try JSONDecoder().decode(JSONObject.self, from: data)
+        #expect(raw["describedAt"] == .number(1_766_000_000_000))
+        let grids = (raw["grids"]?.arrayValue ?? []).compactMap(\.objectValue)
+        #expect(grids.map { $0["describedAt"] } == [nil, .number(1_766_000_000_000), nil])
+        let back = try WebProjectFile.decode(data)
+        #expect(back.description == "Store of the client" && back.describedAt == written)
+        #expect(back.grids?.map(\.description) == ["Payment page", nil])
+        #expect(back.grids?.first?.describedAt == written)
+    }
+
     @Test func webExportPreservesUnknownFieldsAndClearsPTYs() throws {
         var project = try WebProjectFile.decode(fixture)
         project.name = "Renamed"

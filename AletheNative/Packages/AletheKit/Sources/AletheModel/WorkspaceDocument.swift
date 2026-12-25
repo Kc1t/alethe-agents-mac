@@ -122,6 +122,8 @@ public struct Project: Codable, Hashable, Sendable, Identifiable {
     public var conflictAgentProvider: String?
     public var conflictAgentModel: String?
     public var gsdWatcherEnabled: Bool?
+    public var description: String?
+    public var describedAt: Date?
 
     public init(id: ProjectID = .make(), name: String, color: ProjectColor = .blue, folder: String,
                 panes: [Pane] = [], createdAt: Date = Date(), layoutMode: PaneLayoutMode? = nil) {

@@ -249,6 +249,10 @@ extension WorkspaceDocument {
 
     public mutating func open(_ id: ProjectID) {
         guard project(id) != nil else { return }
+        guard !isShowingAgents else {
+            openWebProject(id)
+            return
+        }
         if !workspace.openProjectIDs.contains(id) {
             workspace.openProjectIDs.append(id)
             normalizeContainerWeights()
@@ -286,6 +290,7 @@ extension WorkspaceDocument {
             workspace.isolatedPaneID = nil
         }
         normalizeContainerWeights()
+        dropAgentsTab()
         repairNavigation()
         syncActiveTab()
     }
@@ -324,19 +329,6 @@ extension WorkspaceDocument {
         workspace.fullscreenProjectID = id
         workspace.collapsedProjectIDs.removeAll { $0 == id }
         workspace.selectedProjectID = id
-    }
-
-    public mutating func isolate(_ paneID: PaneID?) {
-        guard let paneID, let (project, _) = pane(paneID) else {
-            workspace.isolatedPaneID = nil
-            workspace.fullscreenProjectID = nil
-            return
-        }
-        reveal(paneID)
-        open(project.id)
-        setFullscreen(project.id)
-        workspace.isolatedPaneID = paneID
-        workspace.focusedPaneID = paneID
     }
 
     private mutating func forgetContainer(_ id: ProjectID) {

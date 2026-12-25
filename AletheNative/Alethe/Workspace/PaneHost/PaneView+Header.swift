@@ -31,7 +31,8 @@ extension PaneView {
             onHandoff: Handoff.supports(AgentKind(rawValue: tab.agent)) ? { context.environment.editorRequest = .handoff(tab.id) } : nil,
             onDrag: onDrag,
             topbarPinned: webTopbarPinned,
-            canDragPane: project.visiblePanes.count > 1 && environment.focusModePaneID != pane.id,
+            canDragPane: project.visiblePanes.count > 1 && environment.focusModePaneID != pane.id
+                && context.workspace?.document.isShowingAgents != true,
             onToggleTopbar: { [weak self] in
                 guard let self else { return }
                 UserDefaults.standard.set(self.webTopbarPinned, forKey: "pane.web.unpinned." + pane.id.rawValue)

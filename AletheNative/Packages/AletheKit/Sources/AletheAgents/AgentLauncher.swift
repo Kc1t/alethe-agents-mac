@@ -10,6 +10,7 @@ public struct AgentLaunchRequest: Sendable {
     public var mcpServers: [McpLaunchServer]
     public var mcpConfigPath: String?
     public var environment: [String: String]
+    public var trustedFolder: String?
 
     public struct HookLaunch: Sendable {
         public var claudeSettingsPath: String?
@@ -23,7 +24,8 @@ public struct AgentLaunchRequest: Sendable {
 
     public init(kind: AgentKind, workingDirectory: String? = nil, extraArguments: [String] = [],
                 sessionID: String? = nil, unrestricted: Bool = false, hooks: HookLaunch? = nil,
-                mcpServers: [McpLaunchServer] = [], mcpConfigPath: String? = nil, environment: [String: String] = [:]) {
+                mcpServers: [McpLaunchServer] = [], mcpConfigPath: String? = nil, environment: [String: String] = [:],
+                trustedFolder: String? = nil) {
         self.kind = kind
         self.workingDirectory = workingDirectory
         self.extraArguments = extraArguments
@@ -33,6 +35,7 @@ public struct AgentLaunchRequest: Sendable {
         self.mcpServers = mcpServers
         self.mcpConfigPath = mcpConfigPath
         self.environment = environment
+        self.trustedFolder = trustedFolder
     }
 }
 
@@ -92,7 +95,7 @@ public struct AgentLauncher: Sendable {
 
         var base = descriptor.defaultArguments + request.extraArguments
         if request.unrestricted, let flag = descriptor.unrestrictedFlag, !base.contains(flag) {
-            base.append(flag)
+            base.insert(flag, at: AgentLaunchPrompt.insertionIndex(in: base))
         }
         var session = AgentArguments.build(for: request.kind, base: base, sessionID: request.sessionID,
                                            makeSessionID: makeSessionID)
@@ -103,7 +106,8 @@ public struct AgentLauncher: Sendable {
             session.arguments.insert(contentsOf: flags, at: min(2, session.arguments.count))
         } else if case .codex = request.kind {
             let mcp = McpLaunchConfig.codexArguments(request.mcpServers)
-            session.arguments = (request.hooks?.codexArguments ?? []) + mcp + session.arguments
+            let trust = CodexLaunchPolicy.trusting(request.trustedFolder)
+            session.arguments = (request.hooks?.codexArguments ?? []) + trust + mcp + session.arguments
         } else if case .opencode = request.kind {
             if let mcpFile { environment["OPENCODE_CONFIG"] = mcpFile }
         }
@@ -116,6 +120,10 @@ public struct AgentLauncher: Sendable {
             + ([executable] + session.arguments).map(Self.quoted).joined(separator: " ")
         return AgentCommand(shellCommand: line, workingDirectory: request.workingDirectory, environment: environment,
                             sessionID: session.sessionID, createdSession: session.createdSession, executable: executable)
+    }
+
+    public func executable(for kind: AgentKind) -> String? {
+        registry.descriptor(for: kind)?.cliCommand.flatMap { launchers.resolve($0, override: overrides[kind.rawValue]) }
     }
 
     static func quoted(_ value: String) -> String {

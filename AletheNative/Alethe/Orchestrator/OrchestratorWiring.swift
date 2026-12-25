@@ -9,6 +9,8 @@ enum OrchestratorWiring {
 
     static func start(environment: AppEnvironment) {
         let service = environment.orchestrator
+        service.workspaceHost = AppWorkspaceControl(environment: environment)
+        service.linkedComputers = { [weak environment] in environment?.remoteControl.computers.calls }
         environment.terminals.hooks.serveMcp { [weak service] body, planner in
             await service?.handleMcp(body: body, planner: planner) ?? .unavailable
         }

@@ -5,6 +5,7 @@ import AletheGitControl
 import AletheIntegrations
 import AletheModel
 import AlethePluginKit
+import AletheRemote
 import AletheTerminal
 import AletheThemePack
 import AletheTodos
@@ -24,8 +25,8 @@ final class AppEnvironment {
     private(set) var profileID: ProfileID?
     var relaunching = false
     var dataMaintenanceResult: Result<PendingDataOperation?, any Error> = .success(nil)
-    private(set) var plugins: PluginHost?
-    private(set) var extensions: ExtensionManager?
+    var plugins: PluginHost?
+    var extensions: ExtensionManager?
     var editorRequest: EditorRequest?
     var focusModePaneID: PaneID?
     var inspectedPaneID: PaneID?
@@ -36,7 +37,7 @@ final class AppEnvironment {
     }
     var rightSidebarTab: String?
     var newTodoRequest = 0
-    @ObservationIgnored private var pendingFolders: [URL] = []
+    @ObservationIgnored var pendingFolders: [URL] = []
 
     let launchers = LauncherCache()
     let terminals = TerminalRegistry()
@@ -231,7 +232,7 @@ final class AppEnvironment {
         usage.start(environment: self)
         activity.start(environment: self, file: locations.activityStats(profile))
         dictation.start(environment: self)
-        remoteControl.start(environment: self)
+        remoteControl.start(environment: self, folder: locations.root)
         discordPresence.start(environment: self)
         nowPlaying.start(environment: self)
         gistSync.start(environment: self)
@@ -256,57 +257,6 @@ final class AppEnvironment {
         }
     }
 
-    private func loadPlugins(locations: DataLocations, profile: ProfileID) async {
-        let plugins = PluginHost(plugins: Self.builtinPlugins, dataRoot: locations.profileDirectory(profile),
-                                 services: Self.pluginServices)
-        TodosPlugin.onNewTodo = { [weak self] in
-            guard let self else { return }
-            self.showTodos()
-            self.newTodoRequest += 1
-        }
-        GitControlPlugin.onOpen = { [weak self] in
-            self?.openPluginSheet(GitControlPlugin.sheetID, project: nil)
-        }
-        await plugins.load()
-        self.plugins = plugins
-        let extensions = ExtensionManager(profileDirectory: locations.profileDirectory(profile))
-        self.extensions = extensions
-        plugins.events.attach(multiagent.bus)
-        extensions.events.attach(multiagent.bus)
-        Task { await extensions.start() }
-    }
-
-    func openFolder(_ url: URL) {
-        guard let workspace else {
-            pendingFolders.append(url)
-            return
-        }
-        let document = workspace.document
-        let candidates = document.projects.map { (id: $0.id, folder: $0.folder) }
-        let selected = document.workspace.selectedProjectID
-        Task {
-            let found: (folder: URL, project: ProjectID?)? = await Task.detached {
-                guard let folder = CLILaunch.directory(for: url) else { return nil }
-                return (folder, CLILaunch.match(folder: folder.path, in: candidates, preferred: selected))
-            }.value
-            guard let found else { return }
-            if let project = found.project {
-                self.workspace?.update { $0.open(project) }
-                showingHome = false
-            } else {
-                editorRequest = .newProject(.ungrouped, folder: found.folder.path)
-            }
-            NSApp.activate()
-        }
-    }
-
-    func openLaunchArguments() {
-        guard let raw = CLILaunch.pathArgument(in: CommandLine.arguments) else { return }
-        let cwd = URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
-        let expanded = (raw as NSString).expandingTildeInPath
-        openFolder(expanded.hasPrefix("/") ? URL(filePath: expanded) : cwd.appending(path: expanded))
-    }
-
     func scrollbackFile(for tab: TabID) -> ScrollbackFile? {
         guard let locations, let profile = profileID else { return nil }
         return ScrollbackFile(url: locations.scrollback(profile).appending(path: "\(tab.rawValue).bin"))
@@ -320,110 +270,12 @@ final class AppEnvironment {
         }
     }
 
-    var runningTerminals: (agents: Int, shells: Int) {
-        guard let document = workspace?.document else { return (0, 0) }
-        var agents = 0, shells = 0
-        for (tab, _) in terminals.running {
-            if document.paneHolding(tab)?.pane.tabs.first(where: { $0.id == tab })?.agent == "shell" { shells += 1 } else { agents += 1 }
-        }
-        return (agents, shells)
+    func openLaunchArguments() {
+        guard let raw = CLILaunch.pathArgument(in: CommandLine.arguments) else { return }
+        let cwd = URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
+        let expanded = (raw as NSString).expandingTildeInPath
+        openFolder(expanded.hasPrefix("/") ? URL(filePath: expanded) : cwd.appending(path: expanded))
     }
-
-    func flush() async {
-        await activity.finish()
-        await remoteControl.stop()
-        await router9.stop()
-        await discordPresence.stop()
-        await plugins?.shutdown()
-        await extensions?.shutdown()
-        terminals.terminateAll()
-        await orchestrator.shutdown()
-        terminals.hooks.stop()
-        await playwright.stop()
-        await multiagent.stop()
-        await workspace?.flush()
-        await preferences?.flush()
-        await promptHistory?.flush()
-        await pullRequestReviews?.flush()
-        await profiles?.flush()
-    }
-
-    var todoStore: TodoStore? {
-        guard plugins?.record(for: TodosPlugin.manifest.id)?.state == .active else { return nil }
-        return TodosPlugin.activeStore
-    }
-
-    func showTodos() {
-        rightSidebarTab = TodosPlugin.sidebarTabID
-        rightSidebarVisible = true
-    }
-
-    private static let pluginServices = PluginServices(
-        readFile: { url in
-            try await Task.detached { try Data(contentsOf: url) }.value
-        },
-        writeFile: { data, url in
-            try await Task.detached {
-                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try data.write(to: url, options: .atomic)
-            }.value
-        }
-    )
-
-    static let builtinPlugins: [any AlethePlugin.Type] = [ThemePackPlugin.self, TodosPlugin.self, GitControlPlugin.self]
-
-    func hasPluginCommand(_ id: String) -> Bool {
-        plugins?.contributions.commands.contains { $0.id == id } == true
-    }
-
-    func performPluginCommand(_ id: String) {
-        plugins?.contributions.commands.first { $0.id == id }?.perform()
-    }
-
-    func openPluginSheet(_ id: String, project: ProjectID?) {
-        guard let sheet = plugins?.contributions.sheets.first(where: { $0.id == id }) else { return }
-        editorRequest = .pluginSheet(viewID: sheet.viewID, project: project)
-    }
-
-    private func makeMcpModel(profileDirectory: URL, preferences: PreferencesModel) -> McpManagerModel {
-        let model = McpManagerModel(
-            store: McpStore(home: Self.mcpHome, writer: ConfigFileWriter(profileDirectory: profileDirectory)),
-            registry: McpRegistry(profileDirectory: profileDirectory),
-            healthAvailable: !Self.integrationsHomeOverridden,
-            scope: preferences.document.mcpDefaultScope == McpScope.project.rawValue ? .project : .global
-        )
-        model.onScopeChange = { [weak preferences] scope in
-            preferences?.update { $0.mcpDefaultScope = scope == .global ? nil : scope.rawValue }
-        }
-        return model
-    }
-
-    private func offerMcpIntro() {
-        guard features.isOn(.mcp), preferences?.document.mcpOnboardingSeen != true, Self.showsMcpIntro,
-              let store = mcp?.store else { return }
-        if case .onboarding = editorRequest {
-            preferences?.update { $0.mcpOnboardingSeen = true }
-            return
-        }
-        Task {
-            guard let snapshots = try? await store.scan(scope: .global, repository: nil) else { return }
-            if snapshots.contains(where: { $0.sources.contains(where: \.exists) }) {
-                if editorRequest == nil { editorRequest = .mcpIntro }
-            } else {
-                preferences?.update { $0.mcpOnboardingSeen = true }
-            }
-        }
-    }
-
-    private static var showsMcpIntro: Bool {
-        #if DEBUG
-        if UserDefaults.standard.string(forKey: "AletheDataRoot") != nil {
-            return UserDefaults.standard.bool(forKey: "AletheUITestMcpIntro")
-        }
-        #endif
-        return true
-    }
-
     private static var showsCrashNotice: Bool {
         #if DEBUG
         if UserDefaults.standard.string(forKey: "AletheDataRoot") != nil {

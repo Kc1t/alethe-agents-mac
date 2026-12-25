@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alethe uses the local network only when you turn on Remote Control, so your paired phone can follow the terminals you share."
+            "value" : "Alethe uses the local network when you enable Computers or Remote Control, to find computers, link them after your confirmation, and let paired phones follow shared terminals."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe usa a rede local só quando você liga o Controle Remoto, para que o celular pareado acompanhe os terminais que você compartilha."
+            "value" : "O Alethe usa a rede local quando você liga Computadores ou Controle Remoto, para encontrar computadores, vinculá-los após sua confirmação e permitir que celulares pareados acompanhem terminais compartilhados."
           }
         }
       }

@@ -25,9 +25,56 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   and the hidden ones stay off. See MD-034.
 - Hiding a usage indicator from the toolbar now only hides it; the switch above is what stops the reading.
 
+### Orchestration
+- [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
+  Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send
+  messages to your other agents, read their answers, and suspend the ones idle the longest to free memory. It never
+  answers a question meant for you, interrupts a working agent or suspends one that is busy, and each action shows a
+  notification. Off by default; it applies to terminals started after you turn it on. See MD-032.
+- [Mac-only] Those agents can also create folders and grids, look through folders, read project files that are not
+  credentials, and describe each project and grid so any work can be found and continued. You can edit the same text
+  from the menu of the project or grid tab. See MD-032.
+- Computers is an official plugin that starts off. Open its right sidebar tab to find nearby Alethe computers,
+  compare the same six-digit code on both screens and link them, or paste a pairing link. The desk shows this Mac
+  in the middle, linked computers and their status, the switch allowing their agents and trusted folders. Incoming
+  requests appear even with the screen closed. Turning the plugin off keeps links, stops discovery and refuses
+  remote calls; remote control stays on when a phone uses it or it was enabled separately. Mouse and keyboard are
+  never shared. This follows the shared Windows/Linux contract; computer linking in MD-032 has converged.
+- [Mac-only] Trusted folders, in Preferences › Orchestration: agents opened inside the folders you list start without
+  asking whether you trust them, so an agent can open another one and get its answer with nobody at the keyboard. A
+  Codex opened that way has its approvals reviewed automatically, inside its sandbox, and does not stop to offer an update. The list is empty until you add a
+  folder, cannot hold your whole home folder, and is never synced to another computer. See MD-032.
+- [Mac-only] An agent that puts others to work no longer has to keep checking on them: Alethe watches them, on this
+  computer and on linked ones, and writes to it when one is done, asks it something, is blocked, waits for you or
+  stops. Agents say where they stand with a short report, so two of them can hold a conversation. The notice waits
+  while you are typing in that terminal, and there are at most 20 an hour for each agent. See MD-032.
+- [Mac-only] See the agents that are talking to each other: a new Agents list in the left sidebar shows who put whom to
+  work, how each one stands and what it last reported, and an Agents tab at the top shows only their terminals, side by
+  side, with the project of each. The tab appears by itself when an agent is put to work, without taking the screen from
+  you; suspended agents leave it, and you can clear the finished ones. See MD-032.
+- [Mac-only] Work between agents holds up when something goes wrong. An answer lost on the network is asked for again
+  and nothing runs twice on the other computer; remote control follows this Mac to another network and, while a
+  computer is linked, tries again by itself; a planner you interrupt still gets the news it was waiting for; and a
+  linked computer that answers but refuses says so in Computers. See MD-032.
+- [Mac-only] Agents are told more exactly how another one stands: a question on its screen counts even while the
+  screen blinks, one that is still printing or starting is not taken for finished or stopped, and one that waits for
+  you no longer hides the end of the others. A message is never typed over a question or over what you are writing, and
+  leaving a report no longer needs your permission. See MD-032.
+- [Mac-only] Agents no longer add your home folder as a project, nor read the sign-in files other tools keep in it.
+  See MD-032.
+- A Claude terminal stops showing as working when you interrupt it (Claude Code 2.1.335 or newer) or when its answer
+  fails, and stops asking for you once the tool you approved has run.
+- A Codex terminal no longer takes the automatic approval reviewer's own session for its conversation, which could
+  title the tab and resume it with the wrong one.
+- Codex no longer stops at "Hooks need review" in every new terminal: Alethe tells it to trust the two hooks Alethe
+  itself adds. Hooks from a project or from your own configuration still ask.
+
 ### Terminal
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.
+
+- A Claude terminal no longer takes over the conversation of a Claude running outside Alethe in the same folder, which
+  made it reopen the wrong conversation later. It now follows only the conversation its own Claude reports.
 
 ### Sidebar
 - Fixed the projects sidebar jumping while scrolling: rows now keep their exact height instead of being estimated.

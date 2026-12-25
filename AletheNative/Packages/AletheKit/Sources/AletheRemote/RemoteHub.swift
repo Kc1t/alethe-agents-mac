@@ -66,7 +66,7 @@ public actor RemoteHub {
         var windowStart: Date
     }
 
-    private let resolver: RemoteHostResolver
+    let resolver: RemoteHostResolver
     private let clock: Clock
 
     private(set) var pairingToken = RemoteText.randomToken(length: RemoteLimits.pairingTokenLength)
@@ -87,6 +87,7 @@ public actor RemoteHub {
     private var failures: [String: AuthFailures] = [:]
     private var messageRates: [Int: MessageRate] = [:]
     private var lastActive: Date
+    var hasLinkedComputers = false
 
     public nonisolated let events: AsyncStream<RemoteEvent>
     private nonisolated let eventSink: AsyncStream<RemoteEvent>.Continuation
@@ -202,11 +203,6 @@ public actor RemoteHub {
     public var pairingRemaining: Int {
         guard running, let pairingUntil else { return 0 }
         return Swift.max(0, Int(pairingUntil.timeIntervalSince(clock())))
-    }
-
-    public var pairingURL: String? {
-        guard pairingRemaining > 0, httpPort != 0 else { return nil }
-        return "http://\(host):\(httpPort)/?pair=\(pairingToken)"
     }
 
     public func pair(token provided: String, name: String, address: String) throws(RemotePairingError) -> RemotePairing {
@@ -372,7 +368,7 @@ public actor RemoteHub {
     }
 
     public func isIdle(threshold: TimeInterval = RemoteLimits.idleDisable) -> Bool {
-        connectedDeviceCount() == 0
+        !hasLinkedComputers && connectedDeviceCount() == 0
             && Self.idleExpired(now: clock().timeIntervalSince1970, lastActive: lastActive.timeIntervalSince1970, threshold: threshold)
     }
 

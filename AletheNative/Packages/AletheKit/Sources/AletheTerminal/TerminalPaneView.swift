@@ -284,7 +284,7 @@ public final class TerminalPaneView: NSView {
         layer?.borderColor = dropHighlight.cgColor
     }
 
-    public func deliverPrompt(_ prompt: String, style: PromptDelivery.Style) async -> Bool {
+    public func deliverPrompt(_ text: String, style: PromptDelivery.Style, gate: PromptDelivery.Gate?) async -> Bool {
         let clock = ContinuousClock()
         let origin = clock.now
         let activity = activity
@@ -301,7 +301,7 @@ public final class TerminalPaneView: NSView {
                 tap.input(data)
                 process.write(data)
             })
-        return await PromptDelivery.deliver(prompt, style: style, io: io)
+        return await PromptDelivery.deliver(text, style: style, io: io.asking(gate))
     }
 
     public func type(_ text: String) {

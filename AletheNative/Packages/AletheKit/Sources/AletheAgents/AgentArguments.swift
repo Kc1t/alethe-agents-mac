@@ -49,6 +49,7 @@ public struct AgentArguments: Equatable, Sendable {
         var index = arguments.startIndex
         while index < arguments.endIndex {
             let argument = arguments[index]
+            if argument == AgentLaunchPrompt.separator { return clean + arguments[index...] }
             if flagsWithValue.contains(argument) {
                 index += 2
                 continue

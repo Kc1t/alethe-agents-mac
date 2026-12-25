@@ -59,9 +59,7 @@ struct PaneHeader: View {
             if !isShell || topbarPinned {
                 HStack(spacing: metrics.size(6)) {
                     if canDragPane && !isLaneVisible { webGrip }
-                    AgentLogo(agent: tab.agent, size: 16,
-                              templateColor: theme[AgentTokens.accent(for: tab.agent)])
-                        .frame(width: metrics.size(18), height: metrics.size(18))
+                    PaneHeaderIdentity(tab: tab)
                     Group {
                         if renaming {
                             TextField("", text: $renameDraft)
@@ -105,28 +103,9 @@ struct PaneHeader: View {
             } else { Spacer(minLength: 0) }
             HStack(spacing: metrics.size(2)) {
                 if canDragPane && isShell && !topbarPinned && !isLaneVisible { webGrip }
-                webAction(topbarPinned ? "pin.slash" : "pin", topbarPinned ? "pane.web.unpinTopbar"
-                    : "pane.web.pinTopbar", active: topbarPinned, action: onToggleTopbar)
-                webAction(isLaneVisible ? "sidebar.left" : "sidebar.leading", isLaneVisible
-                    ? "pane.web.hideTabsLane" : "pane.web.showTabsLane", action: onToggleLane)
-                    .disabled(!canHideLane)
-                    .accessibilityAddTraits(isLaneVisible ? .isSelected : [])
-                if !isShell {
-                    webAction("clock", "pane.web.recentChats") {
-                        environment.editorRequest = .conversations(location?.project.id)
-                    }
-                }
-                if let onHandoff {
-                    webAction("arrow.left.arrow.right", "pane.web.handoff", action: onHandoff)
-                }
-                webAction("chevron.left.forwardslash.chevron.right", "pane.web.openInVscode") {
-                    if let project = location?.project {
-                        OpenInActions.vsCode(tab.workingDirectory ?? project.folder, launchers: environment.launchers)
-                    }
-                }
-                PaneExpandAction(tab: tab, isFocused: isFocused, pinned: topbarPinned)
+                if !isShowingAgents { webSecondaryActions }
                 webAction(focusModeSymbol, focusModeLabel, action: onToggleFocus)
-                if hasProcess {
+                if hasProcess, !isShowingAgents {
                     webAction("arrow.clockwise", "pane.web.restart") {
                         if let project = location?.project { environment.terminals.restart(tab, in: project, environment: environment) }
                     }
@@ -165,6 +144,32 @@ struct PaneHeader: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pane.header.\(tab.title ?? tab.agent)")
+    }
+
+    private var isShowingAgents: Bool { environment.workspace?.document.isShowingAgents == true }
+
+    @ViewBuilder
+    private var webSecondaryActions: some View {
+        webAction(topbarPinned ? "pin.slash" : "pin", topbarPinned ? "pane.web.unpinTopbar"
+            : "pane.web.pinTopbar", active: topbarPinned, action: onToggleTopbar)
+        webAction(isLaneVisible ? "sidebar.left" : "sidebar.leading", isLaneVisible
+            ? "pane.web.hideTabsLane" : "pane.web.showTabsLane", action: onToggleLane)
+            .disabled(!canHideLane)
+            .accessibilityAddTraits(isLaneVisible ? .isSelected : [])
+        if !isShell {
+            webAction("clock", "pane.web.recentChats") {
+                environment.editorRequest = .conversations(location?.project.id)
+            }
+        }
+        if let onHandoff {
+            webAction("arrow.left.arrow.right", "pane.web.handoff", action: onHandoff)
+        }
+        webAction("chevron.left.forwardslash.chevron.right", "pane.web.openInVscode") {
+            if let project = location?.project {
+                OpenInActions.vsCode(tab.workingDirectory ?? project.folder, launchers: environment.launchers)
+            }
+        }
+        PaneExpandAction(tab: tab, isFocused: isFocused, pinned: topbarPinned)
     }
 
     private var webGrip: some View {

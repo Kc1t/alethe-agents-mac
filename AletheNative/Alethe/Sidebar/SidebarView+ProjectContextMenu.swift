@@ -46,6 +46,9 @@ struct ProjectContextMenu: View {
                 }
             }
         }
+        SidebarMenuButton("description.menu", symbol: "text.alignleft") {
+            DescriptionPrompt.edit(project.id, workspace: actions.workspace, undoManager: actions.undoManager)
+        }
         SidebarMenuButton("sidebar.editProject", symbol: "slider.horizontal.3") { environment.editorRequest = .editProject(project.id) }
         projectGroup("sidebar.web.group.openIn", symbol: "arrow.up.forward.app") {
             SidebarMenuButton("sidebar.revealInFinder", symbol: "folder") { actions.revealInFinder(project) }

@@ -95,6 +95,7 @@ struct MainWindow: View {
             }
         }
         .overlay { if metrics.isWebInterface { InAppToastHost() } }
+        .overlay(alignment: .bottomTrailing) { ComputersRequestNotice() }
         .gitWebModalLayer()
         .webDialogLayer()
         .modifier(WebChoiceActionLayer())

@@ -59,14 +59,16 @@ public struct RemotePreferences: Codable, Hashable, Sendable {
     public var readOnly: Bool
     public var allowShellInput: Bool
     public var useTailscale: Bool
+    public var allowComputerControl: Bool
 
     public init(maxDevices: Int = 1, sessionExpirySecs: Int = defaultSessionExpiry, readOnly: Bool = true,
-                allowShellInput: Bool = false, useTailscale: Bool = false) {
+                allowShellInput: Bool = false, useTailscale: Bool = false, allowComputerControl: Bool = false) {
         self.maxDevices = Self.clamp(maxDevices, Self.maxDevicesRange)
         self.sessionExpirySecs = Self.clamp(sessionExpirySecs, Self.sessionExpiryRange)
         self.readOnly = readOnly
         self.allowShellInput = allowShellInput
         self.useTailscale = useTailscale
+        self.allowComputerControl = allowComputerControl
     }
 
     static func clamp(_ value: Int, _ range: ClosedRange<Int>) -> Int {
@@ -74,7 +76,7 @@ public struct RemotePreferences: Codable, Hashable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case maxDevices, sessionExpirySecs, readOnly, allowShellInput, useTailscale
+        case maxDevices, sessionExpirySecs, readOnly, allowShellInput, useTailscale, allowComputerControl
     }
 
     public init(from decoder: Decoder) throws {
@@ -85,7 +87,8 @@ public struct RemotePreferences: Codable, Hashable, Sendable {
                 ?? Self.defaultSessionExpiry,
             readOnly: (try? container.decodeIfPresent(Bool.self, forKey: .readOnly)) ?? true,
             allowShellInput: (try? container.decodeIfPresent(Bool.self, forKey: .allowShellInput)) ?? false,
-            useTailscale: (try? container.decodeIfPresent(Bool.self, forKey: .useTailscale)) ?? false
+            useTailscale: (try? container.decodeIfPresent(Bool.self, forKey: .useTailscale)) ?? false,
+            allowComputerControl: (try? container.decodeIfPresent(Bool.self, forKey: .allowComputerControl)) ?? false
         )
     }
 }

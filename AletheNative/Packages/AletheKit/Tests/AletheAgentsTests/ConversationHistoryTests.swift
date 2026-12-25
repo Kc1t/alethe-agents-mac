@@ -9,6 +9,10 @@ import Testing
         return home
     }
 
+    @Test func aTitleLeavesOutWhatAletheAddsToAMessage() {
+        #expect(ConversationHistory.truncated("Fix it" + MessageSignature.opening + "an agent.]") == "Fix it")
+    }
+
     @Test func claudeTranscriptsGiveTitlePromptAndCount() throws {
         let home = try temporaryHome()
         defer { try? FileManager.default.removeItem(atPath: home) }

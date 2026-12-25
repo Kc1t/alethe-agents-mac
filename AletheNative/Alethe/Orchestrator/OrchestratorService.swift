@@ -13,6 +13,12 @@ final class OrchestratorService {
     private(set) var isPrepared = false
     private var workerRules: [WorkerRuleSet]? = []
     private var settings = OrchestrationPreferences()
+    @ObservationIgnored var workspaceHost: (any WorkspaceControlHost)?
+    @ObservationIgnored var linkedComputers: @MainActor () -> (any LinkedComputerCalls)? = { nil }
+
+    @ObservationIgnored let followed = FollowedAgents()
+    @ObservationIgnored var following: Task<Void, Never>?
+    @ObservationIgnored nonisolated private let waiting = WaitingCalls()
 
     @ObservationIgnored private var setup: Setup?
     @ObservationIgnored private var isEnabled: @MainActor () -> Bool = { false }
@@ -89,8 +95,21 @@ final class OrchestratorService {
 
     nonisolated func handleMcp(body: Data, planner: String?) async -> AgentHookServer.McpReply {
         guard let core = await coreIfEnabled() else { return .unavailable }
-        guard let reply = await OrchestratorMCP.handle(body: body, planner: planner, handler: core) else { return .accepted }
-        return .body(reply)
+        let router = PlannerToolRouter(core: core, workspace: await workspaceControl())
+        let reply = await waiting.answer(body, planner: planner) {
+            await OrchestratorMCP.handle(body: body, planner: planner, handler: router, tools: router.tools)
+        }
+        await followAgents()
+        return reply.map { .body($0) } ?? .accepted
+    }
+
+    var linkedComputerControl: WorkspaceControl? {
+        workspaceHost.map { WorkspaceControl(host: $0, followed: followed) }
+    }
+
+    func workspaceControl() -> WorkspaceControl? {
+        guard settings.workspaceControl == true else { return nil }
+        return workspaceHost.map { WorkspaceControl(host: $0, computers: linkedComputers(), followed: followed) }
     }
 
     private func coreIfEnabled() async -> OrchestratorCore? {
@@ -132,6 +151,7 @@ final class OrchestratorService {
 
     func shutdown() async {
         isShutDown = true
+        following?.cancel()
         if let preparing, let core = await preparing.value {
             await core.shutdown()
         }

@@ -163,7 +163,7 @@ public enum SessionCosts {
                                   homeDirectory: String = NSHomeDirectory()) -> String? {
         if case .claude = kind {
             let projects = "\(homeDirectory)/.claude/projects"
-            let names = Set([cwd, SessionPaths.normalize(cwd)].filter { !$0.isEmpty }.map(ClaudeSessions.projectFolderName(for:)))
+            let names = ClaudeSessions.projectFolderNames(for: cwd)
             let folders = ((try? FileManager.default.contentsOfDirectory(atPath: projects)) ?? [])
                 .filter { folder in names.contains { $0.caseInsensitiveCompare(folder) == .orderedSame } }
             return folders.map { "\(projects)/\($0)/\(sessionID).jsonl" }.first { FileManager.default.fileExists(atPath: $0) }

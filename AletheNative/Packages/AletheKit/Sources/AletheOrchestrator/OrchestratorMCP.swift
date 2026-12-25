@@ -19,16 +19,18 @@ public enum OrchestratorMCP {
     public static let serverName = "alethe"
     public static let defaultProtocolVersion = "2025-06-18"
 
-    public static let tools: OrderedJSON = {
-        guard let url = resourceBundle.url(forResource: "orchestrator-tools", withExtension: "json"),
+    public static let tools = toolList("orchestrator-tools")
+
+    static func toolList(_ resource: String) -> OrderedJSON {
+        guard let url = resourceBundle.url(forResource: resource, withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let tools = try? OrderedJSON.parse(data)
         else {
-            assertionFailure("orchestrator-tools.json is missing or unreadable")
+            assertionFailure("\(resource).json is missing or unreadable")
             return .array([])
         }
         return tools
-    }()
+    }
 
     static var resourceBundle: Bundle {
         let name = "AletheKit_AletheOrchestrator.bundle"
@@ -43,7 +45,8 @@ public enum OrchestratorMCP {
     public static func handle(
         body: String,
         planner: String?,
-        handler: some OrchestratorToolHandler
+        handler: some OrchestratorToolHandler,
+        tools: OrderedJSON = tools
     ) async -> String? {
         guard let message = (try? OrderedJSON.parse(body))?.objectValue, let id = message["id"] else { return nil }
         let method = message["method"]?.stringValue ?? ""
@@ -86,9 +89,10 @@ public enum OrchestratorMCP {
     public static func handle(
         body: Data,
         planner: String?,
-        handler: some OrchestratorToolHandler
+        handler: some OrchestratorToolHandler,
+        tools: OrderedJSON = tools
     ) async -> String? {
-        await handle(body: String(decoding: body, as: UTF8.self), planner: planner, handler: handler)
+        await handle(body: String(bytes: body, encoding: .utf8) ?? "", planner: planner, handler: handler, tools: tools)
     }
 
     private static func result(id: OrderedJSON, _ result: OrderedJSONObject) -> OrderedJSON {

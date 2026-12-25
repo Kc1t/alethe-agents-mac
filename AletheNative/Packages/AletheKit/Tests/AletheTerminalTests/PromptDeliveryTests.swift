@@ -94,4 +94,23 @@ private final class FakeTerminal: Sendable {
     @Test func matchingIgnoresBordersAndPunctuation() {
         #expect(PromptDelivery.normalizedForMatch("┃ Fix the\n┃ parser!") == "fixtheparser")
     }
+
+    @Test func nothingIsTypedWhenTheTerminalStoppedBeingFree() async {
+        let terminal = FakeTerminal()
+        for style in [PromptDelivery.Style.paste, .typeAndConfirm] {
+            let sent = await PromptDelivery.deliver("hi", style: style, io: terminal.io.asking { _ in false })
+            #expect(!sent)
+        }
+        #expect(terminal.written.withLock { $0 }.isEmpty)
+    }
+
+    @Test func theSecondEnterIsNotPressedOverAQuestion() async throws {
+        for (mayPress, enters) in [(true, 2), (false, 1)] {
+            let terminal = FakeTerminal()
+            let sent = await PromptDelivery.deliver("hi", style: .paste, io: terminal.io.asking { $0 || mayPress })
+            #expect(sent)
+            try await Task.sleep(for: .milliseconds(50))
+            #expect(terminal.written.withLock { $0.count { $0 == "\r" } } == enters)
+        }
+    }
 }

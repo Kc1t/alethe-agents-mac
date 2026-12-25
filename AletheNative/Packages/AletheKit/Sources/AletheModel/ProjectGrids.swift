@@ -23,6 +23,8 @@ public struct ProjectGrid: Codable, Hashable, Sendable, Identifiable {
     public var gridLayout: CustomGrid?
     public var gridLayoutHistory: [CustomGridHistoryEntry]?
     public var archived: Bool?
+    public var description: String?
+    public var describedAt: Date?
 
     public init(id: ProjectGridID = .make(), name: String, layoutMode: PaneLayoutMode? = nil,
                 gridLayout: CustomGrid? = nil, gridLayoutHistory: [CustomGridHistoryEntry]? = nil) {

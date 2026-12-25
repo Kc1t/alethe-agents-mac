@@ -155,8 +155,13 @@ struct ProjectGridTabs: View {
         .buttonStyle(ProjectGridTabStyle(isActive: active || lifted, iconOnly: false))
         .background(theme[.bg].opacity(lifted ? 1 : 0), in: RoundedRectangle(cornerRadius: metrics.size(6)))
         .webContextMenu { menu(for: grid) }
+        .help(Text(verbatim: description(of: grid) ?? title))
         .accessibilityIdentifier("projectGrid.tab.\(grid?.rawValue ?? "main")")
         .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private func description(of grid: ProjectGridID?) -> String? {
+        grid == nil ? project.description : project.namedGrids.first { $0.id == grid }?.description
     }
 
     @ViewBuilder private func menu(for grid: ProjectGridID?) -> some View {
@@ -175,6 +180,9 @@ struct ProjectGridTabs: View {
 
     @ViewBuilder private func gridItems(_ grid: ProjectGridID) -> some View {
         SidebarMenuButton("projectGrid.web.rename", symbol: "pencil") { rename(grid) }
+        SidebarMenuButton("description.menu", symbol: "text.alignleft") {
+            DescriptionPrompt.edit(project.id, grid: grid, workspace: workspace, undoManager: undoManager)
+        }
         let hidden = ProjectGridTabsVisibility.isTabHidden(grid, in: project.id, stored: hiddenTabs)
         SidebarMenuButton(hidden ? "projectGrid.web.showTab" : "projectGrid.web.hideTab",
                           symbol: hidden ? "eye" : "eye.slash") { toggleTab(grid) }

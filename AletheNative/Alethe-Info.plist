@@ -50,7 +50,11 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_alethe._tcp</string>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Alethe uses the local network only when you turn on Remote Control, so your paired phone can follow the terminals you share.</string>
+	<string>Alethe uses the local network when you enable Computers or Remote Control, to find computers, link them after your confirmation, and let paired phones follow shared terminals.</string>
 </dict>
 </plist>

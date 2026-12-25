@@ -5,6 +5,7 @@ import Foundation
 
 extension TestSeeds {
     static let remoteSeeds: Set<String> = ["remote", "remoteMessage", remoteE2E]
+    static let computersE2E = "computersE2E"
     static let remoteE2E = "remoteE2E"
     static let remoteStubDevice = "Test Phone"
 
@@ -40,6 +41,7 @@ extension TestSeeds {
 
     @MainActor
     static func seedRemote(_ name: String, environment: AppEnvironment) {
+        if name == computersE2E { linkComputersByFile(environment.remoteControl) }
         guard remoteSeeds.contains(name) else { return }
         let remote = environment.remoteControl
         remote.setEnabled(true)
@@ -47,6 +49,26 @@ extension TestSeeds {
               let tab = environment.workspace?.document.remoteSharedTerminals.first?.tab.id else { return }
         remote.emitForTesting(.message(RemoteMessageEvent(
             terminalID: tab.rawValue, deviceID: 1, deviceName: remoteStubDevice, preview: "hello from the phone")))
+    }
+
+    @MainActor
+    private static func linkComputersByFile(_ remote: RemoteControlController) {
+        let offered = remoteDataRoot.appending(path: "link-offered.txt")
+        let pasted = remoteDataRoot.appending(path: "link-pasted.txt")
+        remote.setEnabled(true)
+        remote.openPairing()
+        Task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                remote.refresh()
+                if let url = remote.info?.pairingURL { try? Data(url.utf8).write(to: offered) }
+                guard let text = try? String(contentsOf: pasted, encoding: .utf8) else { continue }
+                try? FileManager.default.removeItem(at: pasted)
+                if await remote.computers.link(text) { remote.linkedComputersChanged() }
+                let outcome = remote.computers.linkError ?? "linked"
+                try? Data(outcome.utf8).write(to: pasted.appendingPathExtension("result"))
+            }
+        }
     }
 
     private static func writeFakeClaude() {

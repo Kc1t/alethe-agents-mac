@@ -40,11 +40,14 @@ struct PluginInstalledWebRow: View {
             HStack(alignment: .top, spacing: metrics.size(16)) {
                 VStack(alignment: .leading, spacing: metrics.size(6)) {
                     HStack(spacing: metrics.size(8)) {
-                        Text(verbatim: record.manifest.name).font(metrics.font(size: 12, weight: 600))
+                        Text(verbatim: record.manifest.displayName).font(metrics.font(size: 12, weight: 600))
                         Text(verbatim: record.manifest.version).font(metrics.monoFont(size: 10)).foregroundStyle(theme[.fgFaint])
                         Text("settings.web.reference.market.sourceBundled").font(metrics.font(size: 9, weight: 600))
                             .foregroundStyle(theme[.accent]).padding(.vertical, metrics.size(1)).padding(.horizontal, metrics.size(6))
                             .overlay(Capsule().strokeBorder(theme[.accentBorder], lineWidth: metrics.size(1)))
+                    }
+                    if let description = record.manifest.displayDescription {
+                        Text(verbatim: description).font(metrics.font(size: 11)).foregroundStyle(theme[.fgMuted])
                     }
                     if case .failed(let error) = record.state {
                         Text(verbatim: error).font(metrics.font(size: 11)).foregroundStyle(theme[.statusStopped])
@@ -55,7 +58,7 @@ struct PluginInstalledWebRow: View {
                 HStack(spacing: metrics.size(8)) {
                     Text(record.isEnabled ? "settings.web.reference.market.stateEnabled" : "settings.web.reference.market.stateDisabled")
                         .font(metrics.font(size: 10)).foregroundStyle(theme[.fgFaint])
-                    PluginWebToggle(name: record.manifest.name, isOn: record.isEnabled) {
+                    PluginWebToggle(name: record.manifest.displayName, isOn: record.isEnabled) {
                         Task { do { try await host.setEnabled(!record.isEnabled, for: record.id) } catch { failed = true } }
                     }
                     .accessibilityIdentifier("settings.plugins.\(record.id)")

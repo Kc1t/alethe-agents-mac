@@ -63,13 +63,13 @@ public enum ConversationHistory {
     static let promptLimit = 240
 
     static func truncated(_ text: String) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = MessageSignature.removed(from: text).trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.count > promptLimit ? String(trimmed.prefix(promptLimit - 1)) + "…" : trimmed
     }
 
     public static func claude(cwd: String, homeDirectory: String = NSHomeDirectory()) -> [ConversationSummary] {
         let projects = "\(homeDirectory)/.claude/projects"
-        let names = Set([cwd, SessionPaths.normalize(cwd)].filter { !$0.isEmpty }.map(ClaudeSessions.projectFolderName(for:)))
+        let names = ClaudeSessions.projectFolderNames(for: cwd)
         let folders = ((try? FileManager.default.contentsOfDirectory(atPath: projects)) ?? [])
             .filter { folder in names.contains { $0.caseInsensitiveCompare(folder) == .orderedSame } }
         var seen = Set<String>()
