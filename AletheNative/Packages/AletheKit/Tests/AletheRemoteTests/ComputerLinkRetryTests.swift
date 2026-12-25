@@ -29,7 +29,7 @@ private final class Line: Sendable {
             if fault == .answerLost { throw URLError(.timedOut) }
             return answer
         }
-        client.patience = .init(limit: .milliseconds(200), attempt: .milliseconds(100), pause: .milliseconds(5))
+        client.patience = .init(limit: .seconds(1), attempt: .milliseconds(500), pause: .milliseconds(5))
         return client
     }
 
