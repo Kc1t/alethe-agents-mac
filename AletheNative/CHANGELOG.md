@@ -24,6 +24,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   one off stops the readings and clears them. If you already used Alethe, the providers shown in your toolbar stay on
   and the hidden ones stay off. See MD-034.
 - Hiding a usage indicator from the toolbar now only hides it; the switch above is what stops the reading.
+- [Mac-different] Claude usage is precise: one decimal, a model-scoped weekly limit (such as Fable) next to 5h and the
+  week, the extra usage spent against its monthly cap in your currency, and how long ago each reading was taken.
+  See MD-033.
+- [Mac-different] Fixed Claude usage disappearing after the Claude Code token expired: the last figures stay, dimmed,
+  with the reason, and they update again within a minute of Claude Code renewing the token. See MD-033.
 
 ### Orchestration
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
@@ -69,6 +74,23 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Codex no longer stops at "Hooks need review" in every new terminal: Alethe tells it to trust the two hooks Alethe
   itself adds. Hooks from a project or from your own configuration still ask.
 
+### Menus
+- Fixed right-click acting on the wrong item: in the top bar and the projects sidebar the menu opened for the narrowest
+  tab or row in the list, so pinning a tab pinned another one, Unpin was missing on pinned tabs, and rows showed another
+  row's options.
+- Fixed submenus running past the bottom of the window: they move up to fit, and long lists, such as Move to Group,
+  scroll.
+- Fixed right-click opening menus of the tabs and rows behind an open dialog.
+- Fixed the arrow keys moving through menus backwards, and submenus starting on their last item.
+
+### Plugins
+- Fixed plugins published without a description or capabilities being refused on install and missing from the list.
+
+### Terminal input
+- Fixed right-click on the top bar sometimes pasting the clipboard into a terminal, and right-click or link hovers
+  landing on another terminal when terminals are stacked: the pointer's height was read upside down.
+- Right-click no longer reaches a terminal behind an open dialog.
+
 ### Terminal
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.
@@ -84,6 +106,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   plugin; catalog plugins that do not run on macOS are hidden until asked for. See MD-030.
 
 ### Grid
+- [Mac-only] Manage grids lists each grid with its terminal count and whether it is shown, working or has a hidden
+  tab. Right-click a row, or use its ⋯ button, to open, rename, hide, archive, restore or delete it; double-click opens
+  it. The project's right-click Grids submenu now has the same actions for each grid and lists archived grids to
+  restore. See MD-031.
 - [Mac-only] Archive a grid from its tab or sidebar menu and restore it later with its terminals, layout and sessions.
   Grid tabs also show when a project only has Main, and double-clicking a tab renames it. See MD-029.
 - [Mac-only] Drag a grid tab to reorder it, hide a tab from its right-click menu, and use the options button shown at

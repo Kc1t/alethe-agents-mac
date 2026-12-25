@@ -35,8 +35,12 @@ public struct AgentFitness: Hashable, Sendable {
     private static let windowNames = ["7d": "week", "7d Opus": "opus"]
 
     static func windowName(_ label: String) -> String {
-        Self.windowNames[label] ?? label
+        if let name = Self.windowNames[label] { return name }
+        guard label.hasPrefix(Self.weeklyScopePrefix) else { return label }
+        return label.dropFirst(Self.weeklyScopePrefix.count).lowercased()
     }
+
+    private static let weeklyScopePrefix = "7d "
 
     public var strain: Double { rateLimited ? .greatestFiniteMagnitude : Double(used) }
 

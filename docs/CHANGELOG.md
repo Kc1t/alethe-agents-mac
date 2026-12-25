@@ -24,6 +24,20 @@ Notable user-facing changes to **Alethe** are documented here. The format is bas
   link them and let agents work across them. Its sidebar opens the desk, link controls and trusted folders.
   Disabling it preserves links and stops computer access and discovery. Mouse and keyboard are never shared.
 
+### Right-click menus (macOS)
+- Right-clicking a top bar tab or a sidebar row opens that item's own menu, so pinning acts on the right tab and Unpin
+  shows on pinned tabs. It no longer pastes into a terminal, or reaches anything behind an open dialog.
+- Submenus stay inside the window and scroll when they are long, and the arrow keys follow the order on screen.
+
+### Plugins without a description (macOS)
+- A plugin published without a description or capabilities now installs and shows in the list.
+
+### Grid controls and precise Claude usage (macOS)
+- Manage grids has a right-click menu per grid (open, rename, hide tab, archive, restore, delete), and the project's
+  Grids submenu has the same actions for each grid.
+- Claude usage shows one decimal, model-scoped weekly limits, extra usage spending and when it was last read, and it
+  no longer disappears when the Claude Code token expires.
+
 ### Grid archive and tab options (macOS)
 - Archive a grid and restore it later with its terminals, layout and sessions. Grid tabs can be dragged to reorder and
   hidden, and an options button at the end of the bar, or a right-click on its empty area, opens Manage grids.

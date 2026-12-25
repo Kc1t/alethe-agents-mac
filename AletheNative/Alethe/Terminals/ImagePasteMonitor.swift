@@ -70,13 +70,17 @@ enum ImagePasteMonitor {
         return false
     }
 
+    static func terminal(at windowPoint: NSPoint, in window: NSWindow) -> TerminalPaneView? {
+        guard let content = window.contentView, let container = content.superview else { return nil }
+        return content.hitTest(container.convert(windowPoint, from: nil))?.enclosingTerminal
+    }
+
     private static func handleLinkEvent(_ event: NSEvent) -> Bool {
         guard WebMenuHost.shared.presentation == nil, !isCovered() else {
             hoverTerminal?.highlightWebLink(at: nil)
             return false
         }
-        let content = event.window?.contentView
-        let terminal = content.flatMap { $0.hitTest($0.convert(event.locationInWindow, from: nil))?.enclosingTerminal }
+        let terminal = event.window.flatMap { terminal(at: event.locationInWindow, in: $0) }
         if hoverTerminal !== terminal { hoverTerminal?.highlightWebLink(at: nil) }
         hoverTerminal = terminal
         terminal?.highlightWebLink(at: event.locationInWindow)
@@ -95,9 +99,8 @@ enum ImagePasteMonitor {
         let web = metrics?.isWebInterface == true
         guard web else { return false }
         if event.type == .rightMouseDown {
-            guard let content = event.window?.contentView,
-                  let terminal = content.hitTest(content.convert(event.locationInWindow, from: nil))?.enclosingTerminal
-            else { return false }
+            guard !isCovered(), !WebMenuHost.shared.isCovered, let window = event.window,
+                  let terminal = terminal(at: event.locationInWindow, in: window) else { return false }
             rightClickTerminal = terminal
             terminal.focus()
             return true

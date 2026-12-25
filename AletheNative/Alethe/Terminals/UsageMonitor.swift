@@ -12,6 +12,7 @@ final class UsageMonitor {
     private(set) var refreshing: Set<AgentKind> = []
     private(set) var authenticated: Set<AgentKind> = []
     private(set) var stale: Set<AgentKind> = []
+    private(set) var staleReason: [AgentKind: String] = [:]
     @ObservationIgnored private var lastRefresh: [AgentKind: Date] = [:]
     @ObservationIgnored private weak var environment: AppEnvironment?
     @ObservationIgnored private var loop: Task<Void, Never>?
@@ -31,16 +32,24 @@ final class UsageMonitor {
                     for provider in Self.providers where !detected.contains(provider) {
                         self.usage[provider] = nil
                         self.stale.remove(provider)
+                        self.staleReason[provider] = nil
                         self.lastRefresh[provider] = nil
                     }
                     await self.refresh(providers.filter {
-                        detected.contains($0) && (newlySignedIn.contains($0) ||
-                            Date().timeIntervalSince(self.lastRefresh[$0] ?? .distantPast) >= 300)
+                        detected.contains($0) && (newlySignedIn.contains($0) || self.isDue($0))
                     })
                 }
                 try? await Task.sleep(for: .seconds(15))
             }
         }
+    }
+
+    private static let interval: TimeInterval = 300
+    private static let staleInterval: TimeInterval = 60
+
+    private func isDue(_ provider: AgentKind) -> Bool {
+        let interval = stale.contains(provider) ? Self.staleInterval : Self.interval
+        return Date().timeIntervalSince(lastRefresh[provider] ?? .distantPast) >= interval
     }
 
     var shownProviders: [AgentKind] {
@@ -105,7 +114,13 @@ final class UsageMonitor {
         guard allows(fresh.agent) else { return }
         lastRefresh[fresh.agent] = Date()
         if fresh.status == .ready { authenticated.insert(fresh.agent) }
-        if case .unavailable = fresh.status { stale.insert(fresh.agent) } else { stale.remove(fresh.agent) }
+        if case .unavailable(let reason) = fresh.status {
+            stale.insert(fresh.agent)
+            staleReason[fresh.agent] = reason
+        } else {
+            stale.remove(fresh.agent)
+            staleReason[fresh.agent] = nil
+        }
         if let previous = usage[fresh.agent], fresh.status == .ready,
            environment?.preferences?.document.notifyLimitReset != false {
             for window in AIUsage.resets(from: previous, to: fresh) {

@@ -79,7 +79,10 @@ struct WebHomeUsageCard: View {
             return String(format: String(localized: "home.bottom.usageOffHint"),
                           AgentLabels.name(for: provider.rawValue), provider == .claude ? "Anthropic" : "OpenAI")
         }
-        if let usage, case .unavailable = usage.status { return String(localized: "home.bottom.usageUnavailableHint") }
+        if let usage, case .unavailable(let reason) = usage.status {
+            return reason == AIUsage.claudeTokenExpired ? String(localized: "usage.stale.tokenExpired")
+                : String(localized: "home.bottom.usageUnavailableHint")
+        }
         return provider == .claude ? String(localized: "home.web.connectUsage") : String(localized: "home.web.codexLogin")
     }
 
@@ -114,7 +117,7 @@ struct WebHomeUsageCard: View {
                         if let weekly = usage.windows.first(where: { $0.label == "7d" }) {
                             Text(verbatim: "·")
                             Text("home.bottom.week")
-                            Text(verbatim: "\(Int(weekly.usedPercent.rounded()))%")
+                            Text(verbatim: UsageFormat.percent(weekly.usedPercent))
                         }
                     }
                 } else { Text(verbatim: windowLabel(headline)) }
@@ -123,42 +126,44 @@ struct WebHomeUsageCard: View {
                 .statusOffline : .textTertiary])
             .padding(.top, metrics.size(6)).lineLimit(2)
             usageWindows(usage)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: metrics.size(14)), GridItem(.flexible())],
-                      alignment: .leading, spacing: metrics.size(9)) {
-                ForEach(usage.windows) { window in
-                    VStack(alignment: .leading, spacing: metrics.size(2)) {
-                        Text(String(format: String(localized: "home.bottom.resetWindow"), windowLabel(window)))
-                            .font(metrics.font(size: 10)).tracking(metrics.size(0.2)).foregroundStyle(theme[.textQuaternary])
-                        Text(verbatim: resetText(window.resetsAt)).font(metrics.monoFont(size: 12))
-                            .foregroundStyle(theme[.fgMuted]).lineLimit(1)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }
-                VStack(alignment: .leading, spacing: metrics.size(2)) {
-                    Text(provider == .codex ? "home.bottom.status" : "home.bottom.peak")
-                        .font(metrics.font(size: 10)).foregroundStyle(theme[.textQuaternary])
-                    if provider == .codex {
-                        Text(usage.rateLimited ? "home.bottom.statusLimited" : "home.bottom.ok")
-                            .font(metrics.monoFont(size: 12)).foregroundStyle(theme[usage.rateLimited ? .statusOffline : .fgMuted])
-                    } else {
-                        Text(verbatim: "\(Int((usage.peak?.usedPercent ?? 0).rounded()))%")
-                            .font(metrics.monoFont(size: 12))
-                                .foregroundStyle(theme[(usage.peak?.usedPercent ?? 0) >= 80 ? .statusOffline : .fgMuted])
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.top, metrics.size(13)).overlay(alignment: .top) { theme[.borderSubtle].frame(height: metrics.size(1)) }
-            .padding(.top, metrics.size(16))
-            HStack(spacing: metrics.size(6)) {
-                AletheStatusDot(accent, side: 6)
-                Text(verbatim: usage.windows.map { windowLabel($0) }.joined(separator: " · ")).lineLimit(1)
-                Spacer(minLength: 0)
-                Text(String(format: String(localized: "home.bottom.peakValue"), Int((usage.peak?.usedPercent ?? 0).rounded())))
-                    .foregroundStyle(theme[.textQuaternary]).lineLimit(1)
-            }
+            if let spend = usage.spend, spend.isWorthShowing { UsageSpendRow(spend: spend, accent: accent) }
+            statsGrid(usage)
+            UsageFreshness(provider: provider, fetchedAt: usage.fetchedAt)
             .font(metrics.monoFont(size: 10.5)).foregroundStyle(theme[.textTertiary])
             .padding(.top, metrics.size(12)).overlay(alignment: .top) { theme[.borderSubtle].frame(height: metrics.size(1)) }
             .padding(.top, metrics.size(14))
         }
+    }
+
+    private func statsGrid(_ usage: ProviderUsage) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: metrics.size(14)), GridItem(.flexible())],
+                  alignment: .leading, spacing: metrics.size(9)) {
+            ForEach(usage.windows) { window in
+                VStack(alignment: .leading, spacing: metrics.size(2)) {
+                    Text(String(format: String(localized: "home.bottom.resetWindow"), windowLabel(window)))
+                        .font(metrics.font(size: 10)).tracking(metrics.size(0.2))
+                        .foregroundStyle(theme[.textQuaternary])
+                    Text(verbatim: resetText(window.resetsAt)).font(metrics.monoFont(size: 12))
+                        .foregroundStyle(theme[.fgMuted]).lineLimit(1)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+            }
+            VStack(alignment: .leading, spacing: metrics.size(2)) {
+                Text(provider == .codex ? "home.bottom.status" : "home.bottom.peak")
+                    .font(metrics.font(size: 10)).foregroundStyle(theme[.textQuaternary])
+                if provider == .codex {
+                    Text(usage.rateLimited ? "home.bottom.statusLimited" : "home.bottom.ok")
+                        .font(metrics.monoFont(size: 12))
+                        .foregroundStyle(theme[usage.rateLimited ? .statusOffline : .fgMuted])
+                } else {
+                    Text(verbatim: UsageFormat.percent(usage.peak?.usedPercent ?? 0))
+                        .font(metrics.monoFont(size: 12))
+                            .foregroundStyle(theme[(usage.peak?.usedPercent ?? 0) >= 80 ? .statusOffline : .fgMuted])
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.top, metrics.size(13))
+        .overlay(alignment: .top) { theme[.borderSubtle].frame(height: metrics.size(1)) }
+        .padding(.top, metrics.size(16))
     }
 
     private func usageWindows(_ usage: ProviderUsage) -> some View {
@@ -169,7 +174,7 @@ struct WebHomeUsageCard: View {
                     Text(verbatim: windowLabel(window)).font(metrics.font(size: 11.5))
                         .foregroundStyle(theme[.textSecondary]).lineLimit(1)
                     Spacer(minLength: 0)
-                    Text(verbatim: "\(Int(window.usedPercent.rounded()))%")
+                    Text(verbatim: UsageFormat.percent(window.usedPercent))
                         .font(metrics.monoFont(size: 11)).foregroundStyle(theme[.fgMuted])
                 }
                 GeometryReader { geometry in
@@ -189,7 +194,7 @@ struct WebHomeUsageCard: View {
 
     private func hero(_ window: UsageWindow) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: metrics.size(4)) {
-            Text(verbatim: "\(Int(window.usedPercent.rounded()))")
+            Text(verbatim: UsageFormat.number(window.usedPercent))
                 .font(metrics.monoFont(size: min(28, max(20, width / metrics.scale * 0.11)), weight: .semibold))
                 .tracking(metrics.size(-0.56)).foregroundStyle(theme[.fg])
             Text(verbatim: "%").font(metrics.monoFont(size: min(16, max(11, width / metrics.scale * 0.06)), weight: .medium))
@@ -210,8 +215,8 @@ struct WebHomeUsageCard: View {
     private func windowLabel(_ window: UsageWindow) -> String {
         if case "7d" = window.label {
             String(localized: "home.bottom.week")
-        } else if case "7d Opus" = window.label {
-            "opus"
+        } else if window.label.hasPrefix("7d ") {
+            "\(String(localized: "home.bottom.week")) · \(window.label.dropFirst(3).lowercased())"
         } else {
             window.label.lowercased()
         }

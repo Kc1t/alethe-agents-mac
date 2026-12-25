@@ -4,6 +4,7 @@ import SwiftUI
 
 final class WebMenuTriggerView: NSView {
     var content: (() -> AnyView)?
+    var aboveModal = false
     nonisolated(unsafe) static let registry = NSHashTable<WebMenuTriggerView>.weakObjects()
 
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
@@ -11,16 +12,25 @@ final class WebMenuTriggerView: NSView {
         super.viewDidMoveToWindow()
         if window != nil { Self.registry.add(self) } else { Self.registry.remove(self) }
     }
+
+    static func target(at point: NSPoint, in window: NSWindow, aboveModal: Bool) -> WebMenuTriggerView? {
+        registry.allObjects.filter { trigger in
+            guard trigger.window === window, !trigger.isHiddenOrHasHiddenAncestor,
+                  trigger.aboveModal || !aboveModal else { return false }
+            let local = trigger.convert(point, from: nil)
+            return trigger.bounds.contains(local) && trigger.visibleRect.contains(local)
+        }
+        .min { $0.bounds.width * $0.bounds.height < $1.bounds.width * $1.bounds.height }
+    }
 }
 
 private struct WebMenuTrigger: NSViewRepresentable {
     let content: () -> AnyView
-    func makeNSView(context: Context) -> WebMenuTriggerView {
-        let view = WebMenuTriggerView()
+    func makeNSView(context: Context) -> WebMenuTriggerView { WebMenuTriggerView() }
+    func updateNSView(_ view: WebMenuTriggerView, context: Context) {
         view.content = content
-        return view
+        view.aboveModal = context.environment.webMenuAboveModal
     }
-    func updateNSView(_ view: WebMenuTriggerView, context: Context) { view.content = content }
 }
 
 struct WebMenuMonitor: NSViewRepresentable {
@@ -83,14 +93,8 @@ struct WebMenuMonitor: NSViewRepresentable {
 
         private func rightClick(_ event: NSEvent, view: NSView, window: NSWindow, host: WebMenuHost) -> Bool {
             host.dismiss()
-            var best: (WebMenuTriggerView, CGFloat)?
-            for trigger in WebMenuTriggerView.registry.allObjects where trigger.window === window && !trigger.isHiddenOrHasHiddenAncestor {
-                let local = trigger.convert(event.locationInWindow, from: nil)
-                guard trigger.visibleRect.contains(local) else { continue }
-                let area = trigger.bounds.width * trigger.bounds.height
-                if best.map({ area < $0.1 }) ?? true { best = (trigger, area) }
-            }
-            guard let trigger = best?.0, let content = trigger.content else { return false }
+            guard let content = WebMenuTriggerView.target(at: event.locationInWindow, in: window,
+                                                          aboveModal: host.isCovered)?.content else { return false }
             let point = view.convert(event.locationInWindow, from: nil)
             host.present(at: CGPoint(x: point.x, y: view.isFlipped ? point.y : view.bounds.height - point.y),
                          content: content())
