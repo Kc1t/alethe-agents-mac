@@ -1,0 +1,74 @@
+# Windows to Mac port
+
+Tracks the port of what the Mac app still lacks from the Windows app (`Kc1t/alethe-agents`, `main` at `c2cbf3d1` and
+tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in progress`, `done`, `skipped`
+(the problem does not exist on the Mac), `draft` (stopped after two failures).
+
+| ID | Title | State |
+| --- | --- | --- |
+| B1 | Merge what is open on the Mac | done |
+| B2 | CI that builds and tests the Swift code | in progress |
+| B3 | Screen captures in CI | todo |
+| B4 | Review the pending entries of the port ledger | todo |
+| T1 | Pasting large text does not freeze the terminal | todo |
+| T2 | Closing a terminal ends everything it started | todo |
+| T3 | A hidden terminal keeps processing | todo |
+| T4 | Discover sessions without scanning the disk every 2 s | todo |
+| T5 | Restore a terminal with long history without freezing the window | todo |
+| T6 | Open many terminals in a queue | todo |
+| T7 | Lighter startup and measuring | todo |
+| T8 | Hibernate only agents that are really idle | todo |
+| T9 | Do not reread whole conversations | todo |
+| T10 | Offer to bring agents back after a crash | todo |
+| T11 | Release hidden terminals after 5 minutes | todo |
+| T12 | Less redrawing in the sidebar and the grid | todo |
+| O1 | Backup without data tied to the computer | todo |
+| O2 | 9router on this computer only | todo |
+| O3 | Safer conversation handoff | todo |
+| O4 | Review before installing an MCP from the catalog | todo |
+| O5 | Limits and logs | todo |
+| O6 | MCP: names and types | todo |
+| O7 | Codex: a failure is a failure | todo |
+| O8 | Worker in the right folder | todo |
+| O9 | `alethe_check` and `alethe_status` per planner | todo |
+| O10 | Per-turn time limit without losing work | todo |
+| O11 | Correct and light board | todo |
+| O12 | The agent knows it is in Alethe | todo |
+| O13 | Kimi, Grok and Codewhale; Codex models | todo |
+| O14 | Agent shells on the board | todo |
+| O15 | Workers in live panes | todo |
+| O16 | Phone opens agents and follows workers | todo |
+| O17 | Kimi, OpenRouter and OpenCode Go usage | todo |
+| O18 | Source control with nested repositories | todo |
+| O19 | Playbooks | todo |
+| O20 | Sync through Alethe Cloud | todo |
+| I1 | Shortcuts in the right place | todo |
+| I2 | Say why the terminal did not open | todo |
+| I3 | Warn when saving fails | todo |
+| I4 | Ctrl+C twice does not end the session | todo |
+| I5 | Complete quick search | todo |
+| I6 | Theme follows the system | todo |
+| I7 | Leaner terminal header | todo |
+| I8 | Minimize a terminal | todo |
+| I9 | Home and notifications in the title bar | todo |
+| I10 | Top tabs | todo |
+| I11 | Lighter sidebar | todo |
+| I12 | Sidebar by keyboard and multiple selection | todo |
+| I13 | Quick shell and duplicate session | todo |
+| I14 | Appearance page with preview | todo |
+| I15 | Finishing touches | todo |
+| I16 | Simplified Chinese | todo |
+| C1 | An unknown pane does not break the project | todo |
+| C2 | Chat data | todo |
+| C3 | Read Claude events | todo |
+| C4 | Read Codex events | todo |
+| C5 | Conversation engine | todo |
+| C6 | Chat as a grid pane | todo |
+| C7 | The conversation on screen | todo |
+| C8 | Message field | todo |
+| C9 | Permissions, plans and questions | todo |
+| C10 | Message queue | todo |
+| C11 | Model, effort, commands and `!` | todo |
+| C12 | Terminal becomes chat and back | todo |
+| C13 | Search, outline, images and links | todo |
+| C14 | Chat that orchestrates | todo |
