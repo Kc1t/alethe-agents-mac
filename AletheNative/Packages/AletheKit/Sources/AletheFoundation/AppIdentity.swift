@@ -22,3 +22,5 @@ public enum AppIdentity {
         return base.appending(path: bundleIdentifier, directoryHint: .isDirectory)
     }
 }
+
+let ciRedCheck: Int = "not a number"
