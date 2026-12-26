@@ -140,6 +140,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   rootOrder like on Windows, and ⌘1 to ⌘9 follow that order.
 - A project row shows the working indicator only when the terminal that is working is hidden (the project or its grid
   is collapsed); otherwise the terminal's own row shows it, so each active terminal has one indicator.
+- Sidebar rows can be reached with Tab and opened with Enter or Space, with a visible focus ring. ⌘-click picks
+  several terminals, and right-clicking one of them opens them together in a new tab or adds them to the current view.
 
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the

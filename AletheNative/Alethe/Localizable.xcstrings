@@ -685,6 +685,57 @@
         }
       }
     },
+    "sidebar.web.openPickedTogether" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %ld terminals together in a new tab"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir os %ld terminais juntos numa nova aba"
+          }
+        }
+      }
+    },
+    "sidebar.web.addPickedToCurrent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %ld terminals to the current view"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar os %ld terminais à tela atual"
+          }
+        }
+      }
+    },
+    "sidebar.web.clearPicked" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear selection"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar seleção"
+          }
+        }
+      }
+    },
     "sidebar.web.expanded" : {
       "localizations" : {
         "en" : {

@@ -53,7 +53,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I9 | Home and notifications in the title bar | done |
 | I10 | Top tabs | done |
 | I11 | Lighter sidebar | done |
-| I12 | Sidebar by keyboard and multiple selection | todo |
+| I12 | Sidebar by keyboard and multiple selection | done |
 | I13 | Quick shell and duplicate session | todo |
 | I14 | Appearance page with preview | todo |
 | I15 | Finishing touches | todo |

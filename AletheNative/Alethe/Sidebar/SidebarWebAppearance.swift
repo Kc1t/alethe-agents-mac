@@ -136,6 +136,7 @@ struct SidebarWebRow: ViewModifier {
     var first = false
     var focused = false
     var project: ProjectID?
+    var picked = false
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
     @Environment(\.sidebarGroupDepth) private var depth
@@ -159,8 +160,11 @@ struct SidebarWebRow: ViewModifier {
                             .fill(theme[.panelHover].opacity(0.82))
                             .background(theme[.fg].opacity(0.12),
                                         in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
+                    } else if picked {
+                        RoundedRectangle(cornerRadius: metrics.radius(.md)).fill(theme[.accentFaint])
                     }
                 }
+                .accessibilityAddTraits(picked ? .isSelected : [])
                 .padding(.top,
                     metrics.size(kind == .group ? ((first || (metrics.style == .normal && inheritedFirstRootGroup))
                         ? 12 : 22) : kind == .project ? 6 : 0))

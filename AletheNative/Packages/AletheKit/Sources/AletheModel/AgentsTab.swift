@@ -9,7 +9,7 @@ extension WorkspaceDocument {
     public var isShowingAgents: Bool { activeWorkspaceTab?.isAgents == true }
 
     public func shownPanes(of project: Project) -> [Pane] {
-        guard let shown = activeWorkspaceTab?.paneIDs else { return project.visiblePanes }
+        guard let shown = activeWorkspaceTab?.shownIDs else { return project.visiblePanes }
         return project.panes.filter { shown.contains($0.id) }
     }
 

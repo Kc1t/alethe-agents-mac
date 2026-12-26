@@ -54,6 +54,7 @@ public struct WorkspaceTab: Codable, Hashable, Sendable, Identifiable {
     public var customLabel: String?
     public var snapshot: WorkspaceSnapshot
     public var paneIDs: [PaneID]?
+    public var pickedPaneIDs: [PaneID]?
     public var createdAt: Date
     public var updatedAt: Date
 

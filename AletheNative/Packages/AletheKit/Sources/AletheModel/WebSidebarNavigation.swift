@@ -92,7 +92,7 @@ extension WorkspaceDocument {
     }
 
     public func webPaneIsVisible(_ id: PaneID) -> Bool {
-        if let shown = activeWorkspaceTab?.paneIDs { return shown.contains(id) }
+        if let shown = activeWorkspaceTab?.shownIDs { return shown.contains(id) }
         guard let (project, _) = pane(id), workspace.openProjectIDs.contains(project.id) else { return false }
         if let isolated = activeWorkspaceTab?.webPaneID { return isolated == id }
         return project.visiblePanes.contains { $0.id == id }

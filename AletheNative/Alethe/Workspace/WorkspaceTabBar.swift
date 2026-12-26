@@ -194,7 +194,7 @@ struct WorkspaceTabBar: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if metrics.isWebInterface {
-                Text(verbatim: String(tab.paneIDs?.count ?? tab.snapshot.openProjectIDs.reduce(0) { total, id in
+                Text(verbatim: String(tab.shownIDs?.count ?? tab.snapshot.openProjectIDs.reduce(0) { total, id in
                     total + (tab.webPaneID == nil ? (document.projects.first(where: { $0.id == id })?.visiblePanes.count ?? 0) : 1)
                 }))
                     .font(metrics.font(size: 9, weight: metrics.style == .clean ? .medium : .bold))

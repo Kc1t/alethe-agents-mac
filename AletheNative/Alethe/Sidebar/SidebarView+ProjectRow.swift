@@ -160,6 +160,10 @@ private struct ProjectRowLabel: View {
             actions.workspace.update { $0.openWebProject(project.id) }
             environment.showingHome = false
         }))
+        .modifier(SidebarRowKeys {
+            actions.workspace.update { $0.openWebProject(project.id) }
+            environment.showingHome = false
+        })
         .onHover { hovering = $0 }
         .tag(SidebarItem.project(project.id))
         .help(Text(verbatim: [project.description, project.folder].compactMap(\.self).joined(separator: "\n\n")))

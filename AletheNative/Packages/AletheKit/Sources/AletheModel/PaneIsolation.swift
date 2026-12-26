@@ -5,7 +5,7 @@ extension WorkspaceDocument {
             workspace.fullscreenProjectID = nil
             return
         }
-        if activeWorkspaceTab?.paneIDs?.contains(paneID) != true {
+        if activeWorkspaceTab?.shownIDs?.contains(paneID) != true {
             reveal(paneID)
             open(project.id)
         }
