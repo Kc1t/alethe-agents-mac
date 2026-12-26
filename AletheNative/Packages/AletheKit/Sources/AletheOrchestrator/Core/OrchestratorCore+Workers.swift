@@ -96,6 +96,7 @@ extension OrchestratorCore {
 
     private func receive(_ message: OrderedJSON, jobID: String, generation: UInt64) async {
         guard let handle = workers[jobID], handle.generation == generation, jobs[jobID] != nil else { return }
+        recordActivity(message, jobID: jobID)
         if let limit = QueueLimit.workerMessage(message) {
             finishTurn(jobID, status: .failed, outcome: "failed", text: limit, terminal: true)
             return

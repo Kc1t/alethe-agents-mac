@@ -12,12 +12,14 @@ import Observation
 final class OrchestratorService {
     private(set) var snapshot = OrchestratorSnapshot()
     private(set) var isPrepared = false
+    private(set) var hasSnapshot = false
     private var workerRules: [WorkerRuleSet]? = []
     private var settings = OrchestrationPreferences()
     @ObservationIgnored var workspaceHost: (any WorkspaceControlHost)?
     @ObservationIgnored var linkedComputers: @MainActor () -> (any LinkedComputerCalls)? = { nil }
 
     @ObservationIgnored let followed = FollowedAgents()
+    @ObservationIgnored let workerPanes = WorkerPaneFollower()
     @ObservationIgnored var following: Task<Void, Never>?
     @ObservationIgnored nonisolated private let waiting = WaitingCalls()
 
@@ -94,6 +96,7 @@ final class OrchestratorService {
             for await snapshot in await core.snapshots() {
                 guard let self else { return }
                 self.snapshot = snapshot
+                if !self.hasSnapshot { self.hasSnapshot = true }
             }
         }
     }

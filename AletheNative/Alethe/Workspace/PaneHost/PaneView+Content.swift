@@ -56,6 +56,8 @@ extension PaneView {
             ChatPaneView(conversationId: conversationId, paneID: pane.id, project: project, isFocused: focused,
                          onClose: { context.closePane(pane.id) },
                          onNewConversation: { context.setContent(.chat(conversationId: $0), for: pane.id) })
+        } else if let jobId = pane.content.workerJobId {
+            WorkerPaneView(jobID: jobId, isFocused: focused, onClose: { context.closePane(pane.id) })
         } else if case .unknown(let kind, _) = pane.content {
             UnknownPaneView(kind: kind, isFocused: focused, onClose: { context.closePane(pane.id) })
         }

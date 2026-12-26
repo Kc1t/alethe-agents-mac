@@ -13,6 +13,11 @@ extension WebProjectFile {
             if let conversation = pane.content.chatConversationId {
                 return (pane.id.rawValue, ["chatConversationId": .string(conversation)])
             }
+            if case .worker(let jobId, let plannerId) = pane.content {
+                var fields: JSONObject = ["workerJobId": .string(jobId)]
+                fields["workerPlannerId"] = plannerId.map(JSONValue.string)
+                return (pane.id.rawValue, fields)
+            }
             guard case .unknown(_, let content) = pane.content else { return nil }
             return (pane.id.rawValue, content.filter { !["kind", "id", "tabs"].contains($0.key) })
         }

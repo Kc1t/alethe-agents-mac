@@ -20,6 +20,7 @@ enum OrchestratorWiring {
             return servers(for: context, environment: environment)
         }
         followInterface(environment)
+        service.workerPanes.start(environment: environment)
     }
 
     private static func followInterface(_ environment: AppEnvironment) {

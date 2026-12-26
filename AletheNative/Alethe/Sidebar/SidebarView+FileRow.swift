@@ -32,6 +32,8 @@ struct SidebarFileRow: View {
             return "film"
         } else if pane.content.chatConversationId != nil {
             return "bubble.left.and.bubble.right"
+        } else if pane.content.workerJobId != nil {
+            return "person.crop.square"
         } else if pane.content.isUnknown {
             return "questionmark.square.dashed"
         } else {
@@ -51,6 +53,8 @@ struct SidebarFileRow: View {
         } else if let conversation = pane.content.chatConversationId {
             let title = environment.contentPanes.chats.snapshots[conversation]?.conversation.title ?? ""
             return title.isEmpty ? Text("chat.untitled") : Text(verbatim: title)
+        } else if let jobId = pane.content.workerJobId {
+            return Text(verbatim: String(format: String(localized: "workerPane.name"), jobId))
         } else if pane.content.isUnknown {
             return Text("pane.unknown.title")
         } else {

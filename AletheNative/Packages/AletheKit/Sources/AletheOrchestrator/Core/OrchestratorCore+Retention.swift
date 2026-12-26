@@ -34,6 +34,7 @@ extension OrchestratorCore {
         order.removeAll { gone.contains($0) }
         queue.removeAll { gone.contains($0) }
         deliveries.removeAll { gone.contains($0.jobID) }
+        activity.forget(ids)
     }
 
     private func isEvictable(_ job: Job) -> Bool {

@@ -178,6 +178,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   there.
 
 ### Orchestration
+- In the web interface, turning on Show workers on screen in Preferences › Orchestration opens each new worker as a
+  live pane beside the agent that delegated it, as on Windows. The pane shows the worker's task, its plan and what it
+  does as it happens: its replies, reasoning, commands with their output and exit code, files it changes and the tools
+  it calls. A project holds up to 8 worker panes; a released worker's pane closes a moment later, and worker panes are
+  not kept when Alethe restarts. From the pane you can stop a running worker, then read its report and diff.
 - In the web interface, an agent that puts workers to work can now open a dev server, a watcher or a long build as a
   shell that Alethe keeps running, as on Windows. Asked again for the same command in the same folder, it takes over the
   shell already running instead of starting a second one. The board lists these shells beside the agent's workers; a

@@ -78,7 +78,7 @@ public actor OrchestratorCore {
     var fitnessReadings: [String: AgentFitness] = [:]
     var deferredPrompts: PromptQueue?
 
-    var snapshotPump = SnapshotPump()
+    var snapshotPump = SnapshotPump(), activity = WorkerActivityHub()
     private var observers: [UInt64: AsyncStream<OrchestratorSnapshot>.Continuation] = [:]
     private var observerCounter: UInt64 = 0
     private var changeWaiters: [UInt64: CheckedContinuation<Void, Never>] = [:]
