@@ -140,6 +140,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Pasting a large text into a program that is not reading its input no longer freezes the terminal: what the program
+  cannot take yet waits and is sent as it reads, while its output keeps showing. Each terminal also stops keeping an
+  unused 4 MB copy of its output in memory.
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.
 
