@@ -39,7 +39,7 @@ jobs:
       - name: Lint with SwiftLint 0.65.1
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work/AletheNative \
-            ghcr.io/realm/swiftlint:0.65.1 Scripts/lint.sh
+            --entrypoint bash ghcr.io/realm/swiftlint:0.65.1 Scripts/lint.sh
 
   mac:
     name: Package tests and Debug build

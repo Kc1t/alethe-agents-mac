@@ -8,7 +8,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | --- | --- | --- |
 | B1 | Merge what is open on the Mac | done |
 | B2 | CI that builds and tests the Swift code | done |
-| B3 | Screen captures in CI | in progress |
+| B3 | Screen captures in CI | done |
 | B4 | Review the pending entries of the port ledger | todo |
 | T1 | Pasting large text does not freeze the terminal | todo |
 | T2 | Closing a terminal ends everything it started | todo |
@@ -22,7 +22,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | T10 | Offer to bring agents back after a crash | todo |
 | T11 | Release hidden terminals after 5 minutes | todo |
 | T12 | Less redrawing in the sidebar and the grid | todo |
-| O1 | Backup without data tied to the computer | todo |
+| O1 | Backup without data tied to the computer | done |
 | O2 | 9router on this computer only | todo |
 | O3 | Safer conversation handoff | todo |
 | O4 | Review before installing an MCP from the catalog | todo |
