@@ -105,6 +105,7 @@ extension OrchestratorCore {
         job.pending = nil
         job.status = .running
         jobs[jobID] = job
+        dropQuestion(of: jobID)
         writeToWorker(jobID, reply)
         notify()
         persist()

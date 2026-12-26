@@ -113,6 +113,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   a third within 2 seconds of the first force-stops it and everything it started.
 
 ### Orchestration
+- Each agent that puts workers to work now collects only its own workers' results and waits only on its own workers, as
+  on Windows. A result comes back, marked as a repeat, until the agent confirms it got it, so a reply lost on the way no
+  longer loses the result. A wait ends after 45 seconds at most, before the agent's connection gives up. A worker that
+  stops to ask for approval reports its question at once instead of when the wait runs out, and the status an agent
+  reads lists only its own workers, with long texts trimmed, unless it asks for all of them.
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
   Each isolated worker's worktree and branch get a short unique suffix, so restarting the app no longer collides

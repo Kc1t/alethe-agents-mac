@@ -83,13 +83,9 @@ extension OrchestratorCore: OrchestratorToolHandler {
         ].contains(name) {
             return try await queueTool(name: name, arguments: arguments, planner: planner)
         } else if case "alethe_check" = name {
-            return await check(
-                wait: arguments["wait"]?.boolValue ?? false,
-                untilAllSettled: arguments["untilAllSettled"]?.boolValue ?? true,
-                timeoutMs: arguments["timeoutMs"]?.uint64Value ?? OrchestratorLimits.defaultCheckWaitMs
-            )
+            return await checkTool(arguments, planner: planner)
         } else if case "alethe_status" = name {
-            return snapshot().json
+            return PlannerStatus.make(snapshot(), planner: planner, all: arguments["all"]?.boolValue ?? false)
         } else if case "alethe_cancel" = name {
             return ["cancelled": .array(cancel(Self.jobIDs(arguments)).map(OrderedJSON.string))]
         } else if case "alethe_release" = name {
@@ -160,29 +156,6 @@ extension OrchestratorCore: OrchestratorToolHandler {
         ]
     }
 
-    public func check(wait: Bool, untilAllSettled: Bool = true, timeoutMs: UInt64 = OrchestratorLimits.defaultCheckWaitMs) async
-        -> OrderedJSON {
-        if wait {
-            let clock = ContinuousClock()
-            let deadline = clock.now.advanced(by: .milliseconds(min(timeoutMs, OrchestratorLimits.maxWaitMs)))
-            while isBusy, untilAllSettled || deliveries.isEmpty, clock.now < deadline, !Task.isCancelled {
-                await waitForChange(until: deadline)
-            }
-        }
-        let collected = deliveries
-        deliveries.removeAll()
-        let pending = slots.count + queue.count
-        return [
-            "deliveries": .array(collected.map(\.json)),
-            "workersStillBusy": .integer(pending),
-            "note": pending > 0
-                ? "timed out with workers still running: call alethe_check again"
-                : "every worker settled",
-        ]
-    }
-
-    var isBusy: Bool { !slots.isEmpty || !queue.isEmpty }
-
     @discardableResult
     public func cancel(_ jobIDs: [String]) -> [String] {
         var cancelled: [String] = []
@@ -210,7 +183,7 @@ extension OrchestratorCore: OrchestratorToolHandler {
         for jobID in jobIDs {
             guard var job = jobs[jobID], job.status != .running else { continue }
             teardownWorker(jobID)
-            queue.removeAll { $0 == jobID }
+            dequeueWithItsQuestion(jobID)
             slots.remove(jobID)
             job.status = .released
             job.pending = nil

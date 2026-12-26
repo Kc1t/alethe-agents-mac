@@ -47,7 +47,7 @@
     },
     {
         "name": "alethe_check",
-        "description": "Collect what workers reported. With wait set it blocks until they settle. Process every delivery it returns before calling it again.",
+        "description": "Collect what workers reported. With wait set it blocks until they settle, but never longer than 45 seconds: if it returns with workers still busy, call it again. Process every delivery it returns, then pass the ack it returned on your next call. A delivery you have not acknowledged comes back marked repeat, so nothing is lost when a response fails to reach you.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -56,14 +56,29 @@
                     "type": "boolean",
                     "description": "Default true: block until every worker has settled, so you never report on a partial set. Set false only when you want to react to the first worker that finishes."
                 },
-                "timeoutMs": { "type": "number" }
+                "timeoutMs": {
+                    "type": "number",
+                    "description": "How long to block, at most 45000. Longer values are cut to 45000."
+                },
+                "ack": {
+                    "type": "number",
+                    "description": "The ack from the last alethe_check response you received. Deliveries up to it are dropped; later ones come back again."
+                }
             }
         }
     },
     {
         "name": "alethe_status",
-        "description": "Snapshot of every worker without blocking: status, elapsed time, current plan and token usage.",
-        "inputSchema": { "type": "object", "properties": {} }
+        "description": "Your workers without blocking: status, elapsed time, the last plan steps and token usage, with long texts trimmed. Lists the ones still active plus your most recent settled ones; omitted and omittedPlanners say how many were left out. Use alethe_check for what a worker reported.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "all": {
+                    "type": "boolean",
+                    "description": "Also list other planners and their workers, and older settled workers, still trimmed and capped."
+                }
+            }
+        }
     },
     {
         "name": "alethe_steer",

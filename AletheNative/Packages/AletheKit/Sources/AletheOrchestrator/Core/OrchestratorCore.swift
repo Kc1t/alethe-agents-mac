@@ -184,7 +184,7 @@ public actor OrchestratorCore {
 
     func pushDelivery(kind: String, jobID: String, outcome: String?, text: String) {
         deliverySequence += 1
-        deliveries.append(Delivery(sequence: deliverySequence, kind: kind, jobID: jobID, outcome: outcome, text: text))
+        deliveries.append(delivery(kind: kind, jobID: jobID, outcome: outcome, text: text))
     }
 
     func signal() {
@@ -258,7 +258,7 @@ public actor OrchestratorCore {
         job.endedAt = Self.nowMs()
         job.activeTurnID = nil
         jobs[jobID] = job
-        queue.removeAll { $0 == jobID }
+        dequeueWithItsQuestion(jobID)
         slots.remove(jobID)
         if terminal { teardownWorker(jobID) }
         if announce { pushDelivery(kind: "worker_done", jobID: jobID, outcome: outcome, text: text) }

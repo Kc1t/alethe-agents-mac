@@ -147,7 +147,7 @@ extension OrchestratorCore {
         } else if changed {
             notify()
         }
-        if asked { signal() }
+        if asked { announceQuestion(jobID) }
     }
 
     private func receiveClaude(_ message: OrderedJSON, jobID: String, generation: UInt64) async {

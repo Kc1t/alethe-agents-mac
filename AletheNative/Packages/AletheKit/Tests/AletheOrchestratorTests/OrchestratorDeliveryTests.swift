@@ -180,6 +180,22 @@ private func settle(_ core: OrchestratorCore, _ ids: [String]) async throws {
         await core.shutdown()
     }
 
+    @Test func releasingABlockedWorkerTakesItsQuestionAway() async throws {
+        let folder = try temporaryDirectory("released")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let core = makeCore([try askingCodexLauncher(in: folder)])
+        _ = try await call(core, "alethe_delegate", [
+            "tasks": ["make a file"], "cwd": .string(folder.path), "askForApproval": true,
+        ])
+        let asked = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 20000])
+        #expect(deliveries(asked).first?["type"] == "worker_blocked", "\(asked)")
+        _ = try await call(core, "alethe_release", ["jobIds": ["job-01"]])
+        let checked = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 5000])
+        #expect(!deliveries(checked).contains { $0["type"] == "worker_blocked" }, "\(checked)")
+        #expect(checked["note"] == "every worker settled", "\(checked)")
+        await core.shutdown()
+    }
+
     @Test func theStatusListsOnlyTheCallersWorkersAndPlannerUnlessAll() async throws {
         let folder = try temporaryDirectory("status")
         defer { try? FileManager.default.removeItem(at: folder) }
