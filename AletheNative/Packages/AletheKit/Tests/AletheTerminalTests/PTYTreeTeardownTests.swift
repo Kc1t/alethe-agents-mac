@@ -28,6 +28,25 @@ import Testing
         for pid in leftovers { kill(pid, SIGKILL) }
     }
 
+    @Test func quittingEndsTreesThatIgnoreTheHangupWithinTheLimit() async throws {
+        let process = try PTYProcess(PTYLaunch(
+            executable: "/bin/sh",
+            arguments: ["sh", "-c", Self.script],
+            environment: ["PATH": "/usr/bin:/bin"],
+            workingDirectory: nil,
+            size: PTYSize(columns: 80, rows: 24)
+        ))
+        let child = await Self.childPID(of: process)
+        let teardown = try #require(process.terminate(grace: .seconds(30)))
+        let clock = ContinuousClock()
+        let started = clock.now
+        await ProcessTreeTeardown.finish([teardown], grace: .milliseconds(200), limit: .seconds(3))
+        #expect(clock.now - started < .seconds(3))
+        #expect(teardown.survivors.isEmpty)
+        #expect(child > 0)
+        #expect(!Self.isRunning(child))
+    }
+
     private static func childPID(of process: PTYProcess?) async -> pid_t {
         let output = SharedOutput()
         return await withCheckedContinuation { continuation in
@@ -66,7 +85,7 @@ private final class SharedOutput: @unchecked Sendable {
 
     func childPID(after chunk: Data) -> pid_t? {
         lock.withLock {
-            text += String(decoding: chunk, as: UTF8.self)
+            text += String(bytes: chunk, encoding: .utf8) ?? ""
             guard text.contains("ready"),
                   let line = text.split(whereSeparator: \.isNewline).first(where: { $0.hasPrefix("child=") })
             else { return nil }

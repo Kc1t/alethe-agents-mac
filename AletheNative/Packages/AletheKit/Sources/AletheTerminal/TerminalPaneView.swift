@@ -379,7 +379,7 @@ public final class TerminalPaneView: NSView {
         ProcessTree.kill(process.pid)
     }
 
-    public func terminate() {
+    @discardableResult public func terminate() -> ProcessTreeTeardown? {
         process.terminate()
     }
 }
