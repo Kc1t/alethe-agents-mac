@@ -302,7 +302,7 @@ public actor RemoteHub {
     public func attach(_ id: Int) -> AsyncStream<String>? {
         guard let index = sessions.firstIndex(where: { $0.id == id }) else { return nil }
         sessions[index].outbox?.finish()
-        let (stream, continuation) = AsyncStream.makeStream(of: String.self)
+        let (stream, continuation) = RemoteOutbox.make()
         sessions[index].outbox = continuation
         return stream
     }
@@ -334,7 +334,7 @@ public actor RemoteHub {
         var delivered = 0
         for index in subscribed {
             guard let outbox = sessions[index].outbox else { continue }
-            if case .terminated = outbox.yield(message) {
+            if !RemoteOutbox.deliver(message, to: outbox) {
                 sessions[index].outbox = nil
             } else {
                 delivered += 1
