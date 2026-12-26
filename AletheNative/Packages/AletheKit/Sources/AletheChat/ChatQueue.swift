@@ -2,20 +2,14 @@ import AletheFoundation
 import Foundation
 
 public enum ChatQueue {
-    public static let shellPrefix = "!"
     private static let slashPrefix = "/"
 
     public static func joinsRunningTurn(_ text: String) -> Bool {
-        !leading(text).hasPrefix(slashPrefix) && !isShellInput(text)
-    }
-
-    public static func isShellInput(_ text: String) -> Bool {
-        let trimmed = leading(text)
-        guard trimmed.hasPrefix(shellPrefix) else { return false }
-        return !trimmed.dropFirst(shellPrefix.count).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !leading(text).hasPrefix(slashPrefix) && !ChatShell.isShellInput(text)
     }
 
     public static func canSendNow(_ text: String, in snapshot: ChatSessionSnapshot) -> Bool {
+        guard snapshot.conversation.openedInTerminalAt == nil else { return false }
         guard snapshot.live.busy else { return true }
         guard snapshot.isRunning, !snapshot.live.interrupting, !runsShell(snapshot.conversation),
               joinsRunningTurn(text) else { return false }

@@ -96,6 +96,14 @@ private func offerTool(_ input: JSONObject, ended: Bool = true) -> ChatToolBlock
         #expect(ChatOffer(tool: offerTool(input), in: conversation([])) != nil)
     }
 
+    @Test func aBriefThatWouldRunACommandIsNotOffered() {
+        #expect(ChatOffer(tool: offerTool(["title": .string("x"), "brief": .string("!rm -r build")]),
+                          in: conversation([])) == nil)
+        #expect(ChatOffer(tool: offerTool(["title": .string("x"), "brief": .string("/clear")]),
+                          in: conversation([])) == nil)
+        #expect(ChatOffer.sendsAsPrompt("Build the login page"))
+    }
+
     @Test func anOfferIsNeverAskedAboutBecauseItsCardIsTheQuestion() {
         #expect(ChatApprovals.skipsApproval(.standard, tool: "mcp__alethe__alethe_offer_chat"))
         #expect(ChatApprovals.skipsApproval(.plan, tool: "alethe.alethe_offer_chat"))

@@ -21,7 +21,9 @@ extension ChatSession {
     }
 
     public func sendQueuedNow(_ queuedId: String) async {
-        guard let item = queued.first(where: { $0.id == queuedId }), steering[queuedId] == nil else { return }
+        guard !isInTerminal, let item = queued.first(where: { $0.id == queuedId }), steering[queuedId] == nil else {
+            return
+        }
         guard state.live.busy else {
             take(queuedId)
             await send(item.text, attachments: item.attachments)
@@ -37,7 +39,7 @@ extension ChatSession {
     }
 
     func flushQueue(resume: Bool = false) async {
-        guard let first = queued.first, !state.live.busy, steering.isEmpty else { return }
+        guard !isInTerminal, let first = queued.first, !state.live.busy, steering.isEmpty else { return }
         if !resume, ChatQueue.lastTurnStopped(state.conversation) { return }
         take(first.id)
         await send(first.text, attachments: first.attachments)

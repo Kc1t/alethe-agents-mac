@@ -32,7 +32,7 @@ public enum ChatFind {
     }
 
     public static func pieces(_ message: ChatMessage) -> [String] {
-        if case .user(let prompt) = message { return [prompt.text] }
+        if case .user(let prompt) = message { return prompt.shell == nil ? [prompt.text] : [] }
         guard case .assistant(let reply) = message else { return [] }
         return reply.blocks.flatMap { block -> [String] in
             guard case .text(let text) = block else { return [] }

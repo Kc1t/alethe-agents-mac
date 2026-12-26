@@ -43,12 +43,14 @@ struct ChatPaneView: View {
                     .id(approval.requestId)
             }
             terminalBanner
-            if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
-            ChatQueueView(conversationId: conversationId)
-            ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
-                             isFocused: isFocused, onSend: send, onStop: interrupt,
-                             onNewConversation: { onNewConversation(ChatIdentifier.make()) })
-                .disabled(isInTerminal || isSwitching)
+            Group {
+                if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
+                ChatQueueView(conversationId: conversationId)
+                ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
+                                 isFocused: isFocused, onSend: send, onStop: interrupt,
+                                 onNewConversation: { onNewConversation(ChatIdentifier.make()) })
+            }
+            .disabled(isInTerminal || isSwitching)
         }
         .background(theme[.bgSunken])
         .environment(\.chatLightbox, lightbox)

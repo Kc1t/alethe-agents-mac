@@ -74,6 +74,33 @@ struct ChatSessionShellTests {
         #expect(done.conversation.messages.count == 1)
     }
 
+    @Test func aMessageQueuedDuringACommandGoesWhenItEnds() async throws {
+        let cli = try FakeChatCLI(Self.echoTurns)
+        let session = Self.session(cli)
+        let running = Task { await session.submit("!sleep 0.3") }
+        _ = await FakeChatCLI.eventually(session) { Self.shell($0)?.status == .running }
+        await session.submit("after the command")
+        #expect(await session.snapshot.queued.count == 1)
+        let done = await FakeChatCLI.eventually(session) { $0.queued.isEmpty && FakeChatCLI.replyText($0) == "seen" }
+        #expect(cli.received.contains("after the command"))
+        #expect(done.queued.isEmpty)
+        await running.value
+        await session.stop()
+    }
+
+    @Test func handingTheSessionToATerminalEndsARunningCommandWithoutAReply() async throws {
+        let cli = try FakeChatCLI(Self.echoTurns)
+        let session = Self.session(cli)
+        let sending = Task { await session.send("!sleep 30") }
+        _ = await FakeChatCLI.eventually(session) { Self.shell($0)?.status == .running }
+        #expect(await session.release())
+        _ = await sending.value
+        let done = await FakeChatCLI.eventually(session) { !$0.live.busy }
+        #expect(Self.shell(done)?.status == .cancelled)
+        #expect(done.conversation.messages.count == 1)
+        #expect(done.conversation.openedInTerminalAt != nil)
+    }
+
     @Test func interruptEndsARunningCommand() async throws {
         let cli = try FakeChatCLI(Self.echoTurns)
         let session = Self.session(cli)

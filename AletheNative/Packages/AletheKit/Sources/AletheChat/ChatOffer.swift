@@ -25,7 +25,7 @@ public struct ChatOffer: Hashable, Sendable {
         let text = { (key: String) in
             tool.input[key]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         }
-        guard !text("brief").isEmpty else { return nil }
+        guard ChatOffer.sendsAsPrompt(text("brief")) else { return nil }
         toolID = tool.id
         title = text("title")
         brief = text("brief")
@@ -33,6 +33,10 @@ public struct ChatOffer: Hashable, Sendable {
         role = text("role")
         let requested = ChatAgent(rawValue: text("agent"))
         agent = requested == .claude || requested == .codex ? requested : conversation.agent
+    }
+
+    public static func sendsAsPrompt(_ brief: String) -> Bool {
+        !brief.isEmpty && !ChatShell.inShellMode(brief) && !brief.hasPrefix("/")
     }
 
     public var briefTokens: Int {

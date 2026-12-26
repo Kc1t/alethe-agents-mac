@@ -7,10 +7,11 @@ extension ChatSession {
         let now = environment.now()
         state.conversation.openedInTerminalAt = now
         let running = process
+        _ = cancelShell()
         if starting { cancelStart() }
         detach(.cancelled)
         approvals = []
-        ChatTurns.applyProcessExit(&state, code: nil, at: now)
+        settleExit(code: nil)
         publish()
         await running?.stop()
         return true
@@ -20,6 +21,7 @@ extension ChatSession {
         guard state.conversation.openedInTerminalAt != nil else { return }
         state.conversation.openedInTerminalAt = nil
         publish()
+        turnEnded()
     }
 
     public func rename(_ title: String) {
