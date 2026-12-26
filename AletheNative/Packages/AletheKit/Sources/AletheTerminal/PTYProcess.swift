@@ -128,6 +128,7 @@ public final class PTYProcess: @unchecked Sendable {
 
     public func write(_ data: Data) {
         queue.async { [self] in
+            guard !exited else { return }
             guard masterFD >= 0 else {
                 if !cancelled { pendingInput.append(data) }
                 return
