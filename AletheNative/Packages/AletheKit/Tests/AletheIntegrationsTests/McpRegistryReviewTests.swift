@@ -26,7 +26,10 @@ import Testing
     @Test func onlyWebAddressesCanBeOpened() {
         #expect(McpRegistryReview(entry: entry(repository: "javascript:alert(1)")).repository == nil)
         #expect(McpRegistryReview(entry: entry(repository: "file:///etc/hosts")).repository == nil)
+        #expect(McpRegistryReview(entry: entry(repository: "mailto:someone@example.com")).repository == nil)
         #expect(McpRegistryReview(entry: entry(repository: "http://")).repository == nil)
         #expect(McpRegistryReview(entry: entry(repository: " HTTP://example.com/x ")).repository != nil)
+        #expect(McpRegistryReview(entry: entry(repository: "github.com/acme/files")).repository?.absoluteString
+            == "https://github.com/acme/files")
     }
 }
