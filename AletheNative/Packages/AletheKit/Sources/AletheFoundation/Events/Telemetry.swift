@@ -76,6 +76,14 @@ public actor Telemetry {
         }
     }
 
+    static func persistedMetrics(of data: JSONValue) -> [String: JSONValue] {
+        guard case .object(let fields) = data else { return [:] }
+        return fields.filter { field, value in
+            guard metricFields.contains(field), case .number(let number) = value else { return false }
+            return number.isFinite
+        }
+    }
+
     func addTrace(_ event: BusEvent) {
         if ring.count >= traceLimit { ring.removeFirst(ring.count - traceLimit + 1) }
         ring.append(event)
@@ -89,7 +97,9 @@ public actor Telemetry {
     public static func line(for event: BusEvent) -> String? {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-        guard let data = try? encoder.encode(event) else { return nil }
+        var persisted = event
+        persisted.data = .object(persistedMetrics(of: event.data))
+        guard let data = try? encoder.encode(persisted) else { return nil }
         return SecretRedactor.redact(String(decoding: data, as: UTF8.self))
     }
 }

@@ -25,6 +25,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A profile backup no longer carries what belongs to this computer: the built-in browser's saved session, installed
   tools such as 9router and the backups of agent config files stay out of the archive, as on Windows. Importing a
   backup ignores those entries and keeps this computer's own copies.
+- The local telemetry log (`telemetry.jsonl` in the logs folder) now keeps only each event's type, time and
+  identifiers and its duration, cost and memory figures, as on Windows; message text, paths and other details are no
+  longer written to it.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
