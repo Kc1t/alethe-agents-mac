@@ -38,19 +38,19 @@ public enum SessionResume {
         resumed && !alreadyRetried && elapsed < earlyExitWindow
     }
 
-    public static func discoveryDelay(attempt: Int) -> Duration {
-        attempt < 10 ? .seconds(3) : .seconds(15)
-    }
-
     public static func discover(isolation: isolated (any Actor)? = #isolation,
                                 sleep: (Duration) async -> Void,
+                                isActive: () -> Bool = { true },
+                                woken: () -> Bool = { false },
                                 attempt: () async -> String?) async -> String? {
-        var index = 0
+        var plan = SessionDiscoveryPlan()
         while !Task.isCancelled {
-            await sleep(discoveryDelay(attempt: index))
+            await sleep(plan.nextDelay)
             if Task.isCancelled { return nil }
+            if woken() { plan.wake() }
+            guard !plan.isExhausted, isActive() else { continue }
             if let id = await attempt() { return id }
-            index += 1
+            plan.advance()
         }
         return nil
     }

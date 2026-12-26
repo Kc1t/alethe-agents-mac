@@ -66,7 +66,7 @@ final class AiMemoryController {
             }
             guard siblings.isEmpty, guessesSession(kind) else { sessionWatches.removeValue(forKey: tab); continue }
             let pid = view.processID
-            guard pid > 0 else { continue }
+            guard pid > 0, TerminalRegistry.isOnScreen(view) else { continue }
             let command = AgentRegistry.builtin.descriptor(for: kind)?.cliCommand
             let executable = command.flatMap {
                 environment.launchers.resolve($0, override: environment.preferences?.document.cliPaths?[kind.rawValue])

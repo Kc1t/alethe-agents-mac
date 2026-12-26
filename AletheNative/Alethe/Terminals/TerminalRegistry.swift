@@ -32,8 +32,8 @@ final class TerminalRegistry {
     private(set) var unread: Set<TabID> = []
     @ObservationIgnored private(set) var watches: [TabID: ActivityWatch] = [:]
     @ObservationIgnored private var ticker: Timer?
-    @ObservationIgnored private var views: [TabID: TerminalPaneView] = [:]
-    @ObservationIgnored private var claims = SessionClaims()
+    @ObservationIgnored private(set) var views: [TabID: TerminalPaneView] = [:]
+    @ObservationIgnored var claims = SessionClaims()
     @ObservationIgnored private(set) var launches: [TabID: (startedAt: ContinuousClock.Instant, resumed: Bool)] = [:]
     @ObservationIgnored private(set) var retriedFresh: Set<TabID> = []
     @ObservationIgnored private var scrollbacks: [TabID: ScrollbackFile] = [:]
@@ -227,11 +227,11 @@ final class TerminalRegistry {
                                  executable: String?, environment: AppEnvironment) {
         discoveries[tab] = Task { [weak self, weak environment] in
             let before = await beforeTask.value
-            let found = await SessionResume.discover(sleep: { try? await Task.sleep(for: $0) }) {
-                let sessions = await Task.detached { await SessionResume.snapshot(kind, cwd: cwd, executable: executable) }.value
-                return self?.claims.claimDiscovered(kind, cwd: cwd, before: before, sessions: sessions,
-                                                    owner: tab.rawValue)?.id
-            }
+            let found = await self?.findSession(
+                for: tab, kind: kind,
+                cwd: cwd, before: before,
+                executable: executable
+            )
             guard let found, let self, !Task.isCancelled else { return }
             self.discoveries.removeValue(forKey: tab)
             environment?.workspace?.update { $0.updateTab(tab) { $0.sessionID = found } }

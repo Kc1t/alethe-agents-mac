@@ -60,10 +60,13 @@ public enum CodexSessions {
         let root = "\(homeDirectory)/.codex/sessions"
         guard let enumerator = fileManager.enumerator(atPath: root) else { return [] }
         var seen = Set<String>()
+        var present = Set<String>()
         var sessions: [SessionSnapshot] = []
+        defer { CodexSessionIndex.shared.retain(under: root, present: present) }
         while let relative = enumerator.nextObject() as? String {
             guard relative.hasSuffix(".jsonl") else { continue }
             let path = "\(root)/\(relative)"
+            present.insert(path)
             guard let meta = sessionMeta(atPath: path),
                   SessionPaths.normalize(meta.cwd) == target,
                   seen.insert(meta.id).inserted else { continue }
@@ -73,15 +76,20 @@ public enum CodexSessions {
         return sessions.sorted { $0.modifiedAt > $1.modifiedAt }
     }
 
-    static func sessionMeta(atPath path: String) -> (id: String, cwd: String)? {
+    static func sessionMeta(atPath path: String,
+                            index: CodexSessionIndex = .shared) -> CodexSessionIndex.Meta? {
+        index.meta(atPath: path, read: readSessionMeta(atPath:)).flatMap { $0.isSubagent ? nil : $0 }
+    }
+
+    static func readSessionMeta(atPath path: String) -> CodexSessionIndex.Meta? {
         guard let line = firstLine(atPath: path),
               let object = try? JSONSerialization.jsonObject(with: line) as? [String: Any],
               object["type"] as? String == "session_meta",
               let payload = object["payload"] as? [String: Any],
-              (payload["source"] as? [String: Any])?["subagent"] == nil,
               let id = payload["id"] as? String, !id.isEmpty,
               let cwd = payload["cwd"] as? String else { return nil }
-        return (id, cwd)
+        let isSubagent = (payload["source"] as? [String: Any])?["subagent"] != nil
+        return CodexSessionIndex.Meta(id: id, cwd: cwd, isSubagent: isSubagent)
     }
 
     private static func firstLine(atPath path: String, limit: Int = 1 << 20) -> Data? {

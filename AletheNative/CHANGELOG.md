@@ -240,6 +240,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Looking for the conversation a new Codex, OpenCode or Antigravity terminal started now waits while the terminal is
+  off screen, gives up after 18 tries instead of trying every 15 seconds forever, and tries again for a short while
+  after you send a line. Codex conversations are read once per run instead of on every look, the check that follows
+  a running agent's conversation skips terminals that are off screen, and OpenCode's command line runs at most every
+  15 seconds for it instead of every 2.
 - Closing a terminal now ends every process it started, including ones that ignore the hangup or run in their own
   process group, even when the terminal goes away at once. Quitting waits a few seconds at most for them to end.
 - Pasting a large text into a program that is not reading its input no longer freezes the terminal: what the program
