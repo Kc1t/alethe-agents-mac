@@ -14,6 +14,10 @@ public struct PlannerToolRouter: OrchestratorToolHandler {
         return .array((OrchestratorMCP.tools.arrayValue ?? []) + (WorkspaceControl.tools.arrayValue ?? []))
     }
 
+    public func instructions(planner: String?) async -> String? {
+        await core.instructions(planner: planner)
+    }
+
     public func callTool(name: String, arguments: OrderedJSONObject, planner: String?) async throws -> OrderedJSON {
         guard let workspace, await workspace.handles(name) else {
             return try await core.callTool(name: name, arguments: arguments, planner: planner)

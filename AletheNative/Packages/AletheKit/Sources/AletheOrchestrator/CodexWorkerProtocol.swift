@@ -177,7 +177,7 @@ public struct CodexWorkerSession: Hashable, Sendable {
 
     public mutating func answer(_ decision: String) throws(OrchestratorToolError) -> OrderedJSON {
         guard let decision = CodexApprovalDecision(named: decision) else {
-            let names = CodexApprovalDecision.allCases.map(\.rawValue).joined(separator: ", ")
+            let names = CodexApprovalDecision.advertised
             throw OrchestratorToolError("decision must be one of \(names)")
         }
         return try answer(decision)

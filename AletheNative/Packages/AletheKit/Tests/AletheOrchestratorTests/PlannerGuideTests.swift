@@ -62,7 +62,9 @@ private func macDelegate(_ windows: OrderedJSONObject, queue: OrderedJSON?) -> O
     var tool = editingProperty(windows) { properties in
         for key in ["playbook", "phase", "facts"] { properties.removeValue(forKey: key) }
         var role = properties["role"]?.objectValue ?? [:]
-        role["description"] = replacing(role["description"]?.stringValue, [(" Not with playbook.", "")])
+        role["description"] = replacing(role["description"]?.stringValue, [
+            (" Not with playbook.", ""), (" alethe_status lists the roles and what each one runs on; a row", " A row"),
+        ])
         properties["role"] = .object(role)
         properties["queue"] = queue
     }
@@ -203,5 +205,23 @@ private func launchers(_ kinds: [String]) -> WorkerLaunchers {
         let refused = try await call(core, "alethe_delegate", ["tasks": ["x"], "cwd": "/tmp", "rules": "Mobile"])
         #expect(refused.isError)
         #expect(refused.text == unknownMobile)
+    }
+
+    @Test func readOnlyAndAskingForApprovalAreRefusedTogether() async throws {
+        let core = OrchestratorCore()
+        let refused = try await call(core, "alethe_delegate", [
+            "tasks": ["x"], "cwd": "/tmp", "readOnly": true, "askForApproval": true,
+        ])
+        #expect(refused.isError)
+        #expect(refused.text == "readOnly and askForApproval cannot be combined")
+        #expect(await core.snapshot().jobs.isEmpty)
+    }
+
+    @Test func aBadDecisionListsCancelAndTheAnswerEchoesWhatWasSent() async throws {
+        let core = OrchestratorCore()
+        let refused = try await call(core, "alethe_answer", ["jobId": "job-01", "decision": "yes"])
+        #expect(refused.text == "decision must be one of accept, acceptForSession, decline, cancel")
+        let echoed = OrchestratorCore.echoing(["answered": "job-01", "decision": "abort"], "cancel")
+        #expect(echoed == ["answered": "job-01", "decision": "cancel"])
     }
 }

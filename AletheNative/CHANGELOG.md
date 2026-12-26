@@ -113,6 +113,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   a third within 2 seconds of the first force-stops it and everything it started.
 
 ### Orchestration
+- An agent that puts workers to work now learns, when it connects, that it runs inside Alethe, which workers it can
+  start, how many run at once and which rule sets apply, as on Windows. Ask it how to use or configure Alethe and it
+  reads Alethe's guide first; it can also read a rule set before writing code itself. Its tools now use the Windows
+  wording, and answering a worker's question offers cancel, which ends that worker's turn. A read-only worker that
+  would also ask for approval is refused, as on Windows, since it would never ask.
 - The orchestration board stays light, as on Windows: it updates at most five times a second while workers stream,
   keeps the last 200 finished workers and the changes of the last 32, and cuts a change list past 512 KB. A worker's
   context bar now measures its last turn against the model's window instead of everything it read so far. A worker

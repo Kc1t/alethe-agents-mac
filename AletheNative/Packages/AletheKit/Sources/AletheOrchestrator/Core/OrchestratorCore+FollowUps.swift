@@ -109,10 +109,10 @@ extension OrchestratorCore {
 
     public func answer(job jobID: String, decision: String) throws(OrchestratorToolError) -> OrderedJSON {
         guard let parsed = CodexApprovalDecision(named: decision) else {
-            let names = CodexApprovalDecision.allCases.map(\.rawValue).joined(separator: ", ")
+            let names = CodexApprovalDecision.advertised
             throw OrchestratorToolError("decision must be one of \(names)")
         }
-        return try answer(job: jobID, decision: parsed)
+        return Self.echoing(try answer(job: jobID, decision: parsed), decision)
     }
 
     public func jobDiff(_ jobID: String) throws(OrchestratorToolError) -> String {

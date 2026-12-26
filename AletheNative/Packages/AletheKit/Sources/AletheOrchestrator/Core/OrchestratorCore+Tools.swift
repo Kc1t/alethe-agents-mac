@@ -93,7 +93,7 @@ extension OrchestratorCore: OrchestratorToolHandler {
         } else if ["alethe_steer", "alethe_send", "alethe_answer", "alethe_diff"].contains(name) {
             return try followUpTool(name: name, arguments: arguments)
         } else {
-            throw OrchestratorToolError("unknown tool \(name)")
+            return try guideTool(name: name, arguments: arguments)
         }
     }
 

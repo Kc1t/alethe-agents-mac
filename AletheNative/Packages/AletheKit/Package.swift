@@ -70,7 +70,10 @@ let package = Package(
         .target(
             name: "AletheOrchestrator",
             dependencies: ["AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel"],
-            resources: [.copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json")]
+            resources: [
+                .copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json"),
+                .copy("Resources/planner-guide.md"),
+            ]
         ),
         .executableTarget(name: "alethe-orchestrator-mcp", dependencies: ["AletheOrchestrator"]),
         // Remote control's hub, protocol types, (from P7-7) transport and the bundled upstream phone
