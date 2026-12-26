@@ -56,4 +56,44 @@ struct ChatCodexSessionTests {
         #expect(FakeChatCLI.lastReply(done)?.error == "not signed in")
         #expect(!done.isRunning)
     }
+
+    @Test func openingAResumedThreadLoadsItsTurns() async throws {
+        let cli = try FakeChatCLI("""
+        while IFS= read -r line; do
+          case "$line" in
+            *'"method":"thread/resume"'*)
+              echo '{"id":2,"result":{"thread":{"id":"thread-7","name":"Logo","turns":[{"id":"t1","status":"completed",\
+        "items":[{"type":"userMessage","id":"i1","content":[{"type":"text","text":"Describe it."}]},\
+        {"type":"agentMessage","id":"i2","text":"A logo."}]}]}}}'
+              ;;
+          esac
+        done
+        """)
+        let folder = cli.folder.path(percentEncoded: false)
+        var conversation = ChatConversation(id: "chat-resume", agent: .codex, title: "thread-7",
+                                            cwd: folder, model: "", createdAt: 0)
+        conversation.sessionId = "thread-7"
+        let program = cli.program
+        let environment = ChatSessionEnvironment(program: { _ in program })
+        let session = ChatSession(conversation: conversation, environment: environment)
+        await session.open()
+        let opened = await FakeChatCLI.eventually(session) { !$0.conversation.messages.isEmpty }
+        #expect(opened.conversation.messages.map(\.role) == ["user", "assistant"])
+        #expect(opened.conversation.title == "Logo")
+        #expect(FakeChatCLI.replyText(opened) == "A logo.")
+        await session.stop()
+    }
+
+    @Test func stoppingWhileTheThreadOpensClosesTheTurnQuietly() async throws {
+        let cli = try FakeChatCLI("while IFS= read -r line; do :; done\n")
+        let session = cli.session(.codex)
+        let sending = Task { await session.send("hi") }
+        _ = await FakeChatCLI.eventually(session) { $0.isRunning }
+        await session.interrupt()
+        _ = await sending.value
+        let done = await session.snapshot
+        #expect(!done.live.busy)
+        #expect(!done.isRunning)
+        #expect(done.error == nil)
+    }
 }

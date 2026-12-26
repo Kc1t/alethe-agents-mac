@@ -115,8 +115,8 @@ struct ChatEngineTests {
     }
 
     @Test func linesKeepWholeNumbersAndPlainSlashes() {
-        let line = String(decoding: ChatJSONLine.render(["id": .number(2), "method": .string("thread/start")]),
-                          as: UTF8.self)
+        let message: JSONObject = ["id": .number(2), "method": .string("thread/start")]
+        let line = String(validating: ChatJSONLine.render(message), as: UTF8.self) ?? ""
         #expect(line.contains(#""id":2"#))
         #expect(line.contains("thread/start"))
         #expect(line.hasSuffix("\n"))
@@ -125,10 +125,16 @@ struct ChatEngineTests {
     }
 
     @Test func onlyStreamedTextIsBatched() {
-        #expect(ChatStreamDelta.isDelta(["type": .string("stream_event")], agent: .claude))
-        #expect(!ChatStreamDelta.isDelta(["type": .string("assistant")], agent: .claude))
-        #expect(ChatStreamDelta.isDelta(["method": .string("item/agentMessage/delta")], agent: .codex))
-        #expect(!ChatStreamDelta.isDelta(["id": .number(3), "method": .string("item/x/delta")], agent: .codex))
+        let stream: JSONObject = ["type": .string("stream_event")]
+        let assistant: JSONObject = ["type": .string("assistant")]
+        let delta: JSONObject = ["method": .string("item/agentMessage/delta")]
+        let request: JSONObject = ["id": .number(3), "method": .string("item/x/delta")]
+        let claude = ChatAgent.claude
+        let codex = ChatAgent.codex
+        #expect(ChatStreamDelta.isDelta(stream, agent: claude))
+        #expect(!ChatStreamDelta.isDelta(assistant, agent: claude))
+        #expect(ChatStreamDelta.isDelta(delta, agent: codex))
+        #expect(!ChatStreamDelta.isDelta(request, agent: codex))
     }
 
     private static func refusal(_ options: ChatLaunchOptions) -> ChatLaunchError? {

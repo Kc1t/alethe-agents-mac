@@ -54,16 +54,20 @@ public final class ChatProcess: Sendable {
         let spawned = try ChatSpawn.start(program, arguments: arguments, directory: directory)
         let (stream, continuation) = AsyncStream.makeStream(of: ChatProcessOutput.self)
         let ending = ChatProcessEnding(pid: spawned.pid, continuation: continuation)
-        ChatLineReader.start(descriptor: spawned.pipes.output, label: "\(spawned.pid).out", ending: ending) {
-            ChatJSONLine.event(from: $0)
-        }
-        ChatLineReader.start(descriptor: spawned.pipes.errors, label: "\(spawned.pid).err", ending: ending) {
-            ChatJSONLine.errorEvent(from: $0)
-        }
+        ChatLineReader.start(descriptor: spawned.pipes.output, label: "\(spawned.pid).out", ending: ending,
+                             parse: { ChatJSONLine.event(from: $0) }, done: { ending.outputClosed() })
+        ChatLineReader.start(descriptor: spawned.pipes.errors, label: "\(spawned.pid).err", ending: ending,
+                             parse: { ChatJSONLine.errorEvent(from: $0) }, done: { ending.errorsClosed() })
         return ChatProcess(pid: spawned.pid, input: spawned.pipes.input, output: stream, ending: ending)
     }
 
     public var hasExited: Bool { ending.hasExited }
+
+    public func terminate() {
+        closeInput()
+        guard !ending.hasExited else { return }
+        Darwin.kill(-pid, SIGTERM)
+    }
 
     public func write(_ message: JSONObject) throws {
         let bytes = [UInt8](ChatJSONLine.render(message))
@@ -80,7 +84,11 @@ public final class ChatProcess: Sendable {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: grace)
         while clock.now < deadline, !ending.hasExited {
-            try? await Task.sleep(for: Self.pollInterval)
+            do {
+                try await Task.sleep(for: Self.pollInterval)
+            } catch {
+                break
+            }
         }
         guard !ending.hasExited else { return }
         Darwin.kill(-pid, SIGKILL)
@@ -114,38 +122,44 @@ public final class ChatProcess: Sendable {
 }
 
 final class ChatProcessEnding: Sendable {
-    private struct Readers {
-        var open = 2
-        var exited = false
+    private struct Streams {
+        var errorsOpen = true
+        var reaped = false
     }
 
+    private static let errorDrain: Duration = .milliseconds(250)
+    private static let drainStep: TimeInterval = 0.01
     private static let signalMask: Int32 = 0x7F
     private static let codeMask: Int32 = 0xFF
     private static let codeShift: Int32 = 8
 
     private let pid: pid_t
     private let continuation: AsyncStream<ChatProcessOutput>.Continuation
-    private let readers = Mutex(Readers())
+    private let streams = Mutex(Streams())
 
     init(pid: pid_t, continuation: AsyncStream<ChatProcessOutput>.Continuation) {
         self.pid = pid
         self.continuation = continuation
     }
 
-    var hasExited: Bool { readers.withLock { $0.exited } }
+    var hasExited: Bool { streams.withLock { $0.reaped } }
 
     func yield(_ event: JSONObject) {
         continuation.yield(.event(event))
     }
 
-    func readerClosed() {
-        let last = readers.withLock { state -> Bool in
-            state.open -= 1
-            return state.open == 0
-        }
-        guard last else { return }
+    func errorsClosed() {
+        streams.withLock { $0.errorsOpen = false }
+    }
+
+    func outputClosed() {
         let code = reap()
-        readers.withLock { $0.exited = true }
+        streams.withLock { $0.reaped = true }
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: Self.errorDrain)
+        while streams.withLock({ $0.errorsOpen }), clock.now < deadline {
+            Thread.sleep(forTimeInterval: Self.drainStep)
+        }
         continuation.yield(.exit(code: code))
         continuation.finish()
     }
@@ -163,13 +177,13 @@ enum ChatLineReader {
     private static let chunk = 64 * 1_024
 
     static func start(descriptor: Int32, label: String, ending: ChatProcessEnding,
-                      parse: @escaping @Sendable (String) -> JSONObject?) {
+                      parse: @escaping @Sendable (String) -> JSONObject?, done: @escaping @Sendable () -> Void) {
         let thread = Thread {
             readLines(descriptor) { line in
                 if let event = parse(line) { ending.yield(event) }
             }
             Darwin.close(descriptor)
-            ending.readerClosed()
+            done()
         }
         thread.name = "alethe.chat.\(label)"
         thread.start()
@@ -185,11 +199,11 @@ enum ChatLineReader {
             pending.append(contentsOf: buffer.prefix(count))
             var start = pending.startIndex
             while let newline = pending[start...].firstIndex(of: ChatJSONLine.newline) {
-                onLine(String(decoding: pending[start..<newline], as: UTF8.self))
+                onLine(String(validating: pending[start..<newline], as: UTF8.self) ?? "")
                 start = newline + 1
             }
             pending.removeSubrange(..<start)
         }
-        if !pending.isEmpty { onLine(String(decoding: pending, as: UTF8.self)) }
+        if !pending.isEmpty { onLine(String(validating: pending, as: UTF8.self) ?? "") }
     }
 }

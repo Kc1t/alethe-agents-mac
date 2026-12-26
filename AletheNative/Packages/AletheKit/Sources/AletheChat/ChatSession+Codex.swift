@@ -30,7 +30,7 @@ extension ChatSession {
             return
         }
         CodexChatStream.apply(message, to: &state, at: environment.now())
-        if ChatStreamDelta.isDelta(message, agent: .codex) {
+        if ChatStreamDelta.isDelta(message, agent: .codex) || message["type"]?.stringValue == "stderr" {
             publishSoon()
         } else {
             publish()

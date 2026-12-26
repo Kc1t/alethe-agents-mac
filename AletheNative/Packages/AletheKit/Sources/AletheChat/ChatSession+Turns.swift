@@ -23,9 +23,7 @@ extension ChatSession {
     public func interrupt() async {
         guard state.live.busy else { return }
         guard !starting else {
-            cancelStart()
-            ChatTurns.applyProcessExit(&state, code: nil, at: environment.now())
-            publish()
+            await stop()
             return
         }
         do {

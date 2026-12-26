@@ -42,12 +42,12 @@ extension ChatSession {
         return "\(id)-\(kind)-\(controlCount)"
     }
 
-    func detach() {
+    func detach(_ reason: ChatSessionError = .stopped) {
         process = nil
         runningKey = nil
         let link = codex
         codex = ChatCodexLink()
-        link.fail(.stopped)
+        link.fail(reason)
     }
 
     func receive(_ output: ChatProcessOutput, from source: ChatProcess) {

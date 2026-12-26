@@ -15,7 +15,7 @@ extension ChatSession {
         ClaudeChatStream.apply(event, to: &state, at: environment.now())
         let mode = state.conversation.permissionMode
         if type == "system", ChatApprovals.switchesLive(mode) { runningKey?.permissionMode = mode }
-        if ChatStreamDelta.isDelta(event, agent: .claude) {
+        if ChatStreamDelta.isDelta(event, agent: .claude) || type == "stderr" {
             publishSoon()
         } else {
             publish()

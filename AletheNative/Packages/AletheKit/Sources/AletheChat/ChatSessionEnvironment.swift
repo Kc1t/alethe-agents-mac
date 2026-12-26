@@ -13,7 +13,7 @@ public struct ChatSessionEnvironment: Sendable {
     public var browser = ChatBrowserAccess.off
 
     public init(program: @escaping @Sendable (ChatAgent) -> ChatProgram?,
-                now: @escaping @Sendable () -> Double = { Date().timeIntervalSince1970 * 1_000 }) {
+                now: @escaping @Sendable () -> Double = { (Date().timeIntervalSince1970 * 1_000).rounded() }) {
         self.program = program
         self.now = now
     }

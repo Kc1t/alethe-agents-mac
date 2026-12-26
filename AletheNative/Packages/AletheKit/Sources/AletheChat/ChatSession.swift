@@ -2,8 +2,8 @@ import AletheFoundation
 import Foundation
 
 public actor ChatSession {
-    public nonisolated let id: String
-    public nonisolated let updates: AsyncStream<ChatSessionSnapshot>
+    nonisolated public let id: String
+    nonisolated public let updates: AsyncStream<ChatSessionSnapshot>
     let environment: ChatSessionEnvironment
     private let continuation: AsyncStream<ChatSessionSnapshot>.Continuation
     var state: ChatStreamState
@@ -19,6 +19,7 @@ public actor ChatSession {
     private var shown = false
     private var flushTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?
+    private var idleGeneration = 0
 
     public init(conversation: ChatConversation, environment: ChatSessionEnvironment) {
         id = conversation.id
@@ -31,6 +32,7 @@ public actor ChatSession {
 
     deinit {
         continuation.finish()
+        process?.terminate()
     }
 
     public var snapshot: ChatSessionSnapshot {
@@ -48,10 +50,23 @@ public actor ChatSession {
         scheduleIdleStop()
     }
 
+    public func open() async {
+        guard !state.live.busy else { return }
+        do {
+            try await ensureProcess()
+        } catch {
+            let message = String(describing: error)
+            guard message != ChatSessionError.cancelled.description else { return }
+            self.error = message
+            publish()
+        }
+    }
+
     public func stop() async {
-        guard let running = process else { return }
-        detach()
-        await running.stop()
+        if starting { cancelStart() }
+        let running = process
+        detach(.cancelled)
+        await running?.stop()
         guard process == nil else { return }
         ChatTurns.applyProcessExit(&state, code: nil, at: environment.now())
         publish()
@@ -97,18 +112,21 @@ public actor ChatSession {
         guard isIdle else {
             idleTask?.cancel()
             idleTask = nil
+            idleGeneration += 1
             return
         }
         guard idleTask == nil else { return }
+        idleGeneration += 1
+        let generation = idleGeneration
         let delay = environment.idleStop
         idleTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
-            guard !Task.isCancelled else { return }
-            await self?.stopIfIdle()
+            await self?.stopIfIdle(generation)
         }
     }
 
-    private func stopIfIdle() async {
+    private func stopIfIdle(_ generation: Int) async {
+        guard generation == idleGeneration else { return }
         idleTask = nil
         guard isIdle else { return }
         await stop()
