@@ -8,6 +8,7 @@ struct ChatToolStepView: View {
     let tool: ChatToolBlock
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.chatFolder) private var folder
     @State private var open = false
 
     private var running: Bool { tool.endedAt == nil }
@@ -15,7 +16,8 @@ struct ChatToolStepView: View {
     var body: some View {
         disclosure
         if let image = ChatMedia.toolImage(tool) {
-            ChatImageView(source: URL(filePath: image), alt: URL(filePath: image).lastPathComponent)
+            ChatImageView(source: URL(filePath: ChatMedia.localPath(image, cwd: folder)),
+                          alt: ChatMedia.relativePath(image, cwd: folder))
         }
     }
 
@@ -37,6 +39,7 @@ struct ChatToolStepView: View {
                 }
             }
             .padding(.leading, metrics.space(.m))
+            .environment(\.markdownFind, nil)
         } label: {
             label
         }

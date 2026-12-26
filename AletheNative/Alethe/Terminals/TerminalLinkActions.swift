@@ -15,15 +15,9 @@ extension AppEnvironment {
         let kind = isURL ? nil : TerminalLinks.classify(printed)
         let host = WebMenuHost.shared
         guard let view = host.layerView, let window = terminal.window, view.window === window else { return }
-        let mouse = view.convert(window.mouseLocationOutsideOfEventStream, from: nil)
-        let y = view.isFlipped ? mouse.y : view.bounds.height - mouse.y
-        let offset = metrics.size(6)
-        let below = y + offset
-        let top = below + metrics.size(276) <= view.bounds.height - metrics.size(10)
-            ? below : max(metrics.size(10), y - metrics.size(276) - offset)
         let content = TerminalLinkActions(environment: self, project: project.id, text: raw,
                                           target: target, isURL: isURL, fileKind: kind, availableSize: view.bounds.size)
-        host.present(at: CGPoint(x: mouse.x + offset, y: top), content: AnyView(content), usesDefaultChrome: false)
+        host.present(at: linkMenuPoint(in: view, window: window), content: AnyView(content), usesDefaultChrome: false)
         host.presentation?.capturesKeyboard = false
         guard !isURL, let relative = TerminalLinks.relativePath(printed),
               !FileManager.default.fileExists(atPath: target), let request = host.presentation?.id else { return }
@@ -40,6 +34,18 @@ extension AppEnvironment {
                     text: raw, target: candidate, isURL: false, fileKind: kind, availableSize: view.bounds.size))
             }
         }
+    }
+}
+
+extension AppEnvironment {
+    func linkMenuPoint(in view: NSView, window: NSWindow) -> CGPoint {
+        let mouse = view.convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        let y = view.isFlipped ? mouse.y : view.bounds.height - mouse.y
+        let offset = metrics.size(6)
+        let below = y + offset
+        let top = below + metrics.size(276) <= view.bounds.height - metrics.size(10)
+            ? below : max(metrics.size(10), y - metrics.size(276) - offset)
+        return CGPoint(x: mouse.x + offset, y: top)
     }
 }
 

@@ -8,6 +8,7 @@ struct ChatPaneHeader: View {
     let onStop: () -> Void
     let onClose: () -> Void
     var onFind: (() -> Void)?
+    @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
 
@@ -15,6 +16,8 @@ struct ChatPaneHeader: View {
         let title = snapshot?.conversation.title ?? ""
         return title.isEmpty ? Text("chat.untitled") : Text(verbatim: title)
     }
+
+    private var findsByKey: Bool { isFocused && !environment.blocksWebShortcuts }
 
     var body: some View {
         HStack(spacing: metrics.space(.s)) {
@@ -38,7 +41,7 @@ struct ChatPaneHeader: View {
             if let onFind {
                 Button(action: onFind) { Image(systemName: "magnifyingglass") }
                     .buttonStyle(.borderless)
-                    .keyboardShortcut(isFocused ? KeyboardShortcut("f", modifiers: .command) : nil)
+                    .keyboardShortcut(findsByKey ? KeyboardShortcut("f", modifiers: .command) : nil)
                     .help(Text("chat.find.open"))
                     .accessibilityLabel(Text("chat.find.open"))
                     .accessibilityIdentifier("chat.find.open")

@@ -20,11 +20,10 @@ struct ChatUserBubble: View {
     let message: ChatUserMessage
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
-    @Environment(\.markdownHighlight) private var highlight
 
     var body: some View {
         VStack(alignment: .trailing, spacing: metrics.space(.xs)) {
-            Text(AttributedString.linked(message.text).highlighting(highlight, in: theme[.accentSoft]))
+            MarkedText(AttributedString.linked(message.text))
                 .font(metrics.font(.body))
                 .foregroundStyle(theme[.textPrimary])
                 .textSelection(.enabled)
@@ -79,6 +78,7 @@ struct ChatLiveView: View {
         if !live.draft.isEmpty {
             MarkdownBlocksView(blocks: MarkdownBlocks.parse(live.draft))
                 .textSelection(.enabled)
+                .environment(\.markdownFind, nil)
         } else if live.busy {
             HStack(spacing: metrics.space(.s)) {
                 ProgressView().controlSize(.small)

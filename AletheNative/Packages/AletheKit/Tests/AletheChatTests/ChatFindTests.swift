@@ -22,11 +22,49 @@ struct ChatFindTests {
         user("u2", "And the logout?"),
     ]
 
+    private static func owners(_ matches: [ChatFindMatch]) -> [String] { matches.map(\.messageId) }
+
     @Test func findsEveryMatchIgnoringCaseInOrder() {
         let login = ["u1", "a1", "a1"]
         let log = ["u1", "a1", "a1", "u2"]
-        #expect(ChatFind.matches(in: Self.thread, query: "login") == login)
-        #expect(ChatFind.matches(in: Self.thread, query: "  log  ") == log)
+        #expect(Self.owners(ChatFind.matches(in: Self.thread, query: "login")) == login)
+        #expect(Self.owners(ChatFind.matches(in: Self.thread, query: "  log  ")) == log)
+    }
+
+    @Test func eachMatchKnowsItsPieceAndPlace() {
+        let found = ChatFind.matches(in: Self.thread, query: "login")
+        let reply = "The login form posts twice. LOGIN works now."
+        let expected = [ChatFindMatch(messageId: "u1", piece: "Fix the Login page", occurrence: 0),
+                        ChatFindMatch(messageId: "a1", piece: reply, occurrence: 0),
+                        ChatFindMatch(messageId: "a1", piece: reply, occurrence: 1)]
+        #expect(found == expected)
+    }
+
+    @Test func countsOnlyTheTextThatIsShown() {
+        let markdown = "**login** [login](https://login.dev) and `login.dev`"
+        let messages = [Self.reply("a1", [.text(ChatTextBlock(text: markdown))])]
+        #expect(ChatFind.matches(in: messages, query: "login").count == 3)
+        let hidden = [Self.reply("a3", [.text(ChatTextBlock(text: "**login** [x](https://login.dev)"))])]
+        #expect(ChatFind.matches(in: hidden, query: "login").count == 1)
+        let fenced = "```login\nlet x = 1\n```"
+        #expect(ChatFind.matches(in: [Self.reply("a2", [.text(ChatTextBlock(text: fenced))])], query: "login").isEmpty)
+    }
+
+    @Test func searchesHeadingsListsQuotesTablesAndHtml() {
+        let markdown = """
+        # Login
+
+        - a login item
+        > quoted login
+
+        | login | b |
+        | --- | --- |
+        | c | login |
+
+        <div>login</div>
+        """
+        let messages = [Self.reply("a1", [.text(ChatTextBlock(text: markdown))])]
+        #expect(ChatFind.matches(in: messages, query: "login").count == 6)
     }
 
     @Test func blankQueryFindsNothing() {
@@ -40,7 +78,7 @@ struct ChatFindTests {
     }
 
     @Test func overlappingTextCountsOncePerPlace() {
-        #expect(ChatFind.count(of: "aa", in: "aaaa") == 2)
+        #expect(ChatFind.ranges(of: "aa", in: AttributedString("aaaa")).count == 2)
     }
 
     @Test func marksRangesInRenderedText() {
@@ -51,17 +89,28 @@ struct ChatFindTests {
     }
 
     @Test func stepsWrapAroundBothWays() {
-        let matches = ["u1", "a1", "u2"]
         var progress = ChatFindProgress()
         progress.search("x")
-        #expect(progress.current(in: matches) == 0)
-        progress.step(-1, in: matches)
-        #expect(progress.current(in: matches) == 2)
-        progress.step(1, in: matches)
-        #expect(progress.current(in: matches) == 0)
-        #expect(progress.current(in: []) == nil)
-        progress.step(1, in: [])
-        #expect(progress.index == 0)
+        #expect(progress.current(count: 3) == 0)
+        progress.step(-1, count: 3)
+        #expect(progress.current(count: 3) == 2)
+        progress.step(1, count: 3)
+        #expect(progress.current(count: 3) == 0)
+        progress.step(-7, count: 3)
+        #expect(progress.current(count: 3) == 2)
+        #expect(progress.current(count: 0) == nil)
+        progress.step(1, count: 0)
+        #expect(progress.index == 2)
+    }
+
+    @Test func currentStaysInRangeWhenMatchesShrink() {
+        var progress = ChatFindProgress()
+        progress.search("x")
+        progress.step(4, count: 5)
+        #expect(progress.current(count: 5) == 4)
+        #expect(progress.current(count: 2) == 1)
+        progress.step(1, count: 2)
+        #expect(progress.current(count: 2) == 0)
     }
 
     @Test func outlineListsPromptsButNotShellRuns() {
@@ -80,11 +129,16 @@ struct ChatFindTests {
         #expect(ChatOutline.firstLine(long, limit: 56) == String(repeating: "x", count: 55) + "…")
     }
 
-    @Test func activeItemIsTheLastPromptAtOrAboveTheTop() {
+    @Test func outlineLabelNeverTrapsOnATinyLimit() {
+        #expect(ChatOutline.firstLine("hello", limit: 0) == "…")
+    }
+
+    @Test func activeItemIsTheLastPromptAboveThePointThreeLine() {
         let items = ChatOutline.items(Self.thread)
-        #expect(ChatOutline.active(items, messages: Self.thread, visible: ["a1"]) == "u1")
-        #expect(ChatOutline.active(items, messages: Self.thread, visible: ["u2", "a1"]) == "u1")
-        #expect(ChatOutline.active(items, messages: Self.thread, visible: ["u2"]) == "u2")
-        #expect(ChatOutline.active(items, messages: Self.thread, visible: []) == "u1")
+        #expect(ChatOutline.active(items, tops: ["u1": -400, "u2": 250], height: 1_000) == "u2")
+        #expect(ChatOutline.active(items, tops: ["u1": -400, "u2": 301], height: 1_000) == "u1")
+        #expect(ChatOutline.active(items, tops: ["u2": 900], height: 1_000) == "u1")
+        #expect(ChatOutline.active(items, tops: [:], height: 1_000) == "u1")
+        #expect(ChatOutline.active([], tops: [:], height: 1_000) == nil)
     }
 }

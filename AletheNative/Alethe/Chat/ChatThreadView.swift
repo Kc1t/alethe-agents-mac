@@ -15,13 +15,15 @@ struct ChatScrollGeometry: Equatable {
 }
 
 struct ChatThreadView: View {
+    private static let space = "chat.thread"
+
     let snapshot: ChatSessionSnapshot
-    var find: ChatFindFocus?
+    var find: ChatFindMarks?
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var follow = ChatScrollFollow()
     @State private var position = ScrollPosition(edge: .bottom)
-    @State private var visible: [String] = []
+    @State private var tracker = ChatOutlineTracker()
 
     private var messages: [ChatMessage] { snapshot.conversation.messages }
 
@@ -29,28 +31,42 @@ struct ChatThreadView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            ScrollView {
-                thread.padding(metrics.space(.l))
+            ScrollViewReader { proxy in
+                scroller
+                    .onChange(of: find?.current) { reveal(proxy) }
             }
-            .scrollPosition($position)
-            .defaultScrollAnchor(.bottom)
-            .onScrollGeometryChange(for: ChatScrollGeometry.self, of: ChatScrollGeometry.init, action: scrolled)
-            .simultaneousGesture(DragGesture(minimumDistance: 0)
-                .onChanged { _ in follow.hold() }
-                .onEnded { _ in follow.release() })
-            .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.01) { visible = $0 }
-            .onChange(of: lastPrompt) { jump() }
-            .onChange(of: snapshot.conversation.id) { jump() }
-            .onChange(of: find) { reveal() }
-            .environment(\.markdownHighlight, find?.query ?? "")
-            .environment(\.markdownChatImages, true)
-            .overlay(alignment: .trailing) { outline }
             if follow.away {
                 Button("chat.jumpToLatest", systemImage: "arrow.down", action: jump)
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
                     .padding(metrics.space(.m))
                     .accessibilityIdentifier("chat.jumpToLatest")
+            }
+        }
+    }
+
+    private var scroller: some View {
+        ScrollView {
+            thread.padding(metrics.space(.l))
+        }
+        .coordinateSpace(.named(Self.space))
+        .scrollPosition($position)
+        .defaultScrollAnchor(.bottom)
+        .onScrollGeometryChange(for: ChatScrollGeometry.self, of: ChatScrollGeometry.init, action: scrolled)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tracker.height = $0 }
+        .simultaneousGesture(DragGesture(minimumDistance: 0)
+            .onChanged { _ in follow.hold() }
+            .onEnded { _ in follow.release() })
+        .onChange(of: lastPrompt) { jump() }
+        .onChange(of: snapshot.conversation.id) {
+            tracker.reset()
+            jump()
+        }
+        .environment(\.markdownChatImages, true)
+        .overlay(alignment: .trailing) {
+            ChatOutlineHost(messages: messages, tracker: tracker) {
+                follow.wheel(deltaY: -1)
+                position.scrollTo(id: $0, anchor: .top)
             }
         }
     }
@@ -62,31 +78,23 @@ struct ChatThreadView: View {
             }
             ForEach(messages) { message in
                 ChatMessageView(message: message, live: message.id == messages.last?.id ? snapshot.live : nil)
+                    .environment(\.markdownFind, find?.scoped(to: message.id))
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).minY } action: {
+                        if message.role == "user" { tracker.record(message.id, top: $0) }
+                    }
             }
         }
         .scrollTargetLayout()
     }
 
-    @ViewBuilder
-    private var outline: some View {
-        let items = ChatOutline.items(messages)
-        if ChatOutline.shows(items) {
-            GeometryReader { geometry in
-                ChatOutlineView(items: items, active: ChatOutline.active(items, messages: messages, visible: visible)) {
-                    follow.wheel(deltaY: -1)
-                    position.scrollTo(id: $0, anchor: .top)
-                }
-                .frame(maxHeight: geometry.size.height * 0.8)
-                .clipped()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-            }
-        }
-    }
-
-    private func reveal() {
-        guard let target = find?.messageId else { return }
+    private func reveal(_ proxy: ScrollViewProxy) {
+        guard let target = find?.current?.messageId else { return }
         follow.wheel(deltaY: -1)
         position.scrollTo(id: target, anchor: .center)
+        Task {
+            try? await Task.sleep(for: .milliseconds(80))
+            proxy.scrollTo(ChatFindMarks.anchor, anchor: .center)
+        }
     }
 
     private func scrolled(_ old: ChatScrollGeometry, _ new: ChatScrollGeometry) {

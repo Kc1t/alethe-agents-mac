@@ -61,3 +61,37 @@ struct ChatOutlineView: View {
         .accessibilityAddTraits(item.id == active ? .isSelected : [])
     }
 }
+
+@MainActor @Observable
+final class ChatOutlineTracker {
+    var tops: [String: Double] = [:]
+    var height: Double = 0
+
+    func record(_ id: String, top: Double) {
+        guard tops[id] != top else { return }
+        tops[id] = top
+    }
+
+    func reset() {
+        tops = [:]
+    }
+}
+
+struct ChatOutlineHost: View {
+    let messages: [ChatMessage]
+    let tracker: ChatOutlineTracker
+    let onJump: (String) -> Void
+
+    var body: some View {
+        let items = ChatOutline.items(messages)
+        if ChatOutline.shows(items) {
+            GeometryReader { geometry in
+                ChatOutlineView(items: items, active: ChatOutline.active(items, tops: tracker.tops,
+                                                                          height: tracker.height), onJump: onJump)
+                    .frame(maxHeight: geometry.size.height * 0.8)
+                    .clipped()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            }
+        }
+    }
+}

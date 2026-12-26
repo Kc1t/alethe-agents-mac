@@ -16,7 +16,7 @@ final class ChatLightbox {
 }
 
 extension EnvironmentValues {
-    @Entry var chatLightbox: ChatLightbox?
+    @Entry var chatLightbox: ChatLightbox? = nil
 }
 
 struct ChatImageView: View {
@@ -120,6 +120,8 @@ struct ChatLightboxView: View {
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var actualSize = false
+    @State private var file: NSImage?
+    @State private var missing = false
 
     private var name: String {
         image.alt.isEmpty ? image.url.lastPathComponent : image.alt
@@ -157,19 +159,32 @@ struct ChatLightboxView: View {
         .frame(minWidth: metrics.size(480), idealWidth: metrics.size(960), minHeight: metrics.size(360),
                idealHeight: metrics.size(720))
         .background(theme[.bg])
+        .task(id: image.url) { await load() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chat.lightbox")
     }
 
     @ViewBuilder
     private var picture: some View {
-        if image.url.isFileURL, let file = NSImage(contentsOf: image.url) {
+        if let file {
             shown(Image(nsImage: file))
+        } else if image.url.isFileURL {
+            Image(systemName: missing ? "photo.badge.exclamationmark" : "photo")
+                .foregroundStyle(theme[.textTertiary])
+                .padding(metrics.space(.huge))
         } else {
             AsyncImage(url: image.url) { phase in
                 if let loaded = phase.image { shown(loaded) } else { ProgressView() }
             }
         }
+    }
+
+    private func load() async {
+        guard image.url.isFileURL else { return }
+        let url = image.url
+        let data = await Task.detached { try? Data(contentsOf: url) }.value
+        file = data.flatMap { NSImage(data: $0) }
+        missing = file == nil
     }
 
     @ViewBuilder

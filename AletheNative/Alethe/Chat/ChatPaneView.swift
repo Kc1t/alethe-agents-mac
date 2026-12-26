@@ -1,6 +1,7 @@
 import AletheChat
 import AletheDesign
 import AletheModel
+import AppKit
 import SwiftUI
 
 struct ChatPaneView: View {
@@ -16,7 +17,7 @@ struct ChatPaneView: View {
     @State private var agent = ChatAgent.claude
     @State private var fullAccess = false
     @State private var finding = false
-    @State private var findProgress = ChatFindProgress()
+    @State private var findFocus = 0
     @State private var lightbox = ChatLightbox()
 
     private var chats: ChatPaneSessions { environment.contentPanes.chats }
@@ -25,20 +26,10 @@ struct ChatPaneView: View {
     var body: some View {
         VStack(spacing: 0) {
             ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
-                           onFind: snapshot == nil ? nil : { finding = true })
+                           onFind: snapshot == nil ? nil : toggleFind)
             Divider()
             if let snapshot {
-                let messages = snapshot.conversation.messages
-                let matches = finding ? ChatFind.matches(in: messages, query: findProgress.query) : []
-                if finding {
-                    ChatFindBar(progress: $findProgress, matches: matches) {
-                        finding = false
-                        findProgress = ChatFindProgress()
-                    }
-                    Divider()
-                }
-                ChatThreadView(snapshot: snapshot, find: finding ? focus(in: matches) : nil)
-                    .chatLinks(environment, project: project, cwd: snapshot.conversation.cwd)
+                ChatFindThread(snapshot: snapshot, project: project, finding: $finding, focusRequest: findFocus)
             } else {
                 ChatStartView(agent: $agent, fullAccess: $fullAccess)
             }
@@ -63,9 +54,14 @@ struct ChatPaneView: View {
         .accessibilityIdentifier("pane.chat")
     }
 
-    private func focus(in matches: [String]) -> ChatFindFocus {
-        let current = findProgress.current(in: matches)
-        return ChatFindFocus(query: findProgress.query, messageId: current.map { matches[$0] }, index: current)
+    private func toggleFind() {
+        if !finding {
+            finding = true
+        } else if NSApp.currentEvent?.type == .keyDown {
+            findFocus += 1
+        } else {
+            finding = false
+        }
     }
 
     private func attach() async {

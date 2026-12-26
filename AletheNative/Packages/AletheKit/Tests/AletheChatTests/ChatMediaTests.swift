@@ -45,6 +45,15 @@ struct ChatMediaTests {
         #expect(ChatMedia.localPath(relative, cwd: "") == "shots/a b.png")
     }
 
+    @Test func resolvesToolPathsAndNamesThemFromTheFolder() {
+        #expect(ChatMedia.localPath("shots/a.png", cwd: "/work/app/") == "/work/app/shots/a.png")
+        #expect(ChatMedia.localPath("/abs/a.png", cwd: "/work/app") == "/abs/a.png")
+        #expect(ChatMedia.relativePath("/work/app/shots/a.png", cwd: "/work/app/") == "shots/a.png")
+        #expect(ChatMedia.relativePath("/Work/App/a.png", cwd: "/work/app") == "a.png")
+        #expect(ChatMedia.relativePath("/other/a.png", cwd: "/work/app") == "/other/a.png")
+        #expect(ChatMedia.relativePath("/work/apple/a.png", cwd: "/work/app") == "/work/apple/a.png")
+    }
+
     @Test func showsTheImageOfAFinishedReadOrWrite() {
         var read = ChatToolBlock(id: "t1", name: "Read", input: ["file_path": .string("/w/ui.png")], startedAt: 0)
         #expect(ChatMedia.toolImage(read) == nil)

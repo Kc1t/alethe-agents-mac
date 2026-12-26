@@ -35,8 +35,18 @@ public enum ChatMedia {
     public static func localPath(_ url: URL, cwd: String) -> String {
         let path = url.isFileURL ? url.path(percentEncoded: false)
             : (url.absoluteString.removingPercentEncoding ?? url.absoluteString)
+        return localPath(path, cwd: cwd)
+    }
+
+    public static func localPath(_ path: String, cwd: String) -> String {
         guard !path.hasPrefix("/"), !cwd.isEmpty else { return path }
         return URL(filePath: cwd).appending(path: path).standardizedFileURL.path(percentEncoded: false)
+    }
+
+    public static func relativePath(_ path: String, cwd: String) -> String {
+        let base = cwd.hasSuffix("/") ? String(cwd.dropLast()) : cwd
+        guard !base.isEmpty, path.lowercased().hasPrefix(base.lowercased() + "/") else { return path }
+        return String(path.dropFirst(base.count + 1))
     }
 
     public static func toolImage(_ tool: ChatToolBlock) -> String? {
