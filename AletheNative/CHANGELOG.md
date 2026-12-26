@@ -43,6 +43,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   disconnected and reconnects on its own, instead of the queue growing without limit.
 - The local hook listener that agents report to only accepts the routes Alethe sets up (Claude Code, Codex and Codex
   subagents) and answers 404 to any other, as on Windows.
+- The scripts that forward Codex events to Alethe no longer put the listener's token in curl's command line, where
+  other programs on this Mac could read it; curl now reads it from its configuration input.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
