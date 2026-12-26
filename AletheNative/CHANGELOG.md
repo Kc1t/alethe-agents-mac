@@ -183,6 +183,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Opening a project with many terminals starts them three at a time, and one at a time while the Mac has less than
+  400 MB free, instead of all at once. A terminal frees its turn as soon as it prints something, or after 10 seconds.
 - Reopening a terminal with a long history reads only the last 1 MB of it, starting at a clean point so no color or
   title sequence is cut, instead of the whole file. Saving the history keeps the file open and no longer forces it to
   disk four times a second.
