@@ -33,14 +33,7 @@ extension PaneView {
                 onClose: { context.closePane(pane.id) }, onDrag: onDrag))
         } else if case .web(let url, let options) = pane.content {
             return webContent(pane: pane, url: url, options: options, focused: focused, context: context, onDrag: onDrag)
-        } else {
-            return boardContent(pane: pane, project: project, focused: focused, context: context, onDrag: onDrag)
-        }
-    }
-
-    private func boardContent(pane: Pane, project: Project, focused: Bool,
-                              context: PaneHostContext, onDrag: @escaping (CGSize?) -> Void) -> AnyView {
-        if case .graphify = pane.content {
+        } else if case .graphify = pane.content {
             setAccessibilityIdentifier("pane.graphify")
             let graphify = context.environment.graphify
             let model = context.environment.contentPanes.graph(for: pane.id, root: graphify.root(for: project.folder),
@@ -52,12 +45,15 @@ extension PaneView {
             return context.hosted(OrchestratorPaneView(project: project.id, isFocused: focused,
                                                        onClose: { context.closePane(pane.id) },
                                                        onDrag: onDrag))
-        } else if case .unknown(let kind, _) = pane.content {
-            setAccessibilityIdentifier("pane.unknown")
-            return context.hosted(UnknownPaneView(kind: kind, isFocused: focused,
-                                                  onClose: { context.closePane(pane.id) }))
         } else {
-            return AnyView(EmptyView())
+            return context.hosted(fallbackPane(pane, focused: focused, context: context))
+        }
+    }
+
+    @ViewBuilder
+    private func fallbackPane(_ pane: Pane, focused: Bool, context: PaneHostContext) -> some View {
+        if case .unknown(let kind, _) = pane.content {
+            UnknownPaneView(kind: kind, isFocused: focused, onClose: { context.closePane(pane.id) })
         }
     }
 
