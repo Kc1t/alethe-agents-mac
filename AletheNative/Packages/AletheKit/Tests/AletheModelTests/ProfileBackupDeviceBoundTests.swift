@@ -25,13 +25,13 @@ import Testing
     }
 
     private func read(_ relative: String, in folder: URL) -> String? {
-        (try? Data(contentsOf: folder.appending(path: relative))).map { String(decoding: $0, as: UTF8.self) }
+        (try? Data(contentsOf: folder.appending(path: relative))).flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
-    private func seedProfile(marking text: String, in folder: URL) throws {
+    private func seedProfile(marking text: String, in folder: URL, terminals: Int = 1) throws {
         var document = WorkspaceDocument.initial
         let project = document.addProject(name: "alpha", folder: "/tmp/a")
-        document.addPane(to: project, tab: PaneTab(agent: "claude"))
+        for _ in 0..<terminals { document.addPane(to: project, tab: PaneTab(agent: "claude")) }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -63,7 +63,7 @@ import Testing
     @Test func importIgnoresTheArchiveCopiesAndKeepsTheLocalOnes() throws {
         defer { try? FileManager.default.removeItem(at: root) }
         let other = root.appending(path: "other-computer", directoryHint: .isDirectory)
-        try seedProfile(marking: "from-archive", in: other)
+        try seedProfile(marking: "from-archive", in: other, terminals: 2)
         let archive = root.appending(path: "other.zip")
         try ProfileBackup.run("/usr/bin/ditto", ["-c", "-k", "--norsrc", other.path, archive.path])
 
@@ -77,7 +77,7 @@ import Testing
 
         try DataMaintenance.schedule(.importProfile(profile, stagedFolder: staged.folder.path), in: locations)
         try DataMaintenance.applyPending(in: locations)
-        #expect(ProfileFiles.counts(ofWorkspaceAt: locations.workspace(profile)) == (1, 1))
+        #expect(ProfileFiles.counts(ofWorkspaceAt: locations.workspace(profile)) == (1, 2))
         for path in deviceBound {
             #expect(read(path, in: folder) == "local", "\(path) keeps this computer's copy")
         }

@@ -265,7 +265,7 @@ public enum DataMaintenance {
             let target = locations.profileDirectory(id)
             let previous = locations.importStaging.appending(path: "previous-\(UUID().uuidString)")
             let hadTarget = manager.fileExists(atPath: target.path)
-            if hadTarget { try ProfileFiles.copyDeviceBoundEntries(from: target, to: staged) }
+            if hadTarget { try ProfileFiles.copyDeviceBoundEntries(from: target, into: staged) }
             if hadTarget { try manager.moveItem(at: target, to: previous) }
             do {
                 try manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
