@@ -3,10 +3,10 @@ import AletheDesign
 import SwiftUI
 
 struct ChatOptionActions {
-    var model: (String) -> Void
-    var effort: (String) -> Void
-    var mode: (String) -> Void
-    var tools: () -> Void
+    var model: @MainActor (String) -> Void
+    var effort: @MainActor (String) -> Void
+    var mode: @MainActor (String) -> Void
+    var tools: @MainActor () -> Void
 }
 
 struct ChatOptionBar: View {

@@ -3,23 +3,34 @@ import AletheOrchestrator
 import Foundation
 
 struct ChatOptionChoices: Equatable {
-    private static let effortNames: [String: String.LocalizationValue] = [
-        "none": "chat.effort.none", "minimal": "chat.effort.minimal", "low": "chat.effort.low",
-        "medium": "chat.effort.medium", "high": "chat.effort.high", "xhigh": "chat.effort.xhigh",
-        "max": "chat.effort.max",
-    ]
-    private static let modeNames: [ChatPermissionMode: String.LocalizationValue] = [
-        .standard: "chat.mode.ask", .acceptEdits: "chat.mode.acceptEdits", .plan: "chat.mode.plan",
-        .bypassPermissions: "chat.mode.bypass",
-    ]
-    private static let claudeModeHints: [ChatPermissionMode: String.LocalizationValue] = [
-        .standard: "chat.mode.askHint", .acceptEdits: "chat.mode.acceptEditsHint", .plan: "chat.mode.planHint",
-        .bypassPermissions: "chat.mode.bypassHint",
-    ]
-    private static let codexModeHints: [ChatPermissionMode: String.LocalizationValue] = [
-        .standard: "chat.mode.askCodexHint", .acceptEdits: "chat.mode.acceptEditsCodexHint",
-        .plan: "chat.mode.planCodexHint", .bypassPermissions: "chat.mode.bypassCodexHint",
-    ]
+    private static var effortNames: [String: String.LocalizationValue] {
+        [
+            "none": "chat.effort.none", "minimal": "chat.effort.minimal", "low": "chat.effort.low",
+            "medium": "chat.effort.medium", "high": "chat.effort.high", "xhigh": "chat.effort.xhigh",
+            "max": "chat.effort.max",
+        ]
+    }
+
+    private static var modeNames: [ChatPermissionMode: String.LocalizationValue] {
+        [
+            .standard: "chat.mode.ask", .acceptEdits: "chat.mode.acceptEdits", .plan: "chat.mode.plan",
+            .bypassPermissions: "chat.mode.bypass",
+        ]
+    }
+
+    private static var claudeModeHints: [ChatPermissionMode: String.LocalizationValue] {
+        [
+            .standard: "chat.mode.askHint", .acceptEdits: "chat.mode.acceptEditsHint", .plan: "chat.mode.planHint",
+            .bypassPermissions: "chat.mode.bypassHint",
+        ]
+    }
+
+    private static var codexModeHints: [ChatPermissionMode: String.LocalizationValue] {
+        [
+            .standard: "chat.mode.askCodexHint", .acceptEdits: "chat.mode.acceptEditsCodexHint",
+            .plan: "chat.mode.planCodexHint", .bypassPermissions: "chat.mode.bypassCodexHint",
+        ]
+    }
 
     var models: [ChatMenuOption]
     var efforts: [ChatMenuOption]
