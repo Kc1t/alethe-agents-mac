@@ -43,8 +43,8 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O19 | Playbooks | todo |
 | O20 | Sync through Alethe Cloud | todo |
 | I1 | Shortcuts in the right place | done |
-| I2 | Say why the terminal did not open | todo |
-| I3 | Warn when saving fails | todo |
+| I2 | Say why the terminal did not open | done |
+| I3 | Warn when saving fails | done |
 | I4 | Ctrl+C twice does not end the session | todo |
 | I5 | Complete quick search | todo |
 | I6 | Theme follows the system | todo |

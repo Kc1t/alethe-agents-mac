@@ -14,6 +14,7 @@ final class TerminalRegistry {
     enum State: Equatable {
         case running
         case exited(code: Int32)
+        case exitedImmediately(code: Int32)
         case forceKilled
         case notFound(command: String)
         case failed(message: String)
@@ -33,8 +34,8 @@ final class TerminalRegistry {
     @ObservationIgnored private var ticker: Timer?
     @ObservationIgnored private var views: [TabID: TerminalPaneView] = [:]
     @ObservationIgnored private var claims = SessionClaims()
-    @ObservationIgnored private var launches: [TabID: (startedAt: ContinuousClock.Instant, resumed: Bool)] = [:]
-    @ObservationIgnored private var retriedFresh: Set<TabID> = []
+    @ObservationIgnored private(set) var launches: [TabID: (startedAt: ContinuousClock.Instant, resumed: Bool)] = [:]
+    @ObservationIgnored private(set) var retriedFresh: Set<TabID> = []
     @ObservationIgnored private var scrollbacks: [TabID: ScrollbackFile] = [:]
     @ObservationIgnored private var discoveries: [TabID: Task<Void, Never>] = [:]
     @ObservationIgnored private(set) var preparing: Set<TabID> = []
@@ -293,6 +294,7 @@ final class TerminalRegistry {
             mcpConfigPath: servers.configPath,
             environment: routing, trustedFolder: environment.trustedFolder(for: cwd, agent: kind)
         )
+        launches[tab.id] = (.now, sessionID != nil)
         do {
             let command = try environment.agentLauncher.command(for: request)
             let before = sessionSnapshot(kind: kind, command: command, cwd: cwd)
@@ -310,7 +312,6 @@ final class TerminalRegistry {
                 watch(tab.id, view: view, heuristicTurns: !hooks.reportsTurns(kind))
                 if tab.sessionID != nil { refreshTitle(tab.id) }
             }
-            launches[tab.id] = (.now, sessionID != nil)
             if let prompt = tab.initialPrompt, kind != .shell {
                 deliver(prompt, to: view, tab: tab.id, style: kind == .opencode ? .typeAndConfirm : .paste,
                         environment: environment)
@@ -347,14 +348,13 @@ final class TerminalRegistry {
         }
         view.onExit = { [weak self, weak view, weak environment] code in
             guard let self, let view, self.views[tab.id] === view else { return }
-            if !view.wasForceKilled, let launch = self.launches[tab.id], let environment,
-               SessionResume.shouldRetryFresh(resumed: launch.resumed, elapsed: .now - launch.startedAt,
-                                              alreadyRetried: self.retriedFresh.contains(tab.id)) {
+            let action = view.wasForceKilled ? AgentExitAction.exited : self.exitAction(of: tab, code: code)
+            if action == .retryFresh, let environment {
                 self.retriedFresh.insert(tab.id)
                 self.restart(tab, in: project, environment: environment, fresh: true)
                 return
             }
-            self.states[tab.id] = view.wasForceKilled ? .forceKilled : .exited(code: code)
+            self.states[tab.id] = view.wasForceKilled ? .forceKilled : self.exitState(action, of: tab, code: code)
             self.output.exit(tab.id, reason: view.wasForceKilled ? "killed" : "exited")
         }
     }

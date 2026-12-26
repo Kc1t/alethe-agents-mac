@@ -56,6 +56,20 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - While a dialog is open, app shortcuts no longer open another dialog over it or change the workspace behind it, and
   ⇧Tab moves back through the fields. ⇧Tab no longer jumps between terminals; ⌃Page Up and ⌃Page Down still do.
 
+### Terminal start
+- [Mac-different] In the web interface, when a terminal can't start, its pane now says why instead of only "Process
+  ended": the agent's CLI was not found (with Choose CLI…), the terminal failed to start (with the error), or the
+  agent exited immediately (with its exit code). When the terminal had resumed a saved conversation, the pane says it
+  is kept and Restart resumes it. See MD-035.
+- An agent whose command is missing (exit code 127) right after launch no longer opens a fresh conversation; the
+  saved one is kept for when the CLI is back. This also applies to the mac interface, which shows its CLI-not-found
+  panel for it.
+
+### Saving
+- When your projects or preferences can't be saved (for example, the data folder is not writable), Alethe now tells
+  you once, with the reason and a Retry now button, keeps retrying every 2 seconds, and confirms when saving works
+  again. Before, the failure was silent and the change could be lost.
+
 ### Orchestration
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
   Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send
