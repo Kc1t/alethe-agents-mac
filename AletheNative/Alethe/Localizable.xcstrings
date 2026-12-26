@@ -37136,6 +37136,23 @@
         }
       }
     },
+    "chrome.homeShortcut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home (⌘⇧H)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Início (⌘⇧H)"
+          }
+        }
+      }
+    },
     "chrome.toggleSidebar" : {
       "localizations" : {
         "en" : {

@@ -37,6 +37,11 @@ struct WebTitleBar: View {
                     sidebarVisible.toggle()
                 }
                 .help(Text(sidebarVisible ? "titlebar.sidebar.close" : "titlebar.sidebar.open"))
+                icon("house", label: "leftSidebar.home", id: "chrome.home", isOn: environment.showingHome, side: 28) {
+                    environment.showingHome = true
+                }
+                .help(Text("chrome.homeShortcut"))
+                .disabled(environment.workspace == nil)
                 if threeAreas {
                     icon("newspaper", label: "chrome.whatsNew", id: "chrome.whatsNew", size: 13) { showsNews.toggle() }
                         .webTitleBarNewsBadge()
@@ -58,6 +63,9 @@ struct WebTitleBar: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: metrics.size(7)) {
                     HStack(spacing: metrics.size(4)) {
+                        NotificationsButton()
+                            .buttonStyle(AletheIconButtonStyle(side: 26))
+                            .fixedSize()
                         if !threeAreas {
                             icon("newspaper", label: "chrome.whatsNew", id: "chrome.whatsNew", size: 13) { showsNews.toggle() }
                                 .webTitleBarNewsBadge()

@@ -50,7 +50,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I6 | Theme follows the system | done |
 | I7 | Leaner terminal header | done |
 | I8 | Minimize a terminal | done |
-| I9 | Home and notifications in the title bar | todo |
+| I9 | Home and notifications in the title bar | done |
 | I10 | Top tabs | todo |
 | I11 | Lighter sidebar | todo |
 | I12 | Sidebar by keyboard and multiple selection | todo |

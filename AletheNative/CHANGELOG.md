@@ -127,6 +127,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A terminal can be minimized from its header or from its menu in the sidebar: it leaves the grid and keeps running,
   and clicking it in the sidebar brings it back.
 
+### Title bar
+- The web interface's title bar has a Home button next to the sidebar toggle and a bell with the recent
+  notifications, as on Windows.
+- Alethe reopens on the screen it was left on (Home or the workspace) and on the last right sidebar tab, per profile,
+  unless Settings asks to always start on Home.
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
