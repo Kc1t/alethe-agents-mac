@@ -123,6 +123,12 @@ import Testing
         #expect(report.language == "en")
     }
 
+    @Test func mapsTheWindowsChineseSettingToTheMacLanguage() {
+        #expect(TauriImport.macLanguage("zh-CN") == "zh-Hans")
+        #expect(TauriImport.macLanguage("pt-BR") == "pt-BR")
+        #expect(TauriImport.macLanguage("en") == "en")
+    }
+
     @Test func importsVersions5And2() throws {
         let (v5, prefs5, _) = try imported("v5")
         #expect(v5.projects.map(\.name) == ["legacy"] && v5.projects.first?.color == .teal)
