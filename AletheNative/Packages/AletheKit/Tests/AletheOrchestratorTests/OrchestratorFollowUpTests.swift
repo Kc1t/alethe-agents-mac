@@ -26,7 +26,7 @@ private func echoCodexLauncher(in folder: URL, turnSeconds: Int = 0) throws -> L
           printf '{"id":2,"result":{"thread":{"id":"thread-echo"}}}\\n' ;;
         *'"method":"turn/start"'*)
           n=$((n+1))
-          text=$(printf '%s' "$line" | sed -n 's/.*"text":"\\([^"]*\\)".*/\\1/p')
+          text=$(printf '%s' "$line" | sed -n 's/.*"text":"\\([^"]*\\)".*/\\1/p'); text=${text##*\\\\n}
           printf '{"method":"turn/started","params":{"turn":{"id":"turn-%s"}}}\\n' "$n"
           sleep \(turnSeconds)
           printf '{"method":"item/completed","params":{"item":{"type":"agentMessage","text":"did %s"}}}\\n' "$text"

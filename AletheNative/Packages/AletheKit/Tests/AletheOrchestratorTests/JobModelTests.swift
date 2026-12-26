@@ -83,7 +83,7 @@ private func job() -> Job {
         "outcome":"completed","plan":["read","write"],\
         "tokens":{"total":{"totalTokens":12},"last":{"totalTokens":5}},"costUsd":0.25,\
         "worktree":"/tmp/repo/.alethe/worktrees/job-03","approvalPolicy":"\\"never\\"",\
-        "sandbox":"workspace-write","webSearch":false,"summary":"  the conclusion  ",\
+        "sandbox":"workspace-write","webSearch":false,"timeoutMs":900000,"summary":"  the conclusion  ",\
         "startedAt":1000,"endedAt":3500}
         """
         #expect(job().record.compactRendered() == expected)
