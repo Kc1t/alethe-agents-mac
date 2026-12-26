@@ -132,6 +132,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   notifications, as on Windows.
 - Alethe reopens on the screen it was left on (Home or the workspace) and on the last right sidebar tab, per profile,
   unless Settings asks to always start on Home.
+- A top tab can be renamed, and moved left or right, from its menu. A tab you open again stays where it was in the
+  bar, and when the bar is full the tab used least recently is the one dropped, as on Windows.
 
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the

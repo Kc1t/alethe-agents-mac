@@ -17,10 +17,6 @@ extension WorkspaceTab {
 extension WorkspaceDocument {
     private mutating func navigateWeb(to tab: WorkspaceTab, adding: Bool) {
         navigate(to: tab, adding: adding)
-        if adding, let index = workspace.tabs.firstIndex(where: { $0.id == tab.id }) {
-            let opened = workspace.tabs.remove(at: index)
-            workspace.tabs.append(opened)
-        }
     }
 
     public mutating func openWebProject(_ id: ProjectID) {
