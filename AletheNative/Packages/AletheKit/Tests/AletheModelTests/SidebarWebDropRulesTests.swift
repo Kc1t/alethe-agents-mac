@@ -90,7 +90,7 @@ import Testing
     @Test func aProjectGoesIntoAHeaderOrBeforeATopLevelGroup() throws {
         let f = Fixture()
         let source = SidebarWebDropRules.Source.item(.project(f.loose))
-        let into = try #require(place(plan(source, f, y: 230)))
+        let into = try #require(place(plan(source, f, y: 238)))
         #expect(into.1 == f.other && into.2 == nil)
         let before = plan(source, f, y: 210)
         let target = try #require(place(before))

@@ -34,7 +34,7 @@ struct GroupRow: View {
             preconditionFailure("Unexpected case")
         } : []
         SidebarDisclosure(isGroup: true, item: .group(group.id),
-                          firstRootGroup: doc.childGroups(of: nil).first?.id == group.id, isExpanded: Binding {
+                          firstRootGroup: doc.sidebarChildren(of: nil).first == .group(group.id), isExpanded: Binding {
             !group.isCollapsed
                           } set: { expanded in
             actions.setCollapsed(group.id, !expanded)
