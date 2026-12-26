@@ -143,6 +143,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Sidebar rows can be reached with Tab and opened with Enter or Space, with a visible focus ring. ⌘-click picks
   several terminals, and right-clicking one of them opens them together in a new tab or adds them to the current view.
 
+### Quick sessions
+- In the web interface, ⌘⇧` (or ⌃⇧`, the key left of 1) opens a shell in the active project's folder, and ⌘⇧D (or
+  ⌃⇧D) duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.

@@ -736,6 +736,40 @@
         }
       }
     },
+    "quickShell.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick shell"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell rápido"
+          }
+        }
+      }
+    },
+    "quickShell.noProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a project first; the shell opens in one of its panes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra um projeto primeiro; o shell abre em um dos painéis dele."
+          }
+        }
+      }
+    },
     "sidebar.web.expanded" : {
       "localizations" : {
         "en" : {
