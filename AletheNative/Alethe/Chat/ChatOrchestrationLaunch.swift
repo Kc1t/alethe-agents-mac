@@ -26,6 +26,6 @@ enum ChatOrchestrationLaunch {
         guard let projects = environment.workspace?.document.projects else { return nil }
         if let id = conversation.projectId, let found = projects.first(where: { $0.id.rawValue == id }) { return found }
         let pane = PaneContent.chat(conversationId: conversation.id)
-        return projects.first { $0.panes.contains { $0.content == pane } }
+        return projects.first { project in project.panes.contains { $0.content == pane } }
     }
 }

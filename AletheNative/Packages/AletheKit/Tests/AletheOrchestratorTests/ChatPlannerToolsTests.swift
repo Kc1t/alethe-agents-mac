@@ -26,7 +26,7 @@ private func offer(_ arguments: OrderedJSONObject, planner: String? = "chat-abc"
         let reply = try ChatPlannerTools.offer(arguments, planner: planner)
         return reply.objectValue?["offered"] == true ? nil : "not offered"
     } catch {
-        return error.message
+        return String(describing: error)
     }
 }
 

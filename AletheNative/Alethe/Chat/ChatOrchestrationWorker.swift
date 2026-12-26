@@ -5,11 +5,13 @@ import AletheOrchestrator
 import SwiftUI
 
 struct ChatWorkerItem: Identifiable, Hashable {
-    static let phaseKeys: [ChatWorkerPhase: String.LocalizationValue] = [
-        .queued: "chat.orchestration.phase.queued", .running: "chat.orchestration.phase.running",
-        .blocked: "chat.orchestration.phase.blocked", .done: "chat.orchestration.phase.done",
-        .stopped: "chat.orchestration.phase.stopped", .failed: "chat.orchestration.phase.failed",
-    ]
+    static var phaseKeys: [ChatWorkerPhase: String.LocalizationValue] {
+        [
+            .queued: "chat.orchestration.phase.queued", .running: "chat.orchestration.phase.running",
+            .blocked: "chat.orchestration.phase.blocked", .done: "chat.orchestration.phase.done",
+            .stopped: "chat.orchestration.phase.stopped", .failed: "chat.orchestration.phase.failed",
+        ]
+    }
 
     var id: String
     var job: JobSnapshot?

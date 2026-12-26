@@ -4,10 +4,12 @@ import AletheOrchestrator
 import SwiftUI
 
 enum ChatFailureText {
-    static let keys: [ChatFailureReason: String.LocalizationValue] = [
-        .limit: "chat.orchestration.reason.limit", .error: "chat.orchestration.reason.error",
-        .stopped: "chat.orchestration.reason.stopped",
-    ]
+    static var keys: [ChatFailureReason: String.LocalizationValue] {
+        [
+            .limit: "chat.orchestration.reason.limit", .error: "chat.orchestration.reason.error",
+            .stopped: "chat.orchestration.reason.stopped",
+        ]
+    }
 
     static func text(_ reason: ChatFailureReason) -> String {
         keys[reason].map { String(localized: $0) } ?? reason.rawValue
