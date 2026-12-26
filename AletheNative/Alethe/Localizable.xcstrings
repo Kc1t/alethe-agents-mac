@@ -21163,6 +21163,57 @@
         }
       }
     },
+    "orchestrator.menuOpen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir"
+          }
+        }
+      }
+    },
+    "orchestrator.menuRestart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reiniciar"
+          }
+        }
+      }
+    },
+    "orchestrator.menuStop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parar"
+          }
+        }
+      }
+    },
     "orchestrator.messageLabel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21601,6 +21652,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encerra o processo dele; o registro e a thread ficam, e uma mensagem sobe ele de novo"
+          }
+        }
+      }
+    },
+    "orchestrator.restartFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not restart the worker"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível reiniciar o worker"
           }
         }
       }
@@ -22128,6 +22196,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Corrigir este worker…"
+          }
+        }
+      }
+    },
+    "orchestrator.stopFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The worker did not stop"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O worker não parou"
           }
         }
       }

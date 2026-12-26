@@ -52,7 +52,7 @@ extension OrchestratorCore {
         var job = try existingJob(jobID)
         guard let threadID = job.threadID else { throw OrchestratorToolError("job \(jobID) has no thread") }
 
-        let live = workers[jobID] != nil || spawning[jobID] != nil
+        let live = workers[jobID] != nil || spawning[jobID] != nil; job.supersededBy = nil
         if (live && !job.settled) || job.status == .queued {
             job.inbox.append(message)
             jobs[jobID] = job

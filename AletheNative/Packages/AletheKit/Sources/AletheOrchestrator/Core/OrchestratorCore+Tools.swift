@@ -120,6 +120,7 @@ extension OrchestratorCore: OrchestratorToolHandler {
         for (index, spec) in request.tasks.enumerated() {
             let id = ids[index]
             let workspace = workspaces[index]
+            supersedeEarlier(spec, planner: planner, by: id)
             jobs[id] = Job(
                 id: id,
                 plannerID: planner,
@@ -135,8 +136,7 @@ extension OrchestratorCore: OrchestratorToolHandler {
                 webSearch: request.webSearch
             )
             jobs[id]?.rulesName = request.rulesName
-            jobs[id]?.model = request.model
-            jobs[id]?.effort = request.effort
+            jobs[id]?.model = request.model; jobs[id]?.effort = request.effort
             order.append(id)
             queue.append(id)
             created.append(["id": .string(id), "spec": .string(spec), "worktree": .optional(workspace.worktree)])

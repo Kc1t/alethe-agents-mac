@@ -14,7 +14,7 @@ extension Job {
         } else if case .planUpdated(let steps) = event {
             plan = steps
         } else if case .diffUpdated(let diff) = event {
-            self.diff = diff
+            self.diff = diff.map(OrchestratorRetention.capDiff)
         } else if case .tokensUpdated(let tokens) = event {
             self.tokens = tokens
         } else if case .approvalRequested(let ask) = event {

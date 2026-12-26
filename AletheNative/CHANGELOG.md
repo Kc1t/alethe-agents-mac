@@ -113,6 +113,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   a third within 2 seconds of the first force-stops it and everything it started.
 
 ### Orchestration
+- The orchestration board stays light, as on Windows: it updates at most five times a second while workers stream,
+  keeps the last 200 finished workers and the changes of the last 32, and cuts a change list past 512 KB. A worker's
+  context bar now measures its last turn against the model's window instead of everything it read so far. A worker
+  whose task the same agent sent again after it failed, was stopped or was interrupted leaves the board for the one
+  that took it over, while what it spent still counts. Right-click a worker on the board or in the list of runs to
+  open, stop or restart it.
 - A worker's time limit now counts each turn on its own, as on Windows: a message you send it, or one that waited in
   its queue, starts a fresh budget instead of running on what the first turn left. The worker is told its budget when
   it starts, a worker stopped for running out of time still delivers what it had written by then, and its budget is

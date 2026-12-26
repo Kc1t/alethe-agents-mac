@@ -36,6 +36,7 @@ public struct Job: Hashable, Sendable, Identifiable {
     public var awaitingSteer = false
     public var nextRequestID = OrchestratorLimits.firstRequestID
     public var turn: UInt64 = 0
+    public var supersededBy: String?
 
     public static let defaultApprovalPolicy = "never"
     public static let defaultSandbox = "workspace-write"
@@ -103,7 +104,8 @@ public struct Job: Hashable, Sendable, Identifiable {
             worktree: worktree,
             pendingApproval: pending,
             hasDiff: diff != nil,
-            summary: orchestratorTail(report.isEmpty ? reply : report, limit: OrchestratorLimits.summaryLimit)
+            summary: orchestratorTail(report.isEmpty ? reply : report, limit: OrchestratorLimits.summaryLimit),
+            supersededBy: supersededBy
         )
     }
 
@@ -134,6 +136,7 @@ public struct Job: Hashable, Sendable, Identifiable {
         if let rulesName { object["rules"] = .string(rulesName) }
         if let model { object["model"] = .string(model) }
         if let effort { object["effort"] = .string(effort) }
+        if let supersededBy { object["supersededBy"] = .string(supersededBy) }
         return .object(object)
     }
 
@@ -168,6 +171,7 @@ public struct Job: Hashable, Sendable, Identifiable {
         outcome = text("outcome")
         startedAt = object["startedAt"]?.uint64Value
         endedAt = object["endedAt"]?.uint64Value
+        supersededBy = text("supersededBy")
     }
 
     static func savedTimeout(_ value: OrderedJSON?) -> UInt64? {
@@ -198,6 +202,7 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
     public var hasDiff: Bool
     public var summary: String
     public var native: Bool
+    public var supersededBy: String?
 
     public init(
         id: String,
@@ -220,7 +225,8 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
         pendingApproval: OrderedJSON? = nil,
         hasDiff: Bool = false,
         summary: String = "",
-        native: Bool = false
+        native: Bool = false,
+        supersededBy: String? = nil
     ) {
         self.id = id
         self.plannerID = plannerID
@@ -243,6 +249,7 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
         self.hasDiff = hasDiff
         self.summary = summary
         self.native = native
+        self.supersededBy = supersededBy
     }
 
     public var json: OrderedJSON {
@@ -269,6 +276,7 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
             "summary": .string(summary),
         ]
         if native { object["native"] = .bool(true) }
+        if let supersededBy { object["supersededBy"] = .string(supersededBy) }
         return .object(object)
     }
 }

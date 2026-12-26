@@ -33,6 +33,7 @@ extension OrchestratorCore {
         job.status = .running
         job.startedAt = Self.nowMs()
         job.endedAt = nil
+        job.supersededBy = nil
         job.turn += 1
         let rules = (try? workerRulesBlock(named: job.rulesName)) ?? ((try? workerRulesBlock(named: nil)) ?? "")
         let task = job.inbox.isEmpty ? job.spec : job.inbox.removeFirst()
@@ -44,6 +45,7 @@ extension OrchestratorCore {
         job.status = .running
         job.outcome = nil
         job.endedAt = nil
+        job.supersededBy = nil
         job.report = onItsOwnBudget ? "" : TurnBudget.keptReport(job)
         job.reply = ""
         if onItsOwnBudget { job.turn += 1 }

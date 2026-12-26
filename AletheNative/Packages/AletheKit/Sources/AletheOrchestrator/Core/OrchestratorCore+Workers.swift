@@ -154,7 +154,7 @@ extension OrchestratorCore {
             }
             let diff = await configuration.uncommittedDiff(job.cwd)
             guard workers[jobID]?.generation == generation else { return }
-            if let diff { jobs[jobID]?.diff = diff }
+            if let diff { jobs[jobID]?.diff = OrchestratorRetention.capDiff(diff) }
             finishTurn(jobID, status: end.status, outcome: end.outcome, text: end.text,
                        terminal: false, announce: end.announce)
         }

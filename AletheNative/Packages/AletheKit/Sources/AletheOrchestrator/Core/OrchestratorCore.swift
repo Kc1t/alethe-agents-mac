@@ -74,6 +74,7 @@ public actor OrchestratorCore {
     var fitnessReadings: [String: AgentFitness] = [:]
     var deferredPrompts: PromptQueue?
 
+    var snapshotPump = SnapshotPump()
     private var observers: [UInt64: AsyncStream<OrchestratorSnapshot>.Continuation] = [:]
     private var observerCounter: UInt64 = 0
     private var changeWaiters: [UInt64: CheckedContinuation<Void, Never>] = [:]
@@ -102,6 +103,7 @@ public actor OrchestratorCore {
         for planner in restored.planners { upsert(planner) }
         jobCounter = max(jobCounter, restored.jobCounter)
         runCounter = max(runCounter, restored.runCounter)
+        evictSettledJobs()
         let prompts = promptQueue()
         Task { await prompts.tick() }
         notify()
@@ -174,11 +176,17 @@ public actor OrchestratorCore {
     func notify() {
         if let deferredPrompts { Task { await deferredPrompts.tick() } }
         guard !observers.isEmpty else { return }
+        markSnapshotChanged()
+    }
+
+    func publishSnapshot() {
+        guard !observers.isEmpty else { return }
         let current = snapshot()
         for continuation in observers.values { continuation.yield(current) }
     }
 
     func persist() {
+        evictSettledJobs()
         configuration.store?.persist(jobs: order.compactMap { jobs[$0] }, planners: planners)
     }
 

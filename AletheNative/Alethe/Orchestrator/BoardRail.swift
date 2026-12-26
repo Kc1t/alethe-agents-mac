@@ -248,7 +248,7 @@ struct BoardRail: View {
             .accessibilityIdentifier("orchestrator.rail.run.\(run.id)")
             if open {
                 ForEach(run.jobs) { job in
-                    workerRow(job)
+                    workerRow(job).modifier(BoardWorkerMenu(job: job, board: board))
                 }
             }
         }

@@ -152,7 +152,7 @@ struct OrchestratorPaneView: View {
         let blocked = board.visibleJobs.filter { $0.status == .blocked }.count
         let interrupted = board.visibleJobs.filter { $0.status == .interrupted }.count
         return HStack(spacing: metrics.space(.m)) {
-            OrchestratorSpendHeader(jobs: board.activeGroup?.jobs ?? [])
+            OrchestratorSpendHeader(jobs: (board.activeGroup?.jobs ?? []) + (board.activeGroup?.superseded ?? []))
             if blocked > 0 {
                 Text(verbatim: RunAttention(lane: .blocked, count: blocked).text)
                     .font(metrics.font(.caption).weight(.semibold))

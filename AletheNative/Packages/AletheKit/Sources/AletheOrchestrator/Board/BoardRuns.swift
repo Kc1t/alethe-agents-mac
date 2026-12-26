@@ -105,6 +105,7 @@ public struct PlannerGroup: Hashable, Sendable {
     public var agent: String?
     public var runs: [BoardRun]
     public var jobs: [JobSnapshot]
+    public var superseded: [JobSnapshot]
     public var counts: RunCounts
     public var state: RunLane
 
@@ -112,9 +113,10 @@ public struct PlannerGroup: Hashable, Sendable {
         self.id = id
         self.label = label
         self.agent = agent
-        self.jobs = jobs
-        runs = BoardRun.group(jobs)
-        counts = RunCounts(jobs: jobs)
+        self.jobs = jobs.filter { $0.supersededBy == nil }
+        superseded = jobs.filter { $0.supersededBy != nil }
+        runs = BoardRun.group(self.jobs)
+        counts = RunCounts(jobs: self.jobs)
         state = counts.worstState
     }
 

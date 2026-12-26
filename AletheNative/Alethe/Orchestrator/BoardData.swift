@@ -49,7 +49,7 @@ enum BoardData {
             graph: graph,
             media: media,
             jobsByID: Dictionary(groupJobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-            visibleJobs: jobs
+            visibleJobs: jobs.filter { $0.supersededBy == nil }
         )
     }
 

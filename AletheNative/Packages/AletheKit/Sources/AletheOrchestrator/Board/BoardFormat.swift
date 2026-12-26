@@ -21,7 +21,7 @@ public enum BoardFormat {
     }
 
     public static func contextShare(_ job: JobSnapshot) -> Int? {
-        guard let used = totalTokens(job), used != 0,
+        guard let used = job.tokens?["last"]?["totalTokens"]?.doubleValue, used != 0,
               let window = job.tokens?["modelContextWindow"]?.doubleValue, window != 0
         else { return nil }
         return min(100, Int(jsRound(used / window * 100)))
