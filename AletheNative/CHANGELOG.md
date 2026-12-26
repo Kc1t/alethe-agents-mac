@@ -71,6 +71,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   changes with diffs, MCP and web search calls, the plan, compaction, token use and the end of a turn, and rebuilds a
   resumed Codex thread as chat turns. Codex approval requests and questions become cards to answer, and the answers
   go back in the format Codex expects.
+- The chat can now run a conversation with Claude or Codex in the background: start or resume it, send a message
+  with its files and images, stop the turn, answer the agent's approval requests and questions, and change the
+  permission mode. A chat nobody is looking at closes its agent after 3 minutes without work, and the next message
+  resumes it. Fast replies update the conversation in batches, and what the CLI writes to its error output is kept
+  and shown as the reason when it fails. Claude in Chrome starts off; nothing in the app shows the chat yet.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
