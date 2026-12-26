@@ -24,6 +24,7 @@ struct McpServerEditor: View {
     @State private var entries: [McpCatalogEntry] = []
     @State private var registryState = RegistryState.loading
     @State private var loadingMore = false
+    @State private var review: McpRegistryReview?
 
     enum RegistryState { case loading, idle, offline }
 
@@ -40,6 +41,7 @@ struct McpServerEditor: View {
             } else { targets = Set(model.writableAgents) }
         }
         .task(id: term) { await search() }
+        .onChange(of: source) { if source == .registry { review = nil } }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("mcp.editor")
     }
@@ -72,10 +74,14 @@ struct McpServerEditor: View {
                 if editing != nil { Text("mcp.edit.save") } else { Text(verbatim: format("mcp.add.action", selectedTargets.count)) }
             }
             .buttonStyle(AletheButtonStyle(.primary))
-            .disabled(saving || (editing == nil && source == .registry) || (editing == nil && selectedTargets.isEmpty))
+            .disabled(saving || saveBlocked)
             .keyboardShortcut(.defaultAction)
             .accessibilityIdentifier("mcp.editor.save")
         }
+    }
+
+    private var saveBlocked: Bool {
+        editing == nil && (source == .registry || selectedTargets.isEmpty || review?.allowsSaving == false)
     }
 
     private var nativeBody: some View {
@@ -89,9 +95,7 @@ struct McpServerEditor: View {
                     Text("mcp.add.registry").tag(Source.registry)
                     Text("mcp.add.manual").tag(Source.manual)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
                 .padding(.bottom, metrics.space(.m))
                 .accessibilityIdentifier("mcp.add.source")
             }
@@ -117,8 +121,7 @@ struct McpServerEditor: View {
     private var registry: some View {
         VStack(alignment: .leading, spacing: metrics.space(.m)) {
             TextField(text: $term, prompt: Text("mcp.registry.search")) { Text("mcp.registry.search") }
-                .textFieldStyle(.roundedBorder)
-                .modifier(ModalsM2Input())
+                .textFieldStyle(.roundedBorder).modifier(ModalsM2Input())
                 .accessibilityIdentifier("mcp.registry.search")
             HStack {
                 Picker("mcp.registry.filter", selection: $filter) {
@@ -126,14 +129,11 @@ struct McpServerEditor: View {
                     Text("mcp.registry.local").tag(RegistryFilter.local)
                     Text("mcp.registry.remote").tag(RegistryFilter.remote)
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+                .pickerStyle(.segmented).labelsHidden().fixedSize()
                 Spacer()
                 if registryState == .idle {
                     Text(verbatim: format("mcp.registry.count", filtered.count))
-                        .font(metrics.font(.caption))
-                        .foregroundStyle(theme[.textSecondary])
+                        .font(metrics.font(.caption)).foregroundStyle(theme[.textSecondary])
                 }
             }
             if let stale = page?.staleSince {
@@ -188,6 +188,7 @@ struct McpServerEditor: View {
                 ForEach(Array(entry.installs.enumerated()), id: \.offset) { _, option in
                     Button {
                         draft = McpServerDraft(option: option, name: entry.suggestedName)
+                        review = metrics.isWebInterface ? McpRegistryReview(entry: entry) : nil
                         source = .manual
                     } label: {
                         Text(verbatim: option.label)
@@ -238,6 +239,7 @@ struct McpServerEditor: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: metrics.space(.m)) {
+            McpRegistryReviewView(review: $review)
             field("mcp.field.name") {
                 TextField(text: $draft.name, prompt: Text(verbatim: "playwright")) { Text("mcp.field.name") }
                     .disabled(editing != nil)
@@ -249,8 +251,7 @@ struct McpServerEditor: View {
                     Text(verbatim: kind.rawValue).tag(kind)
                 }
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
+            .pickerStyle(.segmented).fixedSize()
             .accessibilityIdentifier("mcp.field.transport")
             if draft.kind == .stdio {
                 field("mcp.field.command") {
