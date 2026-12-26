@@ -8,7 +8,9 @@ import Testing
         defer { box.cleanUp() }
         box.write("home/.claude.json", McpStoreFixtures.claudeRealShape)
         box.write("home/.codex/config.toml", McpStoreFixtures.codexRealShape)
-        box.write("home/.gemini/config/mcp_config.json", #"{"mcpServers":{"codeagentswarm-tasks":{"command":"node"},"figma":{"url":"https://x"}}}"#)
+        let antigravityConfig = #"{"mcpServers":{"codeagentswarm-tasks":{"command":"node"},"#
+            + #""figma":{"url":"https://x"}}}"#
+        box.write("home/.gemini/config/mcp_config.json", antigravityConfig)
         box.write("home/.gemini/config/import_manifest.json", #"{"imports":[{"name":"codeagentswarm"}]}"#)
 
         let snapshots = try box.store.scanNow(scope: .global, repository: nil)

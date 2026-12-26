@@ -16,8 +16,15 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 ### Development
 - Pull requests into `port/windows` and `main` that touch the Mac app now run the string, divergence and lint gates,
   the AletheKit tests and a Debug build of the app in CI, so a broken build is caught before it reaches a release.
+- The CI lint gate now runs `Scripts/lint.sh` against the baseline, so a pull request that adds a SwiftLint violation
+  fails instead of passing with warnings.
 - Those pull requests also capture the main screens (start, Home, grids of 1, 4 and 6 terminals, sidebar, new
   terminal and Settings) in light and dark themes and attach them to the run, so a visual change can be reviewed.
+
+### Data and security
+- A profile backup no longer carries what belongs to this computer: the built-in browser's saved session, installed
+  tools such as 9router and the backups of agent config files stay out of the archive, as on Windows. Importing a
+  backup ignores those entries and keeps this computer's own copies.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
