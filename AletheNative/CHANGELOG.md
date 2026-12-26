@@ -37,6 +37,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A project that holds a pane this version does not know, such as a chat pane saved by a newer Alethe, now opens
   instead of being set aside as damaged. The pane stays saved exactly as it came and shows a placeholder that says it
   needs a newer version, with a button to remove it.
+- Groundwork for the chat: a new `AletheChat` package reads and writes the Windows app's chat store as it is,
+  `chats.json` (version 2) listing the conversations and each conversation's messages in `chats/<id>.json`, read
+  only when it is opened. A version 1 store is split on its first load and kept as `chats.v1.json`, an unreadable
+  file is set aside, and deleting a conversation also removes its scratch folder and the attachments only it used.
+  Nothing in the app uses it yet.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
