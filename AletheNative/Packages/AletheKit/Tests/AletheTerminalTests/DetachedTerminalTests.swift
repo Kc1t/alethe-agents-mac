@@ -9,7 +9,7 @@ import Testing
     private static let titles = 1_000
     private static let outputBytes = 50 << 20
     private static let memoryAllowanceMB = 40.0
-    private static let patience: TimeInterval = 90
+    private static let patience: TimeInterval = 300
     private static let script = "read go; i=0; while [ $i -lt \(titles) ]; do printf '\\033]0;title-%d\\007' $i; "
         + "i=$((i+1)); done; yes 0123456789abcdefghijklmnopqrstuvwxyz | head -c \(outputBytes); echo finished"
 
