@@ -67,7 +67,7 @@ private final class OutputWatch: @unchecked Sendable {
         lock.withLock {
             bytes += chunk.count
             let window = tail + chunk
-            done = done || window.range(of: Self.marker) != nil
+            done = done || window.firstRange(of: Self.marker) != nil
             tail = window.suffix(Self.marker.count)
         }
     }
