@@ -7,19 +7,19 @@ import Testing
     private typealias Support = ClaudeStreamSupport
 
     @Test func letsEveryToolThroughWithoutAskingExceptAQuestionForThePerson() {
-        #expect(ChatApprovals.skipsApproval(.bypassPermissions, tool: "Bash"))
-        #expect(!ChatApprovals.skipsApproval(.bypassPermissions, tool: "AskUserQuestion"))
-        #expect(!ChatApprovals.skipsApproval(.acceptEdits, tool: "Bash"))
+        #expect(ChatApprovals.skipsApproval(ChatPermissionMode.bypassPermissions, tool: "Bash"))
+        #expect(!ChatApprovals.skipsApproval(ChatPermissionMode.bypassPermissions, tool: "AskUserQuestion"))
+        #expect(!ChatApprovals.skipsApproval(ChatPermissionMode.acceptEdits, tool: "Bash"))
         var question = ChatApproval(requestId: .string("ask"), agent: .claude, tool: "AskUserQuestion", detail: "")
         question.questions = []
         let bash = ChatApproval(requestId: .string("bash"), agent: .claude, tool: "Bash", detail: "")
-        #expect(ChatApprovals.skipped(by: .bypassPermissions, [bash, question]) == [bash])
-        #expect(ChatApprovals.skipped(by: .standard, [bash, question]).isEmpty)
+        #expect(ChatApprovals.skipped(by: ChatPermissionMode.bypassPermissions, [bash, question]) == [bash])
+        #expect(ChatApprovals.skipped(by: ChatPermissionMode.standard, [bash, question]).isEmpty)
     }
 
     @Test func restartsTheChatToEnterBypassSinceClaudeRefusesThatSwitchLive() {
-        #expect(!ChatApprovals.switchesLive(.bypassPermissions))
-        #expect(ChatApprovals.switchesLive(.plan))
+        #expect(!ChatApprovals.switchesLive(ChatPermissionMode.bypassPermissions))
+        #expect(ChatApprovals.switchesLive(ChatPermissionMode.plan))
     }
 
     @Test func asksBeforeACommandOnlyInTheDefaultMode() {

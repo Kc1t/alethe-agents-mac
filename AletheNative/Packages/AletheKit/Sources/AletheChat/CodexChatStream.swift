@@ -5,28 +5,18 @@ public enum CodexChatStream {
     typealias Handler = @Sendable (inout ChatStreamState, JSONObject, Double) -> Void
 
     private static let handlers: [String: Handler] = [
-        "turn/started": { state, params, _ in
-            let turnID = params["turn"]?.objectValue?["id"]?.stringValue
-            tagTurn(&state.conversation, turnID)
-            state.live.busy = true
-            state.live.turnId = turnID
-        },
-        "turn/plan/updated": { applyPlan(&$0, $1, at: $2) },
-        "item/reasoning/summaryTextDelta": { appendThinking(&$0, $1) },
-        "item/reasoning/textDelta": { appendThinking(&$0, $1) },
-        "thread/compacted": { state, _, now in compacted(&state, at: now) },
-        "item/started": { CodexChatItems.started(&$0, $1["item"]?.objectValue, at: $2) },
-        "item/agentMessage/delta": { state, params, _ in
-            state.live.draft += params["delta"]?.stringValue ?? ""
-        },
-        "item/commandExecution/outputDelta": { state, params, _ in appendOutput(&state, params) },
-        "item/completed": { CodexChatItems.completed(&$0, $1["item"]?.objectValue, at: $2) },
-        "thread/tokenUsage/updated": { state, params, _ in applyUsage(&state, params) },
-        "turn/completed": { applyTurnCompleted(&$0, $1, at: $2) },
-        "error": { state, params, _ in
-            let text = params["error"]?.objectValue?["message"]?.stringValue ?? params["message"]?.stringValue
-            if let text, !text.isEmpty { state.live.stderr = text }
-        },
+        "turn/started": turnStarted,
+        "turn/plan/updated": applyPlan,
+        "item/reasoning/summaryTextDelta": appendThinking,
+        "item/reasoning/textDelta": appendThinking,
+        "thread/compacted": threadCompacted,
+        "item/started": itemStarted,
+        "item/agentMessage/delta": appendDraft,
+        "item/commandExecution/outputDelta": appendOutput,
+        "item/completed": itemCompleted,
+        "thread/tokenUsage/updated": applyUsage,
+        "turn/completed": applyTurnCompleted,
+        "error": applyError,
     ]
 
     public static func apply(_ message: JSONObject, to state: inout ChatStreamState, at now: Double) {
@@ -61,6 +51,34 @@ public enum CodexChatStream {
         state.conversation.withOpenAssistant(at: now) { $0.blocks.append(notice) }
     }
 
+    private static func turnStarted(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
+        let turnID = params["turn"]?.objectValue?["id"]?.stringValue
+        tagTurn(&state.conversation, turnID)
+        state.live.busy = true
+        state.live.turnId = turnID
+    }
+
+    private static func threadCompacted(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
+        compacted(&state, at: now)
+    }
+
+    private static func itemStarted(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
+        CodexChatItems.started(&state, params["item"]?.objectValue, at: now)
+    }
+
+    private static func itemCompleted(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
+        CodexChatItems.completed(&state, params["item"]?.objectValue, at: now)
+    }
+
+    private static func appendDraft(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
+        state.live.draft += params["delta"]?.stringValue ?? ""
+    }
+
+    private static func applyError(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
+        let text = params["error"]?.objectValue?["message"]?.stringValue ?? params["message"]?.stringValue
+        if let text, !text.isEmpty { state.live.stderr = text }
+    }
+
     private static func tagTurn(_ conversation: inout ChatConversation, _ turnID: String?) {
         guard let turnID, !turnID.isEmpty else { return }
         for index in conversation.messages.indices.reversed() {
@@ -72,7 +90,7 @@ public enum CodexChatStream {
         }
     }
 
-    private static func applyPlan(_ state: inout ChatStreamState, _ params: JSONObject, at now: Double) {
+    private static func applyPlan(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
         let steps = params["plan"].items.compactMap(CodexChatTools.planStep)
         guard !steps.isEmpty else { return }
         let plan = ChatBlock.plan(ChatPlanBlock(steps: steps, explanation: params["explanation"]?.stringValue))
@@ -85,18 +103,18 @@ public enum CodexChatStream {
         }
     }
 
-    private static func appendThinking(_ state: inout ChatStreamState, _ params: JSONObject) {
+    private static func appendThinking(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
         state.live.thinking = (state.live.thinking ?? "") + (params["delta"]?.stringValue ?? "")
     }
 
-    private static func appendOutput(_ state: inout ChatStreamState, _ params: JSONObject) {
+    private static func appendOutput(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
         guard let id = params["itemId"]?.nonEmptyString, let delta = params["delta"]?.nonEmptyString else { return }
         CodexChatItems.updateTool(&state.conversation, id) { tool in
             tool.result = ChatStreamValues.clip((tool.result ?? "") + delta)
         }
     }
 
-    private static func applyUsage(_ state: inout ChatStreamState, _ params: JSONObject) {
+    private static func applyUsage(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
         let usage = params["tokenUsage"]?.objectValue
         let total = usage?["last"]?.objectValue?["totalTokens"]?.finiteNumber
         if let total, total != 0 {
@@ -106,7 +124,7 @@ public enum CodexChatStream {
         state.live.turnTokens = total
     }
 
-    private static func applyTurnCompleted(_ state: inout ChatStreamState, _ params: JSONObject, at now: Double) {
+    private static func applyTurnCompleted(_ state: inout ChatStreamState, _ params: JSONObject, _ now: Double) {
         let turn = params["turn"]?.objectValue
         let status = turn?["status"]?.stringValue
         let error = turn?["error"]?.objectValue?["message"]?.stringValue

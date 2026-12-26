@@ -11,19 +11,12 @@ enum CodexChatTools {
     typealias Builder = @Sendable (JSONObject) -> (name: String, input: JSONObject)
 
     private static let builders: [String: Builder] = [
-        "commandExecution": { ("Bash", ["command": .string(CodexChatStream.commandText($0["command"]))]) },
-        "collabAgentToolCall": { item in
-            let prompt = item["prompt"]?.stringValue ?? item["tool"]?.stringValue ?? ""
-            return ("Agent", ["description": .string(prompt)])
-        },
-        "dynamicToolCall": { ($0["tool"]?.stringValue ?? "Tool", $0["arguments"]?.objectValue ?? [:]) },
-        "imageView": { ("Read", ["file_path": .string($0["path"]?.stringValue ?? "")]) },
-        "mcpToolCall": { item in
-            let name = [item["server"]?.nonEmptyString, item["tool"]?.nonEmptyString].compactMap(\.self)
-                .joined(separator: ".")
-            return (name.isEmpty ? "MCP" : name, item["arguments"]?.objectValue ?? [:])
-        },
-        "webSearch": { ("WebSearch", ["query": .string($0["query"]?.stringValue ?? "")]) },
+        "commandExecution": command,
+        "collabAgentToolCall": agent,
+        "dynamicToolCall": dynamic,
+        "imageView": imageView,
+        "mcpToolCall": mcp,
+        "webSearch": webSearch,
     ]
 
     static func tool(_ item: JSONObject, at now: Double) -> ChatToolBlock? {
@@ -63,6 +56,33 @@ enum CodexChatTools {
         if status == "completed" { return ChatPlanStep(text: text, status: .completed) }
         let started = status == "inProgress" || status == "in_progress"
         return ChatPlanStep(text: text, status: started ? .inProgress : .pending)
+    }
+
+    private static func command(_ item: JSONObject) -> (name: String, input: JSONObject) {
+        ("Bash", ["command": .string(CodexChatStream.commandText(item["command"]))])
+    }
+
+    private static func agent(_ item: JSONObject) -> (name: String, input: JSONObject) {
+        let prompt = item["prompt"]?.stringValue ?? item["tool"]?.stringValue ?? ""
+        return ("Agent", ["description": .string(prompt)])
+    }
+
+    private static func dynamic(_ item: JSONObject) -> (name: String, input: JSONObject) {
+        (item["tool"]?.stringValue ?? "Tool", item["arguments"]?.objectValue ?? [:])
+    }
+
+    private static func imageView(_ item: JSONObject) -> (name: String, input: JSONObject) {
+        ("Read", ["file_path": .string(item["path"]?.stringValue ?? "")])
+    }
+
+    private static func mcp(_ item: JSONObject) -> (name: String, input: JSONObject) {
+        let parts: [String?] = [item["server"]?.nonEmptyString, item["tool"]?.nonEmptyString]
+        let name = parts.compactMap(\.self).joined(separator: ".")
+        return (name.isEmpty ? "MCP" : name, item["arguments"]?.objectValue ?? [:])
+    }
+
+    private static func webSearch(_ item: JSONObject) -> (name: String, input: JSONObject) {
+        ("WebSearch", ["query": .string(item["query"]?.stringValue ?? "")])
     }
 
     private static func fileChange(_ item: JSONObject, id: String, at now: Double) -> ChatToolBlock {
