@@ -54420,6 +54420,227 @@
           }
         }
       }
+    },
+    "crash.resumeAgentsTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume interrupted agents"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar agentes interrompidos"
+          }
+        }
+      }
+    },
+    "crash.resumeStatusFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falhou"
+          }
+        }
+      }
+    },
+    "crash.resumeStatusSent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notified"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisado"
+          }
+        }
+      }
+    },
+    "crash.resumeStatusSending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando"
+          }
+        }
+      }
+    },
+    "crash.resumeStatusQueued" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queued"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na fila"
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsRunning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resuming agents: %lld of %lld done."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomando agentes: %lld de %lld concluídos."
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsIntro" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alethe closed while these agents were working. Resuming sends each one the message below, one at a time: Alethe opens the agent, waits for its conversation to load, then sends it. Expect a few seconds per agent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Alethe fechou enquanto estes agentes trabalhavam. Retomar envia a mensagem abaixo para cada um, um de cada vez: o Alethe abre o agente, espera a conversa carregar e envia. Leva alguns segundos por agente."
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsActionOne" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume %lld agent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar %lld agente"
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsActionOther" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume %lld agents"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retomar %lld agentes"
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alethe closed unexpectedly while you were working. Continue the task from where you stopped."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Alethe fechou de repente enquanto você trabalhava. Continue a tarefa de onde parou."
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsDoneBodyOne" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume message sent to %lld agent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagem de retomada enviada a %lld agente."
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsDoneBodyOther" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume message sent to %lld agents."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagem de retomada enviada a %lld agentes."
+          }
+        }
+      }
+    },
+    "crash.resumeAgentsPartialBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume message sent to %lld of %lld agents. Open the others to continue them by hand."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagem de retomada enviada a %lld de %lld agentes. Abra os outros para continuar manualmente."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
