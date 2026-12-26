@@ -5,7 +5,8 @@ import Testing
     let registry = AgentRegistry.builtin
 
     @Test func upstreamAgentsAreRegisteredInItsOrder() {
-        #expect(registry.kinds == [.claude, .codex, .copilot, .cursor, .antigravity, .opencode, .mimo, .freebuff, .kiro, .shell])
+        #expect(registry.kinds.map(\.rawValue) == ["claude", "codex", "copilot", "cursor", "antigravity", "opencode",
+                                                   "mimo", "freebuff", "kiro", "kimi", "grok", "codewhale", "shell"])
         #expect(registry.descriptor(for: .cursor)?.cliCommand == "cursor-agent")
         #expect(registry.descriptor(for: .antigravity)?.cliCommand == "agy")
         #expect(registry.descriptor(for: .kiro)?.cliCommand == "kiro-cli")

@@ -13,7 +13,7 @@ final class AgentRosterTests: XCTestCase {
         let agents = app.radioGroups["newTerminal.agent"].firstMatch
         XCTAssertTrue(agents.waitForExistence(timeout: 5))
         for name in ["Claude Code", "Codex", "GitHub Copilot", "Cursor", "Antigravity", "OpenCode", "Mimo",
-                     "Freebuff", "Kiro CLI", "Shell"] {
+                     "Freebuff", "Kiro CLI", "Kimi Code", "Grok Build", "Codewhale", "Shell"] {
             XCTAssertTrue(agents.radioButtons[name].exists, "\(name) is offered")
         }
         app.typeKey(.escape, modifierFlags: [])
