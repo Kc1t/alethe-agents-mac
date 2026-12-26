@@ -31,7 +31,8 @@ final class TerminalRegistry {
     private(set) var titles: [TabID: String] = [:]
     private(set) var unread: Set<TabID> = []
     @ObservationIgnored private(set) var watches: [TabID: ActivityWatch] = [:]
-    @ObservationIgnored private var ticker: Timer?
+    @ObservationIgnored var ticker: Timer?
+    @ObservationIgnored let spawns = TerminalSpawnQueue()
     @ObservationIgnored private(set) var views: [TabID: TerminalPaneView] = [:]
     @ObservationIgnored var claims = SessionClaims()
     @ObservationIgnored private(set) var launches: [TabID: (startedAt: ContinuousClock.Instant, resumed: Bool)] = [:]
@@ -44,7 +45,7 @@ final class TerminalRegistry {
     func view(for tab: TabID) -> TerminalPaneView? { views[tab] }
 
     func ensureStarted(_ tab: PaneTab, in project: Project, environment: AppEnvironment) {
-        guard states[tab.id] == nil, !preparing.contains(tab.id) else { return }
+        guard states[tab.id] == nil, !preparing.contains(tab.id), !spawns.isQueued(tab.id) else { return }
         start(tab, in: project, environment: environment)
     }
 
@@ -57,6 +58,7 @@ final class TerminalRegistry {
             view.terminate()
             output.exit(tab.id, reason: "restarted")
         }
+        states.removeValue(forKey: tab.id)
         scrollback(for: tab.id, environment: environment)?.clear()
         environment.launchers.invalidate()
         start(tab, in: project, environment: environment, fresh: fresh)
@@ -75,15 +77,13 @@ final class TerminalRegistry {
         discoveries.removeValue(forKey: tab)?.cancel()
         preparing.remove(tab)
         watches.removeValue(forKey: tab)?.stop()
-        if watches.isEmpty {
-            ticker?.invalidate()
-            ticker = nil
-        }
+        if watches.isEmpty { stopTicker() }
         activity.removeValue(forKey: tab)
         unread.remove(tab)
         launches.removeValue(forKey: tab)
         retriedFresh.remove(tab)
         claims.release(owner: tab.rawValue)
+        spawns.finish(tab)
     }
 
     func apply(_ event: AgentHookEvent, to tab: TabID) {
@@ -155,7 +155,7 @@ final class TerminalRegistry {
     }
 
     func hibernate(_ tab: TabID) {
-        guard states[tab] == .running else { return }
+        guard states[tab] == .running || spawns.isQueued(tab) || preparing.contains(tab) else { return }
         close(tab, keepScrollback: true, exitReason: "suspended")
         hibernated.insert(tab)
     }
@@ -181,7 +181,7 @@ final class TerminalRegistry {
     }
 
     func suspend(_ tab: TabID) {
-        guard states[tab] != nil else { return }
+        guard states[tab] != nil || spawns.isQueued(tab) else { return }
         close(tab, keepScrollback: true, exitReason: "suspended")
     }
 
@@ -190,12 +190,12 @@ final class TerminalRegistry {
     }
 
     func prune(keeping tabs: Set<TabID>) {
-        for tab in Set(states.keys).subtracting(tabs) { close(tab) }
+        for tab in Set(states.keys).union(spawns.queued).subtracting(tabs) { close(tab) }
         hibernated.formIntersection(tabs)
     }
 
     func terminateAll() {
-        for tab in Array(states.keys) { close(tab, keepScrollback: true) }
+        for tab in Set(states.keys).union(spawns.queued) { close(tab, keepScrollback: true) }
     }
 
     func applyAppearance(theme: Theme, fontSize: Float) {
@@ -272,7 +272,7 @@ final class TerminalRegistry {
             }
             return
         }
-        startPrepared(tab, in: project, environment: environment, fresh: fresh)
+        admitSpawn(tab.id, environment) { self.startPrepared(tab, in: project, environment: environment, fresh: fresh) }
     }
 
     private func startPrepared(_ tab: PaneTab, in project: Project, environment: AppEnvironment, fresh: Bool,

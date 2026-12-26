@@ -20,7 +20,7 @@ final class TerminalStage {
     private var sweeping: Task<Void, Never>?
 
     func present(_ tab: TabID, from terminals: TerminalRegistry) {
-        if terminals.preparing.contains(tab) { awaited.insert(tab) } else { host(tab, from: terminals) }
+        if terminals.isWaitingToStart(tab) { awaited.insert(tab) } else { host(tab, from: terminals) }
         guard sweeping == nil else { return }
         sweeping = Task { [weak self, weak terminals] in
             while let self, let terminals, !self.guests.isEmpty || !self.awaited.isEmpty {
@@ -45,7 +45,7 @@ final class TerminalStage {
     }
 
     private func sweep(_ terminals: TerminalRegistry) {
-        let ready = awaited.filter { !terminals.preparing.contains($0) }
+        let ready = awaited.filter { !terminals.isWaitingToStart($0) }
         awaited.subtract(ready)
         for tab in ready { host(tab, from: terminals) }
         for (tab, view) in guests where view.window !== window || terminals.view(for: tab) !== view {

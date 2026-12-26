@@ -196,7 +196,12 @@ extension AppWorkspaceControl {
             throw OrchestratorToolError("unknown terminal \(id.rawValue)")
         }
         guard !pane.isDisabled else { throw OrchestratorToolError("the person turned that terminal off") }
+        if prompt != nil, environment.terminals.isWaitingToStart(id),
+           launchedWithPrompt.contains(id) || pane.tabs.first(where: { $0.id == id })?.initialPrompt != nil {
+            throw OrchestratorToolError("that terminal is still starting; send the message once it is running")
+        }
         let tab = try prepare(id, prompt: prompt, environment: environment)
+        if environment.terminals.states[id] == nil { environment.terminals.suspend(id) }
         if environment.terminals.states[id] == nil {
             environment.terminals.ensureStarted(tab, in: project, environment: environment)
         } else {
@@ -240,7 +245,7 @@ extension AppWorkspaceControl {
         result.isVisible = mounted.contains(tab.id)
         result.isInUse = terminals.isInFront(tab.id)
         result.isBeingTyped = terminals.isBeingTyped(tab.id)
-        result.activity = terminals.preparing.contains(tab.id) ? .starting : nil
+        result.activity = terminals.isWaitingToStart(tab.id) ? .starting : nil
         guard result.isRunning, let view = terminals.view(for: tab.id) else { return result }
         let age = Int(Date().timeIntervalSince(view.startedAt))
         let usage = environment.resources.terminals.first { $0.tab == tab.id }

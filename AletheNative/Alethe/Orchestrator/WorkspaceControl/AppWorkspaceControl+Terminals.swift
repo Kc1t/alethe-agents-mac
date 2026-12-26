@@ -23,7 +23,7 @@ extension AppWorkspaceControl {
 
     func state(of tab: TabID, in terminals: TerminalRegistry) -> ControlledTerminal.State {
         ControlledTerminal.State.shown(terminals.states[tab].map(Self.known),
-                                       isPreparing: terminals.preparing.contains(tab),
+                                       isPreparing: terminals.isWaitingToStart(tab),
                                        isHibernated: terminals.hibernated.contains(tab))
     }
 
