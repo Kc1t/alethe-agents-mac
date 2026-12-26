@@ -25,7 +25,8 @@ struct ChatPaneView: View {
             } else {
                 ChatStartView(agent: $agent, fullAccess: $fullAccess)
             }
-            ChatComposerView(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
+            ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
+                             state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error),
                              onSend: send, onStop: interrupt)
         }
         .background(theme[.bgSunken])

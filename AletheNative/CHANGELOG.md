@@ -85,6 +85,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   each tool step folded with its result and file changes, the plan, a greeting on a new chat, and a live line while
   the agent thinks or answers. The view follows the reply as it grows, stops when you scroll up or select text, and
   offers Jump to latest; sending a message goes back to the end.
+- The chat's message field keeps an unsent message per conversation, suggests project files after `@` and puts the
+  path in, and takes up to 10 attachments from the paperclip, a drop or a pasted image, each with its size. An image
+  over 5 MB goes to the agent as a path it reads itself.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

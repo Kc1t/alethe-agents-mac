@@ -17,6 +17,7 @@ final class ChatPaneSessions {
     private static let saveDelay: Duration = .milliseconds(500)
 
     private(set) var snapshots: [String: ChatSessionSnapshot] = [:]
+    @ObservationIgnored let drafts = ChatDraftStore()
     @ObservationIgnored private var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var store: ChatStore?
     @ObservationIgnored private var index = ChatIndex()
@@ -56,6 +57,10 @@ final class ChatPaneSessions {
 
     func session(_ conversationId: String) -> ChatSession? {
         sessions[conversationId]
+    }
+
+    func attachmentFiles(_ environment: AppEnvironment) -> ChatFiles? {
+        loadStore(environment)?.files
     }
 
     private func open(_ conversation: ChatConversation, environment: AppEnvironment) async {
