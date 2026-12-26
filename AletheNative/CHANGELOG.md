@@ -178,6 +178,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   there.
 
 ### Orchestration
+- With remote control on, a paired phone lists the orchestration workers of the projects that have a shared terminal,
+  with their task, status, time, cost and summary, and says when one waits for your approval on the computer, as on
+  Windows. Unless remote control is read-only, the phone can also start Claude Code or Codex in a project: Alethe opens
+  it as a shared terminal, shows it and tells you which device started it. In a Claude Code chat, tapping send twice
+  with an empty box sends the message Claude queued while busy.
 - In the web interface, turning on Show workers on screen in Preferences › Orchestration opens each new worker as a
   live pane beside the agent that delegated it, as on Windows. The pane shows the worker's task, its plan and what it
   does as it happens: its replies, reasoning, commands with their output and exit code, files it changes and the tools

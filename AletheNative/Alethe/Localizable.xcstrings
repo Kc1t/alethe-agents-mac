@@ -24512,6 +24512,23 @@
         }
       }
     },
+    "remote.notify.openAgent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ started an agent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ iniciou um agente"
+          }
+        }
+      }
+    },
     "remote.notify.startFailed.body" : {
       "extractionState" : "manual",
       "localizations" : {

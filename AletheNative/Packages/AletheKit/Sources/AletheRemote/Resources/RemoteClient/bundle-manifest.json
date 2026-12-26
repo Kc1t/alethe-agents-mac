@@ -2,7 +2,9 @@
   "upstreamSHA": "2f3e5ed9702c4cfbaeb619f7b1b1f17030e7c6dd",
   "xterm": "5.5.0",
   "addonUnicode11": "0.9.0",
-  "patches": [],
+  "patches": [
+    "backport-c2cbf3d-phone-workers-open-agent-send-now.patch"
+  ],
   "files": [
     {
       "path": "index.html",
@@ -15,22 +17,22 @@
       "path": "app.js",
       "source": "src-tauri/remote/app.js",
       "upstreamSHA256": "ff69d9a5ac9e563830cc03c7864aeca9ef8e29f439e3bf436f8a7a79250e850b",
-      "sha256": "ff69d9a5ac9e563830cc03c7864aeca9ef8e29f439e3bf436f8a7a79250e850b",
-      "patched": false
+      "sha256": "9e041c72c338217f4ad974f56159bea229a49fdf0b7a05ea3e484caf4dbcf381",
+      "patched": true
     },
     {
       "path": "app.css",
       "source": "src-tauri/remote/app.css",
       "upstreamSHA256": "275b18801f589b9af1dbe6ad2cfc6563fe06b4e0f9e88b5298910e8e5627354c",
-      "sha256": "275b18801f589b9af1dbe6ad2cfc6563fe06b4e0f9e88b5298910e8e5627354c",
-      "patched": false
+      "sha256": "44d711c47e2eeaa5a0c2e8045f77f3d3d4f47a65f5376b1d9b06d813cb8b7bf0",
+      "patched": true
     },
     {
       "path": "locales.js",
       "source": "src-tauri/remote/locales.js",
       "upstreamSHA256": "069e4b2921a08323b115f5215cf4b6705d5ce3efac9412d8a14c236a5258affa",
-      "sha256": "069e4b2921a08323b115f5215cf4b6705d5ce3efac9412d8a14c236a5258affa",
-      "patched": false
+      "sha256": "71d91594a94a8d017444188520688a5177f281cc94af9f93f8ce96171ba58035",
+      "patched": true
     },
     {
       "path": "manifest.webmanifest",

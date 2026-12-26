@@ -35,6 +35,7 @@ final class RemoteControlController {
             terminals: RemoteTerminalBridge(backend: Self.terminalBackend(environment, shared: sharedIDs)),
             workspace: RemoteAppWorkspace(environment: environment),
             assets: RemoteClientBundle(),
+            orchestration: RemoteAppOrchestration(environment: environment),
             computers: computers.host, computerDesk: computers.desk
         )
         self.service = service
@@ -199,6 +200,8 @@ final class RemoteControlController {
             }
             refresh()
             if servesComputers { retries.schedule { [weak self] in self?.enqueue { await $0.setEnabled(true) } } }
+        } else if case .openAgent(let request) = event {
+            openAgent(request)
         } else if case .autoDisabled = event {
             isEnabled = false
             notifier.post(title: String(localized: "remote.notify.autoDisabled.title"),
