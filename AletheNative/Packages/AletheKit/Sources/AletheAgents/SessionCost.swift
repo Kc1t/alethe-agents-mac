@@ -81,10 +81,12 @@ public enum ModelPricing {
 }
 
 public enum SessionCosts {
+    static let claudeTallies = TranscriptTally(initial: [String: ModelCost]())
+    static let codexTallies = TranscriptTally(initial: ModelCost(model: "codex"))
+
     public static func claude(transcript path: String) -> SessionCost {
-        var models: [String: ModelCost] = [:]
         let usageKey = Data(#""usage""#.utf8)
-        JSONLReader.forEachLine(atPath: path) { line in
+        let models = claudeTallies.state(atPath: path) { models, line in
             guard line.range(of: usageKey) != nil, let object = JSONLReader.object(line),
                   let message = object["message"] as? [String: Any],
                   let usage = message["usage"] as? [String: Any] else { return true }
@@ -111,9 +113,8 @@ public enum SessionCosts {
     }
 
     public static func codex(rollout path: String) -> SessionCost {
-        var cost = ModelCost(model: "codex")
         let marker = Data(#""token_count""#.utf8)
-        JSONLReader.forEachLine(atPath: path) { line in
+        let cost = codexTallies.state(atPath: path) { cost, line in
             guard line.range(of: marker) != nil, let object = JSONLReader.object(line),
                   let payload = object["payload"] as? [String: Any], payload["type"] as? String == "token_count",
                   let total = (payload["info"] as? [String: Any])?["total_token_usage"] as? [String: Any] else { return true }

@@ -85,27 +85,36 @@ public enum ConversationHistory {
         return result.sorted { $0.modifiedAt > $1.modifiedAt }
     }
 
+    struct ClaudeScan: Sendable {
+        var title: String?
+        var prompt: String?
+        var count = 0
+    }
+
+    static let claudeScans = TranscriptTally(initial: ClaudeScan(), capacity: 4096)
+
     public static func claudeSummary(id: String, path: String) -> ConversationSummary {
         let attributes = try? FileManager.default.attributesOfItem(atPath: path)
-        var title: String?, prompt: String?, count = 0
         let userType = Data(#""type":"user""#.utf8), assistantType = Data(#""type":"assistant""#.utf8)
         let titleType = Data(#""type":"ai-title""#.utf8)
-        JSONLReader.forEachLine(atPath: path) { line in
+        let scan = claudeScans.state(atPath: path) { scan, line in
             if line.range(of: assistantType) != nil {
-                count += 1
+                scan.count += 1
             } else if line.range(of: userType) != nil {
-                count += 1
-                if prompt == nil, let object = JSONLReader.object(line), let text = firstText(of: object["message"]) {
-                    prompt = truncated(text)
+                scan.count += 1
+                if scan.prompt == nil, let object = JSONLReader.object(line),
+                   let text = firstText(of: object["message"]) {
+                    scan.prompt = truncated(text)
                 }
-            } else if title == nil, line.range(of: titleType) != nil, let object = JSONLReader.object(line),
+            } else if scan.title == nil, line.firstRange(of: titleType) != nil,
+                      let object = JSONLReader.object(line),
                       let value = (object["aiTitle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                       !value.isEmpty {
-                title = value
+                scan.title = value
             }
             return true
         }
-        return ConversationSummary(id: id, title: title, firstPrompt: prompt, messageCount: count,
+        return ConversationSummary(id: id, title: scan.title, firstPrompt: scan.prompt, messageCount: scan.count,
                                    modifiedAt: attributes?[.modificationDate] as? Date ?? .distantPast,
                                    sizeBytes: (attributes?[.size] as? NSNumber)?.int64Value ?? 0)
     }
