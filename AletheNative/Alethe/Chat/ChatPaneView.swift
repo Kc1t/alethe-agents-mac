@@ -25,6 +25,7 @@ struct ChatPaneView: View {
             Divider()
             if let snapshot {
                 ChatThreadView(snapshot: snapshot)
+                    .environment(\.chatOrchestration, orchestration(snapshot))
             } else {
                 ChatStartView(agent: $agent, fullAccess: $fullAccess)
             }
@@ -33,6 +34,7 @@ struct ChatPaneView: View {
                     .padding(.horizontal, metrics.space(.m))
                     .id(approval.requestId)
             }
+            if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
             ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
                              state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
                                                       focused: isFocused),
@@ -51,6 +53,12 @@ struct ChatPaneView: View {
             return
         }
         await chats.attach(conversationId, pane: paneID, environment: environment)
+    }
+
+    private func orchestration(_ snapshot: ChatSessionSnapshot) -> ChatOrchestrationContext {
+        ChatOrchestrationActions.context(snapshot, project: project, environment: environment) {
+            send($0, attachments: [])
+        }
     }
 
     private var start: ChatStart {

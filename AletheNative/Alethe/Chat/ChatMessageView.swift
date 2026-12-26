@@ -47,9 +47,10 @@ struct ChatAssistantView: View {
     @Environment(\.metrics) private var metrics
 
     var body: some View {
+        let fold = ChatOrchestration.fold(reply.blocks)
         VStack(alignment: .leading, spacing: metrics.space(.m)) {
             ForEach(Array(reply.blocks.enumerated()), id: \.offset) { _, block in
-                ChatBlockView(block: block)
+                if !fold.hides(block) { ChatBlockView(block: block) }
             }
             if let live {
                 ChatLiveView(live: live)
@@ -66,6 +67,7 @@ struct ChatAssistantView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.chatOrchestrationFold, fold)
     }
 }
 

@@ -92,6 +92,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
   approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
   notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
+- With the orchestrator on, the chat's agent gets Alethe's tools as a terminal agent does, and its delegations show in
+  the conversation as a card: each worker with its state, model and result, earlier failed attempts, an offer to hand
+  failed workers to Claude or Codex, a diagram of the run and a bar over the message field. The agent can also offer
+  to continue a side topic in another chat, which opens beside it with the agent's brief as its first message.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
