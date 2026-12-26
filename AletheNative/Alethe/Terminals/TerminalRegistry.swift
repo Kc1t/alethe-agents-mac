@@ -379,7 +379,7 @@ final class TerminalRegistry {
         if kind != .shell { scrollbackFile?.clear() }
         return try TerminalPaneView(launch: command.ptyLaunch(size: PTYSize(columns: 80, rows: 24)),
                                         theme: environment.theme, fontSize: environment.terminalFontSize,
-                                        forceKillNotice: String(localized: "terminal.forceKilled"),
+                                        forceStop: .localized,
                                         promptHistory: environment.promptHistory?.document.histories[tab.id.rawValue] ?? [],
                                         scrollback: scrollbackFile)
     }

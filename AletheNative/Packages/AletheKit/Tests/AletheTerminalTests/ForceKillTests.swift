@@ -7,39 +7,55 @@ import Testing
     private let ctrlC = Data([0x03])
     private let start = ContinuousClock.now
 
-    @Test func secondInterruptWithinTheWindowKills() {
-        var detector = DoubleInterrupt()
-        do { let fired = detector.register(ctrlC, at: start); #expect(!fired, "the first ⌃C reaches the program") }
-        do { let fired = detector.register(ctrlC, at: start + .milliseconds(1400)); #expect(fired) }
+    private func press(_ offsets: [Int], typing: [Int: String] = [:]) -> [InterruptAction] {
+        var streak = InterruptStreak()
+        return offsets.map { offset in
+            let input = typing[offset].map { Data($0.utf8) } ?? ctrlC
+            return streak.register(input, at: start + .milliseconds(offset))
+        }
     }
 
-    @Test func slowInterruptsNeverKill() {
-        var detector = DoubleInterrupt()
-        do { let fired = detector.register(ctrlC, at: start); #expect(!fired) }
-        do { let fired = detector.register(ctrlC, at: start + .milliseconds(1500)); #expect(!fired) }
-        do { let fired = detector.register(ctrlC, at: start + .milliseconds(3100)); #expect(!fired) }
+    @Test func aDoubleInterruptOnlyInterruptsAndShowsTheHint() {
+        #expect(press([0, 200]) == [.forward, .hint])
     }
 
-    @Test func typingInBetweenStartsOver() {
-        var detector = DoubleInterrupt()
-        do { let fired = detector.register(ctrlC, at: start); #expect(!fired) }
-        do { let fired = detector.register(Data("x".utf8), at: start + .milliseconds(100)); #expect(!fired) }
-        do { let fired = detector.register(ctrlC, at: start + .milliseconds(200)); #expect(!fired) }
+    @Test func theThirdInterruptWithinTheWindowOfTheFirstKills() {
+        #expect(press([0, 200, 2000]) == [.forward, .hint, .kill])
     }
 
-    @Test func aKillResetsTheCount() {
-        var detector = DoubleInterrupt()
-        _ = detector.register(ctrlC, at: start)
-        do { let fired = detector.register(ctrlC, at: start + .milliseconds(100)); #expect(fired) }
-        do { let fired = detector.register(ctrlC, at: start + .milliseconds(200)); #expect(!fired) }
+    @Test func aLateThirdInterruptStartsOver() {
+        #expect(press([0, 200, 2001]) == [.forward, .hint, .forward])
+        #expect(press([0, 2001, 2100]) == [.forward, .forward, .hint])
+    }
+
+    @Test func aKillStartsANewStreak() {
+        #expect(press([0, 100, 200, 300]) == [.forward, .hint, .kill, .forward])
+    }
+
+    @Test func otherKeysAreForwardedWithoutBreakingTheStreak() {
+        #expect(press([0, 100, 200, 300], typing: [100: "x"]) == [.forward, .forward, .hint, .kill])
+    }
+
+    @Test func theGateKillsOnceAndThenForwardsEverything() {
+        var gate = InterruptGate()
+        let actions = [0, 100, 200, 300].map { gate.register(ctrlC, at: start + .milliseconds($0)) }
+        #expect(actions == [.forward, .hint, .kill, .forward])
+        #expect(gate.triggered)
+        let retriggered = gate.trigger()
+        #expect(!retriggered)
+        var other = InterruptGate()
+        let firstTrigger = other.trigger()
+        #expect(firstTrigger)
+        let afterTrigger = other.register(ctrlC, at: start)
+        #expect(afterTrigger == .forward)
     }
 
     @Test func recognizesKittyKeyboardInterrupts() {
-        #expect(DoubleInterrupt.isInterrupt(Data("\u{1b}[99;5u".utf8)))
-        #expect(DoubleInterrupt.isInterrupt(Data("\u{1b}[99;5:1u".utf8)))
-        #expect(!DoubleInterrupt.isInterrupt(Data("\u{1b}[99;5:3u".utf8)), "a key release is not a press")
-        #expect(!DoubleInterrupt.isInterrupt(Data("c".utf8)))
-        #expect(!DoubleInterrupt.isInterrupt(Data([0x03, 0x03])), "pasted bytes are not a keypress")
+        #expect(InterruptStreak.isInterrupt(Data("\u{1b}[99;5u".utf8)))
+        #expect(InterruptStreak.isInterrupt(Data("\u{1b}[99;5:1u".utf8)))
+        #expect(!InterruptStreak.isInterrupt(Data("\u{1b}[99;5:3u".utf8)), "a key release is not a press")
+        #expect(!InterruptStreak.isInterrupt(Data("c".utf8)))
+        #expect(!InterruptStreak.isInterrupt(Data([0x03, 0x03])), "pasted bytes are not a keypress")
     }
 
     @Test func descendantsFollowTheWholeTree() {

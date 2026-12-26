@@ -1,24 +1,36 @@
 import Darwin
 import Foundation
 
-public struct DoubleInterrupt: Sendable {
-    public static let window: Duration = .milliseconds(1500)
+public enum InterruptAction: Equatable, Sendable {
+    case forward
+    case hint
+    case kill
+}
 
-    private var last: ContinuousClock.Instant?
+public struct InterruptStreak: Sendable {
+    public static let window: Duration = .seconds(2)
+    public static let hintPress = 2
+    public static let killPress = 3
+
+    private var firstAt: ContinuousClock.Instant?
+    private var count = 0
 
     public init() {}
 
-    public mutating func register(_ input: Data, at now: ContinuousClock.Instant) -> Bool {
-        guard Self.isInterrupt(input) else {
-            last = nil
-            return false
+    public mutating func register(_ input: Data, at now: ContinuousClock.Instant) -> InterruptAction {
+        guard Self.isInterrupt(input) else { return .forward }
+        let continues = firstAt.map { $0.duration(to: now) <= Self.window } ?? false
+        if !continues {
+            firstAt = now
+            count = 0
         }
-        if let last, last.duration(to: now) < Self.window {
-            self.last = nil
-            return true
+        count += 1
+        guard count < Self.killPress else {
+            firstAt = nil
+            count = 0
+            return .kill
         }
-        last = now
-        return false
+        return count == Self.hintPress ? .hint : .forward
     }
 
     public static func isInterrupt(_ input: Data) -> Bool {
@@ -26,6 +38,40 @@ public struct DoubleInterrupt: Sendable {
         guard let text = String(data: input, encoding: .utf8) else { return false }
         return text == "\u{1b}[99;5u" || text == "\u{1b}[99;5:1u"
     }
+}
+
+public struct InterruptGate: Sendable {
+    private var streak = InterruptStreak()
+    public private(set) var triggered = false
+
+    public init() {}
+
+    public mutating func register(_ input: Data, at now: ContinuousClock.Instant) -> InterruptAction {
+        guard !triggered else { return .forward }
+        let action = streak.register(input, at: now)
+        if action == .kill { triggered = true }
+        return action
+    }
+
+    public mutating func trigger() -> Bool {
+        guard !triggered else { return false }
+        triggered = true
+        return true
+    }
+}
+
+public struct ForceStopText: Sendable {
+    public var notice: String
+    public var hint: String
+
+    public init(notice: String = "Force kill: process terminated",
+                hint: String = "Press ⌃C again to force-stop this terminal") {
+        self.notice = notice
+        self.hint = hint
+    }
+
+    var noticeData: Data { Data("\r\n\u{1b}[33m[\(notice)]\u{1b}[0m\r\n".utf8) }
+    var hintData: Data { Data("\r\n\u{1b}[2m\(hint)\u{1b}[22m\r\n".utf8) }
 }
 
 public enum ProcessTree {

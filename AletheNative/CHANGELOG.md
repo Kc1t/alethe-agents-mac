@@ -107,6 +107,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   you once, with the reason and a Retry now button, keeps retrying every 2 seconds, and confirms when saving works
   again. Before, the failure was silent and the change could be lost.
 
+### Force-stopping a terminal
+- Pressing ⌃C twice no longer kills the terminal, because shells and agents such as Claude Code read a double ⌃C as
+  their own "really quit". The second ⌃C reaches the program and shows "Press ⌃C again to force-stop this terminal";
+  a third within 2 seconds of the first force-stops it and everything it started.
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
@@ -790,8 +795,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   between them, adds one with + (or New Sub-tab… in the pane's or the sidebar's menu) and closes them,
   undoable with ⌘Z. The lane appears by itself when a terminal has more than one sub-tab and can be
   shown or hidden from the same menus.
-- Press ⌃C twice in quick succession to force-quit a stuck terminal: the program and everything it
-  started are killed, and the terminal offers to restart. A single ⌃C still reaches the program.
+- Press ⌃C three times in quick succession to force-quit a stuck terminal: the program and everything it
+  started are killed, and the terminal offers to restart. One or two ⌃C still reach the program.
 - Shell terminals (zsh, and bash from Homebrew) mark each prompt, so Terminal › Previous Prompt (⌘↑)
   and Next Prompt (⌘↓) jump between commands and the prompt redraws cleanly after a resize. Your
   shell's startup files are used as before and are never modified.

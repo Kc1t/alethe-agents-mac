@@ -13,7 +13,7 @@ public final class TerminalPaneView: NSView {
     private let process: PTYProcess
     public let tap: TerminalIOTap
     private let activity = TerminalActivity()
-    private let forceKill = ForceKillState()
+    private let forceKill: ForceKillState
     private let forceKillNotice: Data
     private let grid: GridSizeState
     public let search = TerminalSearch()
@@ -42,7 +42,7 @@ public final class TerminalPaneView: NSView {
     public nonisolated var gridSize: PTYSize { grid.size }
 
     public init(launch: PTYLaunch, theme: Theme, fontSize: Float = TerminalAppearance.defaultFontSize,
-                forceKillNotice: String = "Force kill: process terminated", promptHistory: [String] = [],
+                forceStop: ForceStopText = ForceStopText(), promptHistory: [String] = [],
                 scrollback: ScrollbackFile? = nil) throws {
         let process = try PTYProcess(launch, spawnNow: false)
         self.process = process
@@ -51,18 +51,18 @@ public final class TerminalPaneView: NSView {
         let history = PromptHistoryState(PromptHistory(entries: promptHistory))
         self.history = history
         self.scrollback = scrollback
-        let forceKill = forceKill
+        let forceKill = ForceKillState(text: forceStop)
+        self.forceKill = forceKill
         let spawner = DeferredSpawn()
         let grid = GridSizeState(launch.size)
         self.grid = grid
-        let notice = Data("\r\n\u{1b}[33m[\(forceKillNotice)]\u{1b}[0m\r\n".utf8)
-        self.forceKillNotice = notice
+        self.forceKillNotice = forceStop.noticeData
         session = InMemoryTerminalSession(
             write: { data in
                 tap.input(data)
                 history.record(data)
                 if forceKill.register(data) {
-                    forceKill.session?.receive(notice)
+                    forceKill.session?.receive(forceKill.text.noticeData)
                     ProcessTree.kill(process.pid)
                     return
                 }
@@ -452,23 +452,24 @@ private final class PromptHistoryState: @unchecked Sendable {
 }
 
 private final class ForceKillState: @unchecked Sendable {
-    private let state = Mutex<(detector: DoubleInterrupt, triggered: Bool)>((DoubleInterrupt(), false))
+    private let state = Mutex(InterruptGate())
     weak var session: InMemoryTerminalSession?
+    let text: ForceStopText
+
+    init(text: ForceStopText) {
+        self.text = text
+    }
 
     func register(_ input: Data) -> Bool {
-        state.withLock { state in
-            let fire = !state.triggered && state.detector.register(input, at: .now)
-            if fire { state.triggered = true }
-            return fire
+        let action = state.withLock { $0.register(input, at: .now) }
+        if action == .hint {
+            session?.receive(text.hintData)
         }
+        return action == .kill
     }
 
     func trigger() -> Bool {
-        state.withLock { state in
-            guard !state.triggered else { return false }
-            state.triggered = true
-            return true
-        }
+        state.withLock { $0.trigger() }
     }
 
     var triggered: Bool { state.withLock { $0.triggered } }
