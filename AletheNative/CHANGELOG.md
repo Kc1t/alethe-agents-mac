@@ -43,6 +43,14 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - [Mac-different] Fixed Claude usage disappearing after the Claude Code token expired: the last figures stay, dimmed,
   with the reason, and they update again within a minute of Claude Code renewing the token. See MD-033.
 
+### Keyboard
+- ⌘W now closes the pane you are working in and moves focus to the pane next to it, instead of closing the first pane
+  of the first project.
+- Restarting the focused agent is now ⌘⇧R. A bare R no longer restarts it, so typing R outside a text field is safe.
+- ⌘1 to ⌘9 open the projects in the order the sidebar lists them, skipping hidden and archived ones.
+- While a dialog is open, app shortcuts no longer open another dialog over it or change the workspace behind it, and
+  ⇧Tab moves back through the fields. ⇧Tab no longer jumps between terminals; ⌃Page Up and ⌃Page Down still do.
+
 ### Orchestration
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
   Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send

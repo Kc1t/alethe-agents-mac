@@ -38,6 +38,7 @@ final class AppEnvironment {
     var rightSidebarTab: String?
     var newTodoRequest = 0
     @ObservationIgnored var pendingFolders: [URL] = []
+    @ObservationIgnored weak var workspaceWindow: NSWindow?
 
     let launchers = LauncherCache()
     let terminals = TerminalRegistry()
