@@ -75174,6 +75174,12 @@
             "state" : "translated",
             "value" : "Na fila (%lld)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "队列中（%lld）"
+          }
         }
       }
     },
@@ -75190,6 +75196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enfileirar, vai quando a resposta terminar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入队列，回复结束后发送"
           }
         }
       }
@@ -75208,6 +75220,12 @@
             "state" : "translated",
             "value" : "Enfileirar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入队列"
+          }
         }
       }
     },
@@ -75224,6 +75242,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviar agora"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即发送"
           }
         }
       }
@@ -75242,6 +75266,12 @@
             "state" : "translated",
             "value" : "O agente lê agora; o que está rodando continua"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理会立即读取，正在运行的任务会继续"
+          }
         }
       }
     },
@@ -75258,6 +75288,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enviando…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在发送…"
           }
         }
       }
@@ -75276,6 +75312,12 @@
             "state" : "translated",
             "value" : "Tirar da fila"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从队列中移除"
+          }
         }
       }
     },
@@ -75292,6 +75334,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esforço"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推理强度"
           }
         }
       }
@@ -75310,6 +75358,12 @@
             "state" : "translated",
             "value" : "Padrão"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
+          }
         }
       }
     },
@@ -75326,6 +75380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O que o modelo usa por padrão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型自身的默认值"
           }
         }
       }
@@ -75344,6 +75404,12 @@
             "state" : "translated",
             "value" : "Nenhum"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无"
+          }
         }
       }
     },
@@ -75360,6 +75426,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mínimo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简洁"
           }
         }
       }
@@ -75378,6 +75450,12 @@
             "state" : "translated",
             "value" : "Baixo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偏低"
+          }
         }
       }
     },
@@ -75394,6 +75472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Médio"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中"
           }
         }
       }
@@ -75412,6 +75496,12 @@
             "state" : "translated",
             "value" : "Alto"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高"
+          }
         }
       }
     },
@@ -75428,6 +75518,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muito alto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很高"
           }
         }
       }
@@ -75446,6 +75542,12 @@
             "state" : "translated",
             "value" : "Máximo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高"
+          }
         }
       }
     },
@@ -75462,6 +75564,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permissões"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "权限"
           }
         }
       }
@@ -75480,6 +75588,12 @@
             "state" : "translated",
             "value" : "Perguntar antes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换前询问"
+          }
         }
       }
     },
@@ -75496,6 +75610,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pergunta antes de editar arquivos ou rodar comandos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑文件或运行命令前先询问"
           }
         }
       }
@@ -75514,6 +75634,12 @@
             "state" : "translated",
             "value" : "Escreve dentro do projeto, pergunta antes do resto"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在项目内写入，其他操作前先询问"
+          }
         }
       }
     },
@@ -75530,6 +75656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aceitar edições"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接受编辑"
           }
         }
       }
@@ -75548,6 +75680,12 @@
             "state" : "translated",
             "value" : "Edita arquivos livremente; comandos que pedem aprovação são negados"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可自由编辑文件；需要批准的命令会被拒绝"
+          }
         }
       }
     },
@@ -75564,6 +75702,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escreve dentro da pasta do projeto, roda sem perguntar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在项目文件夹内写入，无需询问"
           }
         }
       }
@@ -75582,6 +75726,12 @@
             "state" : "translated",
             "value" : "Só planejar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅规划"
+          }
         }
       }
     },
@@ -75598,6 +75748,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lê e propõe, não altera nada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读并提出方案，不做修改"
           }
         }
       }
@@ -75616,6 +75772,12 @@
             "state" : "translated",
             "value" : "Sandbox só leitura, não altera nada"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只读沙箱，不做修改"
+          }
         }
       }
     },
@@ -75632,6 +75794,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acesso total"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完全访问"
           }
         }
       }
@@ -75650,6 +75818,12 @@
             "state" : "translated",
             "value" : "Roda qualquer ferramenta sem perguntar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需询问即可运行任何工具"
+          }
         }
       }
     },
@@ -75666,6 +75840,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sem sandbox, pode mexer em tudo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无沙箱，可修改任何内容"
           }
         }
       }
@@ -75684,6 +75864,12 @@
             "state" : "translated",
             "value" : "Modelo"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型"
+          }
         }
       }
     },
@@ -75697,6 +75883,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opus"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opus"
@@ -75718,6 +75910,12 @@
             "state" : "translated",
             "value" : "O mais capaz, gasta a janela mais rápido"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能力最强，消耗额度最快"
+          }
         }
       }
     },
@@ -75731,6 +75929,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonnet"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonnet"
@@ -75752,6 +75956,12 @@
             "state" : "translated",
             "value" : "Bom pro dia a dia"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适合日常工作"
+          }
         }
       }
     },
@@ -75765,6 +75975,12 @@
           }
         },
         "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haiku"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haiku"
@@ -75786,6 +76002,12 @@
             "state" : "translated",
             "value" : "Rápido e barato"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速且便宜"
+          }
         }
       }
     },
@@ -75802,6 +76024,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Padrão"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认"
           }
         }
       }
@@ -75820,6 +76048,12 @@
             "state" : "translated",
             "value" : "O modelo configurado no seu Codex"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Codex 配置中的模型"
+          }
         }
       }
     },
@@ -75836,6 +76070,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Servidores MCP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MCP 服务器"
           }
         }
       }
@@ -75854,6 +76094,12 @@
             "state" : "translated",
             "value" : "Recarregar do Claude Code"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Claude Code 重新加载"
+          }
         }
       }
     },
@@ -75870,6 +76116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lendo comandos, skills e servidores MCP do Claude Code…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 Claude Code 读取命令、技能和 MCP 服务器…"
           }
         }
       }
@@ -75888,6 +76140,12 @@
             "state" : "translated",
             "value" : "O Claude Code não respondeu. Confira se ele está instalado e logado e recarregue."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code 没有响应。请确认已安装并登录，然后重新加载。"
+          }
         }
       }
     },
@@ -75904,6 +76162,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum servidor MCP configurado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未配置 MCP 服务器。"
           }
         }
       }
@@ -75922,6 +76186,12 @@
             "state" : "translated",
             "value" : "conectado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接的"
+          }
         }
       }
     },
@@ -75938,6 +76208,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "falhou"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
           }
         }
       }
@@ -75956,6 +76232,12 @@
             "state" : "translated",
             "value" : "precisa login"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要登录"
+          }
         }
       }
     },
@@ -75972,6 +76254,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "conectando"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接中"
           }
         }
       }
@@ -75990,6 +76278,12 @@
             "state" : "translated",
             "value" : "desativado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已禁用"
+          }
         }
       }
     },
@@ -76006,6 +76300,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subagentes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "子代理"
           }
         }
       }
@@ -76024,6 +76324,12 @@
             "state" : "translated",
             "value" : "Reconectar %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新连接 %@"
+          }
         }
       }
     },
@@ -76040,6 +76346,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativar %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用 %@"
           }
         }
       }
@@ -76058,6 +76370,12 @@
             "state" : "translated",
             "value" : "Desativar %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停用 %@"
+          }
         }
       }
     },
@@ -76074,6 +76392,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mande uma mensagem para iniciar o chat; aí dá para reconectar ou ligar e desligar servidores aqui."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先发送一条消息启动聊天，然后就可以在这里重新连接或开关服务器。"
           }
         }
       }
@@ -76092,6 +76416,12 @@
             "state" : "translated",
             "value" : "O Codex lê os servidores MCP de ~/.codex/config.toml e não informa o status deles ao chat."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex 从 ~/.codex/config.toml 读取 MCP 服务器，不会向聊天报告它们的状态。"
+          }
         }
       }
     },
@@ -76108,6 +76438,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum comando encontrado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的命令"
           }
         }
       }
@@ -76126,6 +76462,12 @@
             "state" : "translated",
             "value" : "Nada encontrado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配项"
+          }
         }
       }
     },
@@ -76142,6 +76484,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Começar uma conversa nova"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始新的对话"
           }
         }
       }
@@ -76160,6 +76508,12 @@
             "state" : "translated",
             "value" : "Começar uma conversa nova"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始新的对话"
+          }
         }
       }
     },
@@ -76176,6 +76530,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trocar o modelo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换模型"
           }
         }
       }
@@ -76194,6 +76554,12 @@
             "state" : "translated",
             "value" : "Ajustar o quanto ele pensa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置推理强度"
+          }
         }
       }
     },
@@ -76210,6 +76576,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mudar o que ele pode fazer sem perguntar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改无需询问即可执行的操作"
           }
         }
       }
@@ -76228,6 +76600,12 @@
             "state" : "translated",
             "value" : "Planejar antes, sem editar (modo plano)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先规划，不编辑（规划模式）"
+          }
         }
       }
     },
@@ -76244,6 +76622,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar servidores MCP e subagentes no chat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在聊天中显示 MCP 服务器和子代理"
           }
         }
       }
@@ -76262,6 +76646,12 @@
             "state" : "translated",
             "value" : "Abrir a pasta no Finder"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Finder 中打开文件夹"
+          }
         }
       }
     },
@@ -76278,6 +76668,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar resposta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制回复"
           }
         }
       }
@@ -76296,6 +76692,12 @@
             "state" : "translated",
             "value" : "Encerrar a sessão deste chat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束此聊天会话"
+          }
         }
       }
     },
@@ -76312,6 +76714,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comando de shell: roda na pasta deste chat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell 命令：在此聊天的文件夹中运行"
           }
         }
       }
@@ -76330,6 +76738,12 @@
             "state" : "translated",
             "value" : "Comando de shell"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shell 命令"
+          }
         }
       }
     },
@@ -76346,6 +76760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rodando…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行中…"
           }
         }
       }
@@ -76364,6 +76784,12 @@
             "state" : "translated",
             "value" : "Código de saída %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出码 %@"
+          }
         }
       }
     },
@@ -76380,6 +76806,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停止"
           }
         }
       }
@@ -76398,6 +76830,12 @@
             "state" : "translated",
             "value" : "Parado após 2 minutos"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运行 2 分钟后已停止"
+          }
         }
       }
     },
@@ -76414,6 +76852,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não rodou"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未运行"
           }
         }
       }
@@ -76432,6 +76876,12 @@
             "state" : "translated",
             "value" : "Sem saída"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无输出"
+          }
         }
       }
     },
@@ -76448,6 +76898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Só o final da saída foi guardado."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只保留了输出的末尾部分。"
           }
         }
       }
@@ -76466,6 +76922,12 @@
             "state" : "translated",
             "value" : "Copiar comando"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制命令"
+          }
         }
       }
     },
@@ -76482,6 +76944,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar saída"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制输出"
           }
         }
       }
@@ -76500,6 +76968,12 @@
             "state" : "translated",
             "value" : "Não foi possível rodar o comando: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法运行该命令：%@"
+          }
         }
       }
     },
@@ -76516,6 +76990,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A pasta deste chat não existe mais."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此聊天的文件夹已不存在。"
           }
         }
       }
@@ -76534,6 +77014,12 @@
             "state" : "translated",
             "value" : "O comando é longo demais."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "命令太长。"
+          }
         }
       }
     },
@@ -76550,6 +77036,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Digite um comando depois do !."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 ! 后输入命令。"
           }
         }
       }
@@ -76568,6 +77060,12 @@
             "state" : "translated",
             "value" : "Fechar ferramentas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭工具"
+          }
         }
       }
     },
@@ -76584,6 +77082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada corresponde a \"%@\" em /%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "/%2$@ 中没有与“%1$@”匹配的项"
           }
         }
       }
@@ -76602,6 +77106,12 @@
             "state" : "translated",
             "value" : "Mais ações"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多操作"
+          }
         }
       }
     },
@@ -76618,6 +77128,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar no %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在%@中继续"
           }
         }
       }
@@ -76636,6 +77152,12 @@
             "state" : "translated",
             "value" : "Abrir no terminal"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在终端中打开"
+          }
         }
       }
     },
@@ -76652,6 +77174,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportar em Markdown"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出为 Markdown"
           }
         }
       }
@@ -76670,6 +77198,12 @@
             "state" : "translated",
             "value" : "Não foi possível exportar a conversa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导出对话"
+          }
         }
       }
     },
@@ -76686,6 +77220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Você"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你"
           }
         }
       }
@@ -76704,6 +77244,12 @@
             "state" : "translated",
             "value" : "Renomear conversa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名对话"
+          }
         }
       }
     },
@@ -76720,6 +77266,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta conversa foi pro terminal. Feche lá antes de continuar aqui, senão os dois escrevem na mesma sessão."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此对话已在终端中继续。请先在终端关闭它再在这里继续，否则两边会写入同一会话。"
           }
         }
       }
@@ -76738,6 +77290,12 @@
             "state" : "translated",
             "value" : "Esta conversa ainda está rodando num terminal. Feche esse terminal para continuar aqui."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此对话仍在终端中运行。关闭该终端后即可在这里继续。"
+          }
         }
       }
     },
@@ -76754,6 +77312,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuar aqui"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这里继续"
           }
         }
       }
@@ -76772,6 +77336,12 @@
             "state" : "translated",
             "value" : "Histórico de conversas"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对话历史"
+          }
         }
       }
     },
@@ -76788,6 +77358,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar conversas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索对话"
           }
         }
       }
@@ -76806,6 +77382,12 @@
             "state" : "translated",
             "value" : "Nova conversa"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新对话"
+          }
         }
       }
     },
@@ -76822,6 +77404,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma conversa ainda."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有对话。"
           }
         }
       }
@@ -76840,6 +77428,12 @@
             "state" : "translated",
             "value" : "Nenhuma conversa encontrada."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有匹配的对话。"
+          }
         }
       }
     },
@@ -76856,6 +77450,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trocar por chat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换为对话"
           }
         }
       }
@@ -76874,6 +77474,12 @@
             "state" : "translated",
             "value" : "Mudar para chat (fora de worktree)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到聊天（不在工作树中）"
+          }
         }
       }
     },
@@ -76890,6 +77496,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este terminal trabalha numa worktree própria. Faça o commit ou remova a worktree antes de mudar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此终端在自己的工作树中工作。请先提交或移除该工作树，然后再切换。"
           }
         }
       }
@@ -76908,6 +77520,12 @@
             "state" : "translated",
             "value" : "Buscar na conversa (⌘F)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在对话中查找（⌘F）"
+          }
         }
       }
     },
@@ -76924,6 +77542,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar na conversa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在对话中查找"
           }
         }
       }
@@ -76942,6 +77566,12 @@
             "state" : "translated",
             "value" : "%1$lld de %2$lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
         }
       }
     },
@@ -76958,6 +77588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhum resultado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无结果"
           }
         }
       }
@@ -76976,6 +77612,12 @@
             "state" : "translated",
             "value" : "Resultado anterior (⇧Return)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一个匹配（⇧Return）"
+          }
         }
       }
     },
@@ -76992,6 +77634,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo resultado (Return)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一个匹配（Return）"
           }
         }
       }
@@ -77010,6 +77658,12 @@
             "state" : "translated",
             "value" : "Fechar busca"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭搜索"
+          }
         }
       }
     },
@@ -77026,6 +77680,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensagens desta conversa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此对话中的消息"
           }
         }
       }
@@ -77044,6 +77704,12 @@
             "state" : "translated",
             "value" : "Carregar imagem"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加载图片"
+          }
         }
       }
     },
@@ -77060,6 +77726,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ampliar imagem"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "放大图片"
           }
         }
       }
@@ -77078,6 +77750,12 @@
             "state" : "translated",
             "value" : "Imagem"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图片"
+          }
         }
       }
     },
@@ -77094,6 +77772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajustar à janela"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适应窗口"
           }
         }
       }
@@ -77112,6 +77796,12 @@
             "state" : "translated",
             "value" : "Tamanho real"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实际大小"
+          }
         }
       }
     },
@@ -77128,6 +77818,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir original"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开原图"
           }
         }
       }
@@ -77146,6 +77842,12 @@
             "state" : "translated",
             "value" : "Fechar"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -77162,6 +77864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orquestração"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编排"
           }
         }
       }
@@ -77180,6 +77888,12 @@
             "state" : "translated",
             "value" : "modelo padrão"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认模型"
+          }
         }
       }
     },
@@ -77196,6 +77910,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "limite de uso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用量限制"
           }
         }
       }
@@ -77214,6 +77934,12 @@
             "state" : "translated",
             "value" : "falhou"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
+          }
         }
       }
     },
@@ -77230,6 +77956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "parado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停止"
           }
         }
       }
@@ -77248,6 +77980,12 @@
             "state" : "translated",
             "value" : "na fila"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排队中"
+          }
         }
       }
     },
@@ -77264,6 +78002,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "trabalhando"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作中"
           }
         }
       }
@@ -77282,6 +78026,12 @@
             "state" : "translated",
             "value" : "aguardando você"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等你"
+          }
         }
       }
     },
@@ -77298,6 +78048,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pronto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -77316,6 +78072,12 @@
             "state" : "translated",
             "value" : "parado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已停止"
+          }
         }
       }
     },
@@ -77332,6 +78094,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "falhou"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "失败"
           }
         }
       }
@@ -77350,6 +78118,12 @@
             "state" : "translated",
             "value" : "worktree"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作树"
+          }
         }
       }
     },
@@ -77366,6 +78140,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aguardando uma vaga livre. Começa assim que uma abrir."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待空闲名额，一有空位就会开始。"
           }
         }
       }
@@ -77384,6 +78164,12 @@
             "state" : "translated",
             "value" : "verificou %lld×"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已检查 %lld 次"
+          }
         }
       }
     },
@@ -77400,6 +78186,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagrama"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图表"
           }
         }
       }
@@ -77418,6 +78210,12 @@
             "state" : "translated",
             "value" : "Ver atividade"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看进度"
+          }
         }
       }
     },
@@ -77434,6 +78232,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não foi possível iniciar os workers"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动工作者"
           }
         }
       }
@@ -77452,6 +78256,12 @@
             "state" : "translated",
             "value" : "Iniciando workers…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在启动工作者…"
+          }
         }
       }
     },
@@ -77468,6 +78278,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld/%2$lld prontos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %1$lld/%2$lld"
           }
         }
       }
@@ -77486,6 +78302,12 @@
             "state" : "translated",
             "value" : "Tentativas anteriores neste chat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此聊天中的早期尝试"
+          }
         }
       }
     },
@@ -77502,6 +78324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "refeito com %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 %@ 上重做"
           }
         }
       }
@@ -77520,6 +78348,12 @@
             "state" : "translated",
             "value" : "não refeito"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未重试"
+          }
         }
       }
     },
@@ -77536,6 +78370,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para o %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交给 %@"
           }
         }
       }
@@ -77554,6 +78394,12 @@
             "state" : "translated",
             "value" : "%1$lld workers não terminaram (%2$@). Delegar de novo?"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 个工作者未完成（%2$@）。要重新委派它们吗？"
+          }
         }
       }
     },
@@ -77570,6 +78416,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "agente líder (este chat)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主导代理（本对话）"
           }
         }
       }
@@ -77588,6 +78440,12 @@
             "state" : "translated",
             "value" : "divide o trabalho, escolhe agentes pelas suas regras e confere os resultados"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拆分工作，按你的规则选择代理，然后检查结果"
+          }
         }
       }
     },
@@ -77604,6 +78462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "plano · %lld tarefas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划 · %lld 个任务"
           }
         }
       }
@@ -77622,6 +78486,12 @@
             "state" : "translated",
             "value" : "orquestre isso"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编排这个任务"
+          }
         }
       }
     },
@@ -77638,6 +78508,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pronto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -77656,6 +78532,12 @@
             "state" : "translated",
             "value" : "resultado"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果"
+          }
         }
       }
     },
@@ -77672,6 +78554,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "o que cada worker fez e o que falta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个工作者做了什么，还剩什么"
           }
         }
       }
@@ -77690,6 +78578,12 @@
             "state" : "translated",
             "value" : "só resultados: o líder confere e integra, depois roda a próxima rodada"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅结果：主导代理检查并整合，然后运行下一轮"
+          }
         }
       }
     },
@@ -77706,6 +78600,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "workers: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作者：%lld"
           }
         }
       }
@@ -77724,6 +78624,12 @@
             "state" : "translated",
             "value" : "%lld esperando você"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个等待你处理"
+          }
         }
       }
     },
@@ -77740,6 +78646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld rodando"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 正在运行"
           }
         }
       }
@@ -77758,6 +78670,12 @@
             "state" : "translated",
             "value" : "tudo pronto"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部完成"
+          }
         }
       }
     },
@@ -77774,6 +78692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar os workers e o diagrama"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示工作者和图表"
           }
         }
       }
@@ -77792,6 +78716,12 @@
             "state" : "translated",
             "value" : "Esconder os workers"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏工作者"
+          }
         }
       }
     },
@@ -77808,6 +78738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bifurcou para"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已分叉到"
           }
         }
       }
@@ -77826,6 +78762,12 @@
             "state" : "translated",
             "value" : "mantido neste chat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保留在此聊天中"
+          }
         }
       }
     },
@@ -77842,6 +78784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bifurcação sugerida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议分叉"
           }
         }
       }
@@ -77860,6 +78808,12 @@
             "state" : "translated",
             "value" : "ver o que vai junto"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看将发送的内容"
+          }
         }
       }
     },
@@ -77876,6 +78830,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "esconder o resumo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐藏将发送的内容"
           }
         }
       }
@@ -77894,6 +78854,12 @@
             "state" : "translated",
             "value" : "Manter aqui"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留在这里"
+          }
         }
       }
     },
@@ -77910,6 +78876,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir ao lado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开新对话"
           }
         }
       }
@@ -77928,6 +78900,12 @@
             "state" : "translated",
             "value" : "Sugestão do %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 建议"
+          }
         }
       }
     },
@@ -77944,6 +78922,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Economiza contexto: o novo chat começa só com este resumo, uns %@ tokens."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节省上下文：新聊天只从这份简报开始，约 %@ 个 token。"
           }
         }
       }
@@ -77962,6 +78946,12 @@
             "state" : "translated",
             "value" : "Economiza contexto: este chat está em %1$@ tokens; o novo começa com uns %2$@."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "节省上下文：此聊天已有 %1$@ 个 token，新聊天约从 %2$@ 个开始。"
+          }
         }
       }
     },
@@ -77979,6 +78969,12 @@
             "state" : "translated",
             "value" : "Continuar com o %@ em outro chat"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一个聊天中用 %@ 继续"
+          }
         }
       }
     },
@@ -77995,6 +78991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar agente de %@ em outro chat"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在另一个聊天中启动 %@ 代理"
           }
         }
       }
