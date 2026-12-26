@@ -152,11 +152,8 @@ public enum SidebarWebDropRules {
         }
 
         func topLevelEnd(_ item: SidebarChild) -> SidebarDropPlan {
-            let ungrouped = projects.filter { container(of: $0.key) == nil }.values.min { $0.visual.minY < $1.visual.minY }
             let mark: SidebarDropPlan.Mark
-            if case .group = item, let ungrouped {
-                mark = line(ungrouped.visual, .before)
-            } else if let last = rows.max(by: { $0.hit.maxY < $1.hit.maxY }) {
+            if let last = rows.max(by: { $0.hit.maxY < $1.hit.maxY }) {
                 mark = line(last.visual, .after)
             } else {
                 mark = .box(.zero)
@@ -207,9 +204,7 @@ public enum SidebarWebDropRules {
                 guard other != id else { return nil }
                 return afterNode(of: other, item: item, fallback: row.visual)
             } else if case .groupHeader(let target) = row.target {
-                guard let parent = document.group(target)?.parentID else {
-                    return y >= row.visual.minY ? into(group: target, item: item, row: row, fill: .groupHeader(target)) : nil
-                }
+                let parent = document.group(target)?.parentID
                 if fraction(y, in: row) < 0.3 {
                     return SidebarDropPlan(action: place(item, in: parent, before: .group(target)), mark: line(row.visual, .before))
                 }
@@ -225,11 +220,9 @@ public enum SidebarWebDropRules {
             let item = SidebarChild.group(id)
             if case .project(let other) = row.target {
                 if let parent = container(of: other), document.isGroup(parent, inside: id) { return nil }
-                guard let parent = container(of: other) else { return topLevelEnd(item) }
-                return beside(row, child: .project(other), container: parent, item: item, y: y)
+                return beside(row, child: .project(other), container: container(of: other), item: item, y: y)
             } else if let other = row.target.terminalsOwner {
                 if let parent = container(of: other), document.isGroup(parent, inside: id) { return nil }
-                guard container(of: other) != nil else { return topLevelEnd(item) }
                 return afterNode(of: other, item: item, fallback: row.visual)
             } else if case .groupHeader(let target) = row.target {
                 guard !document.isGroup(target, inside: id), let group = document.group(target) else { return nil }

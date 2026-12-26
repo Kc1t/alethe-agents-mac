@@ -238,6 +238,7 @@ public struct WorkspaceDocument: VersionedDocument, Hashable {
     public var schemaVersion: Int
     public var groups: [ProjectGroup]
     public var ungroupedProjectIDs: [ProjectID]
+    public var rootOrder: [String]?
     public var projects: [Project]
     public var workspace: WorkspaceState
 

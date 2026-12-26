@@ -19,8 +19,12 @@ extension WorkspaceDocument {
     }
 
     public func sidebarChildren(of container: GroupID?) -> [SidebarChild] {
+        guard let container else {
+            return SidebarRootOrder.items(groups: childGroups(of: nil).map(\.id), projects: ungroupedProjectIDs,
+                                          rootOrder: rootOrder)
+        }
         let members = defaultSidebarChildren(of: container)
-        guard let container, let tokens = group(container)?.childOrder else { return members }
+        guard let tokens = group(container)?.childOrder else { return members }
         let byToken = Dictionary(uniqueKeysWithValues: members.map { ($0.orderToken, $0) })
         var seen = Set<SidebarChild>()
         let ordered = tokens.compactMap { token -> SidebarChild? in
@@ -73,13 +77,18 @@ extension WorkspaceDocument {
             groups[index].projectIDs = projectIDs
             groups[index].childOrder = list == defaultSidebarChildren(of: container) ? nil : list.map(\.orderToken)
         } else {
-            ungroupedProjectIDs = projectIDs
+            setRootList(list, projects: projectIDs)
         }
         if let oldContainer, oldContainer != container,
            let index = groups.firstIndex(where: { $0.id == oldContainer }), groups[index].childOrder != nil {
             groups[index].childOrder?.removeAll { $0 == item.orderToken }
             normalizeSidebarChildOrder(of: oldContainer)
         }
+    }
+
+    private mutating func setRootList(_ list: [SidebarChild], projects: [ProjectID]) {
+        ungroupedProjectIDs = projects
+        rootOrder = list == defaultSidebarChildren(of: nil) ? nil : list.map(\.rootOrderToken)
     }
 
     mutating func normalizeSidebarChildOrder(of container: GroupID) {

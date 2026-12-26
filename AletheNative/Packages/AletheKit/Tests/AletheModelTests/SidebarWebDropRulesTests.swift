@@ -87,12 +87,15 @@ import Testing
         #expect(rect.maxY == 173 && rect.minY == 91)
     }
 
-    @Test func aProjectIntoAHeaderOnlyFromTheHeaderBand() throws {
+    @Test func aProjectGoesIntoAHeaderOrBeforeATopLevelGroup() throws {
         let f = Fixture()
         let source = SidebarWebDropRules.Source.item(.project(f.loose))
         let into = try #require(place(plan(source, f, y: 230)))
         #expect(into.1 == f.other && into.2 == nil)
-        #expect(plan(source, f, y: 210) == nil)
+        let before = plan(source, f, y: 210)
+        let target = try #require(place(before))
+        #expect(target.1 == nil && target.2 == .group(f.other))
+        #expect(isLine(before, .before))
     }
 
     @Test func aHeaderNestedInAGroupAlsoHasABeforeZone() throws {
@@ -155,11 +158,11 @@ import Testing
         #expect(after.1 == f.outer && after.2 == .project(f.first))
     }
 
-    @Test func aGroupOverAnUngroupedProjectGoesToTheEndOfTheTopLevelGroups() throws {
+    @Test func aGroupOverAnUngroupedProjectSitsBesideItAtTheTopLevel() throws {
         let f = Fixture()
         let result = plan(.item(.group(f.inner)), f, y: 290)
         let target = try #require(place(result))
-        #expect(target.1 == nil && target.2 == nil)
+        #expect(target.1 == nil && target.2 == .project(f.loose))
         #expect(isLine(result, .before))
     }
 
