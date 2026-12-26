@@ -116,14 +116,14 @@ public final class TerminalPaneView: NSView {
             session.receive(ScrollbackFile.withoutQueries(restored) + ScrollbackFile.replayReset)
             scrollback?.append(ScrollbackFile.replayReset)
         }
-        let servers = servers
-        process.onOutput = { data in
+        process.onOutput = { [servers] data in
             activity.touch()
             servers.scan(data)
             tap.output(data)
             scrollback?.append(data)
             session.receive(data)
         }
+        process.outputBacklog = { session.backlogByteCount }
         process.onExit = { [weak self] code in
             activity.finish()
             Task { @MainActor in self?.onExit?(code) }

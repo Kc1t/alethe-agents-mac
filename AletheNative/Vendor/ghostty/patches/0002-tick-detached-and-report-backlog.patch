@@ -1,0 +1,95 @@
+diff -ruN a/Sources/GhosttyTerminal/Controller/TerminalController.swift b/Sources/GhosttyTerminal/Controller/TerminalController.swift
+--- a/Sources/GhosttyTerminal/Controller/TerminalController.swift	2026-12-26 01:19:57.226615195 +0000
++++ b/Sources/GhosttyTerminal/Controller/TerminalController.swift	2026-12-26 01:28:33.262477261 +0000
+@@ -312,14 +312,13 @@
+ 
+     func handleWakeup() {
+         let observers = Array(wakeupObservers.values)
+-        // One detached surface must not stop the tick for the others.
+-        guard observers.isEmpty || observers.contains(where: { $0.shouldProcess() }) else {
+-            TerminalDebugLog.log(.lifecycle, "wakeup suspended")
+-            return
+-        }
+-
++        // Alethe patch: always drain the app mailbox. Titles, pwd, bells and
++        // child exits only leave it in ghostty_app_tick, and a full mailbox
++        // blocks the session's write thread, so ticking must not wait for an
++        // attached surface. Only the per-surface wakeup, which schedules
++        // drawing, stays gated.
+         tick()
+-        for observer in observers { observer.onWakeup() }
++        for observer in observers where observer.shouldProcess() { observer.onWakeup() }
+     }
+ 
+     private static func initializeRuntimeIfNeeded() {
+diff -ruN a/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSession.swift b/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSession.swift
+--- a/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSession.swift	2026-12-26 01:19:57.226791430 +0000
++++ b/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSession.swift	2026-12-26 01:20:08.593975048 +0000
+@@ -313,6 +313,12 @@
+         surfaceAccess.waitForPendingOutput()
+     }
+ 
++    /// Alethe patch: bytes received but not parsed yet. Safe from any thread;
++    /// a host reader can pause while this is high.
++    public var backlogByteCount: Int {
++        surfaceAccess.backlogByteCount
++    }
++
+     private static func writeToSurface(_ surface: ghostty_surface_t, _ data: Data) {
+         let start = ProcessInfo.processInfo.systemUptime
+         defer {
+diff -ruN a/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSurfaceAccess.swift b/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSurfaceAccess.swift
+--- a/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSurfaceAccess.swift	2026-12-26 01:19:57.227184078 +0000
++++ b/Sources/GhosttyTerminal/InMemory/InMemoryTerminalSurfaceAccess.swift	2026-12-26 01:28:33.258603377 +0000
+@@ -29,6 +29,10 @@
+     /// what a terminal scrollback would have forgotten anyway.
+     private var pendingWrites = Data()
+     private static let pendingWriteByteLimit = 1 << 20
++    /// Alethe patch: bytes handed to the output queue that the engine has
++    /// not parsed yet, so the host can pause its reader instead of letting
++    /// the queue grow without limit.
++    private var queuedWriteBytes = 0
+     /// A process exit received while no surface is attached, delivered to
+     /// the next one after the pending bytes — the host's shell ends in the
+     /// same gap its output lands in.
+@@ -66,10 +70,14 @@
+             if !pendingWrites.isEmpty {
+                 let flush = pendingWrites
+                 pendingWrites = Data()
++                queuedWriteBytes += flush.count
+                 outputQueue.async { [self] in
+                     withSurface(generation: flushGeneration) { surface in
+                         write(surface, flush)
+                     }
++                    condition.lock()
++                    queuedWriteBytes -= flush.count
++                    condition.unlock()
+                 }
+             }
+             if let exit = pendingExit {
+@@ -117,14 +125,25 @@
+             return
+         }
+         let writeGeneration = generation
++        queuedWriteBytes += data.count
+         condition.unlock()
+         outputQueue.async { [self] in
+             withSurface(generation: writeGeneration) { surface in
+                 write(surface, data)
+             }
++            condition.lock()
++            queuedWriteBytes -= data.count
++            condition.unlock()
+         }
+     }
+ 
++    /// Alethe patch: unparsed bytes, queued or waiting for a surface.
++    var backlogByteCount: Int {
++        condition.lock()
++        defer { condition.unlock() }
++        return queuedWriteBytes + pendingWrites.count
++    }
++
+     func enqueueProcessExit(
+         exitCode: UInt32,
+         runtimeMilliseconds: UInt64
