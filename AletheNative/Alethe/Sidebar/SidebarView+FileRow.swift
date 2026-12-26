@@ -30,6 +30,8 @@ struct SidebarFileRow: View {
             return "photo"
         } else if case .video = pane.content {
             return "film"
+        } else if pane.content.chatConversationId != nil {
+            return "bubble.left.and.bubble.right"
         } else if pane.content.isUnknown {
             return "questionmark.square.dashed"
         } else {
@@ -46,6 +48,9 @@ struct SidebarFileRow: View {
             return Text(verbatim: URL(string: url)?.host ?? url)
         } else if case .diff(let diffPath, _) = pane.content {
             return Text(verbatim: diffPath.map { URL(filePath: $0).lastPathComponent } ?? "Diff")
+        } else if let conversation = pane.content.chatConversationId {
+            let title = environment.contentPanes.chats.snapshots[conversation]?.conversation.title ?? ""
+            return title.isEmpty ? Text("chat.untitled") : Text(verbatim: title)
         } else if pane.content.isUnknown {
             return Text("pane.unknown.title")
         } else {

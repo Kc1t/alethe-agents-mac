@@ -71,6 +71,27 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   changes with diffs, MCP and web search calls, the plan, compaction, token use and the end of a turn, and rebuilds a
   resumed Codex thread as chat turns. Codex approval requests and questions become cards to answer, and the answers
   go back in the format Codex expects.
+- The chat can now run a conversation with Claude or Codex in the background: start or resume it, send a message
+  with its files and images, stop the turn, answer the agent's approval requests and questions, and change the
+  permission mode. A chat nobody is looking at closes its agent after 3 minutes without work, and the next message
+  resumes it. Fast replies update the conversation in batches, and what the CLI writes to its error output is kept
+  and shown as the reason when it fails. Claude in Chrome starts off; nothing in the app shows the chat yet.
+- A chat can now live in the grid: Add Content › Chat opens a pane where you pick Claude or Codex, and optionally
+  full access, then talk with it in the project's folder. The pane shows the conversation, a Stop button while the
+  agent works and the reason when a turn fails, and the sidebar lists it with its title. Conversations are kept in
+  the profile in the Windows app's format, and a Windows project file brings its chat panes with their
+  conversation.
+- The chat pane now shows the conversation as the Windows app does: replies in Markdown, the agent's thinking and
+  each tool step folded with its result and file changes, the plan, a greeting on a new chat, and a live line while
+  the agent thinks or answers. The view follows the reply as it grows, stops when you scroll up or select text, and
+  offers Jump to latest; sending a message goes back to the end.
+- The chat's message field keeps an unsent message per conversation, suggests project files after `@` and puts the
+  path in, and takes up to 10 attachments from the paperclip, a drop or a pasted image, each with its size. An image
+  over 5 MB goes to the agent as a path it reads itself.
+- When the chat's agent asks for permission, the pane shows a card with what it wants to run or change: Deny, Deny
+  with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
+  approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
+  notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

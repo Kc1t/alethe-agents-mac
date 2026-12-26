@@ -173,6 +173,7 @@ public enum WebProjectFile {
             "diff": .diff(path: terminal["filePath"]?.stringValue, staged: boolean(terminal["staged"]) ?? false),
             "web": .web(url: terminal["url"]?.stringValue ?? "", options: WebPaneOptions()),
             "file": .markdown(path: path),
+            "chat": .chat(conversationId: terminal["chatConversationId"]?.stringValue ?? ""),
         ]
         return contents[terminal["kind"]?.stringValue ?? "terminal"]
     }

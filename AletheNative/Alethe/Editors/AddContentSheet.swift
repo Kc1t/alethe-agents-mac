@@ -61,7 +61,7 @@ struct AddContentSheet: View {
         Option(kind: .orchestrator, title: "addContent.orchestrator", detail: "addContent.orchestrator.detail",
                symbol: "flowchart") { _ in
             .orchestrator
-        },
+        }, chatOption,
     ]
 
     static func options(for features: Features) -> [Option] {

@@ -62,11 +62,11 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | C2 | Chat data | done |
 | C3 | Read Claude events | done |
 | C4 | Read Codex events | done |
-| C5 | Conversation engine | todo |
-| C6 | Chat as a grid pane | todo |
-| C7 | The conversation on screen | todo |
-| C8 | Message field | todo |
-| C9 | Permissions, plans and questions | todo |
+| C5 | Conversation engine | done |
+| C6 | Chat as a grid pane | done |
+| C7 | The conversation on screen | done |
+| C8 | Message field | done |
+| C9 | Permissions, plans and questions | done |
 | C10 | Message queue | todo |
 | C11 | Model, effort, commands and `!` | todo |
 | C12 | Terminal becomes chat and back | todo |
