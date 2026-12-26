@@ -87,7 +87,8 @@ extension TauriImport {
                     } else if kind == "graphify" || kind == "diff" {
                         var imported = orchestratorPane(from: terminal)
                         imported.content = kind == "graphify" ? .graphify
-                            : .diff(path: terminal["filePath"] as? String, staged: terminal["staged"] as? Bool ?? false)
+                            : .diff(path: terminal["filePath"] as? String, staged: terminal["staged"] as? Bool ?? false,
+                                    repoRoot: WebProjectFile.repositoryRoot(terminal["cwd"] as? String, folder: folder))
                         panes.append(imported)
                     } else if ["image", "video", "markdown"].contains(kind), let path = terminal["filePath"] as? String {
                         var imported = orchestratorPane(from: terminal)

@@ -6,7 +6,7 @@ public enum PaneContent: Hashable, Sendable {
     case markdown(path: String)
     case image(path: String)
     case video(path: String)
-    case diff(path: String?, staged: Bool)
+    case diff(path: String?, staged: Bool, repoRoot: String? = nil)
     case web(url: String, options: WebPaneOptions)
     case graphify
     case orchestrator
@@ -73,6 +73,11 @@ public enum PaneContent: Hashable, Sendable {
 
     public var isTerminal: Bool { self == .terminal }
 
+    public var diffRepoRoot: String? {
+        guard case .diff(_, _, let repoRoot) = self else { return nil }
+        return repoRoot
+    }
+
     public var filePath: String? {
         if case .markdown(let path) = self {
             return path
@@ -98,7 +103,7 @@ public enum PaneContent: Hashable, Sendable {
 
 extension PaneContent: Codable {
     private enum CodingKeys: String, CodingKey {
-        case kind, path, url, staged, options, chatConversationId, workerJobId, workerPlannerId
+        case kind, path, url, staged, repoRoot, options, chatConversationId, workerJobId, workerPlannerId
     }
 
     public init(from decoder: Decoder) throws {
@@ -118,7 +123,8 @@ extension PaneContent: Codable {
         } else if case .video = matchedValue {
             self = .video(path: path ?? "")
         } else if case .diff = matchedValue {
-            self = .diff(path: path, staged: try container.decodeIfPresent(Bool.self, forKey: .staged) ?? false)
+            self = .diff(path: path, staged: try container.decodeIfPresent(Bool.self, forKey: .staged) ?? false,
+                         repoRoot: try container.decodeIfPresent(String.self, forKey: .repoRoot))
         } else if case .web = matchedValue {
             self = .web(url: try container.decodeIfPresent(String.self, forKey: .url) ?? "",
                         options: try container.decodeIfPresent(WebPaneOptions.self, forKey: .options) ?? WebPaneOptions())
@@ -173,9 +179,10 @@ extension PaneContent: Codable {
             try container.encode(path, forKey: .path)
         } else if case .video(let path) = self {
             try container.encode(path, forKey: .path)
-        } else if case .diff(let path, let staged) = self {
+        } else if case .diff(let path, let staged, let repoRoot) = self {
             try container.encodeIfPresent(path, forKey: .path)
             if staged { try container.encode(true, forKey: .staged) }
+            try container.encodeIfPresent(repoRoot, forKey: .repoRoot)
         } else {
             guard case .web(let url, let options) = self else {
                 preconditionFailure("Unexpected enum case")

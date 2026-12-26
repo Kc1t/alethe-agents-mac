@@ -276,6 +276,15 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Codex no longer stops at "Hooks need review" in every new terminal: Alethe tells it to trust the two hooks Alethe
   itself adds. Hooks from a project or from your own configuration still ask.
 
+### Source control
+- In the web interface, Git Control also finds the repositories inside the project folder, up to three folders deep
+  (skipping hidden and dependency folders such as node_modules, at most 40), as on Windows. A repository menu in the
+  header switches between them and shows how many changes each one has, checked every 30 seconds. A diff opened from
+  a nested repository shows that repository's change, and keeps it after a restart.
+- A ✨ button under the commit message writes a message for the current changes with Claude Code or Codex, only when
+  you press it. The menu beside it picks the agent, model and effort; the choice is kept. An agent that hangs is stopped
+  after 90 seconds together with everything it started.
+
 ### Menus
 - Fixed right-click acting on the wrong item: in the top bar and the projects sidebar the menu opened for the narrowest
   tab or row in the list, so pinning a tab pinned another one, Unpin was missing on pinned tabs, and rows showed another

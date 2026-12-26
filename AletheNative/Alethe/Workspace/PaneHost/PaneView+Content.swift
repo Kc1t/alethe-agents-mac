@@ -24,12 +24,12 @@ extension PaneView {
             let player = context.environment.contentPanes.player(for: pane.id, path: path)
             return context.hosted(VideoPaneView(url: URL(filePath: path), player: player, isFocused: focused,
                                                 onClose: { context.closePane(pane.id) }, onDrag: onDrag))
-        } else if case .diff(let path, let staged) = pane.content {
+        } else if case .diff(let path, let staged, let repoRoot) = pane.content {
             setAccessibilityIdentifier("pane.diff")
-            let model = context.environment.contentPanes.diff(for: pane.id, folder: project.folder, path: path, staged: staged)
-            return context.hosted(DiffPaneView(
-                model: model, isFocused: focused,
-                onStagedChange: { context.setContent(.diff(path: path, staged: $0), for: pane.id) },
+            let model = context.environment.contentPanes.diff(for: pane.id, folder: repoRoot ?? project.folder,
+                                                               path: path, staged: staged)
+            return context.hosted(DiffPaneView(model: model, isFocused: focused,
+                onStagedChange: { context.setContent(.diff(path: path, staged: $0, repoRoot: repoRoot), for: pane.id) },
                 onClose: { context.closePane(pane.id) }, onDrag: onDrag))
         } else if case .web(let url, let options) = pane.content {
             return webContent(pane: pane, url: url, options: options, focused: focused, context: context, onDrag: onDrag)

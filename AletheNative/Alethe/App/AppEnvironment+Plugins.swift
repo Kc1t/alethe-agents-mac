@@ -2,6 +2,7 @@ import AletheFoundation
 import AletheGitControl
 import AletheIntegrations
 import AletheModel
+import AletheOrchestrator
 import AlethePluginKit
 import AletheRemote
 import AletheThemePack
@@ -20,6 +21,7 @@ extension AppEnvironment {
         GitControlPlugin.onOpen = { [weak self] in
             self?.openPluginSheet(GitControlPlugin.sheetID, project: nil)
         }
+        installCommitSuggestion()
         await plugins.load()
         self.plugins = plugins
         let extensions = ExtensionManager(profileDirectory: locations.profileDirectory(profile))
@@ -27,6 +29,20 @@ extension AppEnvironment {
         plugins.events.attach(multiagent.bus)
         extensions.events.attach(multiagent.bus)
         Task { await extensions.start() }
+    }
+
+    func installCommitSuggestion() {
+        GitControlModel.suggestProgram = { [weak self] agent in
+            let override = self?.preferences?.document.cliPaths?[agent]
+            guard let self, let path = launchers.resolve(agent, override: override) else { return nil }
+            let launcher = Launcher(kind: agent, program: URL(filePath: path), arguments: [])
+            let environment = WorkerEnvironment.make(for: launcher, searchDirectories: launchers.searchDirectories)
+            return GitSuggestProgram(program: launcher.program, environment: environment)
+        }
+        GitControlModel.codexModels = { [weak self] in
+            let models = (try? await self?.orchestrator.codexModels()) ?? []
+            return models.map { CommitSuggestModel(value: $0.model, label: $0.name.isEmpty ? $0.model : $0.name) }
+        }
     }
 
     var todoStore: TodoStore? {

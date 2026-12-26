@@ -48,7 +48,7 @@ struct SidebarFileRow: View {
             return Text("graphify.title")
         } else if case .web(let url, _) = pane.content {
             return Text(verbatim: URL(string: url)?.host ?? url)
-        } else if case .diff(let diffPath, _) = pane.content {
+        } else if case .diff(let diffPath, _, _) = pane.content {
             return Text(verbatim: diffPath.map { URL(filePath: $0).lastPathComponent } ?? "Diff")
         } else if let conversation = pane.content.chatConversationId {
             let title = environment.contentPanes.chats.snapshots[conversation]?.conversation.title ?? ""

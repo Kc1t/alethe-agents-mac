@@ -277,6 +277,7 @@ struct GitWebIconButton: View {
     let glyph: CGFloat
     let help: LocalizedStringKey
     let disabled: Bool
+    var helpText: String?
     let action: () -> Void
     @State private var hovering = false
     @Environment(\.metrics) private var metrics
@@ -295,7 +296,11 @@ struct GitWebIconButton: View {
         .opacity(disabled ? 0.4 : 1)
         .disabled(disabled)
         .onHover { hovering = $0 }
-        .help(Text(help))
-        .accessibilityLabel(Text(help))
+        .help(label)
+        .accessibilityLabel(label)
+    }
+
+    private var label: Text {
+        helpText.map { Text(verbatim: $0) } ?? Text(help)
     }
 }
