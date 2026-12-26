@@ -35,6 +35,7 @@ public struct Job: Hashable, Sendable, Identifiable {
     public var routing: OrderedJSON?
     public var awaitingSteer = false
     public var nextRequestID = OrchestratorLimits.firstRequestID
+    public var turn: UInt64 = 0
 
     public static let defaultApprovalPolicy = "never"
     public static let defaultSandbox = "workspace-write"
@@ -125,6 +126,7 @@ public struct Job: Hashable, Sendable, Identifiable {
             "approvalPolicy": .string(approvalPolicy),
             "sandbox": .string(sandbox),
             "webSearch": .bool(webSearch),
+            "timeoutMs": .unsigned(timeoutMs ?? 0),
             "summary": .string(report),
             "startedAt": .optional(startedAt),
             "endedAt": .optional(endedAt),
@@ -150,7 +152,7 @@ public struct Job: Hashable, Sendable, Identifiable {
             cwd: text("cwd") ?? "",
             status: status,
             worktree: text("worktree"),
-            timeoutMs: OrchestratorLimits.defaultJobTimeoutMs,
+            timeoutMs: Job.savedTimeout(object["timeoutMs"]),
             approvalPolicy: text("approvalPolicy") ?? Job.defaultApprovalPolicy,
             sandbox: text("sandbox") ?? Job.defaultSandbox,
             webSearch: object["webSearch"]?.boolValue ?? false
@@ -166,6 +168,11 @@ public struct Job: Hashable, Sendable, Identifiable {
         outcome = text("outcome")
         startedAt = object["startedAt"]?.uint64Value
         endedAt = object["endedAt"]?.uint64Value
+    }
+
+    static func savedTimeout(_ value: OrderedJSON?) -> UInt64? {
+        guard let milliseconds = value?.uint64Value else { return OrchestratorLimits.defaultJobTimeoutMs }
+        return milliseconds == 0 ? nil : milliseconds
     }
 }
 

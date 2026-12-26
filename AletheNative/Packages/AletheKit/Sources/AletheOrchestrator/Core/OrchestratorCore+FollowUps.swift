@@ -83,13 +83,8 @@ extension OrchestratorCore {
             workers[jobID]?.codex = session
             job.nextRequestID = session.nextRequestID
         }
-        job.status = .running
-        job.outcome = nil
-        job.endedAt = nil
-        job.reply = ""
-        job.report = ""
         jobs[jobID] = job
-        slots.insert(jobID)
+        beginNextTurn(jobID, onItsOwnBudget: true)
         writeToWorker(jobID, turn)
         notify()
         persist()

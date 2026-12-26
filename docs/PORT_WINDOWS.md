@@ -31,7 +31,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O7 | Codex: a failure is a failure | done |
 | O8 | Worker in the right folder | done |
 | O9 | `alethe_check` and `alethe_status` per planner | done |
-| O10 | Per-turn time limit without losing work | todo |
+| O10 | Per-turn time limit without losing work | done |
 | O11 | Correct and light board | todo |
 | O12 | The agent knows it is in Alethe | todo |
 | O13 | Kimi, Grok and Codewhale; Codex models | todo |

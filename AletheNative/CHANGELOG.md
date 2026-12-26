@@ -113,6 +113,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   a third within 2 seconds of the first force-stops it and everything it started.
 
 ### Orchestration
+- A worker's time limit now counts each turn on its own, as on Windows: a message you send it, or one that waited in
+  its queue, starts a fresh budget instead of running on what the first turn left. The worker is told its budget when
+  it starts, a worker stopped for running out of time still delivers what it had written by then, and its budget is
+  kept when the app restarts instead of going back to the default.
 - Each agent that puts workers to work now collects only its own workers' results and waits only on its own workers, as
   on Windows. A result comes back, marked as a repeat, until the agent confirms it got it, so a reply lost on the way no
   longer loses the result. A wait ends after 45 seconds at most, before the agent's connection gives up. A worker that
