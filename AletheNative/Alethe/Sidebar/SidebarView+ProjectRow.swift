@@ -54,6 +54,8 @@ struct ProjectRow: View {
 }
 
 private struct ProjectRowLabel: View {
+    @AppStorage("sidebar.web.collapsedProjects") private var collapsedProjects = "[]"
+    @AppStorage("sidebar.web.collapsedGrids") private var collapsedGrids = ""
     let project: Project
     let actions: SidebarActions
     @Environment(AppEnvironment.self) private var environment
@@ -68,6 +70,9 @@ private struct ProjectRowLabel: View {
         let dimmed = doc.isProjectDisabled(project.id) || doc.isSuspended(project.id)
         let selected = doc.workspace.selectedProjectID == project.id
         let working = project.panes.flatMap(\.tabs).contains { environment.terminals.activity[$0.id] == .working }
+        let hiddenWork = SidebarHiddenWork.panes(of: project, projectCollapsed: SidebarProjectVisibility.contains(
+            collapsedProjects, project: project.id, profile: environment.profileID), collapsedGrids: collapsedGrids)
+            .flatMap(\.tabs).contains { environment.terminals.activity[$0.id] == .working }
         return Label {
             HStack(spacing: metrics.isWebInterface ? metrics.size(9) : metrics.space(.xs)) {
                 Text(verbatim: project.name)
@@ -98,8 +103,8 @@ private struct ProjectRowLabel: View {
                 .help(Text("terminal.new"))
                 .opacity(hovering || (metrics.isWebInterface && project.panes.isEmpty) ? 1 : 0)
                 if metrics.isWebInterface {
-                    SidebarRowEndSlot(active: working, hovering: hovering) {
-                        if working {
+                    SidebarRowEndSlot(active: hiddenWork, hovering: hovering) {
+                        if hiddenWork {
                             AletheSidebarSizeSpinner()
                                 .accessibilityLabel(Text("agentStatus.working"))
                         }
@@ -155,6 +160,10 @@ private struct ProjectRowLabel: View {
             actions.workspace.update { $0.openWebProject(project.id) }
             environment.showingHome = false
         }))
+        .modifier(SidebarRowKeys {
+            actions.workspace.update { $0.openWebProject(project.id) }
+            environment.showingHome = false
+        })
         .onHover { hovering = $0 }
         .tag(SidebarItem.project(project.id))
         .help(Text(verbatim: [project.description, project.folder].compactMap(\.self).joined(separator: "\n\n")))

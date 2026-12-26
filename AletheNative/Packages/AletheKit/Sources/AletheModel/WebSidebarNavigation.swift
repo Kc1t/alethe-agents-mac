@@ -17,10 +17,6 @@ extension WorkspaceTab {
 extension WorkspaceDocument {
     private mutating func navigateWeb(to tab: WorkspaceTab, adding: Bool) {
         navigate(to: tab, adding: adding)
-        if adding, let index = workspace.tabs.firstIndex(where: { $0.id == tab.id }) {
-            let opened = workspace.tabs.remove(at: index)
-            workspace.tabs.append(opened)
-        }
     }
 
     public mutating func openWebProject(_ id: ProjectID) {
@@ -96,7 +92,7 @@ extension WorkspaceDocument {
     }
 
     public func webPaneIsVisible(_ id: PaneID) -> Bool {
-        if let shown = activeWorkspaceTab?.paneIDs { return shown.contains(id) }
+        if let shown = activeWorkspaceTab?.shownIDs { return shown.contains(id) }
         guard let (project, _) = pane(id), workspace.openProjectIDs.contains(project.id) else { return false }
         if let isolated = activeWorkspaceTab?.webPaneID { return isolated == id }
         return project.visiblePanes.contains { $0.id == id }
@@ -104,7 +100,7 @@ extension WorkspaceDocument {
 
     public mutating func addWebProject(_ id: ProjectID) {
         guard project(id) != nil else { return }
-        guard workspace.activeTabID != nil, !isShowingAgents else { openWebProject(id); return }
+        guard workspace.activeTabID != nil, !isShowingPaneScope else { openWebProject(id); return }
         open(id)
         if let index = workspace.tabs.firstIndex(where: { $0.id == workspace.activeTabID }) {
             workspace.tabs[index].kind = .composition

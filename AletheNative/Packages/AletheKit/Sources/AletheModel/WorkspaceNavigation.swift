@@ -51,8 +51,10 @@ public struct WorkspaceTab: Codable, Hashable, Sendable, Identifiable {
     public var kind: Kind
     public var projectID: ProjectID?
     public var pinned: Bool
+    public var customLabel: String?
     public var snapshot: WorkspaceSnapshot
     public var paneIDs: [PaneID]?
+    public var pickedPaneIDs: [PaneID]?
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -147,7 +149,7 @@ extension WorkspaceDocument {
 
     public mutating func openInTab(_ id: ProjectID) {
         guard project(id) != nil else { return }
-        if workspace.openProjectIDs.contains(id), !isShowingAgents {
+        if workspace.openProjectIDs.contains(id), !isShowingPaneScope {
             workspace.selectedProjectID = id
             syncActiveTab()
             return
@@ -183,10 +185,7 @@ extension WorkspaceDocument {
     }
 
     public mutating func moveWorkspaceTab(_ id: WorkspaceTabID, to index: Int) {
-        guard let from = workspace.tabs.firstIndex(where: { $0.id == id }) else { return }
-        let tab = workspace.tabs.remove(at: from)
-        workspace.tabs.insert(tab, at: max(0, min(index, workspace.tabs.count)))
-        workspace.tabs = workspace.tabs.filter(\.pinned) + workspace.tabs.filter { !$0.pinned }
+        workspace.tabs = WorkspaceTabOrder.move(workspace.tabs, id: id, to: index)
     }
 
     public mutating func closeWorkspaceTab(_ id: WorkspaceTabID) {
@@ -287,14 +286,10 @@ extension WorkspaceDocument {
         var tab = tab
         tab.snapshot = sanitized(tab.snapshot)
         if adding {
-            if let index = workspace.tabs.firstIndex(where: { $0.id == tab.id }) {
-                workspace.tabs[index] = tab
-            } else {
-                workspace.tabs.append(tab)
-            }
+            workspace.tabs = WorkspaceTabOrder.placeOpened(workspace.tabs, tab)
             if workspace.tabs.count > Self.maxWorkspaceTabs,
-               let removable = workspace.tabs.first(where: { $0.id != tab.id && !$0.pinned })
-                ?? workspace.tabs.first(where: { $0.id != tab.id }) {
+               let removable = WorkspaceTabOrder.tabToDrop(workspace.tabs, history: workspace.history,
+                                                           keeping: tab.id) {
                 let currentEntry = workspace.history.indices.contains(workspace.historyIndex)
                     ? workspace.history[workspace.historyIndex].id : nil
                 workspace.tabs.removeAll { $0.id == removable.id }

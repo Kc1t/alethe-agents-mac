@@ -112,16 +112,27 @@ struct SidebarTerminalRow: View {
         }
         .modifier(SidebarLabelAppearance(isGroup: false))
         .modifier(SidebarWebRow(kind: .terminal,
-            focused: actions.workspace.document.workspace.focusedPaneID == pane?.id, project: project.id))
+            focused: actions.workspace.document.workspace.focusedPaneID == pane?.id, project: project.id,
+            picked: pane.map { SidebarPickModel.shared.pick.contains($0.id) } ?? false))
         .onHover { hovering = $0 }
         .tag(SidebarItem.tab(tab.id))
-        .modifier(SidebarWebClick(single: { selectWebPane(individually: false) },
+        .modifier(SidebarWebClick(single: { clickWebPane() },
                                   double: { selectWebPane(individually: true) }))
+        .modifier(SidebarRowKeys { selectWebPane(individually: false) })
         .modifier(SidebarWebDragSource(payload: pane.map { SidebarDrag.payload($0.id) } ?? "",
                                         name: environment.terminals.displayName(of: tab)))
         .modifier(SidebarWebHelp(text: environment.terminals.displayName(of: tab)))
-        .webContextMenu { TabContextMenu(tab: tab, project: project, actions: actions) }
+        .webContextMenu { SidebarTerminalMenu(tab: tab, project: project, actions: actions) }
         .accessibilityIdentifier("sidebar.tab.\(tab.agent)")
+    }
+
+    private func clickWebPane() {
+        if SidebarPickModel.commandHeld, let pane = actions.workspace.document.paneHolding(tab.id)?.pane {
+            SidebarPickModel.shared.toggle(pane.id)
+            return
+        }
+        SidebarPickModel.shared.clear()
+        selectWebPane(individually: false)
     }
 
     private func selectWebPane(individually: Bool) {

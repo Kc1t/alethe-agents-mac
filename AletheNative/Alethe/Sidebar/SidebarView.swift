@@ -98,16 +98,17 @@ struct SidebarView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Group {
-                    ForEach(doc.childGroups(of: nil).filter {
-                        !SidebarProjectVisibility.containsGroup(archivedGroups, group: $0.id,
-                                                                profile: environment.profileID)
-                    }) { group in
-                        GroupRow(group: group, actions: actions)
+                    let shown = Set(projectIDs)
+                    ForEach(doc.sidebarChildren(of: nil), id: \.self) { child in
+                        if case .group(let id) = child, let group = doc.group(id),
+                           !SidebarProjectVisibility.containsGroup(archivedGroups, group: id,
+                                                                   profile: environment.profileID) {
+                            GroupRow(group: group, actions: actions)
+                        } else if case .project(let id) = child, shown.contains(id), let project = doc.project(id) {
+                            ProjectRow(project: project, actions: actions)
+                        }
                     }
                     if projectIDs.isEmpty { SidebarUngroupedDropArea(actions: actions) }
-                    ForEach(projectIDs, id: \.self) { id in
-                        if let project = doc.project(id) { ProjectRow(project: project, actions: actions) }
-                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

@@ -89,6 +89,7 @@ struct WebShortcutEvents: NSViewRepresentable {
         }
 
         private func cyclePane(_ event: NSEvent, workspace: WorkspaceModel, environment: AppEnvironment) -> Bool {
+            if quickSession(event, workspace: workspace, environment: environment) { return true }
             let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
             let direction: Int
             if flags == .control, event.keyCode == Self.pageUpKey {

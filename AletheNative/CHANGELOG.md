@@ -148,6 +148,27 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A terminal can be minimized from its header or from its menu in the sidebar: it leaves the grid and keeps running,
   and clicking it in the sidebar brings it back.
 
+### Title bar
+- The web interface's title bar has a Home button next to the sidebar toggle and a bell with the recent
+  notifications, as on Windows.
+- Alethe reopens on the screen it was left on (Home or the workspace) and on the last right sidebar tab, per profile,
+  unless Settings asks to always start on Home.
+- A top tab can be renamed, and moved left or right, from its menu. A tab you open again stays where it was in the
+  bar, and when the bar is full the tab used least recently is the one dropped, as on Windows.
+
+### Sidebar
+- In the web interface, groups and projects at the top of the sidebar can be put in any order by dragging, stored as
+  rootOrder like on Windows, and ⌘1 to ⌘9 follow that order.
+- A project row shows the working indicator only when the terminal that is working is hidden (the project or its grid
+  is collapsed); otherwise the terminal's own row shows it, so each active terminal has one indicator.
+- Sidebar rows can be reached with Tab and opened with Enter or Space, with a visible focus ring. ⌘-click picks
+  several terminals, and right-clicking one of them opens them together in a new tab or adds them to the current view.
+
+### Quick sessions
+- In the web interface, ⌃⇧` (the key left of 1) opens a shell in the active project's folder, and ⌘⇧D (or ⌃⇧D)
+  duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
+  [Mac-different] MD-037
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.

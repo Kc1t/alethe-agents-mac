@@ -110,7 +110,7 @@ struct WorkspaceTabBar: View {
         }
         .onDrop(of: [.text], delegate: TabDropDelegate(target: tab.id, dragging: $dragging, workspace: workspace))
         .webContextMenu {
-            tabMenu(tab)
+            tabMenu(tab, name: name)
         }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(isActive ? [.isSelected, .isButton] : .isButton)
@@ -154,7 +154,8 @@ struct WorkspaceTabBar: View {
     }
 
     private func title(of tab: WorkspaceTab, label: String?) -> String {
-        tab.isAgents ? String(localized: "agents.title") : label ?? String(localized: "workspaceTabs.empty")
+        WorkspaceTabOrder.label(tab.customLabel)
+            ?? (tab.isAgents ? String(localized: "agents.title") : label ?? String(localized: "workspaceTabs.empty"))
     }
 
     @ViewBuilder
@@ -193,7 +194,7 @@ struct WorkspaceTabBar: View {
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if metrics.isWebInterface {
-                Text(verbatim: String(tab.paneIDs?.count ?? tab.snapshot.openProjectIDs.reduce(0) { total, id in
+                Text(verbatim: String(tab.shownIDs?.count ?? tab.snapshot.openProjectIDs.reduce(0) { total, id in
                     total + (tab.webPaneID == nil ? (document.projects.first(where: { $0.id == id })?.visiblePanes.count ?? 0) : 1)
                 }))
                     .font(metrics.font(size: 9, weight: metrics.style == .clean ? .medium : .bold))
@@ -209,7 +210,7 @@ struct WorkspaceTabBar: View {
     }
 
     @ViewBuilder
-    private func tabMenu(_ tab: WorkspaceTab) -> some View {
+    private func tabMenu(_ tab: WorkspaceTab, name: String) -> some View {
         if metrics.isWebInterface {
             Button("workspaceTabs.openIndividually") {
                 workspace.update { $0.activateWorkspaceTab(tab.id) }
@@ -224,6 +225,10 @@ struct WorkspaceTabBar: View {
                 }
             }
             WebMenuDivider()
+            Button("workspaceTabs.moveLeft") { move(tab, by: -1) }
+            Button("workspaceTabs.moveRight") { move(tab, by: 1) }
+            WebMenuDivider()
+            Button { rename(tab, from: name) } label: { Label("workspaceTabs.rename", systemImage: "pencil") }
             Button { workspace.update { $0.togglePinned(tab.id) } } label: {
                 Label(tab.pinned ? LocalizedStringKey("workspaceTabs.unpin") : "workspaceTabs.pin",
                       systemImage: tab.pinned ? "pin.slash" : "pin")
@@ -238,6 +243,21 @@ struct WorkspaceTabBar: View {
             }
             WebMenuDivider()
             Button("workspaceTabs.close") { workspace.update { $0.closeWorkspaceTab(tab.id) } }
+        }
+    }
+}
+
+extension WorkspaceTabBar {
+    fileprivate func move(_ tab: WorkspaceTab, by offset: Int) {
+        guard let index = document.workspace.tabs.firstIndex(where: { $0.id == tab.id }) else { return }
+        workspace.update { $0.moveWorkspaceTab(tab.id, to: index + offset) }
+    }
+
+    fileprivate func rename(_ tab: WorkspaceTab, from name: String) {
+        Task {
+            if let answer = await WebDialogCenter.shared.prompt(String(localized: "dialog.newName"), initial: name) {
+                workspace.update { $0.renameWorkspaceTab(tab.id, to: answer) }
+            }
         }
     }
 }

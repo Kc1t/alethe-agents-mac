@@ -51,6 +51,7 @@ struct WorkspaceView: View {
         }
         .onChange(of: environment.theme) { _, _ in applyAppearance() }
         .followsSystemTheme()
+        .restoresLastScreen()
         .onChange(of: environment.terminalFontSize) { _, _ in applyAppearance() }
     }
 

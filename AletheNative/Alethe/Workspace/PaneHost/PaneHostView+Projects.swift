@@ -11,7 +11,7 @@ extension PaneHostView {
                                  context: PaneHostContext) -> [ProjectID: Project] {
         var projects: [ProjectID: Project] = [:]
         flatOwners = [:]
-        let agents = document.activeWorkspaceTab?.paneIDs
+        let agents = document.activeWorkspaceTab?.shownIDs
         if flat {
             let open = openIDs.compactMap(document.project)
             for project in open { for pane in document.shownPanes(of: project) { flatOwners[pane.id] = project } }

@@ -34,7 +34,7 @@ struct GroupRow: View {
             preconditionFailure("Unexpected case")
         } : []
         SidebarDisclosure(isGroup: true, item: .group(group.id),
-                          firstRootGroup: doc.childGroups(of: nil).first?.id == group.id, isExpanded: Binding {
+                          firstRootGroup: doc.sidebarChildren(of: nil).first == .group(group.id), isExpanded: Binding {
             !group.isCollapsed
                           } set: { expanded in
             actions.setCollapsed(group.id, !expanded)
@@ -145,6 +145,7 @@ private struct GroupRowLabel: View {
         actions.openGroup(group.id, adding: false, web: metrics.isWebInterface)
         environment.showingHome = false
     })
+    .modifier(SidebarRowKeys { actions.setCollapsed(group.id, !group.isCollapsed) })
     .modifier(SidebarWebRow(kind: .group,
         first: doc.childGroups(of: metrics.style == .clean ? group.parentID : nil).first?.id == group.id))
     .modifier(SidebarGroupRowDrop(target: group.id, actions: actions, targeted: $dropTarget))
