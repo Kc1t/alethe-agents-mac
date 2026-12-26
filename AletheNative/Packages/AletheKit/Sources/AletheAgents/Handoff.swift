@@ -371,24 +371,24 @@ public enum Handoff {
         return "- Repository root: \(root)\n- Branch: \(branch)\n- HEAD: \(head)\n- Working tree:\n```text\n\(status)\n```\n- Diff stat:\n```text\n\(stat)\n```\n"
     }
 
-    public static func prepare(source: AgentKind, target: AgentKind, sessionID: String?, cwd: String,
-                               homeDirectory: String = NSHomeDirectory()) -> Result<Draft, Failure> {
+    public static func prepare(_ request: Request) -> Result<Draft, Failure> {
+        let (source, target, cwd, home) = (request.source, request.target, request.cwd, request.homeDirectory)
         guard supports(source), supports(target) else { return .failure(.unsupported) }
         guard source != target else { return .failure(.sameAgent) }
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: cwd, isDirectory: &isDirectory), isDirectory.boolValue else {
             return .failure(.noFolder)
         }
-        guard let file = sourceFile(source, cwd: cwd, sessionID: sessionID, homeDirectory: homeDirectory) else {
+        guard let file = sourceFile(source, cwd: cwd, sessionID: request.sessionID, homeDirectory: home) else {
             return .failure(.noSession)
         }
         let events = Handoff.events(source, atPath: file.path)
         guard let first = events.first(where: { $0.role == .user }) else { return .failure(.noUserMessages) }
-        let rendered = capsule(source: source, target: target, sessionID: file.id, cwd: cwd, events: events,
-                               workspace: workspaceContext(cwd: cwd))
+        let header = CapsuleHeader(source: source, target: target, sessionID: file.id, cwd: cwd)
+        let rendered = render(request.scope, header: header, events: events)
         let (content, redactions) = redact(rendered.text)
         return .success(Draft(source: source, target: target, sessionID: file.id, cwd: cwd,
-                              title: clipped(first.text.replacingOccurrences(of: "\n", with: " "), 80),
+                              title: redact(clipped(first.text.replacingOccurrences(of: "\n", with: " "), 80)).text,
                               content: content, includedEvents: max(0, events.count - rendered.omitted),
                               omittedEvents: rendered.omitted, redactions: redactions, usedNewest: file.newest))
     }
@@ -397,9 +397,9 @@ public enum Handoff {
         guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               content.utf8.count <= materializedByteLimit else { throw CocoaError(.fileWriteInvalidFileName) }
         let folder = root.appending(path: UUID().uuidString.lowercased(), directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try HandoffPacketFiles.createFolder(folder)
         let file = folder.appending(path: "context.md")
-        try Data(content.utf8).write(to: file, options: .atomic)
+        try HandoffPacketFiles.write(Data(redact(content).text.utf8), to: file)
         return file
     }
 
