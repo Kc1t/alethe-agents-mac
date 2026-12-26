@@ -1,3 +1,4 @@
+import AletheChat
 import AletheFoundation
 import AletheModel
 import AppKit
@@ -56,6 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { environment?.diagnostics.markCleanExit() }
+        ChatShellJob.cancelAll()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

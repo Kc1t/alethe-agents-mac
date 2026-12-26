@@ -2,6 +2,7 @@ import AletheAgents
 import AletheChat
 import AletheFoundation
 import AletheModel
+import AletheTerminal
 import AppKit
 import Foundation
 import Observation
@@ -21,6 +22,7 @@ final class ChatPaneSessions {
 
     private(set) var snapshots: [String: ChatSessionSnapshot] = [:]
     @ObservationIgnored let drafts = ChatDraftStore()
+    @ObservationIgnored let catalogs = ChatCatalogs()
     @ObservationIgnored private var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var store: ChatStore?
     @ObservationIgnored private var index = ChatIndex()
@@ -179,9 +181,19 @@ final class ChatPaneSessions {
         var base = ProcessInfo.processInfo.environment
         for key in AgentLauncher.scrubbedVariables { base.removeValue(forKey: key) }
         let variables = base
-        return ChatSessionEnvironment(program: { agent in
+        var session = ChatSessionEnvironment(program: { agent in
             paths[agent].map { loginShell(running: $0, environment: variables) }
         })
+        session.shell = { await chatShell(environment: variables) }
+        return session
+    }
+
+    nonisolated private static let loginPath = Task { await CommandLineTool.loginShellPath() }
+
+    nonisolated private static func chatShell(environment: [String: String]) async -> ChatProgram {
+        var variables = environment
+        if let path = await loginPath.value { variables["PATH"] = path }
+        return ChatProgram(executable: URL(filePath: ShellLaunch.userShell), environment: variables)
     }
 
     nonisolated private static func loginShell(running path: String, environment: [String: String]) -> ChatProgram {

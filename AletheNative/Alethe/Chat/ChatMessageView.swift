@@ -8,7 +8,9 @@ struct ChatMessageView: View {
     let live: ChatLive?
 
     var body: some View {
-        if case .user(let prompt) = message {
+        if case .user(let prompt) = message, let shell = prompt.shell {
+            ChatShellMessageView(message: prompt, shell: shell, running: live?.busy == true)
+        } else if case .user(let prompt) = message {
             ChatUserBubble(message: prompt)
         } else if case .assistant(let reply) = message {
             ChatAssistantView(reply: reply, live: reply.endedAt == nil ? live : nil)

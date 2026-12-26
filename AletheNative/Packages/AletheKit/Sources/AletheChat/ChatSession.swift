@@ -20,6 +20,9 @@ public actor ChatSession {
     var steering: [String: String] = [:]
     var steerRequests: [Int: String] = [:]
     var heldForSteering = false
+    var shellJob: ChatShellJob?
+    var runningShell = false
+    var controlReplies: [String: CheckedContinuation<JSONObject?, Never>] = [:]
     private var shown = false
     private var flushTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?
@@ -39,6 +42,7 @@ public actor ChatSession {
     deinit {
         continuation.finish()
         process?.terminate()
+        shellJob?.cancel()
     }
 
     public var snapshot: ChatSessionSnapshot {
@@ -72,12 +76,13 @@ public actor ChatSession {
     }
 
     public func stop() async {
+        _ = cancelShell()
         if starting { cancelStart() }
         let running = process
         detach(.cancelled)
         await running?.stop()
         guard process == nil else { return }
-        ChatTurns.applyProcessExit(&state, code: nil, at: environment.now())
+        settleExit(code: nil)
         publish()
     }
 
