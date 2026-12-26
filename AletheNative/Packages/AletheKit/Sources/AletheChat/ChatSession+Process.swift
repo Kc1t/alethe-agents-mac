@@ -1,0 +1,89 @@
+import AletheFoundation
+import Foundation
+
+extension ChatSession {
+    func ensureProcess() async throws {
+        let key = ChatProcessKey(state.conversation)
+        if process != nil, runningKey == key { return }
+        startGeneration += 1
+        let generation = startGeneration
+        starting = true
+        defer { if generation == startGeneration { starting = false } }
+        if let old = process {
+            detach()
+            await old.stop()
+        }
+        try checkStart(generation)
+        let started = try launch()
+        process = started
+        runningKey = key
+        listen(to: started)
+        do {
+            if state.conversation.agent == .codex { try await openCodexThread() }
+            try checkStart(generation)
+        } catch {
+            if process === started { detach() }
+            await started.stop()
+            throw error
+        }
+    }
+
+    func cancelStart() {
+        cancelledStart = startGeneration
+    }
+
+    func write(_ message: JSONObject) throws {
+        guard let process else { throw ChatSessionError.notRunning }
+        try process.write(message)
+    }
+
+    func nextControlId(_ kind: String) -> String {
+        controlCount += 1
+        return "\(id)-\(kind)-\(controlCount)"
+    }
+
+    func detach() {
+        process = nil
+        runningKey = nil
+        let link = codex
+        codex = ChatCodexLink()
+        link.fail(.stopped)
+    }
+
+    func receive(_ output: ChatProcessOutput, from source: ChatProcess) {
+        guard source === process else { return }
+        if case .exit(let code) = output {
+            detach()
+            ChatTurns.applyProcessExit(&state, code: code, at: environment.now())
+            publish()
+            return
+        }
+        guard case .event(let event) = output else { return }
+        if state.conversation.agent == .codex {
+            receiveCodex(event)
+        } else {
+            receiveClaude(event)
+        }
+    }
+
+    private func checkStart(_ generation: Int) throws {
+        guard cancelledStart != generation, generation == startGeneration else { throw ChatSessionError.cancelled }
+    }
+
+    private func launch() throws -> ChatProcess {
+        let agent = state.conversation.agent
+        guard let program = environment.program(agent) else { throw ChatSessionError("\(agent.rawValue)_not_found") }
+        var options = ChatLaunchOptions(conversation: state.conversation)
+        options.browser = environment.browser
+        let arguments = try ChatLaunch.arguments(for: options)
+        return try ChatProcess.start(program, arguments: arguments, directory: options.directory)
+    }
+
+    private func listen(to started: ChatProcess) {
+        Task { [weak self] in
+            for await output in started.output {
+                await self?.receive(output, from: started)
+            }
+        }
+    }
+}
