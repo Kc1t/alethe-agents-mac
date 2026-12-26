@@ -58,7 +58,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I14 | Appearance page with preview | todo |
 | I15 | Finishing touches | todo |
 | I16 | Simplified Chinese | todo |
-| C1 | An unknown pane does not break the project | todo |
+| C1 | An unknown pane does not break the project | done |
 | C2 | Chat data | todo |
 | C3 | Read Claude events | todo |
 | C4 | Read Codex events | todo |

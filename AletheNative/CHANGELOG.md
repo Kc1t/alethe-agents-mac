@@ -33,6 +33,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
   and Settings › About now look at this repository's Releases page.
 
+### Chat
+- A project that holds a pane this version does not know, such as a chat pane saved by a newer Alethe, now opens
+  instead of being set aside as damaged. The pane stays saved exactly as it came and shows a placeholder that says it
+  needs a newer version, with a button to remove it.
+
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
   off in a new profile, and until you turn one on Alethe does not look for its sign-in, in the Keychain or in files, or
