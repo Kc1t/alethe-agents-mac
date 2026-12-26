@@ -14,6 +14,11 @@ public enum DocumentLoadOutcome: Equatable, Sendable {
     case recoveredFromCorruption(movedTo: URL)
 }
 
+public enum DocumentSaveOutcome: Equatable, Sendable {
+    case saved
+    case failed(reason: String)
+}
+
 public enum DocumentStoreError: Error, Equatable {
     case newerVersion(found: Int, supported: Int)
     case missingMigration(from: Int)
@@ -22,14 +27,21 @@ public enum DocumentStoreError: Error, Equatable {
 public actor DocumentStore<Document: VersionedDocument> {
     public let url: URL
     private let debounce: Duration
+    private let retryDelay: Duration
+    private var saveObserver: (@Sendable (DocumentSaveOutcome) -> Void)?
     private var pending: (document: Document, sequence: UInt64)?
     private var lastWrittenSequence: UInt64 = 0
     private var debounceTask: Task<Void, Never>?
     private var readOnly = false
 
-    public init(url: URL, debounce: Duration = .milliseconds(300)) {
+    public init(url: URL, debounce: Duration = .milliseconds(300), retryDelay: Duration = .seconds(2)) {
         self.url = url
         self.debounce = debounce
+        self.retryDelay = retryDelay
+    }
+
+    public func observeSaves(_ observer: @escaping @Sendable (DocumentSaveOutcome) -> Void) {
+        saveObserver = observer
     }
 
     public func load() throws -> (document: Document, outcome: DocumentLoadOutcome) {
@@ -101,8 +113,14 @@ public actor DocumentStore<Document: VersionedDocument> {
 
     public func save(_ document: Document, revision: UInt64) throws {
         guard !readOnly, revision > lastWrittenSequence else { return }
-        try write(document, sequence: revision)
+        do {
+            try write(document, sequence: revision)
+        } catch {
+            recordFailure(error, keeping: document, sequence: revision)
+            throw error
+        }
         if let pending, pending.sequence <= revision { self.pending = nil }
+        saveObserver?(.saved)
     }
 
     public var isReadOnly: Bool { readOnly }
@@ -112,7 +130,20 @@ public actor DocumentStore<Document: VersionedDocument> {
         do {
             try write(document, sequence: sequence)
             pending = nil
+            saveObserver?(.saved)
         } catch {
+            recordFailure(error, keeping: document, sequence: sequence)
+        }
+    }
+
+    private func recordFailure(_ error: any Error, keeping document: Document, sequence: UInt64) {
+        if sequence > (pending?.sequence ?? 0) { pending = (document, sequence) }
+        saveObserver?(.failed(reason: error.localizedDescription))
+        debounceTask?.cancel()
+        debounceTask = Task { [retryDelay] in
+            try? await Task.sleep(for: retryDelay)
+            guard !Task.isCancelled else { return }
+            self.flushPending()
         }
     }
 
