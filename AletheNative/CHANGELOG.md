@@ -81,6 +81,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   agent works and the reason when a turn fails, and the sidebar lists it with its title. Conversations are kept in
   the profile in the Windows app's format, and a Windows project file brings its chat panes with their
   conversation.
+- The chat pane now shows the conversation as the Windows app does: replies in Markdown, the agent's thinking and
+  each tool step folded with its result and file changes, the plan, a greeting on a new chat, and a live line while
+  the agent thinks or answers. The view follows the reply as it grows, stops when you scroll up or select text, and
+  offers Jump to latest; sending a message goes back to the end.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
