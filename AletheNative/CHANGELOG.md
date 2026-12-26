@@ -92,6 +92,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
   approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
   notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
+- A message sent while the chat's agent is working now waits in a queue above the message field and goes when the
+  reply ends; a stopped reply holds the queue. The queue is saved, so it is still there after Alethe restarts.
+  Send now hands a waiting message to the running turn, where the agent reads it at its next step without stopping
+  what it is doing; slash commands and `!` runs wait for the turn to end.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

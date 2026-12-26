@@ -33,6 +33,7 @@ struct ChatPaneView: View {
                     .padding(.horizontal, metrics.space(.m))
                     .id(approval.requestId)
             }
+            ChatQueueView(conversationId: conversationId)
             ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
                              state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
                                                       focused: isFocused),
@@ -64,7 +65,7 @@ struct ChatPaneView: View {
             if chats.session(conversationId) == nil {
                 await chats.start(conversationId, with: start, environment: environment)
             }
-            await chats.session(conversationId)?.send(text, attachments: attachments)
+            await chats.session(conversationId)?.submit(text, attachments: attachments)
         }
     }
 

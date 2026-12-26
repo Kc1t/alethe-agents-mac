@@ -16,13 +16,18 @@ public actor ChatSession {
     var cancelledStart: Int?
     var starting = false
     var controlCount = 0
+    var queued: [ChatQueuedMessage]
+    var steering: [String: String] = [:]
+    var steerRequests: [Int: String] = [:]
     private var shown = false
     private var flushTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?
     private var idleGeneration = 0
 
-    public init(conversation: ChatConversation, environment: ChatSessionEnvironment) {
+    public init(conversation: ChatConversation, environment: ChatSessionEnvironment,
+                queued: [ChatQueuedMessage] = []) {
         id = conversation.id
+        self.queued = queued
         state = ChatStreamState(conversation: conversation)
         self.environment = environment
         let stream = AsyncStream.makeStream(of: ChatSessionSnapshot.self, bufferingPolicy: .bufferingNewest(1))
@@ -36,8 +41,11 @@ public actor ChatSession {
     }
 
     public var snapshot: ChatSessionSnapshot {
-        ChatSessionSnapshot(conversation: state.conversation, live: state.live, approvals: approvals,
-                            error: error, isRunning: process != nil)
+        var current = ChatSessionSnapshot(conversation: state.conversation, live: state.live, approvals: approvals,
+                                          error: error, isRunning: process != nil)
+        current.queued = queued
+        current.steering = Set(steering.keys)
+        return current
     }
 
     public func show() {

@@ -50,7 +50,7 @@ public enum ChatLaunch {
     static let effortLevels: Set<String> = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
     private static let claudeBase = [
         "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-        "--include-partial-messages", "--permission-prompt-tool", "stdio",
+        "--include-partial-messages", "--replay-user-messages", "--permission-prompt-tool", "stdio",
     ]
     private static let modelSymbols: Set<Character> = ["-", ".", "[", "]"]
 

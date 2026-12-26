@@ -4,6 +4,8 @@ public struct ChatSessionSnapshot: Hashable, Sendable {
     public var approvals: [ChatApproval]
     public var error: String?
     public var isRunning: Bool
+    public var queued: [ChatQueuedMessage] = []
+    public var steering: Set<String> = []
 
     public init(conversation: ChatConversation, live: ChatLive, approvals: [ChatApproval] = [],
                 error: String? = nil, isRunning: Bool = false) {

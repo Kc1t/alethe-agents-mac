@@ -11,8 +11,11 @@ extension ChatSession {
             dropApproval(.string(event["request_id"]?.stringValue ?? ""))
             return
         }
+        if steerEvent(event) { return }
         if type == "system", event["subtype"]?.stringValue == "commands_changed" { return }
+        let goesOn = keepsTurnForSteering(event)
         ClaudeChatStream.apply(event, to: &state, at: environment.now())
+        if goesOn { state.live.busy = true }
         let mode = state.conversation.permissionMode
         if type == "system", ChatApprovals.switchesLive(mode) { runningKey?.permissionMode = mode }
         if ChatStreamDelta.isDelta(event, agent: .claude) || type == "stderr" {

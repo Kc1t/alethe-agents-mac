@@ -17,6 +17,7 @@ extension ChatSession {
 
     func receiveCodex(_ message: JSONObject) {
         let requestId = message["id"]
+        if steerAnswered(message) { return }
         if requestId != nil, message["method"]?.nonEmptyString != nil {
             codexRequest(message)
             return
