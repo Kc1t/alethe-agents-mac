@@ -10,6 +10,7 @@ struct ChatPaneView: View {
     let onClose: () -> Void
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
+    @Environment(\.metrics) private var metrics
     @State private var agent = ChatAgent.claude
     @State private var fullAccess = false
 
@@ -24,6 +25,11 @@ struct ChatPaneView: View {
                 ChatThreadView(snapshot: snapshot)
             } else {
                 ChatStartView(agent: $agent, fullAccess: $fullAccess)
+            }
+            if let approval = snapshot?.approvals.first {
+                approvalCard(approval, waiting: max(0, (snapshot?.approvals.count ?? 1) - 1))
+                    .padding(.horizontal, metrics.space(.m))
+                    .id(approval.requestId)
             }
             ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
                              state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error),
@@ -49,6 +55,20 @@ struct ChatPaneView: View {
             }
             await chats.session(conversationId)?.send(text, attachments: attachments)
         }
+    }
+
+    @ViewBuilder
+    private func approvalCard(_ approval: ChatApproval, waiting: Int) -> some View {
+        if approval.questions != nil {
+            ChatQuestionCard(approval: approval) { answer(approval, with: $0) }
+        } else {
+            ChatApprovalCard(approval: approval, waiting: waiting) { answer(approval, with: $0) }
+        }
+    }
+
+    private func answer(_ approval: ChatApproval, with answer: ChatApprovalAnswer) {
+        guard let session = chats.session(conversationId) else { return }
+        Task { await session.answer(approval.requestId, with: answer) }
     }
 
     private func interrupt() {

@@ -1,6 +1,7 @@
 import AletheAgents
 import AletheChat
 import AletheFoundation
+import AppKit
 import Foundation
 import Observation
 
@@ -15,6 +16,7 @@ struct ChatStart: Hashable {
 @Observable
 final class ChatPaneSessions {
     private static let saveDelay: Duration = .milliseconds(500)
+    private static let noticeLength = 140
 
     private(set) var snapshots: [String: ChatSessionSnapshot] = [:]
     @ObservationIgnored let drafts = ChatDraftStore()
@@ -23,8 +25,12 @@ final class ChatPaneSessions {
     @ObservationIgnored private var index = ChatIndex()
     @ObservationIgnored private var watchers: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var saves: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var visible: Set<String> = []
+    @ObservationIgnored private weak var notifier: AgentNotifier?
 
     func attach(_ conversationId: String, environment: AppEnvironment) async {
+        visible.insert(conversationId)
+        notifier = environment.notifier
         if let session = sessions[conversationId] {
             await session.show()
             return
@@ -51,6 +57,7 @@ final class ChatPaneSessions {
     }
 
     func hide(_ conversationId: String) {
+        visible.remove(conversationId)
         guard let session = sessions[conversationId] else { return }
         Task { await session.hide() }
     }
@@ -77,13 +84,25 @@ final class ChatPaneSessions {
 
     private func received(_ snapshot: ChatSessionSnapshot) {
         let id = snapshot.conversation.id
+        let asked = snapshots[id].map { snapshot.approvals.count > $0.approvals.count } ?? false
         snapshots[id] = snapshot
+        if asked { announce(snapshot) }
         saves[id]?.cancel()
         saves[id] = Task { [weak self] in
             try? await Task.sleep(for: Self.saveDelay)
             guard !Task.isCancelled else { return }
             await self?.save(snapshot.conversation)
         }
+    }
+
+    private func announce(_ snapshot: ChatSessionSnapshot) {
+        guard let approval = snapshot.approvals.last,
+              !visible.contains(snapshot.conversation.id) || !NSApp.isActive else { return }
+        let agent = approval.agent == .codex ? "Codex" : "Claude"
+        let title = String(format: String(localized: "chat.approval.asks"), agent, approval.tool)
+        let body = [snapshot.conversation.title, String(approval.detail.prefix(Self.noticeLength))]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+        notifier?.post(title: title, body: body, agent: approval.agent.rawValue)
     }
 
     private func save(_ conversation: ChatConversation) async {
