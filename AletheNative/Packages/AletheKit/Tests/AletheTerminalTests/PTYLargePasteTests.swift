@@ -72,7 +72,7 @@ private final class StreamWatch: @unchecked Sendable {
 
     func record(_ chunk: Data) -> Set<String> {
         lock.withLock {
-            let text = String(decoding: tail + chunk, as: UTF8.self)
+            let text = String(bytes: tail + chunk, encoding: .utf8) ?? ""
             tail = (tail + chunk).suffix(Self.window)
             let fresh = Set(markers.filter { !found.contains($0) && text.contains($0) })
             found.formUnion(fresh)
