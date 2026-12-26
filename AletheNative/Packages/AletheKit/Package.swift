@@ -26,6 +26,7 @@ let package = Package(
         .library(name: "AletheIntegrations", targets: ["AletheIntegrations"]),
         .library(name: "AletheOrchestrator", targets: ["AletheOrchestrator"]),
         .library(name: "AletheRemote", targets: ["AletheRemote"]),
+        .library(name: "AletheChat", targets: ["AletheChat"]),
         // The orchestrator's stdio MCP server (P6-10), embedded in the app under Contents/Helpers.
         .executable(name: "alethe-orchestrator-mcp", targets: ["alethe-orchestrator-mcp"]),
     ],
@@ -46,6 +47,7 @@ let package = Package(
         .target(name: "CAletheGlyphGuard"),
         .target(name: "AletheModel", dependencies: ["AletheFoundation"]),
         .target(name: "AletheAgents"),
+        .target(name: "AletheChat", dependencies: ["AletheFoundation"]),
         .target(name: "AletheDocuments", dependencies: [.product(name: "Markdown", package: "swift-markdown")]),
         .target(name: "AlethePluginKit", dependencies: ["AletheFoundation"]),
         .target(name: "AletheGit"),
@@ -92,6 +94,7 @@ let package = Package(
         .testTarget(name: "AletheTerminalTests", dependencies: ["AletheTerminal"]),
         .testTarget(name: "AletheModelTests", dependencies: ["AletheModel"], resources: [.copy("Fixtures")]),
         .testTarget(name: "AletheAgentsTests", dependencies: ["AletheAgents"]),
+        .testTarget(name: "AletheChatTests", dependencies: ["AletheChat", "AletheFoundation"]),
         .testTarget(name: "AletheDocumentsTests", dependencies: ["AletheDocuments"]),
         .testTarget(name: "AlethePluginKitTests", dependencies: ["AlethePluginKit"]),
         .testTarget(name: "AletheGitTests", dependencies: ["AletheGit"]),

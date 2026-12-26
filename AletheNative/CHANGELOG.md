@@ -23,6 +23,13 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
   and Settings › About now look at this repository's Releases page.
 
+### Chat
+- Groundwork for the chat: a new `AletheChat` package reads and writes the Windows app's chat store as it is,
+  `chats.json` (version 2) listing the conversations and each conversation's messages in `chats/<id>.json`, read
+  only when it is opened. A version 1 store is split on its first load and kept as `chats.v1.json`, an unreadable
+  file is set aside, and deleting a conversation also removes its scratch folder and the attachments only it used.
+  Nothing in the app uses it yet.
+
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
   off in a new profile, and until you turn one on Alethe does not look for its sign-in, in the Keychain or in files, or
