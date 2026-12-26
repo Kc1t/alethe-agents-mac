@@ -5,10 +5,11 @@ private struct WebOpacityPulse: ViewModifier {
     let period: Double
     let active: Bool
     @Environment(\.metrics) private var metrics
+    @Environment(\.scenePhase) private var scenePhase
     @State private var dimmed = false
 
     func body(content: Content) -> some View {
-        let running = active && !metrics.reducesMotion
+        let running = active && !metrics.reducesMotion && scenePhase != .background
         content
             .opacity(running && dimmed ? 0.55 : 1)
             .onAppear { restart(running) }

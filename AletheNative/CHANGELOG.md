@@ -272,6 +272,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- The working indicators in the sidebar and the terminal headers stop animating while the Alethe window is in the
+  background, for example minimized or hidden.
 - [Mac-different] After Alethe quits unexpectedly, the crash notice offers once to resume the agents that were
   working and have a saved conversation: each one is opened, waits for its conversation to load and gets a message to
   continue (MD-038).
