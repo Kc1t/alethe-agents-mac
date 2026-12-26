@@ -1,10 +1,12 @@
 @testable import AletheTerminal
+import Darwin
 import Foundation
 import Testing
 
 @Suite(.timeLimit(.minutes(1))) struct PTYLargePasteTests {
     private static let pasteSize = 1 << 20
     private static let lastLine = 200_000
+    private static let patience: Duration = .seconds(20)
 
     @Test func pastingIntoAChildThatIsNotReadingKeepsTheOutputFlowing() async throws {
         let script = "stty raw -echo; echo ready; seq 1 \(Self.lastLine); "
@@ -18,16 +20,40 @@ import Testing
         ))
         let paste = Data(repeating: UInt8(ascii: "x"), count: Self.pasteSize)
         let watch = StreamWatch(markers: ["ready", "\n\(Self.lastLine)", "pasted"])
-        let code: Int32 = await withCheckedContinuation { continuation in
+        let code: Int32? = await withCheckedContinuation { continuation in
+            let finish = ExitOrDeadline(continuation)
             process.onOutput = { chunk in
                 if watch.record(chunk).contains("ready") { process.write(paste) }
             }
-            process.onExit = { continuation.resume(returning: $0) }
+            process.onExit = { finish.resume($0) }
             process.start()
+            Task {
+                try? await Task.sleep(for: Self.patience)
+                finish.resume(nil)
+            }
         }
+        if code == nil { kill(-process.pid, SIGKILL) }
         #expect(code == 0)
         #expect(watch.seen.contains("\n\(Self.lastLine)"))
         #expect(watch.seen.contains("pasted"))
+    }
+}
+
+private final class ExitOrDeadline: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Int32?, Never>?
+
+    init(_ continuation: CheckedContinuation<Int32?, Never>) {
+        self.continuation = continuation
+    }
+
+    func resume(_ code: Int32?) {
+        let waiting = lock.withLock {
+            let waiting = continuation
+            continuation = nil
+            return waiting
+        }
+        waiting?.resume(returning: code)
     }
 }
 
