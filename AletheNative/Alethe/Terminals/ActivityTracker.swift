@@ -114,17 +114,17 @@ final class ActivityTracker {
 }
 
 actor ActivityStore {
-    let url: URL
+    private var file: ActivityStatsFile
 
-    init(url: URL) { self.url = url }
+    init(url: URL) { file = ActivityStatsFile(url: url) }
 
     func append(_ samples: [ActivitySample]) -> Bool {
-        (try? ActivityStats.append(samples, to: url)) != nil
+        file.append(samples)
     }
 
-    func stats() -> ActivityStats { (try? ActivityStats.load(from: url)) ?? ActivityStats() }
+    func stats() -> ActivityStats { file.current() }
 
     func summary(dates: [String]) -> ActivityTotals { stats().summary(dates: dates) }
 
-    func clear() { try? FileManager.default.removeItem(at: url) }
+    func clear() { file.clear() }
 }

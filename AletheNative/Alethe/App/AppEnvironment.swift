@@ -187,7 +187,7 @@ final class AppEnvironment {
         if loadedHistory.document.histories.keys.contains(where: { !tabs.contains(TabID(rawValue: $0)) }) {
             loadedHistory.update { $0.prune(keeping: tabs) }
         }
-        Self.removeOrphanScrollback(in: locations.scrollback(profile), keeping: tabs)
+        sweepScrollback(in: locations, profiles: profiles.document, active: profile, tabs: tabs)
         Handoff.pruneOld(in: locations.handoffs(profile))
         await loadPlugins(locations: locations, profile: profile)
         #if DEBUG
@@ -216,11 +216,7 @@ final class AppEnvironment {
 
     private func finishLoading(workspace: WorkspaceModel, preferences: PreferencesModel,
                                history: PromptHistoryModel, locations: DataLocations, profile: ProfileID) async {
-        if interfaceStyle == .web {
-            for project in workspace.document.projects where project.gsdWatcherEnabled == true {
-                try? await multiagent.follow(projectID: project.id.rawValue, folder: URL(filePath: project.folder), by: .projectPreference)
-            }
-        }
+        if interfaceStyle == .web { followPlanningFolders(of: workspace.document.projects) }
         self.preferences = preferences
         await orchestrator.applySettings(preferences.document.orchestration ?? .init())
         await orchestrator.applyWorkerRules(interfaceStyle == .web ? preferences.document.workerRuleSets : [])
@@ -244,9 +240,7 @@ final class AppEnvironment {
         let requested = pendingFolders
         pendingFolders = []
         requested.forEach(openFolder)
-        if diagnostics.crashNotice != nil, editorRequest == nil, Self.showsCrashNotice { editorRequest = .crashNotice }
-        greetLaunch()
-        offerMcpIntro()
+        offerCrashNoticeThenGreet()
         #if DEBUG
         if ProcessInfo.processInfo.environment["ALETHE_SAMPLE_DATA"] == "1" { await loadSampleData() }
         #endif
@@ -263,21 +257,13 @@ final class AppEnvironment {
         return ScrollbackFile(url: locations.scrollback(profile).appending(path: "\(tab.rawValue).bin"))
     }
 
-    private static func removeOrphanScrollback(in directory: URL, keeping tabs: Set<TabID>) {
-        let names = Set(tabs.map { "\($0.rawValue).bin" })
-        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
-        for file in files where file.pathExtension == "bin" && !names.contains(file.lastPathComponent) {
-            try? FileManager.default.removeItem(at: file)
-        }
-    }
-
     func openLaunchArguments() {
         guard let raw = CLILaunch.pathArgument(in: CommandLine.arguments) else { return }
         let cwd = URL(filePath: FileManager.default.currentDirectoryPath, directoryHint: .isDirectory)
         let expanded = (raw as NSString).expandingTildeInPath
         openFolder(expanded.hasPrefix("/") ? URL(filePath: expanded) : cwd.appending(path: expanded))
     }
-    private static var showsCrashNotice: Bool {
+    static var showsCrashNotice: Bool {
         #if DEBUG
         if UserDefaults.standard.string(forKey: "AletheDataRoot") != nil {
             return UserDefaults.standard.bool(forKey: "AletheUITestCrashMarker")

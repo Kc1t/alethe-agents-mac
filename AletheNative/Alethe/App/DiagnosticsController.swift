@@ -20,6 +20,7 @@ final class DiagnosticsController {
     @ObservationIgnored private var marker: SessionMarkerStore?
     @ObservationIgnored private var metricKit: MetricKitCollector?
     @ObservationIgnored private var observer: (any NSObjectProtocol)?
+    @ObservationIgnored private var crashSearch: Task<Void, Never>?
 
     func start(logs: URL) async {
         guard logsDirectory == nil else { return }
@@ -43,10 +44,17 @@ final class DiagnosticsController {
         let previous = await Task.detached { store.begin(current) }.value
         guard let crashed = previous.uncleanMarker else { return }
         AppLog.record(.warning, .app, "The previous session (\(crashed.appVersion), started \(crashed.startedAt.formatted(.iso8601))) did not exit cleanly")
-        let artifacts = await Task.detached {
-            CrashEvidence.find(since: crashed.startedAt, metricKitDirectory: metricKitDirectory)
-        }.value
-        crashNotice = CrashNotice(previous: crashed, artifacts: artifacts)
+        crashSearch = Task { [weak self] in
+            let artifacts = await Task.detached {
+                CrashEvidence.find(since: crashed.startedAt, metricKitDirectory: metricKitDirectory)
+            }.value
+            self?.crashNotice = CrashNotice(previous: crashed, artifacts: artifacts)
+        }
+    }
+
+    func searchedCrashNotice() async -> CrashNotice? {
+        await crashSearch?.value
+        return crashNotice
     }
 
     func markCleanExit() {

@@ -16,7 +16,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | T4 | Discover sessions without scanning the disk every 2 s | done |
 | T5 | Restore a terminal with long history without freezing the window | in progress |
 | T6 | Open many terminals in a queue | in progress |
-| T7 | Lighter startup and measuring | todo |
+| T7 | Lighter startup and measuring | done |
 | T8 | Hibernate only agents that are really idle | todo |
 | T9 | Do not reread whole conversations | todo |
 | T10 | Offer to bring agents back after a crash | todo |
