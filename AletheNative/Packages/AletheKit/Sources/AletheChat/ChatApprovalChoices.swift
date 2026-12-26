@@ -1,6 +1,8 @@
 public enum ChatApprovalChoices {
     public static let planTool = "ExitPlanMode"
     public static let keepPlanningMessage = "The user wants to keep planning. Do not start yet."
+    public static let skipMessage = "The user skipped the question."
+    public static let skip = ChatApprovalAnswer(decision: .deny, message: skipMessage)
     public static let deny = ChatApprovalAnswer(decision: .deny)
     public static let allow = ChatApprovalAnswer(decision: .allow)
     public static let allowSession = ChatApprovalAnswer(decision: .allowSession)

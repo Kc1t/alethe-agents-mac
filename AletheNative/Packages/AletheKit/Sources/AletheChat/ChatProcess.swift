@@ -11,6 +11,7 @@ public enum ChatProcessOutput: Hashable, Sendable {
 public struct ChatProgram: Hashable, Sendable {
     public var executable: URL
     public var environment: [String: String]
+    public var leadingArguments: [String] = []
 
     public init(executable: URL, environment: [String: String]) {
         self.executable = executable

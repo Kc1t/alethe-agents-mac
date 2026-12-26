@@ -53,8 +53,9 @@ extension PaneView {
     @ViewBuilder
     private func fallbackPane(_ pane: Pane, project: Project, focused: Bool, context: PaneHostContext) -> some View {
         if case .chat(let conversationId) = pane.content {
-            ChatPaneView(conversationId: conversationId, project: project, isFocused: focused,
-                         onClose: { context.closePane(pane.id) })
+            ChatPaneView(conversationId: conversationId, paneID: pane.id, project: project, isFocused: focused,
+                         onClose: { context.closePane(pane.id) },
+                         onNewConversation: { context.setContent(.chat(conversationId: $0), for: pane.id) })
         } else if case .unknown(let kind, _) = pane.content {
             UnknownPaneView(kind: kind, isFocused: focused, onClose: { context.closePane(pane.id) })
         }

@@ -37,7 +37,7 @@ enum ChatSpawn {
         defer { posix_spawnattr_destroy(&attributes) }
         configure(&attributes)
         let path = program.executable.path(percentEncoded: false)
-        let argv = [path] + arguments
+        let argv = [path] + program.leadingArguments + arguments
         let envp = program.environment.map { "\($0.key)=\($0.value)" }
         var pid: pid_t = 0
         let result = withCStrings(argv) { cArgv in

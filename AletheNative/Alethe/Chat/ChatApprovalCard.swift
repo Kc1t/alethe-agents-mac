@@ -6,6 +6,7 @@ import SwiftUI
 struct ChatApprovalCard: View {
     let approval: ChatApproval
     let waiting: Int
+    let isFocused: Bool
     let onAnswer: (ChatApprovalAnswer) -> Void
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
@@ -72,7 +73,7 @@ struct ChatApprovalCard: View {
                 Button("chat.plan.approveAsk") { onAnswer(ChatApprovalChoices.approvePlanAsking) }
                 Button("chat.plan.approve") { onAnswer(ChatApprovalChoices.approvePlan) }
                     .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .keyboardShortcut(isFocused ? KeyboardShortcut(.return, modifiers: .command) : nil)
             } else {
                 Button("chat.approval.deny") { onAnswer(ChatApprovalChoices.deny) }
                 Button("chat.approval.denyWithNote") { note = "" }.buttonStyle(.link)
@@ -82,7 +83,7 @@ struct ChatApprovalCard: View {
                 }
                 Button("chat.approval.allow") { onAnswer(ChatApprovalChoices.allow) }
                     .buttonStyle(.borderedProminent)
-                    .keyboardShortcut(.return, modifiers: .command)
+                    .keyboardShortcut(isFocused ? KeyboardShortcut(.return, modifiers: .command) : nil)
                     .accessibilityIdentifier("chat.approval.allow")
             }
         }

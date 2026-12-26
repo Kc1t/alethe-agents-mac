@@ -79,6 +79,7 @@ final class ContentPaneRegistry {
     }
 
     func prune(keeping panes: Set<PaneID>) {
+        chats.prune(keeping: panes)
         for (pane, file) in markdown where !panes.contains(pane) {
             file.close()
             markdown.removeValue(forKey: pane)

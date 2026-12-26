@@ -4,13 +4,15 @@ import SwiftUI
 
 struct ChatQuestionCard: View {
     let approval: ChatApproval
+    let isFocused: Bool
     let onAnswer: (ChatApprovalAnswer) -> Void
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var answers: ChatQuestionAnswers
 
-    init(approval: ChatApproval, onAnswer: @escaping (ChatApprovalAnswer) -> Void) {
+    init(approval: ChatApproval, isFocused: Bool, onAnswer: @escaping (ChatApprovalAnswer) -> Void) {
         self.approval = approval
+        self.isFocused = isFocused
         self.onAnswer = onAnswer
         _answers = State(initialValue: ChatQuestionAnswers(questions: approval.questions ?? []))
     }
@@ -26,13 +28,13 @@ struct ChatQuestionCard: View {
                 questionView(question)
             }
             HStack {
-                Button("chat.question.skip") { onAnswer(ChatApprovalChoices.deny) }
+                Button("chat.question.skip") { onAnswer(ChatApprovalChoices.skip) }
                 Spacer(minLength: 0)
-                if answers.hasReview || answers.questions.contains(where: \.multiSelect) {
+                if answers.hasReview || answers.questions.contains(where: { $0.multiSelect || $0.allowOther }) {
                     Button("chat.question.send") { onAnswer(answers.answer) }
                         .buttonStyle(.borderedProminent)
                         .disabled(!answers.isComplete)
-                        .keyboardShortcut(.return, modifiers: .command)
+                        .keyboardShortcut(isFocused ? KeyboardShortcut(.return, modifiers: .command) : nil)
                 }
             }
             .controlSize(.small)
@@ -66,12 +68,18 @@ struct ChatQuestionCard: View {
             if question.allowOther {
                 TextField("chat.question.other", text: otherBinding(question))
                     .textFieldStyle(.roundedBorder)
+                    .onSubmit(sendWhenComplete)
             }
         }
     }
 
     private static func title(of option: ChatQuestionOption) -> String {
         option.description.isEmpty ? option.label : "\(option.label): \(option.description)"
+    }
+
+    private func sendWhenComplete() {
+        guard answers.isComplete else { return }
+        onAnswer(answers.answer)
     }
 
     private func choose(_ label: String, in question: ChatQuestion) {

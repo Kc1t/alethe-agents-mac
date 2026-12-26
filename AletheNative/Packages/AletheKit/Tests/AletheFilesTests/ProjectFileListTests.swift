@@ -9,7 +9,8 @@ struct ProjectFileListTests {
         defer { try? FileManager.default.removeItem(at: root) }
         for path in ["src/main.swift", "node_modules/x/index.js", "build/out.o", "README.md"] {
             let file = root.appending(path: path)
-            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(),
+                                                    withIntermediateDirectories: true)
             try Data("x".utf8).write(to: file)
         }
         let files = ProjectFileList.walk(root).sorted()

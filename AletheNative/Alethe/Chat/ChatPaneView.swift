@@ -5,9 +5,11 @@ import SwiftUI
 
 struct ChatPaneView: View {
     let conversationId: String
+    let paneID: PaneID
     let project: Project
     let isFocused: Bool
     let onClose: () -> Void
+    let onNewConversation: (String) -> Void
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
@@ -32,14 +34,23 @@ struct ChatPaneView: View {
                     .id(approval.requestId)
             }
             ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
-                             state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error),
+                             state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
+                                                      focused: isFocused),
                              onSend: send, onStop: interrupt)
         }
         .background(theme[.bgSunken])
-        .task(id: conversationId) { await chats.attach(conversationId, environment: environment) }
+        .task(id: conversationId) { await attach() }
         .onDisappear { chats.hide(conversationId) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pane.chat")
+    }
+
+    private func attach() async {
+        guard !conversationId.isEmpty else {
+            onNewConversation(ChatIdentifier.make())
+            return
+        }
+        await chats.attach(conversationId, pane: paneID, environment: environment)
     }
 
     private var start: ChatStart {
@@ -60,9 +71,9 @@ struct ChatPaneView: View {
     @ViewBuilder
     private func approvalCard(_ approval: ChatApproval, waiting: Int) -> some View {
         if approval.questions != nil {
-            ChatQuestionCard(approval: approval) { answer(approval, with: $0) }
+            ChatQuestionCard(approval: approval, isFocused: isFocused) { answer(approval, with: $0) }
         } else {
-            ChatApprovalCard(approval: approval, waiting: waiting) { answer(approval, with: $0) }
+            ChatApprovalCard(approval: approval, waiting: waiting, isFocused: isFocused) { answer(approval, with: $0) }
         }
     }
 

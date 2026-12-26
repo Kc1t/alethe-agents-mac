@@ -1,6 +1,7 @@
 import AletheAgents
 import AletheChat
 import AletheFoundation
+import AletheModel
 import AppKit
 import Foundation
 import Observation
@@ -26,26 +27,34 @@ final class ChatPaneSessions {
     @ObservationIgnored private var watchers: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var saves: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var visible: Set<String> = []
+    @ObservationIgnored private var panes: [PaneID: String] = [:]
+    @ObservationIgnored private var loads: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private var indexLoaded = false
     @ObservationIgnored private weak var notifier: AgentNotifier?
 
-    func attach(_ conversationId: String, environment: AppEnvironment) async {
+    func attach(_ conversationId: String, pane: PaneID, environment: AppEnvironment) async {
+        panes[pane] = conversationId
         visible.insert(conversationId)
         notifier = environment.notifier
         if let session = sessions[conversationId] {
             await session.show()
             return
         }
-        guard let store = loadStore(environment) else { return }
-        if index.entries.isEmpty { index = (try? await store.loadIndex()) ?? ChatIndex() }
-        guard sessions[conversationId] == nil,
-              var conversation = index.entries.first(where: { $0.conversation.id == conversationId })?.conversation
-        else { return }
-        conversation.messages = (try? await store.loadMessages(of: conversationId)) ?? []
-        await open(conversation, environment: environment)
+        if let running = loads[conversationId] {
+            await running.value
+            return
+        }
+        let loading = Task { await self.load(conversationId, environment: environment) }
+        loads[conversationId] = loading
+        await loading.value
+        loads[conversationId] = nil
     }
 
     func start(_ conversationId: String, with start: ChatStart, environment: AppEnvironment) async {
-        guard sessions[conversationId] == nil, loadStore(environment) != nil else { return }
+        await loads[conversationId]?.value
+        guard sessions[conversationId] == nil, let store = loadStore(environment) else { return }
+        await loadIndex(store)
+        guard sessions[conversationId] == nil else { return }
         let now = (Date().timeIntervalSince1970 * 1_000).rounded()
         var conversation = ChatConversation(id: conversationId, agent: start.agent, title: "", cwd: start.folder,
                                             model: start.agent == .claude ? "opus" : "",
@@ -54,6 +63,17 @@ final class ChatPaneSessions {
         conversation.untitled = true
         index.entries.insert(ChatIndexEntry(conversation: conversation), at: 0)
         await open(conversation, environment: environment)
+    }
+
+    func prune(keeping kept: Set<PaneID>) {
+        let closed = panes.filter { !kept.contains($0.key) }
+        for pane in closed.keys { panes.removeValue(forKey: pane) }
+        let shown = Set(panes.values)
+        for conversationId in Set(closed.values) where !shown.contains(conversationId) {
+            visible.remove(conversationId)
+            guard let session = sessions[conversationId] else { continue }
+            Task { await session.stop() }
+        }
     }
 
     func hide(_ conversationId: String) {
@@ -70,7 +90,27 @@ final class ChatPaneSessions {
         loadStore(environment)?.files
     }
 
+    private func load(_ conversationId: String, environment: AppEnvironment) async {
+        guard let store = loadStore(environment) else { return }
+        await loadIndex(store)
+        guard sessions[conversationId] == nil,
+              var conversation = index.entries.first(where: { $0.conversation.id == conversationId })?.conversation
+        else { return }
+        conversation.messages = (try? await store.loadMessages(of: conversationId)) ?? []
+        await open(conversation, environment: environment)
+    }
+
+    private func loadIndex(_ store: ChatStore) async {
+        guard !indexLoaded, let loaded = try? await store.loadIndex(), !indexLoaded else { return }
+        let known = Set(loaded.entries.map(\.conversation.id))
+        let added = index.entries.filter { !known.contains($0.conversation.id) }
+        index = loaded
+        index.entries.insert(contentsOf: added, at: 0)
+        indexLoaded = true
+    }
+
     private func open(_ conversation: ChatConversation, environment: AppEnvironment) async {
+        guard sessions[conversation.id] == nil else { return }
         let session = ChatSession(conversation: conversation, environment: Self.sessionEnvironment(environment))
         sessions[conversation.id] = session
         snapshots[conversation.id] = await session.snapshot
@@ -117,6 +157,7 @@ final class ChatPaneSessions {
         }
         let snapshot = index
         try? await store.saveMessages(conversation.messages, of: conversation.id)
+        guard indexLoaded else { return }
         try? await store.saveIndex(snapshot)
     }
 
@@ -133,13 +174,20 @@ final class ChatPaneSessions {
         let paths = [ChatAgent.claude, .codex].reduce(into: [ChatAgent: String]()) { found, agent in
             found[agent] = launcher.executable(for: AgentKind(rawValue: agent.rawValue))
         }
-        let base = ProcessInfo.processInfo.environment
+        var base = ProcessInfo.processInfo.environment
+        for key in AgentLauncher.scrubbedVariables { base.removeValue(forKey: key) }
+        let variables = base
         return ChatSessionEnvironment(program: { agent in
-            guard let path = paths[agent] else { return nil }
-            let folder = URL(filePath: path).deletingLastPathComponent().path(percentEncoded: false)
-            var variables = base
-            variables["PATH"] = folder + ":" + (base["PATH"] ?? "/usr/bin:/bin")
-            return ChatProgram(executable: URL(filePath: path), environment: variables)
+            paths[agent].map { loginShell(running: $0, environment: variables) }
         })
+    }
+
+    nonisolated private static func loginShell(running path: String, environment: [String: String]) -> ChatProgram {
+        let folder = URL(filePath: path).deletingLastPathComponent().path(percentEncoded: false)
+        var variables = environment
+        variables["PATH"] = folder + ":" + (environment["PATH"] ?? "/usr/bin:/bin")
+        var program = ChatProgram(executable: URL(filePath: "/bin/zsh"), environment: variables)
+        program.leadingArguments = ["-l", "-c", #"exec "$0" "$@""#, path]
+        return program
     }
 }

@@ -8,6 +8,7 @@ import UniformTypeIdentifiers
 struct ChatComposerState: Hashable {
     var busy: Bool
     var error: String?
+    var focused: Bool
 }
 
 struct ChatComposerView: View {
@@ -80,7 +81,7 @@ struct ChatComposerView: View {
                 .accessibilityIdentifier("chat.composer")
             if state.busy {
                 Button("chat.stop", action: onStop)
-                    .keyboardShortcut(.escape, modifiers: [])
+                    .keyboardShortcut(state.focused ? KeyboardShortcut(.escape, modifiers: []) : nil)
             } else {
                 Button("chat.send", action: send)
                     .disabled(!canSend)
@@ -90,6 +91,10 @@ struct ChatComposerView: View {
     }
 
     private func send() {
+        if let first = suggestions.first {
+            pick(first)
+            return
+        }
         guard canSend else { return }
         onSend(text, attachments)
         text = ""

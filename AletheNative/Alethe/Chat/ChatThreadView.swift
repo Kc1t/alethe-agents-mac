@@ -60,7 +60,7 @@ struct ChatThreadView: View {
     }
 
     private func scrolled(_ old: ChatScrollGeometry, _ new: ChatScrollGeometry) {
-        if new.height > old.height, follow.followsGrowth {
+        if new.height > old.height, new.top >= old.top, follow.followsGrowth {
             position.scrollTo(edge: .bottom)
             return
         }
