@@ -13,7 +13,7 @@ extension AppEnvironment {
     func closeFocusedWebPane() {
         guard let workspace, !blocksWebShortcuts else { return }
         var result: WebPaneClose?
-        let undo = NSApp.keyWindow?.undoManager
+        let undo = workspaceWindow?.undoManager
         workspace.update(undoManager: undo, actionName: String(localized: "undo.closeTerminal")) {
             result = $0.closeFocusedWebPane()
         }

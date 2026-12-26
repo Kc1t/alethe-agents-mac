@@ -22,7 +22,9 @@ extension WorkspaceDocument {
     }
 
     private func webPanesOnScreen(in projectID: ProjectID) -> [Pane] {
-        project(projectID)?.visiblePanes.filter { webPaneIsVisible($0.id) } ?? []
+        guard !workspace.collapsedProjectIDs.contains(projectID),
+              workspace.fullscreenProjectID.map({ $0 == projectID }) ?? true else { return [] }
+        return project(projectID)?.visiblePanes.filter { webPaneIsVisible($0.id) } ?? []
     }
 
     private func webPane(replacingSlot slot: Int, in projectID: ProjectID) -> PaneID? {

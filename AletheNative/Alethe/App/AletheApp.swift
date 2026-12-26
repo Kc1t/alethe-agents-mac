@@ -187,11 +187,12 @@ private struct ViewCommands: Commands {
                       && environment.focusModePaneID == nil)
             Toggle("menu.view.expandFocused", isOn: $expandsFocusedPane)
                 .keyboardShortcut("f", modifiers: [.command, .option])
-                .disabled(!expandsFocusedPane && !environment.canExpandFocusedPane)
+                .disabled(environment.blocksWebShortcuts || !expandsFocusedPane && !environment.canExpandFocusedPane)
             Button(environment.rightSidebarVisible ? LocalizedStringKey("menu.view.hideRightSidebar") : "menu.view.showRightSidebar") {
                 environment.rightSidebarVisible.toggle()
             }
             .keyboardShortcut("0", modifiers: [.command, .option])
+            .disabled(environment.blocksWebShortcuts)
             Button("menu.view.newTodo") {
                 environment.plugins?.contributions.commands.first { $0.id == TodosPlugin.newTodoCommandID }?.perform()
             }
@@ -282,6 +283,10 @@ private struct HistoryCommands: Commands {
 
     @MainActor private func closeTab() {
         guard !environment.metrics.isWebInterface else {
+            if let key = NSApp.keyWindow, key !== environment.workspaceWindow {
+                key.performClose(nil)
+                return
+            }
             environment.closeFocusedWebPane()
             return
         }

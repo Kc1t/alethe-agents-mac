@@ -19,7 +19,18 @@ struct WebShortcutEvents: NSViewRepresentable {
         private static let pageDownKey: UInt16 = 121
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            publishWindow()
+        }
+
+        private func publishWindow() {
+            guard let window else { return }
+            environment?.workspaceWindow = window
+        }
+
         func install() {
+            publishWindow()
             guard monitor == nil else { return }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 let handled = MainActor.assumeIsolated { self?.handle(event) ?? false }

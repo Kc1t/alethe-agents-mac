@@ -11,26 +11,26 @@ struct TerminalCommands: Commands {
         CommandMenu("menu.terminal") {
             Button("menu.terminal.find") { focusedTerminal?.showSearch() }
                 .keyboardShortcut("f", modifiers: .command)
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
             Button("menu.terminal.findNext") { focusedTerminal?.searchNext() }
                 .keyboardShortcut("g", modifiers: .command)
-                .disabled(focusedTerminal?.search.isPresented != true)
+                .disabled(blocked || focusedTerminal?.search.isPresented != true)
             Button("menu.terminal.findPrevious") { focusedTerminal?.searchPrevious() }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
-                .disabled(focusedTerminal?.search.isPresented != true)
+                .disabled(blocked || focusedTerminal?.search.isPresented != true)
             Button("menu.terminal.useSelection") { focusedTerminal?.searchSelection() }
                 .keyboardShortcut("e", modifiers: environment.metrics.isWebInterface ? [.command, .option] : .command)
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
             Button("menu.terminal.clearScrollback") { focusedTerminal?.clearScrollback() }
                 .keyboardShortcut("k", modifiers: [.command, .option])
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
             Divider()
             Button("menu.terminal.olderPrompt") { focusedTerminal?.recallPrompt(.older) }
                 .keyboardShortcut(.upArrow, modifiers: [.command, .option])
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
             Button("menu.terminal.newerPrompt") { focusedTerminal?.recallPrompt(.newer) }
                 .keyboardShortcut(.downArrow, modifiers: [.command, .option])
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
             Divider()
             Button("menu.terminal.sessionCost") {
                 if let tab = focusedTab { environment.editorRequest = .sessionCost(tab.id) }
@@ -45,10 +45,10 @@ struct TerminalCommands: Commands {
             Divider()
             Button("menu.terminal.previousPrompt") { focusedTerminal?.jumpToPrompt(-1) }
                 .keyboardShortcut(.upArrow, modifiers: .command)
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
             Button("menu.terminal.nextPrompt") { focusedTerminal?.jumpToPrompt(1) }
                 .keyboardShortcut(.downArrow, modifiers: .command)
-                .disabled(focusedTerminal == nil)
+                .disabled(blocked || focusedTerminal == nil)
         }
     }
 
@@ -70,6 +70,8 @@ struct TerminalCommands: Commands {
         }
         report.runModal()
     }
+
+    @MainActor private var blocked: Bool { environment.blocksWebShortcuts }
 
     @MainActor private var focusedTab: PaneTab? {
         guard let document = environment.workspace?.document, let pane = document.workspace.focusedPaneID else { return nil }

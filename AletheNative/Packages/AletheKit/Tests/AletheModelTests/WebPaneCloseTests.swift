@@ -65,6 +65,20 @@ import Testing
         #expect(fixture.doc.workspace.focusedPaneID == otherPane)
     }
 
+    @Test func collapsedAndBackgroundProjectsDoNotTakeFocus() {
+        var fixture = sample(panes: 1)
+        let collapsed = fixture.doc.addProject(name: "B", folder: "/b")
+        let hiddenPane = fixture.doc.addPane(to: collapsed, tab: PaneTab(agent: "shell"))
+        let shown = fixture.doc.addProject(name: "C", folder: "/c")
+        let shownPane = fixture.doc.addPane(to: shown, tab: PaneTab(agent: "shell"))
+        fixture.doc.workspace.openProjectIDs = [fixture.project, collapsed, shown]
+        fixture.doc.workspace.collapsedProjectIDs = [collapsed]
+        fixture.doc.workspace.focusedPaneID = fixture.panes[0]
+        let result = fixture.doc.closeFocusedWebPane()
+        #expect(result?.focused == shownPane)
+        #expect(result?.focused != hiddenPane)
+    }
+
     @Test func nothingIsClosedWithoutAFocusedPaneOnScreen() {
         var fixture = sample(panes: 2)
         fixture.doc.workspace.focusedPaneID = nil
