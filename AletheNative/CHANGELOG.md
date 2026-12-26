@@ -28,6 +28,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - 9router now starts with the same flags as on Windows, for Alethe's own copy and for one you installed: it skips its
   interactive menu and only listens on this computer, at the port set in Settings. Like on Windows, 9router then shows
   its own icon in the menu bar while it runs.
+- Conversation handoff is safer, as on Windows: the packet written for the other agent can only be read by you, a
+  secret pasted while editing it is hidden again before it is written, and in the web interface you can choose to
+  send only your own messages, with the branch and how many files changed but no assistant replies, tool activity
+  or file names. The choice is kept for the next handoff.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new

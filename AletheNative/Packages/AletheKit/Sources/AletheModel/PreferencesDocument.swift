@@ -63,6 +63,7 @@ public struct PreferencesDocument: VersionedDocument, Hashable {
     public var lastSeenVersion: String?
     public var mcpDefaultScope: String?
     public var mcpOnboardingSeen: Bool?
+    public var handoffScope: String?
     public var spotifyClientID: String?
     public var discordPresence: Bool?
     public var router9: Router9Preferences?
