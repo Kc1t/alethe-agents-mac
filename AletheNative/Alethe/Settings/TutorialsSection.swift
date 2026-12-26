@@ -87,12 +87,12 @@ struct TutorialsSection: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
+                    .contentShape(Rectangle())
                     Image(systemName: "play.fill").font(metrics.font(size: 18)).foregroundStyle(.white)
                         .padding(metrics.size(10)).background(.black.opacity(0.55), in: Circle())
                 }
             }
             .buttonStyle(.plain)
-            .contentShape(Rectangle())
             .accessibilityLabel(Text(verbatim: format("tutorials.play", video.title)))
         }
     }

@@ -29,6 +29,6 @@ struct MarkdownMoreMenu: View {
         Button("markdown.revealInFinder") {
             NSWorkspace.shared.activateFileViewerSelecting([file.url])
         }
-        .accessibilityIdentifier("pane.reveal")
+        .accessibilityIdentifier("markdown.reveal")
     }
 }

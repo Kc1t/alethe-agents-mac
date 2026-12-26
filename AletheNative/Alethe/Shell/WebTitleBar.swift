@@ -91,7 +91,6 @@ struct WebTitleBar: View {
                         if shown(.usageAntigravity) { WebTitleBarUsagePill(provider: .antigravity) }
                         if let stall = stallWatcher.stall { UIStallPill(stall: stall) }
                         if shown(.memory) { WebTitleBarMemoryPill() }
-
                         if shown(.router9) { Router9ToolbarItem() }
                         Button { NotificationCenter.default.post(name: .aletheCustomizeTitleBar, object: nil) } label: {
                             Image(systemName: "pencil").resizable().scaledToFit()
