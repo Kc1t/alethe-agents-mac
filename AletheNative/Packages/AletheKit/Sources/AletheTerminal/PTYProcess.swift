@@ -51,7 +51,7 @@ public final class PTYProcess: @unchecked Sendable {
     }
     private var exited = false
     private var teardown: ProcessTreeTeardown?
-    private static let releaseGrace: Duration = .seconds(2)
+    public static let defaultGrace: Duration = .seconds(2)
 
     public var onOutput: (@Sendable (Data) -> Void)?
     public var onExit: (@Sendable (Int32) -> Void)?
@@ -221,7 +221,7 @@ public final class PTYProcess: @unchecked Sendable {
     }
 
     @discardableResult
-    public func terminate(grace: Duration = .seconds(2)) -> ProcessTreeTeardown? {
+    public func terminate(grace: Duration = PTYProcess.defaultGrace) -> ProcessTreeTeardown? {
         guard let started = onQueue({ beginTeardown() }) else { return nil }
         started.killRemaining(after: grace)
         return started
@@ -232,6 +232,7 @@ public final class PTYProcess: @unchecked Sendable {
             signalOnQueue(SIGHUP)
             return nil
         }
+        guard !exited else { return teardown }
         let started = teardown ?? ProcessTreeTeardown(root: pid)
         teardown = started
         started.hangUp()
@@ -273,7 +274,7 @@ public final class PTYProcess: @unchecked Sendable {
             let owner = teardown ?? ProcessTreeTeardown(root: pid)
             if teardown == nil {
                 owner.hangUp()
-                owner.killRemaining(after: Self.releaseGrace)
+                owner.killRemaining(after: Self.defaultGrace)
             }
             owner.releaseRoot()
             input.stop()

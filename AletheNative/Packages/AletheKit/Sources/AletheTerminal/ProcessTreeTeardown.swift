@@ -4,6 +4,7 @@ import Synchronization
 
 public final class ProcessTreeTeardown: Sendable {
     public static let pollInterval: Duration = .milliseconds(50)
+    private static let reapPatience: Duration = .seconds(2)
 
     private struct Member: Hashable, Sendable {
         let pid: pid_t
@@ -26,8 +27,13 @@ public final class ProcessTreeTeardown: Sendable {
     }
 
     public var hasSurvivors: Bool {
-        reapRootIfReleased()
-        return members.contains(where: Self.isRunning)
+        members.contains(where: Self.isRunning) || awaitsReaping
+    }
+
+    private var awaitsReaping: Bool {
+        guard let root, rootReleased.withLock({ $0 }), Self.identify(root.pid) == root else { return false }
+        var status: Int32 = 0
+        return waitpid(root.pid, &status, WNOHANG) != root.pid && Self.identify(root.pid) == root
     }
 
     public func hangUp() {
@@ -36,12 +42,12 @@ public final class ProcessTreeTeardown: Sendable {
 
     public func killRemaining() {
         send(SIGKILL)
-        reapRootIfReleased()
+        _ = awaitsReaping
     }
 
     public func releaseRoot() {
         rootReleased.withLock { $0 = true }
-        reapRootIfReleased()
+        _ = awaitsReaping
     }
 
     public func killRemaining(after grace: Duration) {
@@ -49,7 +55,7 @@ public final class ProcessTreeTeardown: Sendable {
             try? await Task.sleep(for: grace)
             killRemaining()
             let clock = ContinuousClock()
-            let deadline = clock.now + grace
+            let deadline = clock.now + Self.reapPatience
             while hasSurvivors, clock.now < deadline {
                 try? await Task.sleep(for: Self.pollInterval)
             }
@@ -81,12 +87,6 @@ public final class ProcessTreeTeardown: Sendable {
         let joined = ProcessTree.descendants(of: root.pid, parents: ProcessTree.currentParents())
         let late = joined.reversed().compactMap(Self.identify).filter { !members.contains($0) }
         return late + members
-    }
-
-    private func reapRootIfReleased() {
-        guard let root, rootReleased.withLock({ $0 }), Self.identify(root.pid) == root else { return }
-        var status: Int32 = 0
-        _ = waitpid(root.pid, &status, WNOHANG)
     }
 
     private static func isRunning(_ member: Member) -> Bool {

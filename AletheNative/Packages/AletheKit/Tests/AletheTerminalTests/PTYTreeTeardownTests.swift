@@ -41,10 +41,12 @@ import Testing
         let clock = ContinuousClock()
         let started = clock.now
         await ProcessTreeTeardown.finish([teardown], grace: .milliseconds(200), limit: .seconds(3))
-        #expect(clock.now - started < .seconds(3))
+        #expect(clock.now - started < .seconds(2))
         #expect(teardown.survivors.isEmpty)
         #expect(child > 0)
-        #expect(!Self.isRunning(child))
+        let leftovers = await Self.leftovers(of: [child])
+        #expect(leftovers.isEmpty)
+        for pid in leftovers { kill(pid, SIGKILL) }
     }
 
     private static func childPID(of process: PTYProcess?) async -> pid_t {
