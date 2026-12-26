@@ -41640,6 +41640,40 @@
         }
       }
     },
+    "settings.web.reference.prefs.appearancePreviewLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview of the chosen look"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévia do visual escolhido"
+          }
+        }
+      }
+    },
+    "settings.web.reference.prefs.appearancePreviewHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawn from your own projects and sessions."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montada com seus próprios projetos e sessões."
+          }
+        }
+      }
+    },
     "settings.web.reference.prefs.themeSlotLight" : {
       "extractionState" : "manual",
       "localizations" : {

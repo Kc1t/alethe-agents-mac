@@ -52,7 +52,7 @@ struct WebTitleBar: View {
             .frame(width: threeAreas ? max(WebWindowControls.trailingEdge(metrics) + metrics.size(96),
                                            metrics.size(sidebarVisible ? leftWidth : 38)) : nil)
             .fixedSize(horizontal: !threeAreas, vertical: false)
-            .overlay(alignment: .trailing) { theme[.border].frame(width: metrics.size(1)) }
+            .overlay(alignment: .trailing) { theme[.border].opacity(0.7).frame(width: metrics.size(1)) }
             if AppIdentity.isDebugBuild { DebugBuildBadge().padding(.leading, metrics.size(8)) }
             if let workspace = environment.workspace, !workspace.document.workspace.tabs.isEmpty {
                 WorkspaceTabBar(workspace: workspace)
@@ -130,7 +130,7 @@ struct WebTitleBar: View {
         .background(SettingsWindowOpacity(value: environment.preferences?.document.windowOpacity ?? 1))
         .background(SettingsTerminalThemeBridge())
         .background(theme[.bgElevated])
-        .overlay(alignment: .bottom) { theme[.border].frame(height: metrics.size(1)) }
+        .overlay(alignment: .bottom) { theme[.border].opacity(0.7).frame(height: metrics.size(1)) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chrome.titleBar")
         .preference(key: WebTitleBarNewsKey.self, value: showsNews)
