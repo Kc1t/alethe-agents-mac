@@ -39400,6 +39400,125 @@
         }
       }
     },
+    "pane.web.cliMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was not found"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não foi encontrado"
+          }
+        }
+      }
+    },
+    "pane.web.cliMissingDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alethe looked for “%@”. Check that it is installed and on your PATH and restart this terminal, or choose its CLI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Alethe procurou “%@”. Verifique se ele está instalado e no PATH e reinicie este terminal, ou escolha o CLI."
+          }
+        }
+      }
+    },
+    "pane.web.launchFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't start this terminal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar este terminal"
+          }
+        }
+      }
+    },
+    "pane.web.launchFailedHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart to try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinicie para tentar de novo."
+          }
+        }
+      }
+    },
+    "pane.web.exitedImmediately" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ exited immediately (code %2$lld)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ encerrou imediatamente (código %2$lld)."
+          }
+        }
+      }
+    },
+    "pane.web.exitedImmediatelyHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the CLI installation and restart this terminal, or choose its CLI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique a instalação do CLI e reinicie este terminal, ou escolha o CLI."
+          }
+        }
+      }
+    },
+    "pane.web.conversationKept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your conversation is saved: restarting picks it up again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua conversa continua salva: ao reiniciar, ela é retomada."
+          }
+        }
+      }
+    },
     "pane.web.openInExplorer" : {
       "localizations" : {
         "en" : {
