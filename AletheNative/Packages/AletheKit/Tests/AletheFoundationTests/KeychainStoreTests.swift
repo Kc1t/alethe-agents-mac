@@ -40,7 +40,7 @@ import Testing
         #expect(KeychainStore.account(for: .router9APIKey, profile: "default") == "default/router9APIKey")
         #expect(KeychainStore.defaultService == "com.kc1t.alethe.mac")
         #expect(Set(KeychainItem.allCases.map(\.rawValue))
-            == ["spotifyClientSecret", "spotifyTokens", "githubToken", "router9APIKey"])
+            == ["spotifyClientSecret", "spotifyTokens", "githubToken", "router9APIKey", "openrouterManagementKey"])
     }
 
     @Test func undecodableValueThrows() throws {
