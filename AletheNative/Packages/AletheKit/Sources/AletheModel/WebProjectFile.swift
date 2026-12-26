@@ -69,7 +69,7 @@ public enum WebProjectFile {
         raw["conflictAgentProvider"] = project.conflictAgentProvider.map(JSONValue.string)
         raw["conflictAgentModel"] = project.conflictAgentModel.map(JSONValue.string)
         raw["gsdWatcherEnabled"] = project.gsdWatcherEnabled.map(JSONValue.bool)
-        raw["terminals"] = encodedPanes(project, raw: raw)
+        raw["terminals"] = withUnknownFields(encodedPanes(project, raw: raw), of: project)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         return try encoder.encode(raw)
@@ -218,7 +218,7 @@ public enum WebProjectFile {
             return .object(terminal)
         })
         let knownKinds = Set(PaneContent.Kind.known.map(\.rawValue) + ["file"])
-        let opaque = originals.filter { !knownKinds.contains($0["kind"]?.stringValue ?? "terminal") }
+        let opaque = originals.filter { isOpaque($0, known: knownKinds, beside: project) }
         return .array((raw["terminals"]?.arrayValue ?? []) + opaque.map { original in
             var terminal = original
             terminal["tabs"] = .array((terminal["tabs"]?.arrayValue ?? []).map { value in
@@ -228,10 +228,6 @@ public enum WebProjectFile {
             })
             return .object(terminal)
         })
-    }
-
-    private static func fallbackName(of pane: Pane) -> String {
-        pane.activeTab?.title ?? pane.activeTab?.agent ?? pane.content.kindName
     }
 
     private static let unrestrictedFlags = [

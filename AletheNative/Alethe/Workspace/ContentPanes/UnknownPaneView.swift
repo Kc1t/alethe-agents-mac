@@ -29,7 +29,5 @@ struct UnknownPaneView: View {
         .padding(metrics.space(.l))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme[.bgSunken])
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("pane.unknown")
     }
 }

@@ -6,8 +6,8 @@ import Testing
 @Suite struct UnknownPaneTests {
     private let invented = #"{"kind":"chat","chatConversationId":"conv-1","layout":{"split":[0.4,0.6],"pinned":true}}"#
 
-    private func object(_ data: Data) throws -> NSDictionary {
-        try #require(try JSONSerialization.jsonObject(with: data) as? NSDictionary)
+    private func json(_ data: Data) throws -> JSONValue {
+        try JSONDecoder().decode(JSONValue.self, from: data)
     }
 
     @Test func anInventedKindIsKeptAsItCame() throws {
@@ -20,7 +20,7 @@ import Testing
         #expect(fields["chatConversationId"] == .string("conv-1"))
         #expect(content.kind == .unknown && content.kindName == "chat" && content.isUnknown)
         #expect(!content.isTerminal && content.filePath == nil)
-        #expect(try object(JSONEncoder().encode(content)) == object(Data(invented.utf8)))
+        #expect(try json(JSONEncoder().encode(content)) == json(Data(invented.utf8)))
     }
 
     @Test func theWordUnknownIsNotTakenForAKnownKind() throws {
@@ -55,9 +55,9 @@ import Testing
         #expect(panes.last?.content.kindName == "chat")
         try await store.save(document, revision: 1)
 
-        let saved = try object(Data(contentsOf: url))
-        let savedPanes = try #require((saved["projects"] as? [NSDictionary])?.first?["panes"] as? [NSDictionary])
-        #expect(savedPanes.last?["content"] as? NSDictionary == (try object(Data(invented.utf8))))
+        let saved = try json(Data(contentsOf: url))
+        let savedPanes = saved.objectValue?["projects"]?.arrayValue?.first?.objectValue?["panes"]?.arrayValue
+        #expect(savedPanes?.last?.objectValue?["content"] == (try json(Data(invented.utf8))))
 
         let (reopened, again) = try await DocumentStore<WorkspaceDocument>(url: url).load()
         #expect(again == .loaded)
@@ -66,11 +66,25 @@ import Testing
         #expect(leftovers == ["workspace.json"])
     }
 
-    @Test func exportingToTheWindowsFileKeepsTheOriginalKind() throws {
+    @Test func aContentWithoutItsKindStillSavesTheKind() throws {
+        let content = PaneContent.unknown(kind: "chat", fields: ["chatConversationId": .string("conv-1")])
+        let decoded = try JSONDecoder().decode(PaneContent.self, from: JSONEncoder().encode(content))
+        #expect(decoded.kindName == "chat")
+    }
+
+    @Test func exportingToTheWindowsFileKeepsTheKindAndFieldsOnce() throws {
         let content = try JSONDecoder().decode(PaneContent.self, from: Data(invented.utf8))
-        let project = Project(name: "a", folder: "/a", panes: [Pane(content: content)])
-        let exported = try object(WebProjectFile.data(project))
-        let terminals = try #require(exported["terminals"] as? [NSDictionary])
-        #expect(terminals.compactMap { $0["kind"] as? String } == ["chat"])
+        let pane = Pane(content: content)
+        var project = Project(name: "a", folder: "/a", panes: [pane])
+        project.webConfiguration = ["terminals": .array([
+            .object(["id": .string(pane.id.rawValue), "kind": .string("chat"), "tabs": .array([])]),
+            .object(["id": .string("plugin"), "kind": .string("plugin"), "tabs": .array([])]),
+        ])]
+        let terminals = try json(WebProjectFile.data(project)).objectValue?["terminals"]?.arrayValue ?? []
+        #expect(terminals.compactMap { $0.objectValue?["kind"]?.stringValue } == ["chat", "plugin"])
+        let chat = terminals.first?.objectValue
+        #expect(chat?["id"] == .string(pane.id.rawValue))
+        #expect(chat?["chatConversationId"] == .string("conv-1"))
+        #expect(chat?["layout"]?.objectValue?["pinned"] == .bool(true))
     }
 }

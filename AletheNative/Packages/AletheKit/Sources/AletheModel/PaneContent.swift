@@ -41,8 +41,8 @@ public enum PaneContent: Hashable, Sendable {
     }
 
     public var kindName: String {
-        guard case .unknown(let kind, _) = self else { return kind.rawValue }
-        return kind
+        guard case .unknown(let name, _) = self else { return kind.rawValue }
+        return name
     }
 
     public var isUnknown: Bool { kind == .unknown }
@@ -104,10 +104,16 @@ extension PaneContent: Codable {
     }
 
     public func encode(to encoder: Encoder) throws {
-        if case .unknown(_, let fields) = self {
-            try fields.encode(to: encoder)
+        guard case .unknown(let name, let fields) = self else {
+            try encodeKnown(to: encoder)
             return
         }
+        var object = fields
+        object["kind"] = .string(name)
+        try object.encode(to: encoder)
+    }
+
+    private func encodeKnown(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(kind, forKey: .kind)
         if case .terminal = self {

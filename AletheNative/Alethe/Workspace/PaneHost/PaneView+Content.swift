@@ -33,7 +33,14 @@ extension PaneView {
                 onClose: { context.closePane(pane.id) }, onDrag: onDrag))
         } else if case .web(let url, let options) = pane.content {
             return webContent(pane: pane, url: url, options: options, focused: focused, context: context, onDrag: onDrag)
-        } else if case .graphify = pane.content {
+        } else {
+            return boardContent(pane: pane, project: project, focused: focused, context: context, onDrag: onDrag)
+        }
+    }
+
+    private func boardContent(pane: Pane, project: Project, focused: Bool,
+                              context: PaneHostContext, onDrag: @escaping (CGSize?) -> Void) -> AnyView {
+        if case .graphify = pane.content {
             setAccessibilityIdentifier("pane.graphify")
             let graphify = context.environment.graphify
             let model = context.environment.contentPanes.graph(for: pane.id, root: graphify.root(for: project.folder),
