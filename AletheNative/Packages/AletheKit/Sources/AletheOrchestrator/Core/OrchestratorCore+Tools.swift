@@ -60,7 +60,7 @@ public struct DelegateRequest: Hashable, Sendable {
             webSearch: arguments["webSearch"]?.boolValue ?? false,
             isolate: arguments["isolate"]?.boolValue ?? false,
             model: arguments["model"]?.stringValue, effort: arguments["effort"]?.stringValue,
-            readOnly: arguments["readOnly"]?.boolValue ?? false, rulesName: arguments["rules"]?.stringValue
+            readOnly: try Self.readOnly(arguments["readOnly"]), rulesName: arguments["rules"]?.stringValue
         )
     }
 }
@@ -73,7 +73,7 @@ extension OrchestratorCore: OrchestratorToolHandler {
     func dispatchTool(name: String, arguments: OrderedJSONObject, planner: String?) async throws(OrchestratorToolError) -> OrderedJSON {
         if case "alethe_delegate" = name {
             let configured = try configuredArguments(arguments, planner: planner)
-            let request = try DelegateRequest(arguments: configured)
+            let request = try DelegateRequest(arguments: delegateArguments(configured, planner: planner))
             if arguments["queue"]?.boolValue == true, fitnessReadings[request.agent]?.isStrained == true {
                 return try await enqueueDelegate(request, planner: planner)
             }

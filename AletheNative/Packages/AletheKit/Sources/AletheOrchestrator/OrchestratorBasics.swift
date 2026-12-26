@@ -37,20 +37,36 @@ public struct Planner: Hashable, Sendable, Identifiable {
     public var id: String
     public var label: String
     public var agent: String
+    public var cwd: String?
 
-    public init(id: String, label: String, agent: String) {
+    public init(id: String, label: String, agent: String, cwd: String? = nil) {
         self.id = id
         self.label = label
         self.agent = agent
+        self.cwd = cwd
     }
 
     public var json: OrderedJSON {
-        ["id": .string(id), "label": .string(label), "agent": .string(agent)]
+        var object: OrderedJSONObject = ["id": .string(id), "label": .string(label), "agent": .string(agent)]
+        object["cwd"] = cwd.map(OrderedJSON.string)
+        return .object(object)
     }
 
     public init?(json: OrderedJSON) {
         guard let object = json.objectValue, let id = object["id"]?.stringValue else { return nil }
-        self.init(id: id, label: object["label"]?.stringValue ?? id, agent: object["agent"]?.stringValue ?? "")
+        self.init(id: id, label: object["label"]?.stringValue ?? id, agent: object["agent"]?.stringValue ?? "",
+                  cwd: object["cwd"]?.stringValue)
+    }
+
+    public func placed(in folder: String?) -> Planner {
+        var placed = self
+        placed.cwd = folder
+        return placed
+    }
+
+    func keepingFolder(of known: Planner?) -> Planner {
+        let folder = cwd.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+        return placed(in: folder ?? known?.cwd)
     }
 }
 

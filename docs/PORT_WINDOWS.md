@@ -29,7 +29,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O5 | Limits and logs | todo |
 | O6 | MCP: names and types | todo |
 | O7 | Codex: a failure is a failure | done |
-| O8 | Worker in the right folder | todo |
+| O8 | Worker in the right folder | done |
 | O9 | `alethe_check` and `alethe_status` per planner | todo |
 | O10 | Per-turn time limit without losing work | todo |
 | O11 | Correct and light board | todo |

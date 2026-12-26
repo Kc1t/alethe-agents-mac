@@ -88,6 +88,10 @@ private func planner(_ fields: OrderedJSON) throws -> Planner {
             try await core.callTool(name: "alethe_delegate", arguments: ["tasks": ["x"]], planner: "unknown-planner")
         }
         #expect(unknown?.contains("cwd is required") == true, "got: \(unknown ?? "success")")
+        let empty = await refusal {
+            try await core.callTool(name: "alethe_delegate", arguments: ["tasks": []], planner: "unknown-planner")
+        }
+        #expect(empty == "tasks must contain at least one instruction")
         await core.shutdown()
     }
 
@@ -96,6 +100,9 @@ private func planner(_ fields: OrderedJSON) throws -> Planner {
         #expect(try planner(fields).json == fields)
         let without: OrderedJSON = ["id": "p", "label": "lead", "agent": "codex"]
         #expect(try planner(without).json == without)
+        let file = OrchestratorJobsFile(planners: [try planner(fields), try planner(without).placed(in: "/tmp/other")])
+        let restored = try #require(OrchestratorJobsFile(json: file.json))
+        #expect(restored.planners.map(\.cwd) == ["/tmp/project", "/tmp/other"])
     }
 
     @Test func readOnlyMustBeTrueOrFalse() async throws {

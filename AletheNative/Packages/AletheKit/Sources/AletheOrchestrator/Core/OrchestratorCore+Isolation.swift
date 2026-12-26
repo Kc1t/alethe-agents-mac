@@ -5,6 +5,8 @@ struct JobWorkspace: Hashable, Sendable {
     var jobID: String
     var cwd: String
     var worktree: String?
+
+    var worktreeID: String { worktree.map { URL(filePath: $0).lastPathComponent } ?? jobID }
 }
 
 extension OrchestratorCore {
@@ -12,17 +14,19 @@ extension OrchestratorCore {
         guard request.isolate else {
             return ids.map { JobWorkspace(jobID: $0, cwd: request.cwd, worktree: nil) }
         }
-        return try await Self.makeWorktrees(for: ids, repo: request.cwd, worktrees: configuration.worktrees)
+        let (worktrees, suffix) = (configuration.worktrees, configuration.worktreeSuffix)
+        return try await Self.makeWorktrees(for: ids, repo: request.cwd, worktrees: worktrees, suffix: suffix)
     }
 
     @concurrent
-    static func makeWorktrees(for ids: [String], repo: String, worktrees: GitWorktrees) async throws(OrchestratorToolError)
-        -> [JobWorkspace] {
+    static func makeWorktrees(for ids: [String], repo: String, worktrees: GitWorktrees,
+                              suffix: @Sendable () -> String) async throws(OrchestratorToolError) -> [JobWorkspace] {
         let folder = URL(fileURLWithPath: repo, isDirectory: true)
         var made: [JobWorkspace] = []
         for id in ids {
             do {
-                let info = try await worktrees.provision(repo: folder, agentId: id, mode: .gitWorktree)
+                let named = "\(id)-\(suffix())"
+                let info = try await worktrees.provision(repo: folder, agentId: named, mode: .gitWorktree)
                 made.append(JobWorkspace(jobID: id, cwd: info.path, worktree: info.path))
             } catch {
                 await removeWorktrees(made, repo: repo, worktrees: worktrees)
@@ -38,8 +42,9 @@ extension OrchestratorCore {
         let isolated = workspaces.filter { $0.worktree != nil }
         guard !isolated.isEmpty, let root = try? await worktrees.mainRepositoryRoot(folder) else { return }
         for workspace in isolated {
-            try? await worktrees.remove(repo: folder, agentId: workspace.jobID, force: true)
-            _ = try? await worktrees.runner.run(["branch", "-D", GitWorktrees.branchName(for: workspace.jobID)], in: root)
+            let id = workspace.worktreeID
+            try? await worktrees.remove(repo: folder, agentId: id, force: true)
+            _ = try? await worktrees.runner.run(["branch", "-D", GitWorktrees.branchName(for: id)], in: root)
         }
     }
 

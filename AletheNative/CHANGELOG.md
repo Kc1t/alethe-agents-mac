@@ -69,6 +69,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   again. Before, the failure was silent and the change could be lost.
 
 ### Orchestration
+- A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
+  app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
+  Each isolated worker's worktree and branch get a short unique suffix, so restarting the app no longer collides
+  with the worktrees an earlier session left, and `readOnly` must be true or false instead of being read as false.
 - A Codex worker whose turn fails now shows as failed, with Codex's reason, and one whose turn was interrupted as
   cancelled; before, every finished turn counted as a success. A worker Codex will not open, or whose next turn it
   refuses, fails at once instead of showing running until its time ran out, or for good. Stopping a worker from its

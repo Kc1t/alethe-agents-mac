@@ -28,12 +28,12 @@ enum OrchestratorWiring {
         guard let planner = OrchestratorPlannerLaunch.planner(tab: context.tab.rawValue, label: label, kind: context.kind)
         else { return [] }
         guard OrchestratorPlannerLaunch.usesBridge(context.kind) else {
-            environment.orchestrator.registerPlanner(planner)
+            environment.orchestrator.registerPlanner(planner.placed(in: context.workingDirectory))
             return [OrchestratorPlannerLaunch.server(endpoint: connection.endpoint, token: connection.token, planner: planner.id)]
         }
         guard let server = bridgeServer(planner: planner.id, endpoint: connection.endpoint, token: connection.token)
         else { return [] }
-        environment.orchestrator.registerPlanner(planner)
+        environment.orchestrator.registerPlanner(planner.placed(in: context.workingDirectory))
         return [server]
     }
 
