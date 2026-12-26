@@ -179,6 +179,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - In the web interface, the title bar says when the interface froze for more than 0.4 s, for 15 seconds after it
   recovers, and whether a terminal printing a flood of output was the likely cause, as on Windows. Clicking it opens
   the memory panel.
+- In the web interface, a Markdown pane's top bar matches the terminal's: the name without the path, focus, a ⋯ menu
+  with refresh, copy, edit and show in Finder, and close, as on Windows.
 
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
