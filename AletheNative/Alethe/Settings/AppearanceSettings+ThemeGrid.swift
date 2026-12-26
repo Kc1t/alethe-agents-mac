@@ -4,8 +4,16 @@ import AletheModel
 import AlethePluginKit
 import SwiftUI
 
+struct ThemeGridBadge: Equatable {
+    let themeID: String
+    let label: LocalizedStringKey
+}
+
 struct ThemeGrid: View {
     var webMinimum: CGFloat = 150
+    var selectedID: String?
+    var badge: ThemeGridBadge?
+    var onSelect: ((String) -> Void)?
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
@@ -30,11 +38,13 @@ struct ThemeGrid: View {
         .accessibilityIdentifier("settings.theme")
     }
 
+    private func select(_ id: String) {
+        if let onSelect { onSelect(id) } else { environment.preferences?.update { $0.themeID = id } }
+    }
+
     private func webTile(_ option: Theme) -> some View {
-        let selected = option.id == theme.id
-        return Button {
-            environment.preferences?.update { $0.themeID = option.id }
-        } label: {
+        let selected = option.id == (selectedID ?? theme.id)
+        return Button { select(option.id) } label: {
             VStack(alignment: .leading, spacing: metrics.size(8)) {
                 HStack(spacing: metrics.size(4)) {
                     ForEach(Array(option.swatch.enumerated()), id: \.offset) { _, color in
@@ -48,6 +58,9 @@ struct ThemeGrid: View {
                 HStack(spacing: metrics.size(8)) {
                     option.localizedName.font(metrics.font(size: 12))
                     Spacer(minLength: 0)
+                    if let badge, badge.themeID == option.id {
+                        Text(badge.label).font(metrics.font(size: 10)).foregroundStyle(theme[.fgMuted])
+                    }
                     if selected { Image(systemName: "checkmark").webProfileSized(15).font(metrics.font(size: 15)) }
                 }
                 if let summary = option.localizedSummary {

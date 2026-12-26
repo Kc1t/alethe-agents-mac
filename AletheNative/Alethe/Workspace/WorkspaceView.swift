@@ -47,6 +47,7 @@ struct WorkspaceView: View {
             if metrics.isWebInterface { environment.workspace?.update { $0.markPaneUsed(pane) } }
         }
         .onChange(of: environment.theme) { _, _ in applyAppearance() }
+        .followsSystemTheme()
         .onChange(of: environment.terminalFontSize) { _, _ in applyAppearance() }
     }
 

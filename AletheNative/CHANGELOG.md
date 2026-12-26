@@ -117,6 +117,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   ignores case and accents. Exact names come first, then names that start with what you typed, then terminals by
   last use, projects, and commands.
 
+### Appearance
+- In the web interface, Settings > Appearance can now follow the system: pick a theme for light mode and one for dark
+  mode, and Alethe switches when macOS does. Turning it on keeps the theme in use under the mode it suits.
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
