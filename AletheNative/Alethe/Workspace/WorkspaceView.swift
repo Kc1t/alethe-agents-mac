@@ -42,7 +42,9 @@ struct WorkspaceView: View {
             if let focus = environment.focusModePaneID, !panes.contains(focus) { environment.focusModePaneID = nil }
         }
         .onChange(of: environment.workspace?.document.workspace.focusedPaneID) { _, pane in
-            if pane != nil { environment.showingHome = false }
+            guard let pane else { return }
+            environment.showingHome = false
+            if metrics.isWebInterface { environment.workspace?.update { $0.markPaneUsed(pane) } }
         }
         .onChange(of: environment.theme) { _, _ in applyAppearance() }
         .onChange(of: environment.terminalFontSize) { _, _ in applyAppearance() }

@@ -112,6 +112,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   their own "really quit". The second ⌃C reaches the program and shows "Press ⌃C again to force-stop this terminal";
   a third within 2 seconds of the first force-stops it and everything it started.
 
+### Quick search
+- Quick search (⌘P) in the web interface now also finds projects, matches every word you type in any order and
+  ignores case and accents. Exact names come first, then names that start with what you typed, then terminals by
+  last use, projects, and commands.
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.

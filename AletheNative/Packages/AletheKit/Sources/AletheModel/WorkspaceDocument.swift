@@ -71,6 +71,7 @@ public struct Pane: Codable, Hashable, Sendable, Identifiable {
     public var gridID: ProjectGridID?
     public var disabled: Bool?
     public var remoteShared: Bool?
+    public var lastUsedAt: Double?
 
     public init(id: PaneID = .make(), content: PaneContent = .terminal, tabs: [PaneTab] = [],
                 activeTabID: TabID? = nil, laneVisible: Bool? = nil) {
