@@ -190,7 +190,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 ### Languages
 - Alethe can now be used in Simplified Chinese: pick 简体中文 in Settings or at the start of onboarding. The texts
   that the Windows app already has come from its translation. `Scripts/check-strings.py` counts any key still
-  missing its Chinese text, and `--complete` makes that an error.
+  missing its Chinese text, and `--complete` makes that an error. Importing a Windows profile set to Chinese keeps
+  Chinese.
 
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs

@@ -95,7 +95,11 @@ extension TauriImport {
             report.preferences.insert(.mcp)
         }
         importPeripherals(raw, into: &preferences, report: &report)
-        if let language = raw["language"] as? String, !language.isEmpty { report.language = language }
+        if let language = raw["language"] as? String, !language.isEmpty { report.language = macLanguage(language) }
+    }
+
+    static func macLanguage(_ windows: String) -> String {
+        windows == "zh-CN" ? "zh-Hans" : windows
     }
 
     private static func importPeripherals(_ raw: [String: Any], into preferences: inout PreferencesDocument,
