@@ -328,7 +328,7 @@ struct McpServerEditor: View {
         if existing.contains(agent) { return String(localized: "mcp.target.exists") }
         if let server {
             let blocked = server.unsupportedFields(for: agent)
-            if !blocked.isEmpty { return format("mcp.target.blocked", blocked.map(\.field).joined(separator: ", ")) }
+            if !blocked.isEmpty { return McpBlockedText.text(blocked) }
         }
         return nil
     }

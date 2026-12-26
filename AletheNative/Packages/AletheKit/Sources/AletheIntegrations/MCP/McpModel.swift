@@ -294,6 +294,9 @@ extension McpServer {
         if !caps.remote && transport.isRemote {
             out.append(McpUnsupportedField(agent: agent, field: "transport"))
         }
+        if agent == .codex, case .sse = transport {
+            out.append(McpUnsupportedField(agent: agent, field: "transport.sse"))
+        }
         if !caps.headers, let headers = transport.headers, !headers.isEmpty {
             out.append(McpUnsupportedField(agent: agent, field: "headers"))
         }

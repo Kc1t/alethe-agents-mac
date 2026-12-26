@@ -27,7 +27,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O3 | Safer conversation handoff | done |
 | O4 | Review before installing an MCP from the catalog | done |
 | O5 | Limits and logs | in progress |
-| O6 | MCP: names and types | todo |
+| O6 | MCP: names and types | done |
 | O7 | Codex: a failure is a failure | todo |
 | O8 | Worker in the right folder | todo |
 | O9 | `alethe_check` and `alethe_status` per planner | todo |

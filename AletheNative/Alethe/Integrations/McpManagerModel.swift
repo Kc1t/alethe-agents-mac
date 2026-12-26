@@ -63,7 +63,7 @@ final class McpManagerModel {
     func setRepository(_ folder: String?) {
         let url = folder.flatMap { $0.isEmpty ? nil : URL(filePath: $0, directoryHint: .isDirectory) }
         guard url != repository || snapshots == nil else { return }
-        if url != repository { revealed = [:] }
+        if url != repository { revealed = [:]; cancel() }
         repository = url
         Task { await refresh() }
     }
@@ -71,7 +71,7 @@ final class McpManagerModel {
     func setScope(_ next: McpScope) {
         guard next != scope else { return }
         scope = next
-        revealed = [:]
+        revealed = [:]; cancel()
         onScopeChange?(next)
         Task { await refresh() }
     }
@@ -107,7 +107,7 @@ final class McpManagerModel {
         loadTask?.cancel()
         healthTasks.values.forEach { $0.cancel() }
         healthTasks = [:]
-        checking = []
+        checking = []; healthByAgent = [:]; healthErrors = [:]; checkedOnce = false
         loading = false
     }
 
@@ -141,10 +141,10 @@ final class McpManagerModel {
     func checkHealth(_ agent: McpAgent) {
         guard healthAvailable, !checking.contains(agent) else { return }
         checking.insert(agent)
-        let health = health
+        let health = health, folder = effectiveScope == .project ? repository : nil
         healthTasks[agent] = Task {
             do {
-                healthByAgent[agent] = try await health.check(agent)
+                healthByAgent[agent] = try await health.check(agent, in: folder)
                 healthErrors[agent] = nil
             } catch {
                 if let failure = error as? McpHealthError, failure != .cancelled { healthErrors[agent] = failure }

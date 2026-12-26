@@ -45,6 +45,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   subagents) and answers 404 to any other, as on Windows.
 - The scripts that forward Codex events to Alethe no longer put the listener's token in curl's command line, where
   other programs on this Mac could read it; curl now reads it from its configuration input.
+- MCP health checks in the project view run in the open project's folder, so its project servers are checked too, and
+  read Claude Code servers whose names hold a colon (such as plugin servers) and their status from the marker, as on
+  Windows. Switching project or scope clears the old results. An SSE server is no longer written to Codex's
+  configuration or offered to it, and Codex's target says why: Codex only connects to streamable HTTP servers.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
