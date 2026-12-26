@@ -76,6 +76,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   permission mode. A chat nobody is looking at closes its agent after 3 minutes without work, and the next message
   resumes it. Fast replies update the conversation in batches, and what the CLI writes to its error output is kept
   and shown as the reason when it fails. Claude in Chrome starts off; nothing in the app shows the chat yet.
+- A chat can now live in the grid: Add Content › Chat opens a pane where you pick Claude or Codex, and optionally
+  full access, then talk with it in the project's folder. The pane shows the conversation, a Stop button while the
+  agent works and the reason when a turn fails, and the sidebar lists it with its title. Conversations are kept in
+  the profile in the Windows app's format, and a Windows project file brings its chat panes with their
+  conversation.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

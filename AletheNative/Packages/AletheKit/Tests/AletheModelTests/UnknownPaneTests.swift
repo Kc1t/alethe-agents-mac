@@ -4,7 +4,7 @@ import Foundation
 import Testing
 
 @Suite struct UnknownPaneTests {
-    private let invented = #"{"kind":"chat","chatConversationId":"conv-1","layout":{"split":[0.4,0.6],"pinned":true}}"#
+    private let invented = #"{"kind":"whiteboard","boardId":"conv-1","layout":{"split":[0.4,0.6],"pinned":true}}"#
 
     private func json(_ data: Data) throws -> JSONValue {
         try JSONDecoder().decode(JSONValue.self, from: data)
@@ -16,9 +16,9 @@ import Testing
             Issue.record("expected an unknown pane, got \(content)")
             return
         }
-        #expect(kind == "chat")
-        #expect(fields["chatConversationId"] == .string("conv-1"))
-        #expect(content.kind == .unknown && content.kindName == "chat" && content.isUnknown)
+        #expect(kind == "whiteboard")
+        #expect(fields["boardId"] == .string("conv-1"))
+        #expect(content.kind == .unknown && content.kindName == "whiteboard" && content.isUnknown)
         #expect(!content.isTerminal && content.filePath == nil)
         #expect(try json(JSONEncoder().encode(content)) == json(Data(invented.utf8)))
     }
@@ -52,7 +52,7 @@ import Testing
         #expect(outcome == .loaded)
         let panes = try #require(document.projects.first?.panes)
         #expect(panes.map(\.id.rawValue) == [terminal, chat])
-        #expect(panes.last?.content.kindName == "chat")
+        #expect(panes.last?.content.kindName == "whiteboard")
         try await store.save(document, revision: 1)
 
         let saved = try json(Data(contentsOf: url))
@@ -67,9 +67,9 @@ import Testing
     }
 
     @Test func aContentWithoutItsKindStillSavesTheKind() throws {
-        let content = PaneContent.unknown(kind: "chat", fields: ["chatConversationId": .string("conv-1")])
+        let content = PaneContent.unknown(kind: "whiteboard", fields: ["boardId": .string("conv-1")])
         let decoded = try JSONDecoder().decode(PaneContent.self, from: JSONEncoder().encode(content))
-        #expect(decoded.kindName == "chat")
+        #expect(decoded.kindName == "whiteboard")
     }
 
     @Test func exportingToTheWindowsFileKeepsTheKindAndFieldsOnce() throws {
@@ -77,14 +77,14 @@ import Testing
         let pane = Pane(content: content)
         var project = Project(name: "a", folder: "/a", panes: [pane])
         project.webConfiguration = ["terminals": .array([
-            .object(["id": .string(pane.id.rawValue), "kind": .string("chat"), "tabs": .array([])]),
+            .object(["id": .string(pane.id.rawValue), "kind": .string("whiteboard"), "tabs": .array([])]),
             .object(["id": .string("plugin"), "kind": .string("plugin"), "tabs": .array([])]),
         ])]
         let terminals = try json(WebProjectFile.data(project)).objectValue?["terminals"]?.arrayValue ?? []
-        #expect(terminals.compactMap { $0.objectValue?["kind"]?.stringValue } == ["chat", "plugin"])
+        #expect(terminals.compactMap { $0.objectValue?["kind"]?.stringValue } == ["whiteboard", "plugin"])
         let chat = terminals.first?.objectValue
         #expect(chat?["id"] == .string(pane.id.rawValue))
-        #expect(chat?["chatConversationId"] == .string("conv-1"))
+        #expect(chat?["boardId"] == .string("conv-1"))
         #expect(chat?["layout"]?.objectValue?["pinned"] == .bool(true))
     }
 }

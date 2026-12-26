@@ -10,6 +10,9 @@ extension WebProjectFile {
 
     static func withUnknownFields(_ terminals: JSONValue, of project: Project) -> JSONValue {
         let pairs = project.panes.compactMap { pane -> (String, JSONObject)? in
+            if let conversation = pane.content.chatConversationId {
+                return (pane.id.rawValue, ["chatConversationId": .string(conversation)])
+            }
             guard case .unknown(_, let content) = pane.content else { return nil }
             return (pane.id.rawValue, content.filter { !["kind", "id", "tabs"].contains($0.key) })
         }
