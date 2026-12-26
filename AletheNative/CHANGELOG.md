@@ -25,6 +25,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A profile backup no longer carries what belongs to this computer: the built-in browser's saved session, installed
   tools such as 9router and the backups of agent config files stay out of the archive, as on Windows. Importing a
   backup ignores those entries and keeps this computer's own copies.
+- 9router now starts with the same flags as on Windows, for Alethe's own copy and for one you installed: it skips its
+  interactive menu and only listens on this computer, at the port set in Settings. Like on Windows, 9router then shows
+  its own icon in the menu bar while it runs.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
