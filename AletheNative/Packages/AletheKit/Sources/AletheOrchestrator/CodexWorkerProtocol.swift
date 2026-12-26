@@ -10,49 +10,8 @@ public enum CodexWorkerEvent: Hashable, Sendable {
     case diffUpdated(String?)
     case tokensUpdated(OrderedJSON?)
     case approvalRequested(CodexApprovalRequest)
-    case turnEnded(succeeded: Bool, summary: String)
+    case turnEnded(CodexTurnEnd)
     case requestFailed(id: OrderedJSON, message: String)
-}
-
-public struct CodexApprovalRequest: Hashable, Sendable {
-    public enum Kind: String, Hashable, Sendable {
-        case command
-        case fileChange
-    }
-
-    public var rpcID: OrderedJSON
-    public var kind: Kind
-    public var command: String?
-    public var cwd: String?
-    public var reason: String?
-    public var askedAtMs: UInt64
-
-    public init(rpcID: OrderedJSON, kind: Kind, command: String?, cwd: String?, reason: String?, askedAtMs: UInt64) {
-        self.rpcID = rpcID
-        self.kind = kind
-        self.command = command
-        self.cwd = cwd
-        self.reason = reason
-        self.askedAtMs = askedAtMs
-    }
-
-    public var json: OrderedJSON {
-        [
-            "rpcId": rpcID,
-            "kind": .string(kind.rawValue),
-            "command": .optional(command),
-            "cwd": .optional(cwd),
-            "reason": .optional(reason),
-            "askedAtMs": .unsigned(askedAtMs),
-        ]
-    }
-}
-
-public enum CodexApprovalDecision: String, Hashable, Sendable, CaseIterable {
-    case accept
-    case acceptForSession
-    case decline
-    case abort
 }
 
 public enum CodexApprovalPolicy {
@@ -105,6 +64,7 @@ public struct CodexWorkerSession: Hashable, Sendable {
     public private(set) var nextRequestID: Int
     public private(set) var reply = ""
     public private(set) var report = ""
+    public private(set) var turnRequestID: Int?
 
     public init(
         jobID: String,
@@ -191,11 +151,13 @@ public struct CodexWorkerSession: Hashable, Sendable {
         guard let threadID else { throw OrchestratorToolError("job \(jobID) has no thread") }
         reply = ""
         report = ""
-        return request("turn/start", [
+        let turn = request("turn/start", [
             "threadId": .string(threadID),
             "input": [["type": "text", "text": .string(text)]],
-            "approvalPolicy": "never",
+            "approvalPolicy": approvalPolicy,
         ])
+        turnRequestID = turn.objectValue?["id"]?.intValue
+        return turn
     }
 
     public mutating func steer(_ text: String) throws(OrchestratorToolError) -> OrderedJSON {
@@ -214,7 +176,7 @@ public struct CodexWorkerSession: Hashable, Sendable {
     }
 
     public mutating func answer(_ decision: String) throws(OrchestratorToolError) -> OrderedJSON {
-        guard let decision = CodexApprovalDecision(rawValue: decision) else {
+        guard let decision = CodexApprovalDecision(named: decision) else {
             let names = CodexApprovalDecision.allCases.map(\.rawValue).joined(separator: ", ")
             throw OrchestratorToolError("decision must be one of \(names)")
         }
@@ -224,7 +186,7 @@ public struct CodexWorkerSession: Hashable, Sendable {
     public mutating func answer(_ decision: CodexApprovalDecision) throws(OrchestratorToolError) -> OrderedJSON {
         guard let pending else { throw OrchestratorToolError("job \(jobID) is not waiting on anything") }
         self.pending = nil
-        return ["id": pending.rpcID, "result": ["decision": .string(decision.rawValue)]]
+        return pending.answer(decision)
     }
 
     private mutating func request(_ method: String, _ params: OrderedJSON) -> OrderedJSON {
@@ -277,19 +239,14 @@ public struct CodexWorkerSession: Hashable, Sendable {
                 : report
             activeTurnID = nil
             pending = nil
-            return CodexWorkerStep(events: [.turnEnded(succeeded: method == "turn/completed", summary: summary)])
+            return CodexWorkerStep(events: [.turnEnded(.finished(method: method, params: params, summary: summary))])
         } else {
             return CodexWorkerStep()
         }
     }
 
     private mutating func request(rpcID: OrderedJSON, method: String, params: OrderedJSONObject, nowMs: UInt64) -> CodexWorkerStep {
-        let kind: CodexApprovalRequest.Kind
-        if case "item/commandExecution/requestApproval" = method {
-            kind = .command
-        } else if case "item/fileChange/requestApproval" = method {
-            kind = .fileChange
-        } else {
+        guard let kind = CodexApprovalRequest.methods[method] else {
             return CodexWorkerStep(outgoing: [[
                 "id": rpcID,
                 "error": ["code": -32601, "message": .string("unsupported request \(method)")],
@@ -301,6 +258,7 @@ public struct CodexWorkerSession: Hashable, Sendable {
             command: params["command"]?.stringValue,
             cwd: params["cwd"]?.stringValue,
             reason: params["reason"]?.stringValue,
+            permissions: params["permissions"],
             askedAtMs: nowMs
         )
         pending = ask
@@ -308,6 +266,12 @@ public struct CodexWorkerSession: Hashable, Sendable {
     }
 
     private mutating func response(id: OrderedJSON, object: OrderedJSONObject) -> CodexWorkerStep {
+        let starting = [Self.openThreadID.intValue, Self.firstTurnID.intValue].contains(id.intValue)
+        let following = id.intValue != nil && id.intValue == turnRequestID
+        if following { turnRequestID = nil }
+        if let error = object["error"], starting || following {
+            return CodexWorkerStep(events: [.turnEnded(.refused(error, starting: starting))])
+        }
         if let error = object["error"] {
             let message = error.objectValue?["message"]?.stringValue ?? error.compactRendered()
             return CodexWorkerStep(events: [.requestFailed(id: id, message: message)])
@@ -322,7 +286,7 @@ public struct CodexWorkerSession: Hashable, Sendable {
             "params": [
                 "threadId": .string(threadID),
                 "input": [["type": "text", "text": .string(firstTurn)]],
-                "approvalPolicy": "never",
+                "approvalPolicy": approvalPolicy,
             ],
         ]
         return CodexWorkerStep(outgoing: [turn], events: [.threadReady(threadID: threadID)])
@@ -339,47 +303,5 @@ public struct CodexWorkerSession: Hashable, Sendable {
 
     public static func currentMilliseconds() -> UInt64 {
         UInt64(max(0, Date().timeIntervalSince1970 * 1000))
-    }
-}
-
-extension Job {
-    public mutating func apply(_ event: CodexWorkerEvent) {
-        if case .threadReady(let threadID) = event {
-            self.threadID = threadID
-        } else if case .turnStarted(let turnID) = event {
-            activeTurnID = turnID
-        } else if case .replyDelta(let delta) = event {
-            reply = CodexWorkerSession.appendingReply(reply, delta)
-        } else if case .report(let text) = event {
-            report = text
-        } else if case .planUpdated(let steps) = event {
-            plan = steps
-        } else if case .diffUpdated(let diff) = event {
-            self.diff = diff
-        } else if case .tokensUpdated(let tokens) = event {
-            self.tokens = tokens
-        } else if case .approvalRequested(let ask) = event {
-            pending = ask.json
-            status = .blocked
-        } else if case .turnEnded = event {
-            activeTurnID = nil
-        } else if case .requestFailed = event {
-        } else {
-            preconditionFailure("Unhandled value")
-        }
-    }
-}
-
-extension CodexWorkerSession {
-    public static func pump<Lines: AsyncSequence>(
-        lines: Lines,
-        handle: (String) async -> [OrderedJSON],
-        write: (String) async throws -> Void
-    ) async throws where Lines.Element == String {
-        for try await line in lines {
-            for message in await handle(line) {
-                try await write(message.compactRendered())
-            }
-        }
     }
 }

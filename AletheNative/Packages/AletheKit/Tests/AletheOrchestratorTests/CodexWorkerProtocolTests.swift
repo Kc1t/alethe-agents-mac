@@ -116,7 +116,7 @@ private func alphaSession() -> CodexWorkerSession {
         #expect(job.diff?.contains("+ALPHA") == true)
         #expect(job.tokens?.objectValue?["total"]?.objectValue?["totalTokens"] == 5120)
         #expect(job.activeTurnID == nil)
-        #expect(step.events.last == .turnEnded(succeeded: true, summary: "Created ALPHA.txt containing ALPHA."))
+        #expect(step.events.last == codexTurnDone("Created ALPHA.txt containing ALPHA."))
     }
 
     @Test func aWorkerThatNeverFinishesIsInterruptedOnItsOwnTurn() {
@@ -157,7 +157,7 @@ private func alphaSession() -> CodexWorkerSession {
         #expect(session.pending == nil)
 
         let finished = replay(&session, Transcript.blockedAfterAnswer)
-        #expect(finished.events.last == .turnEnded(succeeded: true, summary: "Fetched the page."))
+        #expect(finished.events.last == codexTurnDone("Fetched the page."))
     }
 }
 
@@ -233,7 +233,7 @@ private func alphaSession() -> CodexWorkerSession {
             .planUpdated(["a", "b"]),
             .diffUpdated("d"),
             .tokensUpdated(["total": ["totalTokens": 3]]),
-            .turnEnded(succeeded: false, summary: "done"),
+            .turnEnded(.init(status: .failed, outcome: "failed", summary: "done")),
         ])
         #expect(session.activeTurnID == nil)
     }
@@ -242,7 +242,7 @@ private func alphaSession() -> CodexWorkerSession {
         var session = alphaSession()
         _ = session.receive(line: #"{"method":"item/agentMessage/delta","params":{"delta":"  partial answer  "}}"#)
         let step = session.receive(line: #"{"method":"turn/completed","params":{}}"#)
-        #expect(step.events == [.turnEnded(succeeded: true, summary: "partial answer")])
+        #expect(step.events == [codexTurnDone("partial answer")])
     }
 
     @Test func theLiveReplyKeepsOnlyItsEnd() {
@@ -264,8 +264,8 @@ private func alphaSession() -> CodexWorkerSession {
 
     @Test func aFailedRequestIsReported() {
         var session = alphaSession()
-        let step = session.receive(line: #"{"id":2,"error":{"code":-32600,"message":"no such thread"}}"#)
-        #expect(step.events == [.requestFailed(id: 2, message: "no such thread")])
+        let step = session.receive(line: #"{"id":9,"error":{"code":-32600,"message":"no such thread"}}"#)
+        #expect(step.events == [.requestFailed(id: 9, message: "no such thread")])
         #expect(step.outgoing.isEmpty)
     }
 
@@ -298,7 +298,7 @@ private func alphaSession() -> CodexWorkerSession {
         for decision in CodexApprovalDecision.allCases {
             _ = session.receive(line: #"{"id":"q","method":"item/commandExecution/requestApproval","params":{}}"#)
             let answer = try session.answer(decision)
-            #expect(answer == ["id": "q", "result": ["decision": .string(decision.rawValue)]])
+            #expect(answer == ["id": "q", "result": ["decision": .string(decision.wireValue)]])
         }
     }
 
