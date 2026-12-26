@@ -36,6 +36,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   registry name, the published title and version and its repository, and it is added only after you tick that you
   understand it is third-party software. In both interfaces, catalog packages are pinned to the exact published
   version (npm and PyPI), and servers that would run through Docker or dnx are no longer offered.
+- The local telemetry log (`telemetry.jsonl` in the logs folder) now keeps only each event's type, time and
+  identifiers and its duration, cost and memory figures, as on Windows; message text, paths and other details are no
+  longer written to it.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
