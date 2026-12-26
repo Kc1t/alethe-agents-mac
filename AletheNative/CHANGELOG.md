@@ -32,6 +32,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   secret pasted while editing it is hidden again before it is written, and in the web interface you can choose to
   send only your own messages, with the branch and how many files changed but no assistant replies, tool activity
   or file names. The choice is kept for the next handoff.
+- In the web interface, adding an MCP server from the catalog now shows where it comes from first, as on Windows: its
+  registry name, the published title and version and its repository, and it is added only after you tick that you
+  understand it is third-party software. In both interfaces, catalog packages are pinned to the exact published
+  version (npm and PyPI), and servers that would run through Docker or dnx are no longer offered.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
