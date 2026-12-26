@@ -36,8 +36,8 @@ private func toolNames(_ response: OrderedJSONObject) -> [String] {
 
         let names = toolNames(try await rpc("tools/list", id: 2))
         for expected in [
-            "alethe_delegate", "alethe_check", "alethe_status", "alethe_steer",
-            "alethe_send", "alethe_cancel", "alethe_release", "alethe_diff",
+            "alethe_delegate", "alethe_check", "alethe_guide", "alethe_rules", "alethe_status", "alethe_steer",
+            "alethe_send", "alethe_answer", "alethe_cancel", "alethe_release", "alethe_diff",
         ] {
             #expect(names.contains(expected), "missing \(expected) in \(names)")
         }
@@ -65,8 +65,8 @@ private func toolNames(_ response: OrderedJSONObject) -> [String] {
     @Test func theResourceHoldsUpstreamAndQueueToolsInOrder() {
         let names = OrchestratorMCP.tools.arrayValue?.compactMap { $0.objectValue?["name"]?.stringValue }
         #expect(names == [
-            "alethe_delegate", "alethe_check", "alethe_status", "alethe_steer", "alethe_send",
-            "alethe_answer", "alethe_cancel", "alethe_release", "alethe_diff",
+            "alethe_delegate", "alethe_check", "alethe_guide", "alethe_rules", "alethe_status", "alethe_steer",
+            "alethe_send", "alethe_answer", "alethe_cancel", "alethe_release", "alethe_diff",
             "alethe_queue_add", "alethe_queue_list", "alethe_queue_cancel",
             "alethe_queue_run_now", "alethe_queue_reorder",
         ])
