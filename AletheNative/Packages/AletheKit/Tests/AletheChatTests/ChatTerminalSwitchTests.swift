@@ -43,7 +43,7 @@ struct ChatTerminalSwitchTests {
         #expect(conversation.resolvedModel == "claude-opus-5-5")
     }
 
-    @Test func aCodexSessionWaitsForTheThreadAndANamedTerminalKeepsItsName() {
+    @Test func aCodexSessionStartsWithoutHistoryAndANamedTerminalKeepsItsName() {
         let codex = ChatSessionImport(agent: .codex, cwd: "/repo", projectId: nil, sessionId: "0193abcdef12")
         let untitled = ChatTerminalSwitch.conversation(codex, id: "chat-2", permissionMode: .standard, now: 5)
         #expect(untitled.title == "0193abcd")
@@ -78,6 +78,32 @@ struct ChatTerminalSwitchTests {
         conversation.projectId = "p1"
         #expect(ChatTerminalSwitch.canOpenInTerminal(conversation, busy: false))
         #expect(!ChatTerminalSwitch.canOpenInTerminal(conversation, busy: true))
+        conversation.openedInTerminalAt = 10
+        #expect(!ChatTerminalSwitch.canOpenInTerminal(conversation, busy: false))
         #expect(ChatTerminalSwitch.terminalTitle(conversation).count == ChatTerminalSwitch.terminalNameLength)
+    }
+
+    @Test func theSwitchShowsTheChatInThePaneOrClosesItWhenShownElsewhere() {
+        let fresh = ChatTerminalSwitch.outcome(found: "pending", pending: "pending", shownElsewhere: ["pending"])
+        #expect(fresh == ChatSwitchOutcome(conversationId: "pending", closesPane: false))
+        let reused = ChatTerminalSwitch.outcome(found: "chat-9", pending: "pending", shownElsewhere: ["chat-3"])
+        #expect(reused == ChatSwitchOutcome(conversationId: "chat-9", closesPane: false))
+        let shown = ChatTerminalSwitch.outcome(found: "chat-9", pending: "pending", shownElsewhere: ["chat-9"])
+        #expect(shown == ChatSwitchOutcome(conversationId: "chat-9", closesPane: true))
+    }
+
+    @Test func aConversationInATerminalStaysLockedAfterSavingAndLoading() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: "alethe-chat-lock-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var conversation = ChatConversation(id: "chat-1", agent: .claude, title: "x", cwd: "/repo", model: "opus",
+                                            createdAt: 0)
+        conversation.sessionId = "session-1"
+        conversation.openedInTerminalAt = 1_700_000_000_123
+        let store = ChatStore(directory: directory)
+        try await store.saveIndex(ChatIndex(entries: [ChatIndexEntry(conversation: conversation)]))
+        let loaded = try await store.loadIndex().entries.first?.conversation
+        #expect(loaded?.openedInTerminalAt == 1_700_000_000_123)
+        #expect(loaded.map { ChatTerminalSwitch.canOpenInTerminal($0, busy: false) } == false)
     }
 }

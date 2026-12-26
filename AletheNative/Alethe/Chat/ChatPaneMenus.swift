@@ -4,31 +4,33 @@ import AletheModel
 import SwiftUI
 
 struct ChatPaneMenus: View {
-    let conversation: ChatConversation
+    let conversation: ChatConversation?
     let busy: Bool
     let paneID: PaneID
+    let projectId: String?
     let onOpen: (String) -> Void
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.metrics) private var metrics
 
-    private var hasMessages: Bool { !conversation.messages.isEmpty }
-    private var other: ChatAgent { ChatConversationMoves.otherAgent(than: conversation.agent) }
-
     var body: some View {
         HStack(spacing: metrics.space(.xs)) {
-            ChatHistoryButton(paneID: paneID, current: conversation.id, projectId: conversation.projectId,
-                              onOpen: onOpen)
-            WebMenu(content: { items }, label: {
-                Image(systemName: "ellipsis")
-            }, trailing: true)
-            .fixedSize()
-            .help(Text("chat.more.title"))
-            .accessibilityLabel(Text("chat.more.title"))
-            .accessibilityIdentifier("chat.more")
+            ChatHistoryButton(paneID: paneID, current: conversation?.id ?? "",
+                              projectId: projectId ?? conversation?.projectId, onOpen: onOpen)
+            if let conversation {
+                WebMenu(content: { items(conversation) }, label: {
+                    Image(systemName: "ellipsis")
+                }, trailing: true)
+                .fixedSize()
+                .help(Text("chat.more.title"))
+                .accessibilityLabel(Text("chat.more.title"))
+                .accessibilityIdentifier("chat.more")
+            }
         }
     }
 
-    @ViewBuilder private var items: some View {
+    @ViewBuilder private func items(_ conversation: ChatConversation) -> some View {
+        let hasMessages = !conversation.messages.isEmpty
+        let other = ChatConversationMoves.otherAgent(than: conversation.agent)
         if hasMessages && !busy {
             Button(String(format: String(localized: "chat.more.continueIn"), other == .codex ? "Codex" : "Claude")) {
                 ChatTerminalActions.continueIn(other, from: conversation, pane: paneID, environment: environment)
@@ -43,10 +45,10 @@ struct ChatPaneMenus: View {
         if hasMessages {
             Button("chat.more.export") { ChatTerminalActions.export(conversation) }
         }
-        Button("chat.more.rename") { rename() }
+        Button("chat.more.rename") { rename(conversation) }
     }
 
-    private func rename() {
+    private func rename(_ conversation: ChatConversation) {
         let session = environment.contentPanes.chats.session(conversation.id)
         SidebarRenamePrompt.name(initial: conversation.title, width: metrics.size(280),
                                  height: metrics.size(24)) { name in

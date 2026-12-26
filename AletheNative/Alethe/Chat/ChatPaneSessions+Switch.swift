@@ -5,12 +5,28 @@ import AletheModel
 import Foundation
 
 extension ChatPaneSessions {
-    func continueSession(_ session: ChatSessionImport, as id: String, environment: AppEnvironment) async -> String? {
+    func beginSwitch(_ session: ChatSessionImport, as id: String, reclaiming lock: ChatSwitchLock,
+                     environment: AppEnvironment) -> Task<String?, Never> {
+        switching.insert(id)
+        let importing = Task {
+            await self.continueSession(session, as: id, reclaiming: lock, environment: environment)
+        }
+        loads[id] = Task { _ = await importing.value }
+        return Task {
+            let found = await importing.value
+            loads[id] = nil
+            if found == id || found == nil { switching.remove(id) }
+            return found
+        }
+    }
+
+    private func continueSession(_ session: ChatSessionImport, as id: String, reclaiming lock: ChatSwitchLock,
+                                 environment: AppEnvironment) async -> String? {
         guard let store = loadStore(environment) else { return nil }
         await loadIndex(store)
         if let existing = ChatTerminalSwitch.existing(session, in: index.entries.map(\.conversation)) {
             await load(existing, environment: environment)
-            await self.session(existing)?.reclaim()
+            if lock == .reclaim { await self.session(existing)?.reclaim() }
             return existing
         }
         let transcript = session.agent == .claude ? await Self.transcript(of: session) : []

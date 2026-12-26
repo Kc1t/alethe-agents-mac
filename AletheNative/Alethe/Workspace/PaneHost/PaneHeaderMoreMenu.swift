@@ -34,13 +34,7 @@ struct PaneHeaderMoreMenu: View {
         if let onHandoff {
             Button("pane.web.handoff", action: onHandoff)
         }
-        if let location, let session = ChatTerminalActions.chatSession(of: tab, in: location.pane,
-                                                                        project: location.project,
-                                                                        environment: environment) {
-            Button("chat.switchToChat") {
-                ChatTerminalActions.switchToChat(session, tab: tab.id, pane: location.pane.id, environment: environment)
-            }
-        }
+        ChatSwitchMenuItem(tab: tab)
         Button("pane.web.openInVscode") {
             if let project = location?.project {
                 OpenInActions.vsCode(tab.workingDirectory ?? project.folder, launchers: environment.launchers)

@@ -1,15 +1,19 @@
 import Foundation
 
 extension ChatSession {
-    public func release() async {
+    @discardableResult
+    public func release() async -> Bool {
+        guard state.conversation.openedInTerminalAt == nil else { return false }
+        let now = environment.now()
+        state.conversation.openedInTerminalAt = now
         let running = process
         if starting { cancelStart() }
         detach(.cancelled)
-        await running?.stop()
         approvals = []
-        state.live = ChatLive(stderr: state.live.stderr)
-        state.conversation.openedInTerminalAt = environment.now()
+        ChatTurns.applyProcessExit(&state, code: nil, at: now)
         publish()
+        await running?.stop()
+        return true
     }
 
     public func reclaim() {

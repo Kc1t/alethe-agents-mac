@@ -54692,6 +54692,40 @@
           }
         }
       }
+    },
+    "chat.switchToChat.worktree" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to chat (not in a worktree)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar para chat (fora de worktree)"
+          }
+        }
+      }
+    },
+    "chat.switchToChat.worktreeHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This terminal works in its own worktree. Commit or remove the worktree first, then switch."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este terminal trabalha numa worktree própria. Faça o commit ou remova a worktree antes de mudar."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

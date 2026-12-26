@@ -41,13 +41,56 @@ struct ChatSessionLockTests {
         await session.stop()
     }
 
+    private static let halfTurn = """
+    while IFS= read -r line; do
+      case "$line" in
+        *'"type":"user"'*)
+          echo '{"type":"system","subtype":"init","session_id":"lock-2","model":"claude-opus"}'
+          echo '{"type":"assistant","message":{"content":[{"type":"text","text":"partial"}]}}'
+          ;;
+      esac
+    done
+    """
+
+    private static func started(_ cli: FakeChatCLI) async -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(5))
+        while clock.now < deadline {
+            if cli.pid != nil { return true }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return false
+    }
+
     @Test func aConversationInATerminalDoesNotStartItsOwnProcess() async throws {
-        let cli = try FakeChatCLI("echo started >> \"$log\"\nsleep 5\n")
+        let control = try FakeChatCLI("sleep 5\n")
+        let open = control.session(.codex)
+        await open.open()
+        #expect(await Self.started(control))
+        await open.stop()
+
+        let cli = try FakeChatCLI("sleep 5\n")
         let session = cli.session(.codex)
         await session.release()
         await session.open()
+        try await Task.sleep(for: .milliseconds(300))
         #expect(!(await session.snapshot.isRunning))
-        #expect(cli.received.isEmpty)
+        #expect(cli.pid == nil)
+    }
+
+    @Test func releasingDuringATurnLocksAtOnceAndClosesTheReply() async throws {
+        let cli = try FakeChatCLI(Self.halfTurn)
+        let session = cli.session()
+        await session.send("start")
+        _ = await FakeChatCLI.eventually(session) { FakeChatCLI.replyText($0) == "partial" }
+        await session.release()
+        let released = await session.snapshot
+        #expect(released.conversation.openedInTerminalAt != nil)
+        #expect(!released.live.busy)
+        #expect(!released.isRunning)
+        #expect(FakeChatCLI.lastReply(released)?.endedAt != nil)
+        #expect(!(await session.send("more")))
+        #expect(!(await session.release()))
     }
 
     @Test func renamingKeepsANonEmptyTitle() async throws {

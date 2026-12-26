@@ -22,10 +22,12 @@ struct ChatPaneView: View {
     var body: some View {
         VStack(spacing: 0) {
             ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
-                           paneID: paneID, onOpen: onNewConversation)
+                           paneID: paneID, projectId: project.id.rawValue, onOpen: open)
             Divider()
             if let snapshot {
                 ChatThreadView(snapshot: snapshot)
+            } else if isSwitching {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ChatStartView(agent: $agent, fullAccess: $fullAccess)
             }
@@ -39,7 +41,7 @@ struct ChatPaneView: View {
                              state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
                                                       focused: isFocused),
                              onSend: send, onStop: interrupt)
-                .disabled(isInTerminal)
+                .disabled(isInTerminal || isSwitching)
         }
         .background(theme[.bgSunken])
         .task(id: conversationId) { await attach() }
@@ -49,6 +51,15 @@ struct ChatPaneView: View {
     }
 
     private var isInTerminal: Bool { snapshot?.conversation.openedInTerminalAt != nil }
+    private var isSwitching: Bool { snapshot == nil && chats.switching.contains(conversationId) }
+
+    private func open(_ id: String) {
+        if let conversation = snapshot?.conversation {
+            agent = conversation.agent
+            fullAccess = conversation.permissionMode == .bypassPermissions
+        }
+        onNewConversation(id)
+    }
 
     @ViewBuilder private var terminalBanner: some View {
         if let conversation = snapshot?.conversation, isInTerminal {

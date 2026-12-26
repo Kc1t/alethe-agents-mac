@@ -17,6 +17,21 @@ public struct ChatSessionImport: Hashable, Sendable {
     }
 }
 
+public enum ChatSwitchLock: Sendable {
+    case reclaim
+    case keepLocked
+}
+
+public struct ChatSwitchOutcome: Hashable, Sendable {
+    public var conversationId: String
+    public var closesPane: Bool
+
+    public init(conversationId: String, closesPane: Bool) {
+        self.conversationId = conversationId
+        self.closesPane = closesPane
+    }
+}
+
 public enum ChatTerminalSwitch {
     public static let terminalNameLength = 32
     static let sessionTitleLength = 8
@@ -60,6 +75,11 @@ public enum ChatTerminalSwitch {
 
     public static func canOpenInTerminal(_ conversation: ChatConversation, busy: Bool) -> Bool {
         conversation.sessionId?.isEmpty == false && conversation.projectId?.isEmpty == false && !busy
+            && conversation.openedInTerminalAt == nil
+    }
+
+    public static func outcome(found: String, pending: String, shownElsewhere: Set<String>) -> ChatSwitchOutcome {
+        ChatSwitchOutcome(conversationId: found, closesPane: found != pending && shownElsewhere.contains(found))
     }
 
     public static func isHeld(_ sessionId: String?, byTerminals sessions: [String?]) -> Bool {
