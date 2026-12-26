@@ -86,9 +86,10 @@ struct ContentPaneHeader<Actions: View>: View {
             if moreMenu == nil { pathPill }
             actions()
             if moreMenu == nil {
-            ContentPaneButton(symbol: "folder", label: "markdown.revealInFinder", id: "pane.reveal", webSize: media ? 23 : 22) {
-                NSWorkspace.shared.activateFileViewerSelecting([url])
-            }
+                ContentPaneButton(symbol: "folder", label: "markdown.revealInFinder", id: "pane.reveal",
+                                  webSize: media ? 23 : 22) {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                }
             }
             if let paneID {
                 ContentPaneButton(symbol: inFocusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",

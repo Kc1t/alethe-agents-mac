@@ -33,8 +33,10 @@ final class UIStallWatcher {
         while !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(Int(UIStallMonitor.tick * 1000)))
             let now = Self.now
-            let busiest = meter.state.withLock { $0.busiest(at: now) }
-            if let found = monitor.tick(at: now, hidden: windowHidden, busiest: busiest) { note(found) }
+            let found = monitor.tick(at: now, hidden: windowHidden) {
+                meter.state.withLock { $0.busiest(at: now) }
+            }
+            if let found { note(found) }
             let shown = monitor.current(at: now)
             if shown != stall { stall = shown }
         }

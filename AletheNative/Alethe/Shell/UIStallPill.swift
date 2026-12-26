@@ -6,28 +6,22 @@ struct UIStallPill: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
-    @State private var watcher = UIStallWatcher()
+    let stall: UIStall
 
     var body: some View {
-        ZStack {
-            if let stall = watcher.stall {
-                Button { NotificationCenter.default.post(name: .aletheOpenTitleBarMemory, object: nil) } label: {
-                    Text(verbatim: format("titlebar.stall.pill", seconds(stall)))
-                        .font(metrics.monoFont(size: 11)).monospacedDigit()
-                        .foregroundStyle(theme[.statusWorking])
-                        .padding(.horizontal, metrics.size(8)).padding(.vertical, metrics.size(2))
-                        .frame(minHeight: metrics.size(22))
-                        .overlay(RoundedRectangle(cornerRadius: metrics.size(metrics.style == .clean ? 4 : 8))
-                            .strokeBorder(theme[.statusWorking], lineWidth: metrics.size(1)))
-                }
-                .buttonStyle(.plain).fixedSize()
-                .help(Text(verbatim: detail(stall)))
-                .accessibilityLabel(Text(verbatim: detail(stall)))
-                .accessibilityIdentifier("titlebar.uiStall")
-            }
+        Button { NotificationCenter.default.post(name: .aletheOpenTitleBarMemory, object: nil) } label: {
+            Text(verbatim: format("titlebar.stall.pill", seconds(stall)))
+                .font(metrics.monoFont(size: 11)).monospacedDigit()
+                .foregroundStyle(theme[.statusWorking])
+                .padding(.horizontal, metrics.size(8)).padding(.vertical, metrics.size(2))
+                .frame(minHeight: metrics.size(22))
+                .overlay(RoundedRectangle(cornerRadius: metrics.size(metrics.style == .clean ? 4 : 8))
+                    .strokeBorder(theme[.statusWorking], lineWidth: metrics.size(1)))
         }
-        .padding(.leading, watcher.stall == nil ? -metrics.size(4) : 0)
-        .task { await watcher.run(relay: environment.terminals.output) }
+        .buttonStyle(.plain).fixedSize()
+        .help(Text(verbatim: detail(stall)))
+        .accessibilityLabel(Text(verbatim: detail(stall)))
+        .accessibilityIdentifier("titlebar.uiStall")
     }
 
     private func seconds(_ stall: UIStall) -> String {

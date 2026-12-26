@@ -52,7 +52,7 @@ struct TutorialsSection: View {
 
     private func card(_ video: TutorialVideo) -> some View {
         HStack(alignment: .top, spacing: metrics.size(12)) {
-            frame(video)
+            player(video)
                 .frame(width: metrics.size(playing == video.id ? 320 : 160),
                        height: metrics.size(playing == video.id ? 180 : 90))
                 .clipShape(RoundedRectangle(cornerRadius: metrics.radius(.md)))
@@ -74,7 +74,7 @@ struct TutorialsSection: View {
         video.portuguese ? "tutorials.language.ptBR" : "tutorials.language.en"
     }
 
-    @ViewBuilder private func frame(_ video: TutorialVideo) -> some View {
+    @ViewBuilder private func player(_ video: TutorialVideo) -> some View {
         if playing == video.id, let url = URL(string: video.embedURL) {
             TutorialPlayer(url: url)
         } else {
@@ -85,11 +85,14 @@ struct TutorialsSection: View {
                     } placeholder: {
                         theme[.bgSunken]
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
                     Image(systemName: "play.fill").font(metrics.font(size: 18)).foregroundStyle(.white)
                         .padding(metrics.size(10)).background(.black.opacity(0.55), in: Circle())
                 }
             }
             .buttonStyle(.plain)
+            .contentShape(Rectangle())
             .accessibilityLabel(Text(verbatim: format("tutorials.play", video.title)))
         }
     }

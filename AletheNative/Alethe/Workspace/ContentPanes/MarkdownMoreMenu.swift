@@ -18,13 +18,17 @@ struct MarkdownMoreMenu: View {
 
     @ViewBuilder private var items: some View {
         Button("markdown.refresh") { file.reload() }
+            .accessibilityIdentifier("markdown.refresh")
         Button("markdown.copySource", action: copySource)
+            .accessibilityIdentifier("markdown.copy")
         if !file.isEditing {
             Button("markdown.edit") { file.beginEditing() }
                 .disabled(file.loadError != nil)
+                .accessibilityIdentifier("markdown.edit")
         }
         Button("markdown.revealInFinder") {
             NSWorkspace.shared.activateFileViewerSelecting([file.url])
         }
+        .accessibilityIdentifier("pane.reveal")
     }
 }

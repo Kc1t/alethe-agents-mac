@@ -62,17 +62,23 @@ struct WebAboutSettings: View {
 
 enum AboutLinks {
     static let repository = "https://github.com/" + NativeReleaseFeed.repository
-    static let creator: [(label: String, symbol: String, url: String)] = [
-        ("GitHub", "chevron.left.forwardslash.chevron.right", "https://github.com/Kc1t"),
-        ("YouTube", "play.rectangle", "https://www.youtube.com/@kc_1t"),
-        ("Instagram", "camera", "https://www.instagram.com/kc1t_dev"),
-        ("LinkedIn", "person.crop.square", "https://www.linkedin.com/in/kaua-miguel"),
+    static let creator = [
+        CreatorLink(label: "GitHub", symbol: "chevron.left.forwardslash.chevron.right", url: "https://github.com/Kc1t"),
+        CreatorLink(label: "YouTube", symbol: "play.rectangle", url: "https://www.youtube.com/@kc_1t"),
+        CreatorLink(label: "Instagram", symbol: "camera", url: "https://www.instagram.com/kc1t_dev"),
+        CreatorLink(label: "LinkedIn", symbol: "person.crop.square", url: "https://www.linkedin.com/in/kaua-miguel"),
     ]
 
     static func open(_ address: String) {
         guard let url = URL(string: address) else { return }
         NSWorkspace.shared.open(url)
     }
+}
+
+struct CreatorLink: Sendable {
+    let label: String
+    let symbol: String
+    let url: String
 }
 
 private struct AboutLinkButton: View {
@@ -155,7 +161,7 @@ private struct AboutInfoSection: View {
             row("settings.web.reference.prefs.aboutDataFolder", Text("settings.web.reference.prefs.aboutOpenFolder"),
                 "folder") { environment.openDataFolder() }
             row("settings.web.reference.prefs.aboutLogsFolder", Text("settings.web.reference.prefs.aboutOpenFolder"),
-                "folder") { openLogs() }
+                "folder") { environment.diagnostics.openLogsFolder() }
         } header: { Text("settings.web.reference.prefs.aboutInfoTitle") }
           footer: { Text("settings.web.reference.prefs.aboutInfoDesc") }
     }
@@ -167,11 +173,5 @@ private struct AboutInfoSection: View {
                 .buttonStyle(.link)
         }
         .settingsRowSurface(.option)
-    }
-
-    private func openLogs() {
-        guard let logs = environment.locations?.logs else { return }
-        try? FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
-        NSWorkspace.shared.open(logs)
     }
 }

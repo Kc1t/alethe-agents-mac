@@ -32,13 +32,14 @@ public struct UIStallMonitor: Sendable {
     }
 
     @discardableResult
-    public mutating func tick(at now: TimeInterval, hidden: Bool, busiest: TerminalOutputRate?) -> UIStall? {
+    public mutating func tick(at now: TimeInterval, hidden: Bool,
+                              busiest: () -> TerminalOutputRate?) -> UIStall? {
         let late = now - lastTickAt - Self.tick
         lastTickAt = now
         let comingBack = wasHidden
         wasHidden = hidden
         guard !hidden, !comingBack, late >= Self.minimum, late <= Self.maximum else { return nil }
-        let flooding = busiest.flatMap { $0.bytesPerSecond >= Self.floodBytesPerSecond ? $0 : nil }
+        let flooding = busiest().flatMap { $0.bytesPerSecond >= Self.floodBytesPerSecond ? $0 : nil }
         let stall = UIStall(at: now, duration: (late * 1000).rounded() / 1000, flooding: flooding)
         last = stall
         return stall
@@ -53,27 +54,33 @@ public struct UIStallMonitor: Sendable {
 public struct TerminalOutputMeter: Sendable {
     public static let window: TimeInterval = 1
 
-    private var samples: [(at: TimeInterval, tab: TabID, bytes: Int)] = []
+    private struct Sample: Sendable {
+        let at: TimeInterval
+        let tab: TabID
+        let bytes: Int
+    }
+
+    private var samples: [Sample] = []
+    private var first = 0
 
     public init() {}
 
     public mutating func record(_ bytes: Int, from tab: TabID, at now: TimeInterval) {
-        samples.append((now, tab, bytes))
+        samples.append(Sample(at: now, tab: tab, bytes: bytes))
         trim(before: now - Self.window)
     }
 
     public mutating func busiest(at now: TimeInterval) -> TerminalOutputRate? {
         trim(before: now - Self.window)
-        let totals = samples.reduce(into: [TabID: Int]()) { $0[$1.tab, default: 0] += $1.bytes }
+        let totals = samples[first...].reduce(into: [TabID: Int]()) { $0[$1.tab, default: 0] += $1.bytes }
         guard let top = totals.max(by: { $0.value < $1.value }) else { return nil }
         return TerminalOutputRate(tab: top.key, bytesPerSecond: Double(top.value) / Self.window)
     }
 
     private mutating func trim(before cutoff: TimeInterval) {
-        guard let keep = samples.firstIndex(where: { $0.at >= cutoff }) else {
-            samples.removeAll()
-            return
-        }
-        if keep > 0 { samples.removeFirst(keep) }
+        while first < samples.count, samples[first].at < cutoff { first += 1 }
+        guard first > 256, first * 2 > samples.count else { return }
+        samples.removeFirst(first)
+        first = 0
     }
 }
