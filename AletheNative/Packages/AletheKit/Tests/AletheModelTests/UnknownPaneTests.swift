@@ -10,6 +10,24 @@ import Testing
         try #require(try JSONSerialization.jsonObject(with: data) as? NSDictionary)
     }
 
+    @Test func anInventedKindIsKeptAsItCame() throws {
+        let content = try JSONDecoder().decode(PaneContent.self, from: Data(invented.utf8))
+        guard case .unknown(let kind, let fields) = content else {
+            Issue.record("expected an unknown pane, got \(content)")
+            return
+        }
+        #expect(kind == "chat")
+        #expect(fields["chatConversationId"] == .string("conv-1"))
+        #expect(content.kind == .unknown && content.kindName == "chat" && content.isUnknown)
+        #expect(!content.isTerminal && content.filePath == nil)
+        #expect(try object(JSONEncoder().encode(content)) == object(Data(invented.utf8)))
+    }
+
+    @Test func theWordUnknownIsNotTakenForAKnownKind() throws {
+        let content = try JSONDecoder().decode(PaneContent.self, from: Data(#"{"kind":"unknown","x":1}"#.utf8))
+        #expect(content == .unknown(kind: "unknown", fields: ["kind": .string("unknown"), "x": .number(1)]))
+    }
+
     @Test func aWorkspaceWithAnInventedPaneOpensSavesAndReopensWithoutLoss() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: "alethe-unknown-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -34,6 +52,7 @@ import Testing
         #expect(outcome == .loaded)
         let panes = try #require(document.projects.first?.panes)
         #expect(panes.map(\.id.rawValue) == [terminal, chat])
+        #expect(panes.last?.content.kindName == "chat")
         try await store.save(document, revision: 1)
 
         let saved = try object(Data(contentsOf: url))
@@ -45,5 +64,13 @@ import Testing
         #expect(reopened == document)
         let leftovers = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         #expect(leftovers == ["workspace.json"])
+    }
+
+    @Test func exportingToTheWindowsFileKeepsTheOriginalKind() throws {
+        let content = try JSONDecoder().decode(PaneContent.self, from: Data(invented.utf8))
+        let project = Project(name: "a", folder: "/a", panes: [Pane(content: content)])
+        let exported = try object(WebProjectFile.data(project))
+        let terminals = try #require(exported["terminals"] as? [NSDictionary])
+        #expect(terminals.compactMap { $0["kind"] as? String } == ["chat"])
     }
 }

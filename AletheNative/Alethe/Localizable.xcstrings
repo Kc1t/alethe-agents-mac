@@ -52890,6 +52890,57 @@
           }
         }
       }
+    },
+    "pane.unknown.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pane from a newer version"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painel de uma versão mais nova"
+          }
+        }
+      }
+    },
+    "pane.unknown.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of Alethe can't open this pane. It stays saved in the project, so a newer version can still open it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão da Alethe não consegue abrir este painel. Ele continua salvo no projeto, então uma versão mais nova ainda consegue abrir."
+          }
+        }
+      }
+    },
+    "pane.unknown.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove pane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover painel"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

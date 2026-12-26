@@ -185,8 +185,8 @@ public enum WebProjectFile {
             let originalTabs = terminal["tabs"]?.arrayValue?.compactMap(\.objectValue) ?? []
             terminal["id"] = .string(pane.id.rawValue)
             if terminal["kind"]?.stringValue != "file" ||
-                pane.content.kind != .markdown { terminal["kind"] = .string(pane.content.kind.rawValue) }
-            terminal["name"] = terminal["name"] ?? .string(pane.activeTab?.title ?? pane.activeTab?.agent ?? pane.content.kind.rawValue)
+                pane.content.kind != .markdown { terminal["kind"] = .string(pane.content.kindName) }
+            terminal["name"] = terminal["name"] ?? .string(fallbackName(of: pane))
             terminal["cwd"] = .string(pane.activeTab?.workingDirectory ?? project.folder)
             terminal["activeTabId"] = .string(pane.activeTabID?.rawValue ?? "")
             terminal["disabled"] = .bool(pane.disabled ?? false)
@@ -217,7 +217,7 @@ public enum WebProjectFile {
             })
             return .object(terminal)
         })
-        let knownKinds = Set(PaneContent.Kind.allCases.map(\.rawValue) + ["file"])
+        let knownKinds = Set(PaneContent.Kind.known.map(\.rawValue) + ["file"])
         let opaque = originals.filter { !knownKinds.contains($0["kind"]?.stringValue ?? "terminal") }
         return .array((raw["terminals"]?.arrayValue ?? []) + opaque.map { original in
             var terminal = original
@@ -228,6 +228,10 @@ public enum WebProjectFile {
             })
             return .object(terminal)
         })
+    }
+
+    private static func fallbackName(of pane: Pane) -> String {
+        pane.activeTab?.title ?? pane.activeTab?.agent ?? pane.content.kindName
     }
 
     private static let unrestrictedFlags = [

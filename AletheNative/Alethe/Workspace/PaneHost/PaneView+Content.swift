@@ -45,6 +45,10 @@ extension PaneView {
             return context.hosted(OrchestratorPaneView(project: project.id, isFocused: focused,
                                                        onClose: { context.closePane(pane.id) },
                                                        onDrag: onDrag))
+        } else if case .unknown(let kind, _) = pane.content {
+            setAccessibilityIdentifier("pane.unknown")
+            return context.hosted(UnknownPaneView(kind: kind, isFocused: focused,
+                                                  onClose: { context.closePane(pane.id) }))
         } else {
             return AnyView(EmptyView())
         }

@@ -1,3 +1,4 @@
+import AletheFoundation
 import Foundation
 
 public enum PaneContent: Hashable, Sendable {
@@ -9,9 +10,12 @@ public enum PaneContent: Hashable, Sendable {
     case web(url: String, options: WebPaneOptions)
     case graphify
     case orchestrator
+    case unknown(kind: String, fields: JSONObject)
 
     public enum Kind: String, Codable, CaseIterable, Sendable {
-        case terminal, markdown, image, video, diff, web, graphify, orchestrator
+        case terminal, markdown, image, video, diff, web, graphify, orchestrator, unknown
+
+        public static var known: [Kind] { allCases.filter { $0 != .unknown } }
     }
 
     public var kind: Kind {
@@ -29,10 +33,19 @@ public enum PaneContent: Hashable, Sendable {
             return .web
         } else if case .graphify = self {
             return .graphify
-        } else {
+        } else if case .orchestrator = self {
             return .orchestrator
+        } else {
+            return .unknown
         }
     }
+
+    public var kindName: String {
+        guard case .unknown(let kind, _) = self else { return kind.rawValue }
+        return kind
+    }
+
+    public var isUnknown: Bool { kind == .unknown }
 
     public var isTerminal: Bool { self == .terminal }
 
@@ -64,8 +77,12 @@ extension PaneContent: Codable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        let name = try container.decode(String.self, forKey: .kind)
+        guard let matchedValue = Kind(rawValue: name), matchedValue != .unknown else {
+            self = .unknown(kind: name, fields: try JSONObject(from: decoder))
+            return
+        }
         let path = try container.decodeIfPresent(String.self, forKey: .path)
-        let matchedValue = try container.decode(Kind.self, forKey: .kind)
         if case .terminal = matchedValue {
             self = .terminal
         } else if case .markdown = matchedValue {
@@ -87,6 +104,10 @@ extension PaneContent: Codable {
     }
 
     public func encode(to encoder: Encoder) throws {
+        if case .unknown(_, let fields) = self {
+            try fields.encode(to: encoder)
+            return
+        }
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(kind, forKey: .kind)
         if case .terminal = self {
