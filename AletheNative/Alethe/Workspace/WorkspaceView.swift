@@ -44,6 +44,9 @@ struct WorkspaceView: View {
         .onChange(of: environment.workspace?.document.workspace.focusedPaneID) { _, pane in
             guard let pane else { return }
             environment.showingHome = false
+            if environment.workspace?.document.pane(pane)?.pane.isMinimized == true {
+                environment.workspace?.update { $0.restorePane(pane) }
+            }
             if metrics.isWebInterface { environment.workspace?.update { $0.markPaneUsed(pane) } }
         }
         .onChange(of: environment.theme) { _, _ in applyAppearance() }

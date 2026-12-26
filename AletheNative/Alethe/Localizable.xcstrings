@@ -51628,6 +51628,23 @@
         }
       }
     },
+    "pane.web.minimize" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimize (keep running in the background)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimizar (continua rodando em segundo plano)"
+          }
+        }
+      }
+    },
     "leftSidebar.focusExpand.on" : {
       "localizations" : {
         "en" : {

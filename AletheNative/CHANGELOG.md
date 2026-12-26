@@ -124,6 +124,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 ### Terminal header
 - The terminal header in the web interface keeps only expand, focus mode, a "⋯" menu and delete, as on Windows. The
   menu holds recent chats, handoff, open in VS Code, restart, pin or unpin the header and show or hide the tabs lane.
+- A terminal can be minimized from its header or from its menu in the sidebar: it leaves the grid and keeps running,
+  and clicking it in the sidebar brings it back.
 
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the

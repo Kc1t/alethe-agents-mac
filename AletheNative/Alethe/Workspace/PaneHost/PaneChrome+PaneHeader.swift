@@ -109,6 +109,12 @@ struct PaneHeader: View {
                                        canHideLane: canHideLane, onToggleTopbar: onToggleTopbar,
                                        onToggleLane: onToggleLane, onHandoff: onHandoff)
                 }
+                if let pane = location?.pane, pane.content.isTerminal, !isShowingAgents {
+                    webAction("minus", "pane.web.minimize") {
+                        environment.workspace?.update { $0.minimizePane(pane.id) }
+                    }
+                        .accessibilityIdentifier("pane.minimize")
+                }
                 webAction("trash", "pane.web.deleteTerminal") {
                     Task {
                         if await WebDialogCenter.shared.confirm(
