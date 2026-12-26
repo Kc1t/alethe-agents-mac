@@ -56,7 +56,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I12 | Sidebar by keyboard and multiple selection | done |
 | I13 | Quick shell and duplicate session | done |
 | I14 | Appearance page with preview | done |
-| I15 | Finishing touches | todo |
+| I15 | Finishing touches | done |
 | I16 | Simplified Chinese | todo |
 | C1 | An unknown pane does not break the project | done |
 | C2 | Chat data | done |

@@ -184,6 +184,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - In the web interface, About shows who makes Alethe with their links, a list of older Mac versions to download,
   links to report a bug, ask for a feature or contribute, and the license, privacy notes, source code, data folder
   and logs, as on Windows. [Mac-different] MD-039
+- In the web interface, About ends with the Alethe tutorial videos, which play right there or open on YouTube.
+  [Mac-different] MD-040
 
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
