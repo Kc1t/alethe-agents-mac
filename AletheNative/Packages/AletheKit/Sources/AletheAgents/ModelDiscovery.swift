@@ -10,7 +10,7 @@ public enum ModelDiscovery {
     }
 
     public static func listsModels(_ kind: AgentKind) -> Bool {
-        kind == .cursor || kind == .opencode || kind == .antigravity
+        [.cursor, .opencode, .antigravity, .grok, .codewhale].contains(kind)
     }
 
     public static let claudeAliases = ["sonnet", "opus", "haiku", "opusplan"]

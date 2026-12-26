@@ -1,0 +1,29 @@
+import AletheIntegrations
+import AletheModel
+import Foundation
+
+extension OrchestratorCore {
+    public func instructions(planner: String?) -> String? {
+        PlannerInstructions.make(
+            workers: Array(launchers.launchers.keys), limit: concurrencyLimit, ruleSets: workerRuleSets
+        )
+    }
+
+    func guideTool(name: String, arguments: OrderedJSONObject) throws(OrchestratorToolError) -> OrderedJSON {
+        if case "alethe_guide" = name { return .string(PlannerInstructions.guide) }
+        guard case "alethe_rules" = name else { throw OrchestratorToolError("unknown tool \(name)") }
+        let wanted = arguments["name"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !wanted.isEmpty else { return ["sets": .array(workerRuleSets.map { OrderedJSON.string($0.name) })] }
+        let folded = WorkerRuleSet.fold(wanted)
+        guard let found = workerRuleSets.first(where: { WorkerRuleSet.fold($0.name) == folded }) else {
+            throw OrchestratorToolError(PlannerInstructions.unknownRuleSet(wanted, in: workerRuleSets))
+        }
+        return .string(found.text)
+    }
+
+    static func echoing(_ reply: OrderedJSON, _ decision: String) -> OrderedJSON {
+        guard var object = reply.objectValue else { return reply }
+        object["decision"] = .string(decision)
+        return .object(object)
+    }
+}

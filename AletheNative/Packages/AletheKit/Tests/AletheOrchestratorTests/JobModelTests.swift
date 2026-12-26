@@ -83,7 +83,7 @@ private func job() -> Job {
         "outcome":"completed","plan":["read","write"],\
         "tokens":{"total":{"totalTokens":12},"last":{"totalTokens":5}},"costUsd":0.25,\
         "worktree":"/tmp/repo/.alethe/worktrees/job-03","approvalPolicy":"\\"never\\"",\
-        "sandbox":"workspace-write","webSearch":false,"summary":"  the conclusion  ",\
+        "sandbox":"workspace-write","webSearch":false,"timeoutMs":900000,"summary":"  the conclusion  ",\
         "startedAt":1000,"endedAt":3500}
         """
         #expect(job().record.compactRendered() == expected)
@@ -144,7 +144,8 @@ private func job() -> Job {
         #expect(Planner(json: ["label": "x"]) == nil)
 
         let delivery = Delivery(sequence: 3, kind: "result", jobID: "job-01", outcome: nil, text: "done")
-        #expect(delivery.json.compactRendered() == #"{"seq":3,"type":"result","jobId":"job-01","outcome":null,"text":"done"}"#)
+        #expect(delivery.json.compactRendered()
+            == #"{"seq":3,"type":"result","jobId":"job-01","outcome":null,"text":"done","repeat":false}"#)
     }
 
     @Test func idsAndTheirTrailingNumbers() {

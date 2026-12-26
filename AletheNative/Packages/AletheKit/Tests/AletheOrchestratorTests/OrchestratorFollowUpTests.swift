@@ -26,7 +26,7 @@ private func echoCodexLauncher(in folder: URL, turnSeconds: Int = 0) throws -> L
           printf '{"id":2,"result":{"thread":{"id":"thread-echo"}}}\\n' ;;
         *'"method":"turn/start"'*)
           n=$((n+1))
-          text=$(printf '%s' "$line" | sed -n 's/.*"text":"\\([^"]*\\)".*/\\1/p')
+          text=$(printf '%s' "$line" | sed -n 's/.*"text":"\\([^"]*\\)".*/\\1/p'); text=${text##*\\\\n}
           printf '{"method":"turn/started","params":{"turn":{"id":"turn-%s"}}}\\n' "$n"
           sleep \(turnSeconds)
           printf '{"method":"item/completed","params":{"item":{"type":"agentMessage","text":"did %s"}}}\\n' "$text"
@@ -309,18 +309,18 @@ private func removeRepository(_ folder: URL) {
         defer { try? FileManager.default.removeItem(at: folder) }
         let core = makeCore([try echoCodexLauncher(in: folder)])
         _ = try await call(core, "alethe_delegate", ["tasks": ["start"], "cwd": .string(folder.path)])
-        _ = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 10000])
+        let firstAck = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 10000])["ack"] ?? 0
 
         let sent = try await call(core, "alethe_send", ["jobId": "job-01", "message": "again"])
         #expect(sent["sent"] == "job-01", "\(sent)")
-        var checked = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 10000])
+        var checked = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 10000, "ack": firstAck])
         #expect(deliveryTexts(checked) == ["did again"], "\(checked)")
 
         #expect(await core.release(["job-01"]) == ["job-01"])
         let revived = try await call(core, "alethe_send", ["jobId": "job-01", "message": "later"])
         #expect(revived["revived"] == "job-01", "\(revived)")
         #expect(revived["resumedThread"] == "thread-echo")
-        checked = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 10000])
+        checked = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 10000, "ack": checked["ack"] ?? 0])
         #expect(deliveryTexts(checked) == ["did later"], "\(checked)")
         #expect(await core.job("job-01")?.threadID == "thread-echo")
         await core.shutdown()

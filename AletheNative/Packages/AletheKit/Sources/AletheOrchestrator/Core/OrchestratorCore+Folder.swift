@@ -4,6 +4,9 @@ import Foundation
 extension OrchestratorCore {
     func delegateArguments(_ arguments: OrderedJSONObject, planner: String?) throws(OrchestratorToolError)
         -> OrderedJSONObject {
+        if arguments["readOnly"]?.boolValue == true, arguments["askForApproval"]?.boolValue == true {
+            throw OrchestratorToolError("readOnly and askForApproval cannot be combined")
+        }
         var result = arguments
         let given = arguments["cwd"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         result["cwd"] = given.isEmpty ? nil : .string(given)

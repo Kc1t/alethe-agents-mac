@@ -3,6 +3,11 @@ import Foundation
 
 public protocol OrchestratorToolHandler: Sendable {
     func callTool(name: String, arguments: OrderedJSONObject, planner: String?) async throws -> OrderedJSON
+    func instructions(planner: String?) async -> String?
+}
+
+extension OrchestratorToolHandler {
+    public func instructions(planner: String?) async -> String? { nil }
 }
 
 public struct OrchestratorToolError: Error, Hashable, Sendable, CustomStringConvertible {
@@ -54,11 +59,13 @@ public enum OrchestratorMCP {
 
         let response: OrderedJSON
         if case "initialize" = method {
-            response = result(id: id, [
+            var initialized: OrderedJSONObject = [
                 "protocolVersion": .string(params["protocolVersion"]?.stringValue ?? defaultProtocolVersion),
                 "capabilities": ["tools": ["listChanged": false]],
                 "serverInfo": ["name": .string(serverName), "title": "Alethe", "version": "1"],
-            ])
+            ]
+            initialized["instructions"] = await handler.instructions(planner: planner).map(OrderedJSON.string)
+            response = result(id: id, initialized)
         } else if case "tools/list" = method {
             response = result(id: id, ["tools": tools])
         } else if case "tools/call" = method {
@@ -66,7 +73,8 @@ public enum OrchestratorMCP {
             let arguments = params["arguments"]?.objectValue ?? [:]
             do {
                 let value = try await handler.callTool(name: name, arguments: arguments, planner: planner)
-                response = result(id: id, ["content": [["type": "text", "text": .string(value.compactRendered())]]])
+                let text = value.stringValue ?? value.compactRendered()
+                response = result(id: id, ["content": [["type": "text", "text": .string(text)]]])
             } catch {
                 let reason = (error as? OrchestratorToolError)?.message ?? String(describing: error)
                 response = result(id: id, [

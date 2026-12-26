@@ -291,7 +291,7 @@ private func alphaSession() -> CodexWorkerSession {
 
     @Test func answersAreValidatedAndOnlyGoOutWhenSomethingWaits() throws {
         var session = alphaSession()
-        #expect(throws: OrchestratorToolError("decision must be one of accept, acceptForSession, decline, abort")) {
+        #expect(throws: OrchestratorToolError("decision must be one of \(CodexApprovalDecision.advertised)")) {
             try session.answer("yes")
         }
         #expect(throws: OrchestratorToolError("job job-01 is not waiting on anything")) { try session.answer("accept") }

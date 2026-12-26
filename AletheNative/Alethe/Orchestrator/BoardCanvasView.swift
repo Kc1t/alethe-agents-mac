@@ -80,7 +80,7 @@ struct BoardCanvasView: View {
             if let job = board.jobsByID[node.id], node.id == selected || node.box.intersects(visible) {
                 BoardWorkerNode(job: job, selected: node.id == selected, elapsed: board.elapsed(job), units: units,
                                 project: project, board: board, onSelect: { board.toggleWorker(node.id) },
-                                onOpenMedia: onOpenMedia)
+                                onOpenMedia: onOpenMedia).modifier(BoardWorkerMenu(job: job, board: board))
                     .boardNode(node, view: view, ui: ui, units: units, board: board)
             }
         }

@@ -8,11 +8,7 @@ import Foundation
 extension OrchestratorCore {
     func spawnWorker(_ jobID: String) {
         guard var job = jobs[jobID] else { return }
-        job.status = .running
-        job.startedAt = Self.nowMs()
-        job.endedAt = nil
-        let rules = (try? workerRulesBlock(named: job.rulesName)) ?? ((try? workerRulesBlock(named: nil)) ?? "")
-        let firstTurn = rules + (job.inbox.isEmpty ? job.spec : job.inbox.removeFirst())
+        let firstTurn = beginFirstTurn(&job)
         jobs[jobID] = job
         slots.insert(jobID)
 
@@ -84,13 +80,7 @@ extension OrchestratorCore {
             for message in session.handshake() { process.writer.send(message) }
             handle.codex = session
         }
-        if let timeoutMs = job.timeoutMs {
-            handle.watchdog = Task { [weak self] in
-                try? await Task.sleep(for: .milliseconds(timeoutMs))
-                guard !Task.isCancelled else { return }
-                await self?.watchdogFired(jobID, generation: generation, timeoutMs: timeoutMs)
-            }
-        }
+        handle.watchdog = budgetWatchdog(for: job, generation: generation)
         handle.pump = Task.detached { [weak self] in
             for await message in process.lines {
                 guard let self else { return }
@@ -147,7 +137,7 @@ extension OrchestratorCore {
         } else if changed {
             notify()
         }
-        if asked { signal() }
+        if asked { announceQuestion(jobID) }
     }
 
     private func receiveClaude(_ message: OrderedJSON, jobID: String, generation: UInt64) async {
@@ -164,7 +154,7 @@ extension OrchestratorCore {
             }
             let diff = await configuration.uncommittedDiff(job.cwd)
             guard workers[jobID]?.generation == generation else { return }
-            if let diff { jobs[jobID]?.diff = diff }
+            if let diff { jobs[jobID]?.diff = OrchestratorRetention.capDiff(diff) }
             finishTurn(jobID, status: end.status, outcome: end.outcome, text: end.text,
                        terminal: false, announce: end.announce)
         }
@@ -178,16 +168,6 @@ extension OrchestratorCore {
             teardownWorker(jobID)
             notify()
         }
-    }
-
-    private func watchdogFired(_ jobID: String, generation: UInt64, timeoutMs: UInt64) {
-        guard workers[jobID]?.generation == generation, let job = jobs[jobID], !job.settled else { return }
-        if let interrupt = workers[jobID]?.codex?.interrupt() {
-            writeToWorker(jobID, interrupt)
-            syncRequestID(jobID)
-        }
-        finishTurn(jobID, status: .failed, outcome: "timeout",
-                   text: "worker passed its \(timeoutMs / 1000)s budget and was stopped", terminal: true)
     }
 
     func writeToWorker(_ jobID: String, _ message: OrderedJSON) {

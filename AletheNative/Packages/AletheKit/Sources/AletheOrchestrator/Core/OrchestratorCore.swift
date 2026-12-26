@@ -74,6 +74,7 @@ public actor OrchestratorCore {
     var fitnessReadings: [String: AgentFitness] = [:]
     var deferredPrompts: PromptQueue?
 
+    var snapshotPump = SnapshotPump()
     private var observers: [UInt64: AsyncStream<OrchestratorSnapshot>.Continuation] = [:]
     private var observerCounter: UInt64 = 0
     private var changeWaiters: [UInt64: CheckedContinuation<Void, Never>] = [:]
@@ -102,6 +103,7 @@ public actor OrchestratorCore {
         for planner in restored.planners { upsert(planner) }
         jobCounter = max(jobCounter, restored.jobCounter)
         runCounter = max(runCounter, restored.runCounter)
+        evictSettledJobs()
         let prompts = promptQueue()
         Task { await prompts.tick() }
         notify()
@@ -174,17 +176,23 @@ public actor OrchestratorCore {
     func notify() {
         if let deferredPrompts { Task { await deferredPrompts.tick() } }
         guard !observers.isEmpty else { return }
+        markSnapshotChanged()
+    }
+
+    func publishSnapshot() {
+        guard !observers.isEmpty else { return }
         let current = snapshot()
         for continuation in observers.values { continuation.yield(current) }
     }
 
     func persist() {
+        evictSettledJobs()
         configuration.store?.persist(jobs: order.compactMap { jobs[$0] }, planners: planners)
     }
 
     func pushDelivery(kind: String, jobID: String, outcome: String?, text: String) {
         deliverySequence += 1
-        deliveries.append(Delivery(sequence: deliverySequence, kind: kind, jobID: jobID, outcome: outcome, text: text))
+        deliveries.append(delivery(kind: kind, jobID: jobID, outcome: outcome, text: text))
     }
 
     func signal() {
@@ -224,76 +232,6 @@ public actor OrchestratorCore {
             guard jobs[jobID]?.status == .queued else { continue }
             spawnWorker(jobID)
         }
-    }
-
-    private func releaseOldestParked() {
-        var parked = parkedJobIDs
-        while parked.count > OrchestratorLimits.parkedLimit {
-            let oldest = parked.removeFirst()
-            teardownWorker(oldest)
-            jobs[oldest]?.status = .released
-        }
-    }
-
-    func finishTurn(
-        _ jobID: String,
-        status: JobStatus,
-        outcome: String?,
-        text: String,
-        terminal: Bool,
-        announce: Bool = true
-    ) {
-        guard var job = jobs[jobID], !job.settled else { return }
-        job.status = status
-        if status == .failed, QueueLimit.detected(in: text + "\n" + job.reply) {
-            var fitness = fitnessReadings[job.agent] ?? AgentFitness(worst: "limit", used: 100)
-            fitness.rateLimited = true
-            fitness.resetsAt = QueueLimit.reset(in: text + "\n" + job.reply) ?? fitness.resetsAt.flatMap { $0 > Date() ? $0 : nil }
-            fitnessReadings[job.agent] = fitness
-        }
-        job.pending = nil
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty { job.report = trimmed }
-        job.outcome = outcome
-        job.endedAt = Self.nowMs()
-        job.activeTurnID = nil
-        jobs[jobID] = job
-        queue.removeAll { $0 == jobID }
-        slots.remove(jobID)
-        if terminal { teardownWorker(jobID) }
-        if announce { pushDelivery(kind: "worker_done", jobID: jobID, outcome: outcome, text: text) }
-
-        if !terminal, !isShutDown, let next = nextTurnFromInbox(jobID) {
-            jobs[jobID]?.status = .running
-            jobs[jobID]?.outcome = nil
-            jobs[jobID]?.endedAt = nil
-            jobs[jobID]?.reply = ""
-            jobs[jobID]?.report = ""
-            slots.insert(jobID)
-            writeToWorker(jobID, next)
-        } else {
-            releaseOldestParked()
-        }
-        notify()
-        persist()
-        signal()
-        drainQueue()
-    }
-
-    func nextTurnFromInbox(_ jobID: String) -> OrderedJSON? {
-        guard var job = jobs[jobID], workers[jobID] != nil, job.threadID != nil, !job.inbox.isEmpty else { return nil }
-        if job.agent == WorkerAgent.claude {
-            let turn = ClaudeWorkerProtocol.nextTurn(&job)
-            jobs[jobID] = job
-            return turn
-        }
-        guard var session = workers[jobID]?.codex else { return nil }
-        let text = job.inbox.removeFirst()
-        guard let turn = try? session.startTurn(text) else { return nil }
-        job.nextRequestID = session.nextRequestID
-        jobs[jobID] = job
-        workers[jobID]?.codex = session
-        return turn
     }
 
     public func shutdown() async {

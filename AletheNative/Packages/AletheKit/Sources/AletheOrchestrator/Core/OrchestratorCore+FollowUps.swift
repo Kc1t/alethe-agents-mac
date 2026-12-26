@@ -52,7 +52,7 @@ extension OrchestratorCore {
         var job = try existingJob(jobID)
         guard let threadID = job.threadID else { throw OrchestratorToolError("job \(jobID) has no thread") }
 
-        let live = workers[jobID] != nil || spawning[jobID] != nil
+        let live = workers[jobID] != nil || spawning[jobID] != nil; job.supersededBy = nil
         if (live && !job.settled) || job.status == .queued {
             job.inbox.append(message)
             jobs[jobID] = job
@@ -83,13 +83,8 @@ extension OrchestratorCore {
             workers[jobID]?.codex = session
             job.nextRequestID = session.nextRequestID
         }
-        job.status = .running
-        job.outcome = nil
-        job.endedAt = nil
-        job.reply = ""
-        job.report = ""
         jobs[jobID] = job
-        slots.insert(jobID)
+        beginNextTurn(jobID, onItsOwnBudget: true)
         writeToWorker(jobID, turn)
         notify()
         persist()
@@ -105,6 +100,7 @@ extension OrchestratorCore {
         job.pending = nil
         job.status = .running
         jobs[jobID] = job
+        dropQuestion(of: jobID)
         writeToWorker(jobID, reply)
         notify()
         persist()
@@ -113,10 +109,10 @@ extension OrchestratorCore {
 
     public func answer(job jobID: String, decision: String) throws(OrchestratorToolError) -> OrderedJSON {
         guard let parsed = CodexApprovalDecision(named: decision) else {
-            let names = CodexApprovalDecision.allCases.map(\.rawValue).joined(separator: ", ")
+            let names = CodexApprovalDecision.advertised
             throw OrchestratorToolError("decision must be one of \(names)")
         }
-        return try answer(job: jobID, decision: parsed)
+        return Self.echoing(try answer(job: jobID, decision: parsed), decision)
     }
 
     public func jobDiff(_ jobID: String) throws(OrchestratorToolError) -> String {

@@ -21,7 +21,8 @@ struct AgentsView: View {
 
     private var jobs: [JobSnapshot] {
         let all = environment.orchestrator.snapshot.jobs + environment.terminals.hooks.subagents.jobs()
-        let scoped = planner.map { planner in all.filter { $0.plannerID == planner } } ?? all
+        let current = all.filter { $0.supersededBy == nil }
+        let scoped = planner.map { planner in current.filter { $0.plannerID == planner } } ?? current
         let order: [JobStatus] = [.blocked, .running, .queued, .interrupted, .failed, .done, .cancelled, .released]
         return scoped.enumerated().sorted {
             let lhs = order.firstIndex(of: $0.element.status) ?? order.count

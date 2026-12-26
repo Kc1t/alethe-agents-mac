@@ -9,7 +9,7 @@ extension OrchestratorCore {
         var chosen = workerRuleSets.filter { $0.isProtected }
         if let name, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             guard let set = workerRuleSets.first(where: { WorkerRuleSet.fold($0.name) == WorkerRuleSet.fold(name) }) else {
-                throw OrchestratorToolError("unknown rule set \(name). Available: " + workerRuleSets.map(\.name).joined(separator: ", "))
+                throw OrchestratorToolError(PlannerInstructions.unknownRuleSet(name, in: workerRuleSets))
             }
             if !set.isProtected { chosen.append(set) }
         }

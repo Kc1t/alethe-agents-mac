@@ -6,6 +6,7 @@ public enum OrchestratorLimits {
     public static let concurrencyRange = 1...16
     public static let maxWaitMs: UInt64 = 600_000
     public static let defaultCheckWaitMs: UInt64 = 300_000
+    public static let checkWaitMs: UInt64 = 45_000
     public static let replyLimit = 16_000
     public static let defaultJobTimeoutMs: UInt64 = 900_000
     public static let parkedLimit = 4
@@ -71,18 +72,26 @@ public struct Planner: Hashable, Sendable, Identifiable {
 }
 
 public struct Delivery: Hashable, Sendable {
+    public static let done = "worker_done"
+    public static let blocked = "worker_blocked"
+
     public var sequence: UInt64
     public var kind: String
     public var jobID: String
     public var outcome: String?
     public var text: String
+    public var plannerID: String?
+    public var sent: Bool
 
-    public init(sequence: UInt64, kind: String, jobID: String, outcome: String?, text: String) {
+    public init(sequence: UInt64, kind: String, jobID: String, outcome: String?, text: String,
+                plannerID: String? = nil, sent: Bool = false) {
         self.sequence = sequence
         self.kind = kind
         self.jobID = jobID
         self.outcome = outcome
         self.text = text
+        self.plannerID = plannerID
+        self.sent = sent
     }
 
     public var json: OrderedJSON {
@@ -92,6 +101,7 @@ public struct Delivery: Hashable, Sendable {
             "jobId": .string(jobID),
             "outcome": .optional(outcome),
             "text": .string(text),
+            "repeat": .bool(sent),
         ]
     }
 }

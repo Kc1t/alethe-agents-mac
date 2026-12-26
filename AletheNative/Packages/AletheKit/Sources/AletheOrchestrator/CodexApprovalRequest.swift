@@ -69,6 +69,8 @@ public enum CodexApprovalDecision: String, Hashable, Sendable, CaseIterable {
         self.init(rawValue: name == "cancel" ? Self.abort.rawValue : name)
     }
 
+    public static let advertised = "accept, acceptForSession, decline, cancel"
+
     public var wireValue: String {
         self == .abort ? "cancel" : rawValue
     }

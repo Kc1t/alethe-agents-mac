@@ -129,12 +129,21 @@ private let cost = SessionCost(byModel: [
         #expect(BoardFormat.tokens(42_499) == "42k")
     }
 
-    @Test func contextShareNeedsBothTheTotalAndTheWindow() {
-        let job = boardJob("job-01", run: "r", tokens: ["total": ["totalTokens": 50_000], "modelContextWindow": 200_000])
-        #expect(BoardFormat.contextShare(job) == 25)
-        let over = boardJob("job-02", run: "r", tokens: ["total": ["totalTokens": 300_000], "modelContextWindow": 200_000])
-        #expect(BoardFormat.contextShare(over) == 100)
-        #expect(BoardFormat.contextShare(boardJob("job-03", run: "r", tokens: ["total": ["totalTokens": 5]])) == nil)
+    @Test func contextShareMeasuresTheLastTurnAgainstTheWindowNotTheRunningTotal() {
+        let tokens: OrderedJSON = [
+            "total": ["totalTokens": 1_102_331], "last": ["totalTokens": 96_283], "modelContextWindow": 258_400,
+        ]
+        #expect(BoardFormat.contextShare(boardJob("job-01", run: "r", tokens: tokens)) == 37)
+        let full: OrderedJSON = ["last": ["totalTokens": 300_000], "modelContextWindow": 200_000]
+        #expect(BoardFormat.contextShare(boardJob("job-02", run: "r", tokens: full)) == 100)
+    }
+
+    @Test func contextShareNeedsTheLastTurnAndTheWindow() {
+        let totalOnly: OrderedJSON = ["total": ["totalTokens": 500], "modelContextWindow": 1000]
+        #expect(BoardFormat.contextShare(boardJob("job-01", run: "r", tokens: totalOnly)) == nil)
+        let noWindow: OrderedJSON = ["last": ["totalTokens": 500]]
+        #expect(BoardFormat.contextShare(boardJob("job-02", run: "r", tokens: noWindow)) == nil)
+        #expect(BoardFormat.contextShare(boardJob("job-03", run: "r")) == nil)
     }
 
     @Test func latestLineIsTheLastNonBlankOne() {

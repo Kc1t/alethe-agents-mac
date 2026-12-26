@@ -11,6 +11,9 @@ public struct AgentKind: RawRepresentable, Hashable, Sendable, Codable, CustomSt
     public static let mimo = AgentKind(rawValue: "mimo")
     public static let freebuff = AgentKind(rawValue: "freebuff")
     public static let kiro = AgentKind(rawValue: "kiro")
+    public static let kimi = AgentKind(rawValue: "kimi")
+    public static let grok = AgentKind(rawValue: "grok")
+    public static let codewhale = AgentKind(rawValue: "codewhale")
     public static let shell = AgentKind(rawValue: "shell")
 
     public var description: String { rawValue }
@@ -57,6 +60,9 @@ public struct AgentRegistry: Sendable {
         AgentDescriptor(kind: .mimo, displayName: "Mimo", cliCommand: "mimo", unrestrictedFlag: nil),
         AgentDescriptor(kind: .freebuff, displayName: "Freebuff", cliCommand: "freebuff", unrestrictedFlag: nil),
         AgentDescriptor(kind: .kiro, displayName: "Kiro CLI", cliCommand: "kiro-cli", unrestrictedFlag: "--trust-all-tools"),
+        AgentDescriptor(kind: .kimi, displayName: "Kimi Code", cliCommand: "kimi", unrestrictedFlag: "--yolo"),
+        AgentDescriptor(kind: .grok, displayName: "Grok Build", cliCommand: "grok", unrestrictedFlag: "--yolo"),
+        AgentDescriptor(kind: .codewhale, displayName: "Codewhale", cliCommand: "codewhale", unrestrictedFlag: nil),
         AgentDescriptor(kind: .shell, displayName: "Shell", cliCommand: nil, unrestrictedFlag: nil),
     ])
 

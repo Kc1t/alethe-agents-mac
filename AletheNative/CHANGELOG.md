@@ -168,8 +168,40 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - In the web interface, ⌃⇧` (the key left of 1) opens a shell in the active project's folder, and ⌘⇧D (or ⌃⇧D)
   duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
   [Mac-different] MD-037
+### Agents
+- Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
+  from its install button with its npm package (`@moonshot-ai/kimi-code`, `@xai-official/grok`, `codewhale`), only when
+  you start the install. A Grok Build or Codewhale tab that already carries a session id reopens it with `--resume` or
+  `resume`; Kimi Code starts a new session each time. Kimi Code and Grok Build skip their permission prompts with
+  `--yolo` when you choose unrestricted; Codewhale sets full access inside its own screen. Grok Build is also found in
+  `~/.grok/bin`. If you ever turned an agent off in Settings › Agents, the three new ones start off: turn them on
+  there.
 
 ### Orchestration
+- In the web interface, a Codex role in Preferences › Orchestration now lists the models your Codex offers, by name,
+  and offers only the efforts the chosen model accepts, as on Windows. Codex is asked when you open the page and its
+  answer is reused for 10 minutes; if it cannot answer, a hint asks you to type the model name. Choosing another model
+  clears an effort it does not accept.
+- An agent that puts workers to work now learns, when it connects, that it runs inside Alethe, which workers it can
+  start, how many run at once and which rule sets apply, as on Windows. Ask it how to use or configure Alethe and it
+  reads Alethe's guide first; it can also read a rule set before writing code itself. Its tools now use the Windows
+  wording, and answering a worker's question offers cancel, which ends that worker's turn. A read-only worker that
+  would also ask for approval is refused, as on Windows, since it would never ask.
+- The orchestration board stays light, as on Windows: it updates at most five times a second while workers stream,
+  keeps the last 200 finished workers and the changes of the last 32, and cuts a change list past 512 KB. A worker's
+  context bar now measures its last turn against the model's window instead of everything it read so far. A worker
+  whose task the same agent sent again after it failed, was stopped or was interrupted leaves the board for the one
+  that took it over, while what it spent still counts. Right-click a worker on the board or in the list of runs to
+  open, stop or restart it.
+- A worker's time limit now counts each turn on its own, as on Windows: a message you send it, or one that waited in
+  its queue, starts a fresh budget instead of running on what the first turn left. The worker is told its budget when
+  it starts, a worker stopped for running out of time still delivers what it had written by then, and its budget is
+  kept when the app restarts instead of going back to the default.
+- Each agent that puts workers to work now collects only its own workers' results and waits only on its own workers, as
+  on Windows. A result comes back, marked as a repeat, until the agent confirms it got it, so a reply lost on the way no
+  longer loses the result. A wait ends after 45 seconds at most, before the agent's connection gives up. A worker that
+  stops to ask for approval reports its question at once instead of when the wait runs out, and the status an agent
+  reads lists only its own workers, with long texts trimmed, unless it asks for all of them.
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
   Each isolated worker's worktree and branch get a short unique suffix, so restarting the app no longer collides
