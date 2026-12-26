@@ -90,9 +90,11 @@ public enum AgentHookWiring {
         """
         #!/bin/sh
         # Alethe: forwards a Codex notification to the app (tab id, then the event JSON).
-        exec /usr/bin/curl -s -m 5 -o /dev/null -X POST \\
-          -H "X-Alethe-Token: \(token)" -H "X-Alethe-Tab: $1" -H "Content-Type: application/json" \\
-          --data-binary "$2" "\(endpoint)/hook/codex"
+        exec /usr/bin/curl -q -s -m 5 -o /dev/null -X POST --config /dev/fd/3 \\
+          -H "X-Alethe-Tab: $1" -H "Content-Type: application/json" \\
+          --data-binary "$2" "\(endpoint)/hook/codex" 3<<'ALETHE'
+        \(tokenConfig(token))
+        ALETHE
         """
     }
 
@@ -104,13 +106,20 @@ public enum AgentHookWiring {
         """
         #!/bin/sh
         # Alethe: forwards a Codex hook event (JSON on stdin) to the app; the tab id is the argument.
-        exec /usr/bin/curl -s -m 5 -o /dev/null -X POST \\
-          -H "X-Alethe-Token: \(token)" -H "X-Alethe-Tab: $1" -H "Content-Type: application/json" \\
-          --data-binary @- "\(endpoint)/hook/\(codexSubagentRoute)"
+        exec /usr/bin/curl -q -s -m 5 -o /dev/null -X POST --config /dev/fd/3 \\
+          -H "X-Alethe-Tab: $1" -H "Content-Type: application/json" \\
+          --data-binary @- "\(endpoint)/hook/\(codexSubagentRoute)" 3<<'ALETHE'
+        \(tokenConfig(token))
+        ALETHE
         """
     }
 
     public static let codexSubagentRoute = "codex-subagents"
+
+    static func tokenConfig(_ token: String) -> String {
+        let safe = token.unicodeScalars.allSatisfy { $0.isASCII && CharacterSet.alphanumerics.contains($0) }
+        return #"header = "X-Alethe-Token: \#(safe ? token : "")""#
+    }
 
     public static func codexSubagentArguments(script: String, tab: String) -> [String] {
         func quoted(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }

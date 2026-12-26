@@ -25,6 +25,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A profile backup no longer carries what belongs to this computer: the built-in browser's saved session, installed
   tools such as 9router and the backups of agent config files stay out of the archive, as on Windows. Importing a
   backup ignores those entries and keeps this computer's own copies.
+- The scripts that forward Codex events to Alethe no longer put the listener's token in curl's command line, where
+  other programs on this Mac could read it; curl now reads it from its configuration input.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
