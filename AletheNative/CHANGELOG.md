@@ -121,6 +121,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - In the web interface, Settings > Appearance can now follow the system: pick a theme for light mode and one for dark
   mode, and Alethe switches when macOS does. Turning it on keeps the theme in use under the mode it suits.
 
+### Terminal header
+- The terminal header in the web interface keeps only expand, focus mode, a "⋯" menu and delete, as on Windows. The
+  menu holds recent chats, handoff, open in VS Code, restart, pin or unpin the header and show or hide the tabs lane.
+
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
   app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.

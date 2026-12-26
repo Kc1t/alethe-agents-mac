@@ -35,7 +35,6 @@ struct PaneHeader: View {
         environment.workspace?.document.paneHolding(tab.id)
     }
     private var isShell: Bool { ["shell", "wsl"].contains(tab.agent) }
-    private var hasProcess: Bool { environment.terminals.states[tab.id] != nil }
 
     @State private var renaming = false
     @State private var headerHovering = false
@@ -103,13 +102,12 @@ struct PaneHeader: View {
             } else { Spacer(minLength: 0) }
             HStack(spacing: metrics.size(2)) {
                 if canDragPane && isShell && !topbarPinned && !isLaneVisible { webGrip }
-                if !isShowingAgents { webSecondaryActions }
+                if !isShowingAgents { PaneExpandAction(tab: tab, isFocused: isFocused, pinned: topbarPinned) }
                 webAction(focusModeSymbol, focusModeLabel, action: onToggleFocus)
-                if hasProcess, !isShowingAgents {
-                    webAction("arrow.clockwise", "pane.web.restart") {
-                        if let project = location?.project { environment.terminals.restart(tab, in: project, environment: environment) }
-                    }
-                    .disabled(location?.pane.isDisabled == true)
+                if !isShowingAgents {
+                    PaneHeaderMoreMenu(tab: tab, pinned: topbarPinned, isLaneVisible: isLaneVisible,
+                                       canHideLane: canHideLane, onToggleTopbar: onToggleTopbar,
+                                       onToggleLane: onToggleLane, onHandoff: onHandoff)
                 }
                 webAction("trash", "pane.web.deleteTerminal") {
                     Task {
@@ -148,30 +146,6 @@ struct PaneHeader: View {
 
     private var isShowingAgents: Bool { environment.workspace?.document.isShowingAgents == true }
 
-    @ViewBuilder
-    private var webSecondaryActions: some View {
-        webAction(topbarPinned ? "pin.slash" : "pin", topbarPinned ? "pane.web.unpinTopbar"
-            : "pane.web.pinTopbar", active: topbarPinned, action: onToggleTopbar)
-        webAction(isLaneVisible ? "sidebar.left" : "sidebar.leading", isLaneVisible
-            ? "pane.web.hideTabsLane" : "pane.web.showTabsLane", action: onToggleLane)
-            .disabled(!canHideLane)
-            .accessibilityAddTraits(isLaneVisible ? .isSelected : [])
-        if !isShell {
-            webAction("clock", "pane.web.recentChats") {
-                environment.editorRequest = .conversations(location?.project.id)
-            }
-        }
-        if let onHandoff {
-            webAction("arrow.left.arrow.right", "pane.web.handoff", action: onHandoff)
-        }
-        webAction("chevron.left.forwardslash.chevron.right", "pane.web.openInVscode") {
-            if let project = location?.project {
-                OpenInActions.vsCode(tab.workingDirectory ?? project.folder, launchers: environment.launchers)
-            }
-        }
-        PaneExpandAction(tab: tab, isFocused: isFocused, pinned: topbarPinned)
-    }
-
     private var webGrip: some View {
         PaneHeaderGrip(visible: headerHovering && !renaming, pinned: topbarPinned,
                        onDrag: onDrag)
@@ -179,16 +153,7 @@ struct PaneHeader: View {
 
     private func webAction(_ symbol: String, _ label: LocalizedStringKey, active: Bool = false,
                            action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            if symbol == "chevron.left.forwardslash.chevron.right" {
-                Label { Text(label) } icon: {
-                    Image("BrandLogo-vscode").resizable().interpolation(.high).scaledToFit()
-                        .frame(width: metrics.size(13), height: metrics.size(13))
-                }
-            } else {
-                Label(label, systemImage: symbol)
-            }
-        }
+        Button(action: action) { Label(label, systemImage: symbol) }
             .buttonStyle(AletheTerminalHeaderActionStyle(pinned: topbarPinned, active: active, danger: symbol == "trash"))
             .help(Text(label)).accessibilityLabel(Text(label))
             .accessibilityAddTraits(active ? .isSelected : [])
@@ -196,7 +161,7 @@ struct PaneHeader: View {
 
     private var nativeHeader: some View {
         HStack(spacing: metrics.space(.s)) {
-            identityChip
+            PaneHeaderIdentityChip(tab: tab, isFocused: isFocused)
             AgentStatusGlyph(tab: tab.id)
             if isRemoteShared { RemoteSharedGlyph() }
             if tab.unrestricted {
@@ -265,33 +230,5 @@ struct PaneHeader: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pane.header.\(tab.title ?? tab.agent)")
-    }
-
-    private var identityChip: some View {
-        HStack(spacing: metrics.space(.s)) {
-            Image(systemName: tab.agent == "shell" ? "terminal" : "sparkles")
-                .font(metrics.font(size: 11, weight: .medium))
-                .foregroundStyle(theme[AgentTokens.accent(for: tab.agent)])
-            Text(verbatim: environment.terminals.displayName(of: tab))
-                .font(metrics.font(size: 12, weight: .medium))
-                .foregroundStyle(theme[isFocused ? .fg : .fgMuted])
-                .lineLimit(1)
-            if let folder = tab.workingDirectory, !folder.isEmpty {
-                Text(verbatim: URL(filePath: folder).lastPathComponent)
-                    .font(metrics.monoFont(size: 10, weight: .regular))
-                    .foregroundStyle(theme[.fgFaint])
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .padding(.horizontal, metrics.space(.s))
-                    .padding(.vertical, metrics.size(1))
-                    .background(theme[.panel], in: Capsule())
-                    .frame(maxWidth: metrics.size(240), alignment: .leading)
-                    .help(Text(verbatim: folder))
-            }
-        }
-        .padding(.horizontal, metrics.space(.s))
-        .padding(.vertical, metrics.space(.xxs))
-        .background(theme[.bgElevated].opacity(0.92), in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
-        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.sm)).strokeBorder(theme[.border]))
     }
 }

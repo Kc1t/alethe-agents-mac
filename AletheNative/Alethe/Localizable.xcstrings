@@ -51611,6 +51611,23 @@
         }
       }
     },
+    "pane.web.moreActions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More actions"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais ações"
+          }
+        }
+      }
+    },
     "leftSidebar.focusExpand.on" : {
       "localizations" : {
         "en" : {

@@ -48,7 +48,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I4 | Ctrl+C twice does not end the session | done |
 | I5 | Complete quick search | done |
 | I6 | Theme follows the system | done |
-| I7 | Leaner terminal header | todo |
+| I7 | Leaner terminal header | done |
 | I8 | Minimize a terminal | todo |
 | I9 | Home and notifications in the title bar | todo |
 | I10 | Top tabs | todo |
