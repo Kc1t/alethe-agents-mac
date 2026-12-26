@@ -45,6 +45,9 @@ extension ChatSession {
     func detach(_ reason: ChatSessionError = .stopped) {
         process = nil
         runningKey = nil
+        steering = [:]
+        steerRequests = [:]
+        heldForSteering = false
         let link = codex
         codex = ChatCodexLink()
         link.fail(reason)
@@ -52,6 +55,8 @@ extension ChatSession {
 
     func receive(_ output: ChatProcessOutput, from source: ChatProcess) {
         guard source === process else { return }
+        let wasBusy = state.live.busy
+        defer { if wasBusy, !state.live.busy { turnEnded() } }
         if case .exit(let code) = output {
             detach()
             ChatTurns.applyProcessExit(&state, code: code, at: environment.now())

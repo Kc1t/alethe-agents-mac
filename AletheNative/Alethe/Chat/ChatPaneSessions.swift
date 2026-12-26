@@ -111,7 +111,8 @@ final class ChatPaneSessions {
 
     private func open(_ conversation: ChatConversation, environment: AppEnvironment) async {
         guard sessions[conversation.id] == nil else { return }
-        let session = ChatSession(conversation: conversation, environment: Self.sessionEnvironment(environment))
+        let session = ChatSession(conversation: conversation, environment: Self.sessionEnvironment(environment),
+                                  queued: index.queued[conversation.id] ?? [])
         sessions[conversation.id] = session
         snapshots[conversation.id] = await session.snapshot
         watchers[conversation.id] = Task { [weak self] in
@@ -126,6 +127,7 @@ final class ChatPaneSessions {
         let id = snapshot.conversation.id
         let asked = snapshots[id].map { snapshot.approvals.count > $0.approvals.count } ?? false
         snapshots[id] = snapshot
+        index.queued[id] = snapshot.queued.isEmpty ? nil : snapshot.queued
         if asked { announce(snapshot) }
         saves[id]?.cancel()
         saves[id] = Task { [weak self] in

@@ -17,6 +17,7 @@ struct ChatEngineTests {
         conversation.effort = "high"
         let arguments = try ChatLaunch.arguments(for: ChatLaunchOptions(conversation: conversation))
         #expect(!arguments.contains("--chrome"))
+        #expect(arguments.contains("--replay-user-messages"))
         let joined = arguments.joined(separator: " ")
         #expect(joined.contains("--permission-mode acceptEdits --model opus"))
         #expect(joined.contains("--resume ab-12 --resume-session-at cd-34 --fork-session --effort high"))

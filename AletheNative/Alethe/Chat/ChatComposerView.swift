@@ -29,7 +29,7 @@ struct ChatComposerView: View {
 
     private var drafts: ChatDraftStore { environment.contentPanes.chats.drafts }
 
-    private var canSend: Bool { !state.busy && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var canSend: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     private var caret: Int {
         guard let selection, case .selection(let range) = selection.indices else { return text.utf16.count }
@@ -82,11 +82,11 @@ struct ChatComposerView: View {
             if state.busy {
                 Button("chat.stop", action: onStop)
                     .keyboardShortcut(state.focused ? KeyboardShortcut(.escape, modifiers: []) : nil)
-            } else {
-                Button("chat.send", action: send)
-                    .disabled(!canSend)
-                    .accessibilityIdentifier("chat.send")
             }
+            Button(action: send) { state.busy ? Text("chat.queue.add.button") : Text("chat.send") }
+                .disabled(!canSend)
+                .help(state.busy ? Text("chat.queue.add") : Text("chat.send"))
+                .accessibilityIdentifier("chat.send")
         }
     }
 

@@ -22,6 +22,10 @@ extension ChatSession {
 
     public func interrupt() async {
         guard state.live.busy else { return }
+        guard !heldForSteering else {
+            releaseHeldTurn()
+            return
+        }
         guard !starting else {
             await stop()
             return
