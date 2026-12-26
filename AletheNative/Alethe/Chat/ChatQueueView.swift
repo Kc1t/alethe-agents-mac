@@ -18,7 +18,8 @@ struct ChatQueueView: View {
                     .font(metrics.font(.caption).weight(.semibold))
                     .foregroundStyle(theme[.textSecondary])
                 ForEach(snapshot.queued, id: \.id) { item in
-                    row(item, sending: snapshot.steering.contains(item.id), busy: snapshot.live.busy)
+                    row(item, sending: snapshot.steering.contains(item.id), busy: snapshot.live.busy,
+                        canSend: ChatQueue.canSendNow(item.text, in: snapshot))
                 }
             }
             .padding(.horizontal, metrics.space(.m))
@@ -28,7 +29,7 @@ struct ChatQueueView: View {
         }
     }
 
-    private func row(_ item: ChatQueuedMessage, sending: Bool, busy: Bool) -> some View {
+    private func row(_ item: ChatQueuedMessage, sending: Bool, busy: Bool, canSend: Bool) -> some View {
         HStack(spacing: metrics.space(.s)) {
             Text(verbatim: item.text)
                 .lineLimit(1)
@@ -42,7 +43,7 @@ struct ChatQueueView: View {
             if sending {
                 Text("chat.queue.sending").foregroundStyle(theme[.textTertiary])
             } else {
-                actions(item, busy: busy)
+                actions(item, busy: busy, canSend: canSend)
             }
         }
         .font(metrics.font(.caption))
@@ -52,8 +53,8 @@ struct ChatQueueView: View {
     }
 
     @ViewBuilder
-    private func actions(_ item: ChatQueuedMessage, busy: Bool) -> some View {
-        if !busy || ChatQueue.joinsRunningTurn(item.text) {
+    private func actions(_ item: ChatQueuedMessage, busy: Bool, canSend: Bool) -> some View {
+        if canSend {
             Button("chat.queue.sendNow") { run { await $0.sendQueuedNow(item.id) } }
                 .buttonStyle(.borderless)
                 .help(busy ? Text("chat.queue.sendNowHint") : Text("chat.queue.sendNow"))

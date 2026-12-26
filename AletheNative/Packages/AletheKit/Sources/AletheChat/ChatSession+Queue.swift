@@ -15,8 +15,8 @@ extension ChatSession {
     }
 
     public func unqueue(_ queuedId: String) {
+        guard steering[queuedId] == nil else { return }
         queued.removeAll { $0.id == queuedId }
-        steering[queuedId] = nil
         publish()
     }
 
@@ -27,7 +27,7 @@ extension ChatSession {
             await send(item.text, attachments: item.attachments)
             return
         }
-        guard process != nil, !starting, ChatQueue.joinsRunningTurn(item.text) else { return }
+        guard process != nil, !starting, !state.live.interrupting, ChatQueue.joinsRunningTurn(item.text) else { return }
         guard state.conversation.agent == .codex else {
             steerClaude(item)
             return
@@ -60,12 +60,16 @@ extension ChatSession {
     }
 
     func keepsTurnForSteering(_ event: JSONObject) -> Bool {
-        guard event["type"]?.stringValue == "result", !steering.isEmpty else { return false }
-        guard !state.live.interrupting else {
-            steering = [:]
-            return false
-        }
-        return true
+        guard event["type"]?.stringValue == "result" else { return false }
+        heldForSteering = !steering.isEmpty
+        return heldForSteering
+    }
+
+    func releaseHeldTurn() {
+        steering = [:]
+        heldForSteering = false
+        state.live = state.live.afterTurn
+        publish()
     }
 
     func steerAnswered(_ message: JSONObject) -> Bool {
@@ -122,6 +126,7 @@ extension ChatSession {
         let message = ChatUserMessage(id: "u-\(ChatNumber.text(now))", text: item.text, at: now,
                                       attachments: item.attachments.isEmpty ? nil : item.attachments)
         state.conversation.interject(message)
+        heldForSteering = false
         state.live.busy = true
         publish()
     }
@@ -138,7 +143,12 @@ extension ChatSession {
     private func nextQueueId() -> String {
         let base = "q-\(ChatNumber.text(environment.now()))"
         let taken = Set(queued.map(\.id))
-        guard taken.contains(base) else { return base }
-        return "\(base)-\(queued.count)"
+        var candidate = base
+        var count = 0
+        while taken.contains(candidate) {
+            count += 1
+            candidate = "\(base)-\(count)"
+        }
+        return candidate
     }
 }

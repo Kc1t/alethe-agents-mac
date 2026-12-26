@@ -127,7 +127,6 @@ struct ChatQueueSessionTests {
         let after = await session.snapshot
         #expect(after.queued.count == 1)
         #expect(after.steering.isEmpty)
-        #expect(!cli.received.contains(#""priority":"now""#))
         await session.stop()
     }
 

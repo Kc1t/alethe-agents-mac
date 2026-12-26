@@ -47,6 +47,7 @@ extension ChatSession {
         runningKey = nil
         steering = [:]
         steerRequests = [:]
+        heldForSteering = false
         let link = codex
         codex = ChatCodexLink()
         link.fail(reason)

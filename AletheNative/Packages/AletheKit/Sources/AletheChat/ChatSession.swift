@@ -19,6 +19,7 @@ public actor ChatSession {
     var queued: [ChatQueuedMessage]
     var steering: [String: String] = [:]
     var steerRequests: [Int: String] = [:]
+    var heldForSteering = false
     private var shown = false
     private var flushTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?

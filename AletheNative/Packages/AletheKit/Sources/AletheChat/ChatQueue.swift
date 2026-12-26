@@ -15,6 +15,13 @@ public enum ChatQueue {
         return !trimmed.dropFirst(shellPrefix.count).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    public static func canSendNow(_ text: String, in snapshot: ChatSessionSnapshot) -> Bool {
+        guard snapshot.live.busy else { return true }
+        guard snapshot.isRunning, !snapshot.live.interrupting, joinsRunningTurn(text) else { return false }
+        guard snapshot.conversation.agent == .codex else { return true }
+        return snapshot.live.turnId != nil && snapshot.conversation.sessionId != nil
+    }
+
     public static func lastTurnStopped(_ conversation: ChatConversation) -> Bool {
         guard let last = conversation.messages.last else { return false }
         if case .assistant(let reply) = last { return reply.interrupted == true }
@@ -23,7 +30,7 @@ public enum ChatQueue {
     }
 
     private static func leading(_ text: String) -> Substring {
-        text.drop { $0.isWhitespace }
+        text.drop(while: \.isWhitespace)
     }
 }
 
