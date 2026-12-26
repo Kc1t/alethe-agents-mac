@@ -182,6 +182,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   there.
 
 ### Orchestration
+- An agent that puts workers to work can now run your orchestration playbooks, as on Windows. It lists them, picks
+  one by its pick order and runs each worker phase with the agent, model, effort and read-only mode that the phase,
+  its rules, the facts it reports and the live quotas decide; the answer says why. A worker remembers the phase it
+  ran for, also after a restart. The playbooks live in the same `alethe-playbooks.yaml` file as on Windows, and the
+  bundled playbooks are used until you save your own.
 - With remote control on, a paired phone lists the orchestration workers of the projects that have a shared terminal,
   with their task, status, time, cost and summary, and says when one waits for your approval on the computer, as on
   Windows. Unless remote control is read-only, the phone can also start Claude Code or Codex in a project: Alethe opens

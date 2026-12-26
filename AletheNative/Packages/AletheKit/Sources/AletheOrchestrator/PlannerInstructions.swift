@@ -43,6 +43,16 @@ enum PlannerInstructions {
 
     static let readSet = "- Read a set with alethe_rules before writing code yourself.\n"
 
+    static let playbooks = """
+
+        Playbooks
+        - When the person names a playbook or asks for one, call alethe_playbooks, pick one by its
+          pickOrder and run its phases in order. Phases with who: lead are yours to do yourself.
+        - Run each worker phase with alethe_delegate: playbook, phase, kind, effortClass and the facts
+          that hold (checks-failed, risky...), one task per unit. Check each phase's gate yourself.
+
+        """
+
     static let working = """
 
         Working with workers
@@ -75,7 +85,7 @@ enum PlannerInstructions {
         let parts: [String] = [
             opening, "\nThis session is a planner: besides your own tools, ", shells ? reachWithShells : reach, "\n",
             workers, workersLine(available.sorted(), limit: limit), shells ? shellsSection : "", rules(ruleSets),
-            working,
+            playbooks, working,
         ]
         return parts.joined()
     }

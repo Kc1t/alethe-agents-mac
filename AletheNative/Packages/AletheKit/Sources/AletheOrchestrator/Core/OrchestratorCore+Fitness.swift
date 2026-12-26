@@ -21,7 +21,8 @@ extension OrchestratorCore {
         let routing = FitnessRouting(fitnessReadings)
         guard let block = routing.block, case .object(var object) = result else { return result }
         if name == "alethe_delegate" {
-            let requested = arguments["agent"]?.stringValue ?? WorkerAgent.codex
+            let resolved = object["playbook"]?.objectValue?["agent"]?.stringValue
+            let requested = resolved ?? arguments["agent"]?.stringValue ?? WorkerAgent.codex
             if let note = routing.routingNote(requested: requested) {
                 let ids = object["jobs"]?.arrayValue?.compactMap { $0.objectValue?["id"]?.stringValue } ?? []
                 for id in ids { jobs[id]?.routing = note }

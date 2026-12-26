@@ -75,6 +75,7 @@ let package = Package(
             resources: [
                 .copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json"),
                 .copy("Resources/planner-guide.md"), .copy("Resources/orchestrator-shell-tools.json"),
+                .copy("Resources/playbooks.yaml"), .copy("Resources/prices.json"),
             ]
         ),
         .executableTarget(name: "alethe-orchestrator-mcp", dependencies: ["AletheOrchestrator"]),

@@ -75,7 +75,7 @@ public actor OrchestratorCore {
     var terminations: [UInt64: Task<Void, Never>] = [:]
     var terminationCounter: UInt64 = 0
     var isShutDown = false
-    var fitnessReadings: [String: AgentFitness] = [:]
+    var fitnessReadings: [String: AgentFitness] = [:], playbooks = PlaybooksLoaded()
     var deferredPrompts: PromptQueue?
 
     var snapshotPump = SnapshotPump(), activity = WorkerActivityHub()

@@ -31,6 +31,7 @@ final class OrchestratorService {
     @ObservationIgnored private var isShutDown = false
     @ObservationIgnored var shellsWanted = false
     @ObservationIgnored var shellSetup: OrchestratorShellSetup?
+    @ObservationIgnored var playbooksWatch: Task<Void, Never>?
 
     private struct Setup {
         var profileDirectory: URL
@@ -81,6 +82,7 @@ final class OrchestratorService {
                 await core.applySettings(self.settings)
                 await core.applyWorkerRules(self.workerRules)
                 await self.syncShells(core)
+                self.watchPlaybooks(core)
             }
             self?.observe(core)
             return core
@@ -177,6 +179,7 @@ final class OrchestratorService {
     func shutdown() async {
         isShutDown = true
         following?.cancel()
+        playbooksWatch?.cancel()
         if let preparing, let core = await preparing.value {
             await core.shutdown()
         }
