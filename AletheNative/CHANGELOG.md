@@ -100,6 +100,15 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   again. Before, the failure was silent and the change could be lost.
 
 ### Orchestration
+- A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
+  app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
+  Each isolated worker's worktree and branch get a short unique suffix, so restarting the app no longer collides
+  with the worktrees an earlier session left, and `readOnly` must be true or false instead of being read as false.
+- A Codex worker whose turn fails now shows as failed, with Codex's reason, and one whose turn was interrupted as
+  cancelled; before, every finished turn counted as a success. A worker Codex will not open, or whose next turn it
+  refuses, fails at once instead of showing running until its time ran out, or for good. Stopping a worker from its
+  question now reaches Codex as a cancel, every turn keeps the worker's own approval setting, and a request for more
+  permissions waits for your answer like a command does, as on Windows.
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
   Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send
   messages to your other agents, read their answers, and suspend the ones idle the longest to free memory. It never

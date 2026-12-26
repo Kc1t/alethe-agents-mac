@@ -112,7 +112,7 @@ extension OrchestratorCore {
     }
 
     public func answer(job jobID: String, decision: String) throws(OrchestratorToolError) -> OrderedJSON {
-        guard let parsed = CodexApprovalDecision(rawValue: decision) else {
+        guard let parsed = CodexApprovalDecision(named: decision) else {
             let names = CodexApprovalDecision.allCases.map(\.rawValue).joined(separator: ", ")
             throw OrchestratorToolError("decision must be one of \(names)")
         }
