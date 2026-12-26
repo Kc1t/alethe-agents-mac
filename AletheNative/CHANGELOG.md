@@ -42,6 +42,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   only when it is opened. A version 1 store is split on its first load and kept as `chats.v1.json`, an unreadable
   file is set aside, and deleting a conversation also removes its scratch folder and the attachments only it used.
   Nothing in the app uses it yet.
+- The chat package now turns Claude Code's stream into chat turns the way the Windows app does: text, thinking, tools
+  with their results and diffs, subagent work nested under its step, tasks, compaction, retries, cost and context
+  use. It also rebuilds a terminal session's transcript as chat turns, so an existing conversation can be opened as a
+  chat later.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
