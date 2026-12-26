@@ -15,9 +15,22 @@ struct WebShortcutEvents: NSViewRepresentable {
     @MainActor final class ShortcutView: NSView {
         var environment: AppEnvironment?
         private var monitor: Any?
+        private static let pageUpKey: UInt16 = 116
+        private static let pageDownKey: UInt16 = 121
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            publishWindow()
+        }
+
+        private func publishWindow() {
+            guard let window else { return }
+            environment?.workspaceWindow = window
+        }
+
         func install() {
+            publishWindow()
             guard monitor == nil else { return }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 let handled = MainActor.assumeIsolated { self?.handle(event) ?? false }
@@ -33,7 +46,7 @@ struct WebShortcutEvents: NSViewRepresentable {
         private func handle(_ event: NSEvent) -> Bool {
             guard let environment, environment.metrics.isWebInterface,
                   let window, window.isKeyWindow, event.window === window,
-                  environment.editorRequest == nil, window.attachedSheet == nil,
+                  !environment.hasModalOpen, window.attachedSheet == nil,
                   let workspace = environment.workspace else { return false }
             let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
             let key = event.charactersIgnoringModifiers ?? ""
@@ -50,8 +63,9 @@ struct WebShortcutEvents: NSViewRepresentable {
                 return true
             }
             if flags == .command, let number = Int(key), (1...9).contains(number) {
-                guard workspace.document.projects.indices.contains(number - 1) else { return true }
-                let id = workspace.document.projects[number - 1].id
+                let order = workspace.document.projectsInSidebarOrder(hiding: environment.archivedSidebarGroups)
+                guard order.indices.contains(number - 1) else { return true }
+                let id = order[number - 1]
                 workspace.update { $0.openWebProject(id) }
                 environment.showingHome = false
                 return true
@@ -60,31 +74,26 @@ struct WebShortcutEvents: NSViewRepresentable {
                 environment.preferences?.update { $0.zoom(by: 1) }
                 return true
             }
-            let editable = window.firstResponder is NSTextView || window.firstResponder is NSTextField
-            let terminalFocused = environment.focusedTerminal.map { terminal in
-                guard let responder = window.firstResponder as? NSView else { return false }
-                return responder === terminal || responder.isDescendant(of: terminal)
-            } ?? false
-            if flags.isEmpty, key.lowercased() == "r", !editable, !terminalFocused,
-               let paneID = workspace.document.workspace.focusedPaneID,
-               let (project, pane) = workspace.document.pane(paneID),
-               pane.content.isTerminal, !pane.isDisabled, let tab = pane.activeTab {
-                environment.terminals.restart(tab, in: project, environment: environment)
+            if flags == [.command, .shift], key.lowercased() == "r" {
+                restartFocusedAgent(workspace: workspace, environment: environment)
                 return true
             }
-            return cyclePane(event, editable: editable, terminalFocused: terminalFocused,
-                             workspace: workspace, environment: environment)
+            return cyclePane(event, workspace: workspace, environment: environment)
         }
 
-        private func cyclePane(_ event: NSEvent, editable: Bool, terminalFocused: Bool,
-                               workspace: WorkspaceModel, environment: AppEnvironment) -> Bool {
+        private func restartFocusedAgent(workspace: WorkspaceModel, environment: AppEnvironment) {
+            guard let paneID = workspace.document.workspace.focusedPaneID,
+                  let (project, pane) = workspace.document.pane(paneID),
+                  pane.content.isTerminal, !pane.isDisabled, let tab = pane.activeTab else { return }
+            environment.terminals.restart(tab, in: project, environment: environment)
+        }
+
+        private func cyclePane(_ event: NSEvent, workspace: WorkspaceModel, environment: AppEnvironment) -> Bool {
             let flags = event.modifierFlags.intersection([.command, .control, .option, .shift])
             let direction: Int
-            if flags == .control, event.keyCode == 116 {
+            if flags == .control, event.keyCode == Self.pageUpKey {
                 direction = -1
-            } else if flags == .control, event.keyCode == 121 {
-                direction = 1
-            } else if flags == .shift, event.keyCode == 48, !editable, !terminalFocused {
+            } else if flags == .control, event.keyCode == Self.pageDownKey {
                 direction = 1
             } else {
                 return false

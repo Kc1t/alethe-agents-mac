@@ -28,7 +28,7 @@ struct SidebarProjectPanes: View {
 
     private func rows(_ panes: [Pane]) -> some View {
         ForEach(panes) { pane in
-            if let tab = pane.activeTab {
+            if !pane.content.isUnknown, let tab = pane.activeTab {
                 SidebarTerminalRow(tab: tab, project: project, actions: actions)
                     .id(pane.id)
             } else if !pane.content.isTerminal {

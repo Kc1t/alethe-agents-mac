@@ -23,7 +23,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | T11 | Release hidden terminals after 5 minutes | todo |
 | T12 | Less redrawing in the sidebar and the grid | todo |
 | O1 | Backup without data tied to the computer | done |
-| O2 | 9router on this computer only | todo |
+| O2 | 9router on this computer only | done |
 | O3 | Safer conversation handoff | todo |
 | O4 | Review before installing an MCP from the catalog | todo |
 | O5 | Limits and logs | todo |
@@ -42,9 +42,9 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O18 | Source control with nested repositories | todo |
 | O19 | Playbooks | todo |
 | O20 | Sync through Alethe Cloud | todo |
-| I1 | Shortcuts in the right place | todo |
-| I2 | Say why the terminal did not open | todo |
-| I3 | Warn when saving fails | todo |
+| I1 | Shortcuts in the right place | done |
+| I2 | Say why the terminal did not open | done |
+| I3 | Warn when saving fails | done |
 | I4 | Ctrl+C twice does not end the session | todo |
 | I5 | Complete quick search | todo |
 | I6 | Theme follows the system | todo |
@@ -58,7 +58,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I14 | Appearance page with preview | todo |
 | I15 | Finishing touches | todo |
 | I16 | Simplified Chinese | todo |
-| C1 | An unknown pane does not break the project | todo |
+| C1 | An unknown pane does not break the project | done |
 | C2 | Chat data | done |
 | C3 | Read Claude events | todo |
 | C4 | Read Codex events | todo |

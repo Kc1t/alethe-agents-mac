@@ -26,28 +26,16 @@ struct TerminalOverlay: View {
     }
 
     private var webOverlay: some View {
-        VStack(spacing: metrics.size(10)) {
-            Image(systemName: "arrow.clockwise")
-                .font(metrics.font(size: 24))
-                .foregroundStyle(theme[.fgMuted]).opacity(0.5)
-            Text("pane.web.processEnded")
-                .font(metrics.font(size: 13, weight: .medium))
-                .foregroundStyle(theme[.fg])
-            Button("pane.web.restart") { environment.terminals.restart(tab, in: project, environment: environment) }
-                .buttonStyle(AletheTerminalRestartStyle())
-                .padding(.top, metrics.size(4))
-                .accessibilityIdentifier("terminal.restart")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme[.bgSunken].opacity(0.86))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("terminal.overlay")
+        TerminalWebOverlay(notice: TerminalExitNotice(state: environment.terminals.states[tab.id], tab: tab,
+                                                      keepsConversation: environment.terminals.launchResumed(tab.id)),
+                           onRestart: { environment.terminals.restart(tab, in: project, environment: environment) },
+                           onChooseCLI: chooseCLI(command:))
     }
 
     private var nativeOverlay: some View {
         ZStack {
             Color.clear
-            if case .exited(let code) = environment.terminals.states[tab.id] {
+            if let code = environment.terminals.states[tab.id]?.exitCode {
                 overlay {
                     Text(verbatim: format("terminal.exited", Int(code)))
                         .foregroundStyle(theme[.textPrimary])

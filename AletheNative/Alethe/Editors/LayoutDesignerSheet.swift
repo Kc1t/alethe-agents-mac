@@ -367,7 +367,7 @@ struct LayoutDesignerSheet: View {
 
     private static func title(_ pane: Pane) -> String {
         if let tab = pane.activeTab { return tab.title ?? AgentLabels.name(for: tab.agent) }
-        return pane.content.filePath.map { URL(filePath: $0).lastPathComponent } ?? pane.content.kind.rawValue
+        return pane.content.filePath.map { URL(filePath: $0).lastPathComponent } ?? pane.content.kindName
     }
 
     private func childTitle(_ id: String) -> String {

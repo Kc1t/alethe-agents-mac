@@ -30,6 +30,7 @@ extension AppWorkspaceControl {
     private static func known(_ state: TerminalRegistry.State) -> ControlledTerminal.State {
         if state == .running { return .running }
         if case .exited = state { return .exited }
+        if case .exitedImmediately = state { return .exited }
         return state == .forceKilled ? .exited : .failed
     }
 }
