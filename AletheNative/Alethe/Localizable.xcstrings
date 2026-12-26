@@ -14681,6 +14681,23 @@
         }
       }
     },
+    "mcp.sseCodexUnsupported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex only connects to streamable HTTP servers, so SSE servers cannot be copied to it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Codex só se conecta a servidores HTTP streamable, então servidores SSE não podem ser copiados para ele."
+          }
+        }
+      }
+    },
     "mcp.stats.servers" : {
       "extractionState" : "manual",
       "localizations" : {

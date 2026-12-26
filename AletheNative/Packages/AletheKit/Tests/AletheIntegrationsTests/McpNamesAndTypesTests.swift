@@ -23,6 +23,8 @@ import Testing
     @Test func aTargetWithADashKeepsTheLastSplit() {
         let health = McpHealthParser.parseClaude("my-server: npx -y some-pkg - ok - ✔ Connected\n")
         #expect(health == [McpHealth(name: "my-server", status: .connected)])
+        let styled = McpHealthParser.parseClaude("linear: https://mcp.linear.app/sse (SSE) - ⚠\u{FE0F} Needs login\n")
+        #expect(styled == [McpHealth(name: "linear", status: .needsAuth)])
     }
 
     @Test func codexIsNeverGivenAnSSEServer() {
@@ -31,6 +33,21 @@ import Testing
         #expect(server.unsupportedFields(for: .claude).isEmpty)
         let http = McpServer(name: "linear", transport: .http(url: "https://mcp.linear.app/mcp", headers: [:]))
         #expect(http.unsupportedFields(for: .codex).isEmpty)
+    }
+
+    @Test func codexIsNotCountedAsMissingAnSSEServer() {
+        let source = McpSourceState(kind: .user, url: URL(filePath: "/tmp/mcp.json"), exists: true, writable: true)
+        let sse = McpServer(name: "linear", transport: .sse(url: "https://mcp.linear.app/sse", headers: [:]))
+        let http = McpServer(name: "notion", transport: .http(url: "https://mcp.notion.com/mcp", headers: [:]))
+        let records = [sse, http].map { server in
+            McpServerRecord(server: server, agent: .claude, scope: .global, sourceKind: .user, sourceURL: source.url)
+        }
+        let groups = McpStore.groups([
+            McpAgentSnapshot(agent: .claude, scope: .global, sources: [source], servers: records),
+            McpAgentSnapshot(agent: .codex, scope: .global, sources: [source]),
+        ])
+        #expect(groups.map(\.name) == ["linear", "notion"])
+        #expect(groups.map(\.missingAgents) == [[], [.codex]])
     }
 
     @Test func theHealthCheckRunsInTheProjectFolder() async throws {

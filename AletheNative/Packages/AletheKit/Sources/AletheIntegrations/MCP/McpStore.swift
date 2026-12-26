@@ -456,7 +456,7 @@ public final class McpStore: Sendable {
                 name: name,
                 records: records,
                 agents: McpAgent.allCases.filter(present.contains),
-                missingAgents: McpAgent.allCases.filter { readable.contains($0) && !present.contains($0) },
+                missingAgents: McpServerGroup.missing(readable: readable, present: present, records: records),
                 hasDisabled: records.contains { !$0.server.enabled }
             )
         }

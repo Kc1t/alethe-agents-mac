@@ -1,7 +1,7 @@
 import Foundation
 
 enum McpClaudeStatus {
-    static let markers: [Character: McpHealthStatus] = [
+    static let markers: [Unicode.Scalar: McpHealthStatus] = [
         "✔": .connected, "✓": .connected,
         "✘": .failed, "✗": .failed, "✕": .failed, "×": .failed,
         "!": .needsAuth, "⚠": .needsAuth,
@@ -14,7 +14,7 @@ enum McpClaudeStatus {
     ]
 
     static func status(of tail: String) -> McpHealthStatus {
-        if let marker = tail.first, let status = markers[marker] { return status }
+        if let marker = tail.unicodeScalars.first, let status = markers[marker] { return status }
         let label = tail.lowercased()
         if let status = labels[label] { return status }
         return label.hasPrefix("failed") ? .failed : .unknown
