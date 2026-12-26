@@ -92,6 +92,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
   approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
   notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
+- The chat now has the Windows app's menus under the message field: model, effort and permissions, with the models and
+  effort levels Claude Code lists in its first answer (no sign-in token is read) and the models Codex lists. Typing
+  `/` lists the chat's own commands (new, model, effort, permissions, plan, MCP, folder, copy, exit) and Claude's
+  commands, filtered as you type. The MCP card shows each server's state and, while the chat runs, reconnects or
+  turns a server on and off. `!command` runs the command in the chat's folder for at most 2 minutes, shows its
+  output in the conversation, and passes it to the agent with the next message.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

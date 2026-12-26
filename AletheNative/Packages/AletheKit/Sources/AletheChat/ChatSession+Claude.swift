@@ -7,6 +7,7 @@ extension ChatSession {
             claudeRequest(event)
             return
         }
+        if type == "control_response", takeControlReply(event) { return }
         if type == "control_cancel_request" {
             dropApproval(.string(event["request_id"]?.stringValue ?? ""))
             return

@@ -33,10 +33,9 @@ struct ChatPaneView: View {
                     .padding(.horizontal, metrics.space(.m))
                     .id(approval.requestId)
             }
-            ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
-                             state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
-                                                      focused: isFocused),
-                             onSend: send, onStop: interrupt)
+            ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
+                             isFocused: isFocused, onSend: send, onStop: interrupt,
+                             onNewConversation: { onNewConversation(ChatIdentifier.make()) })
         }
         .background(theme[.bgSunken])
         .task(id: conversationId) { await attach() }

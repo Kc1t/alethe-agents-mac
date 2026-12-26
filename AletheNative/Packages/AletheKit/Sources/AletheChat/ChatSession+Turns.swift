@@ -7,6 +7,10 @@ extension ChatSession {
         let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !prompt.isEmpty, !state.live.busy else { return false }
         error = nil
+        if ChatShell.isShellInput(prompt) {
+            await runShell(prompt)
+            return true
+        }
         state.conversation.beginTurn(prompt: prompt, attachments: attachments, at: environment.now())
         state.live = ChatLive(busy: true)
         publish()
@@ -21,6 +25,7 @@ extension ChatSession {
     }
 
     public func interrupt() async {
+        if cancelShell() { return }
         guard state.live.busy else { return }
         guard !starting else {
             await stop()
@@ -81,8 +86,9 @@ extension ChatSession {
     }
 
     private func outgoing(_ prompt: String) -> String {
-        guard let handoff = state.conversation.handoff, handoff.delivered != true else { return prompt }
-        return "\(handoff.context)\n\n---\n\n\(prompt)"
+        let asked = shellContext(for: prompt)
+        guard let handoff = state.conversation.handoff, handoff.delivered != true else { return asked }
+        return "\(handoff.context)\n\n---\n\n\(asked)"
     }
 
     private func deliver(_ prompt: String, attachments: [ChatAttachment]) async throws {

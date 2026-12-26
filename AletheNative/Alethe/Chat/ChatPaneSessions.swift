@@ -21,6 +21,7 @@ final class ChatPaneSessions {
 
     private(set) var snapshots: [String: ChatSessionSnapshot] = [:]
     @ObservationIgnored let drafts = ChatDraftStore()
+    @ObservationIgnored let catalogs = ChatCatalogs()
     @ObservationIgnored private var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var store: ChatStore?
     @ObservationIgnored private var index = ChatIndex()

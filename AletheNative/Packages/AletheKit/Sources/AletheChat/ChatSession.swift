@@ -16,6 +16,8 @@ public actor ChatSession {
     var cancelledStart: Int?
     var starting = false
     var controlCount = 0
+    var shellJob: ChatShellJob?
+    var controlReplies: [String: CheckedContinuation<JSONObject?, Never>] = [:]
     private var shown = false
     private var flushTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?
@@ -63,6 +65,7 @@ public actor ChatSession {
     }
 
     public func stop() async {
+        _ = cancelShell()
         if starting { cancelStart() }
         let running = process
         detach(.cancelled)

@@ -19,11 +19,12 @@ struct ChatComposerView: View {
     let state: ChatComposerState
     let onSend: (String, [ChatAttachment]) -> Void
     let onStop: () -> Void
+    var commands: [ChatSlashCommand] = []
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
-    @State private var text = ""
-    @State private var selection: TextSelection?
+    @State var text = ""
+    @State var selection: TextSelection?
     @State private var attachments: [ChatAttachment] = []
     @State private var files: [String] = []
 
@@ -51,6 +52,7 @@ struct ChatComposerView: View {
                     .foregroundStyle(theme[.statusStopped])
                     .accessibilityIdentifier("chat.error")
             }
+            slashArea
             if !suggestions.isEmpty { ChatMentionList(files: suggestions, onPick: pick) }
             if !attachments.isEmpty { ChatAttachmentChips(attachments: attachments, onRemove: remove) }
             field
@@ -91,6 +93,7 @@ struct ChatComposerView: View {
     }
 
     private func send() {
+        if runSlash() { return }
         if let first = suggestions.first {
             pick(first)
             return
