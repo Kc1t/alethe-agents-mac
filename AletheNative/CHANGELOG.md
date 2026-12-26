@@ -187,6 +187,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   its rules, the facts it reports and the live quotas decide; the answer says why. A worker remembers the phase it
   ran for, also after a restart. The playbooks live in the same `alethe-playbooks.yaml` file as on Windows, and the
   bundled playbooks are used until you save your own.
+- In the web interface, Preferences › Orchestration now has a Playbooks section, a simpler version of the Windows
+  Playbooks editor: pick the profile that sets how much to spend, change the limits at which work moves to the other
+  provider or stops, choose who runs each step of a playbook (cheap, standard or strong) and whether it is read-only,
+  then save. Changes you have not saved stay while Alethe runs, also when you fold the section or open another page, and
+  a save that fails says why. A file that cannot be read can be copied and replaced with the bundled playbooks, which
+  keeps the old file next to it as a `.bak` copy.
 - With remote control on, a paired phone lists the orchestration workers of the projects that have a shared terminal,
   with their task, status, time, cost and summary, and says when one waits for your approval on the computer, as on
   Windows. Unless remote control is read-only, the phone can also start Claude Code or Codex in a project: Alethe opens

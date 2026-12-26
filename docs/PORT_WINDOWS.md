@@ -40,7 +40,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O16 | Phone opens agents and follows workers | done |
 | O17 | Kimi, OpenRouter and OpenCode Go usage | done |
 | O18 | Source control with nested repositories | done |
-| O19 | Playbooks | todo |
+| O19 | Playbooks | done |
 | O20 | Sync through Alethe Cloud | todo |
 | I1 | Shortcuts in the right place | done |
 | I2 | Say why the terminal did not open | done |
