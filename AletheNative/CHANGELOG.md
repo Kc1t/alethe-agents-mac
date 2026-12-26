@@ -272,6 +272,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- [Mac-different] After Alethe quits unexpectedly, the crash notice offers once to resume the agents that were
+  working and have a saved conversation: each one is opened, waits for its conversation to load and gets a message to
+  continue (MD-038).
 - Conversation titles, history, session cost and the activity map read only what was added to each transcript since
   the last read, instead of the whole file every time.
 - Hibernating idle terminals now keeps agents that are working, waiting for an answer, running workers or without a
