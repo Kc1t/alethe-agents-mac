@@ -12,16 +12,17 @@ struct ChatOrchestrationBar: View {
 
     var body: some View {
         let planner = ChatPlannerTools.plannerID(conversation: context.conversation.id)
-        let jobs = ChatOrchestrationRuns.jobs(of: planner, in: environment.orchestrator.snapshot)
-        if !jobs.isEmpty {
+        let activity = ChatOrchestrationRuns.activity(of: planner, in: environment.orchestrator.snapshot)
+        if activity.total > 0 {
+            let latest = ChatOrchestration.latestDelegate(in: context.conversation)
             VStack(alignment: .leading, spacing: metrics.space(.s)) {
-                if open, let latest = ChatOrchestration.latestDelegate(in: context.conversation) {
+                if open, let latest {
                     ScrollView {
                         ChatOrchestrationCard(tool: latest.tool, checks: latest.checks, context: context)
                     }
                     .frame(maxHeight: metrics.size(320))
                 }
-                bar(jobs)
+                bar(activity, hasLatest: latest != nil)
             }
             .padding(.horizontal, metrics.space(.m))
             .padding(.vertical, metrics.space(.xs))
@@ -30,26 +31,24 @@ struct ChatOrchestrationBar: View {
         }
     }
 
-    private func bar(_ jobs: [JobSnapshot]) -> some View {
-        let phases = jobs.map(ChatOrchestrationRuns.phase(of:))
-        let blocked = phases.filter { $0 == .blocked }.count
-        let running = phases.filter { $0 == .running }.count
-        let latest = ChatOrchestration.latestDelegate(in: context.conversation)
+    private func bar(_ activity: ChatPlannerActivity, hasLatest: Bool) -> some View {
+        let blocked = activity.blocked
+        let running = activity.running
         return HStack(spacing: metrics.space(.s)) {
             Button { open.toggle() } label: {
                 HStack(spacing: metrics.space(.s)) {
                     if running > 0 { ProgressView().controlSize(.mini) }
                     Text("chat.orchestration.title").foregroundStyle(theme[.textPrimary])
                     Text(verbatim: "·").foregroundStyle(theme[.textQuaternary])
-                    Text(verbatim: String(format: String(localized: "chat.orchestration.workers"), jobs.count))
+                    Text(verbatim: String(format: String(localized: "chat.orchestration.workers"), activity.total))
                     Text(verbatim: "·").foregroundStyle(theme[.textQuaternary])
                     Text(verbatim: status(blocked: blocked, running: running))
                         .foregroundStyle(theme[blocked > 0 ? .statusWaiting : .textSecondary])
-                    if latest != nil { Image(systemName: open ? "chevron.down" : "chevron.up") }
+                    if hasLatest { Image(systemName: open ? "chevron.down" : "chevron.up") }
                 }
             }
             .buttonStyle(.plain)
-            .disabled(latest == nil)
+            .disabled(!hasLatest)
             .help(Text(open ? Self.hide : Self.show))
             Spacer(minLength: metrics.space(.s))
             Button(action: context.showBoard) { Image(systemName: "sidebar.right") }

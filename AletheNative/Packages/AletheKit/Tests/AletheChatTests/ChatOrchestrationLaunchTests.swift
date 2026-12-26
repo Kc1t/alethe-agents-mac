@@ -17,7 +17,7 @@ private func options(_ agent: ChatAgent, folder: String) -> ChatLaunchOptions {
         #expect(try ChatLaunch.arguments(for: options(.codex, folder: folder)) == ChatLaunch.codexArguments)
     }
 
-    @Test func claudeGetsTheConfigFileAndStaysOutOfChrome() throws {
+    @Test func claudeGetsTheConfigFileAndChromeStaysOffByDefault() throws {
         let folder = FileManager.default.temporaryDirectory
         let file = folder.appending(path: "chat-mcp-\(UUID().uuidString).json")
         try Data("{}".utf8).write(to: file)
@@ -30,7 +30,7 @@ private func options(_ agent: ChatAgent, folder: String) -> ChatLaunchOptions {
         #expect(!arguments.contains("--chrome"))
     }
 
-    @Test func noToolsAreAddedUnlessTheAppGivesThem() async {
+    @Test func theDefaultEnvironmentGivesNoTools() async {
         let environment = ChatSessionEnvironment(program: { _ in nil })
         let given = await environment.tools(ChatConversation(id: "c", agent: .claude, title: "", cwd: "/",
                                                              model: "", createdAt: 1))

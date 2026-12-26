@@ -96,10 +96,12 @@ final class ChatPaneSessions {
         await loadIndex(store)
         let now = (Date().timeIntervalSince1970 * 1_000).rounded()
         let made = offer.conversation(from: source, id: ChatIdentifier.make(), at: now)
+        guard await origin.recordOffer(offer.toolID, chat: made.id) else { return nil }
         index.entries.insert(ChatIndexEntry(conversation: made), at: 0)
-        await origin.recordOffer(offer.toolID, chat: made.id)
         await open(made, environment: environment)
-        await sessions[made.id]?.send(offer.brief)
+        let session = sessions[made.id]
+        let brief = offer.brief
+        Task { await session?.send(brief) }
         return made.id
     }
 

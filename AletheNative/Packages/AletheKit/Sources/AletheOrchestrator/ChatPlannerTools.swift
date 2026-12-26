@@ -24,13 +24,17 @@ public enum ChatPlannerTools {
         plannerPrefix + id
     }
 
+    public static func conversation(ofPlanner planner: String) -> String? {
+        planner.hasPrefix(plannerPrefix) ? String(planner.dropFirst(plannerPrefix.count)) : nil
+    }
+
     public static func isChatPlanner(_ planner: String?) -> Bool {
         planner?.hasPrefix(plannerPrefix) ?? false
     }
 
     public static func tools(_ base: OrderedJSON, for planner: String?) -> OrderedJSON {
         guard isChatPlanner(planner) else { return base }
-        return .array((base.arrayValue ?? []) + (tools.arrayValue ?? []))
+        return .array((base.arrayValue ?? []) + (Self.tools.arrayValue ?? []))
     }
 
     public static func offer(
@@ -39,7 +43,7 @@ public enum ChatPlannerTools {
         guard isChatPlanner(planner) else { throw OrchestratorToolError("only a chat in Alethe can offer a new chat") }
         let title = try required(arguments, "title")
         let brief = try required(arguments, "brief")
-        if let role = arguments["role"]?.stringValue, role.count > roleLimit {
+        if let role = arguments["role"]?.stringValue, role.unicodeScalars.count > roleLimit {
             throw OrchestratorToolError("role must be one or two words")
         }
         guard !isBlank(title), !isBlank(brief) else { throw OrchestratorToolError("title and brief must not be empty") }

@@ -13,14 +13,14 @@ enum ChatOrchestrationActions {
             busy: snapshot.live.busy,
             send: send,
             openBeside: { offer in
-                Task {
-                    let opened = await chats.spinOff(offer, from: conversation, environment: environment)
-                    guard let id = opened else { return }
-                    show(.chat(conversationId: id), in: project, environment: environment)
+                guard let id = await chats.spinOff(offer, from: conversation, environment: environment) else {
+                    return false
                 }
+                show(.chat(conversationId: id), in: project, environment: environment)
+                return true
             },
             keepHere: { offer in
-                Task { await chats.session(conversation.id)?.recordOffer(offer.toolID, chat: nil) }
+                await chats.session(conversation.id)?.recordOffer(offer.toolID, chat: nil) ?? false
             },
             reveal: { show(.chat(conversationId: $0), in: project, environment: environment) },
             showBoard: { show(.orchestrator, in: project, environment: environment) }

@@ -13,7 +13,8 @@ enum ChatOrchestrationLaunch {
     }
 
     static func launch(_ conversation: ChatConversation, environment: AppEnvironment?) -> ChatToolLaunch {
-        guard let environment, let project = project(of: conversation, in: environment) else { return ChatToolLaunch() }
+        guard let environment, ChatFiles.isFileSafe(conversation.id),
+              let project = project(of: conversation, in: environment) else { return ChatToolLaunch() }
         let kind = AgentKind(rawValue: conversation.agent.rawValue)
         let planner = TabID(rawValue: ChatPlannerTools.plannerID(conversation: conversation.id))
         let context = McpLaunchContext(tab: planner, kind: kind, project: project, workingDirectory: conversation.cwd)

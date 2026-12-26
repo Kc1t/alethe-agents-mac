@@ -29,8 +29,19 @@ public enum ChatOrchestrationRuns {
         snapshot.jobs.filter { $0.plannerID == planner }
     }
 
+    public static func activity(of planner: String, in snapshot: OrchestratorSnapshot) -> ChatPlannerActivity {
+        jobs(of: planner, in: snapshot).filter { $0.supersededBy == nil && $0.status != .released }
+            .reduce(into: ChatPlannerActivity()) { activity, job in
+                activity.total += 1
+                if job.status == .running || job.status == .queued { activity.running += 1 }
+                if job.status == .done { activity.settled += 1 }
+                if job.status == .blocked || job.pendingApproval != nil { activity.blocked += 1 }
+            }
+    }
+
     public static func runNumber(_ runID: String) -> Int {
-        let digits = (runID.hasPrefix("run-") ? runID.dropFirst(4) : Substring(runID)).prefix(while: \.isNumber)
+        let number = runID.hasPrefix("run-") ? runID.dropFirst(4) : Substring(runID)
+        let digits = number.prefix { $0.isASCII && $0.isNumber }
         return Int(digits) ?? 0
     }
 
@@ -81,4 +92,13 @@ public enum ChatOrchestrationRuns {
         return "These \(failed.count) delegated tasks did not finish. Delegate them again to \(agent) workers, "
             + "with the same briefs:\n\n\(tasks)"
     }
+}
+
+public struct ChatPlannerActivity: Hashable, Sendable {
+    public var total = 0
+    public var running = 0
+    public var settled = 0
+    public var blocked = 0
+
+    public init() {}
 }

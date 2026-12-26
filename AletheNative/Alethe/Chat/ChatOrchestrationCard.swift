@@ -7,10 +7,8 @@ struct ChatOrchestrationRun {
     var jobs: [JobSnapshot] = []
     var attempts: [ChatEarlierAttempt] = []
     var retry: [JobSnapshot] = []
-    var prompt: String
 
     init(tool: ChatToolBlock, conversation: ChatConversation, snapshot: OrchestratorSnapshot) {
-        prompt = ChatOrchestration.prompt(before: tool.id, in: conversation)
         guard let runID = ChatOrchestration.runID(in: tool.result) else { return }
         let planner = ChatPlannerTools.plannerID(conversation: conversation.id)
         let plannerJobs = ChatOrchestrationRuns.jobs(of: planner, in: snapshot)
@@ -60,7 +58,8 @@ struct ChatOrchestrationCard: View {
                 }
                 ChatRetryOffer(failed: run.retry, context: context)
                 if diagram, !workers.isEmpty {
-                    ChatOrchestrationDiagram(prompt: run.prompt, workers: workers, settled: settled(workers)) {
+                    let prompt = ChatOrchestration.prompt(before: tool.id, in: context.conversation)
+                    ChatOrchestrationDiagram(prompt: prompt, workers: workers, settled: settled(workers)) {
                         expanded.insert($0)
                     }
                 }
@@ -108,7 +107,8 @@ struct ChatOrchestrationCard: View {
         let effort = tool.input["effort"]?.stringValue
         guard jobs.isEmpty else {
             return jobs.map { job in
-                ChatWorkerItem(id: job.id, job: job, agent: job.agent, model: model, effort: effort, spec: job.spec,
+                ChatWorkerItem(id: job.id, job: job, agent: job.agent, model: job.model ?? model,
+                               effort: job.effort ?? effort, spec: job.spec,
                                phase: ChatOrchestrationRuns.phase(of: job))
             }
         }

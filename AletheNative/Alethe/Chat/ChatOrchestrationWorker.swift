@@ -125,13 +125,21 @@ struct ChatWorkerRow: View {
                     .foregroundStyle(theme[.textTertiary])
             }
             if !worker.outcome.isEmpty {
-                MarkdownBlocksView(blocks: MarkdownBlocks.parse(worker.outcome))
-                    .textSelection(.enabled)
+                ChatWorkerOutcomeView(text: worker.outcome)
                     .padding(metrics.space(.s))
                     .background(theme[worker.phase == .failed ? .statusStoppedSoft : .bgSunken],
                                 in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
             }
         }
         .padding(.leading, metrics.space(.xxxl))
+    }
+}
+
+private struct ChatWorkerOutcomeView: View, Equatable {
+    let text: String
+
+    var body: some View {
+        MarkdownBlocksView(blocks: MarkdownBlocks.parse(text))
+            .textSelection(.enabled)
     }
 }

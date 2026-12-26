@@ -18,7 +18,8 @@ public struct ChatOffer: Hashable, Sendable {
     public var agent: ChatAgent
 
     public init?(tool: ChatToolBlock, in conversation: ChatConversation) {
-        guard ChatOrchestration.action(tool.name) == ChatOrchestration.offerChat, tool.isError != true else {
+        guard ChatOrchestration.action(tool.name) == ChatOrchestration.offerChat, tool.endedAt != nil,
+              tool.isError != true else {
             return nil
         }
         let text = { (key: String) in

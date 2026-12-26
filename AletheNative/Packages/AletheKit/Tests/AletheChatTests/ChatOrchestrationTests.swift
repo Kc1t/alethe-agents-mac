@@ -22,8 +22,10 @@ private func reply(_ id: String, _ blocks: [ChatBlock]) -> ChatMessage {
     .assistant(ChatAssistantMessage(id: id, blocks: blocks, startedAt: 0))
 }
 
-private func offerTool(_ input: JSONObject) -> ChatToolBlock {
-    ChatToolBlock(id: "o1", name: "mcp__alethe__alethe_offer_chat", input: input, startedAt: 0)
+private func offerTool(_ input: JSONObject, ended: Bool = true) -> ChatToolBlock {
+    var block = ChatToolBlock(id: "o1", name: "mcp__alethe__alethe_offer_chat", input: input, startedAt: 0)
+    block.endedAt = ended ? 1 : nil
+    return block
 }
 
 @Suite struct ChatOrchestrationTests {
@@ -88,6 +90,18 @@ private func offerTool(_ input: JSONObject) -> ChatToolBlock {
         #expect(offer.briefTokens == 5)
     }
 
+    @Test func anOfferWaitsForItsToolCallToEnd() {
+        let input: JSONObject = ["title": .string("Login"), "brief": .string("Build it")]
+        #expect(ChatOffer(tool: offerTool(input, ended: false), in: conversation([])) == nil)
+        #expect(ChatOffer(tool: offerTool(input), in: conversation([])) != nil)
+    }
+
+    @Test func anOfferIsNeverAskedAboutBecauseItsCardIsTheQuestion() {
+        #expect(ChatApprovals.skipsApproval(.standard, tool: "mcp__alethe__alethe_offer_chat"))
+        #expect(ChatApprovals.skipsApproval(.plan, tool: "alethe.alethe_offer_chat"))
+        #expect(!ChatApprovals.skipsApproval(.standard, tool: "mcp__alethe__alethe_delegate"))
+    }
+
     @Test func theAnswerIsReadFromTheOffersRecord() {
         var chat = conversation([])
         #expect(ChatOffer.answer("o1", in: chat) == .waiting)
@@ -114,9 +128,9 @@ private func offerTool(_ input: JSONObject) -> ChatToolBlock {
     @Test func recordingAnAnswerIsKeptOnceAndSurvivesARoundTrip() async throws {
         let environment = ChatSessionEnvironment(program: { _ in nil })
         let session = ChatSession(conversation: conversation([]), environment: environment)
-        await session.recordOffer("o1", chat: nil)
-        await session.recordOffer("o1", chat: "c_9")
-        await session.recordOffer("o2", chat: "c_2")
+        #expect(await session.recordOffer("o1", chat: nil))
+        #expect(await !session.recordOffer("o1", chat: "c_9"))
+        #expect(await session.recordOffer("o2", chat: "c_2"))
         let saved = await session.snapshot.conversation
         let decoded = try JSONDecoder().decode(ChatConversation.self, from: JSONEncoder().encode(saved))
         #expect(ChatOffer.answer("o1", in: decoded) == .kept)

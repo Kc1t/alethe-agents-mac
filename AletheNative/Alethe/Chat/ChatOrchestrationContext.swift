@@ -6,8 +6,8 @@ struct ChatOrchestrationContext {
     var conversation: ChatConversation
     var busy: Bool
     var send: @MainActor (String) -> Void
-    var openBeside: @MainActor (ChatOffer) -> Void
-    var keepHere: @MainActor (ChatOffer) -> Void
+    var openBeside: @MainActor (ChatOffer) async -> Bool
+    var keepHere: @MainActor (ChatOffer) async -> Bool
     var reveal: @MainActor (String) -> Void
     var showBoard: @MainActor () -> Void
 }

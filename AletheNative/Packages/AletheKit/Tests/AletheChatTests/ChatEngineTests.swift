@@ -146,6 +146,17 @@ struct ChatEngineTests {
         }
     }
 
+    @Test func aCodexToolResultThatSaysItFailedIsAnError() {
+        let content: JSONValue = .array([.object(["type": .string("text"), "text": .string("refused")])])
+        let failed: JSONObject = ["type": .string("mcpToolCall"), "status": .string("completed"),
+                                  "result": .object(["content": content, "isError": .bool(true)])]
+        let fine: JSONObject = ["type": .string("mcpToolCall"), "status": .string("completed"),
+                                "result": .object(["content": content])]
+        #expect(CodexChatTools.outcome(failed).isError)
+        #expect(CodexChatTools.outcome(failed).result == "refused")
+        #expect(!CodexChatTools.outcome(fine).isError)
+    }
+
     private static func body(_ reply: JSONObject) -> JSONObject? {
         reply["response"]?.objectValue?["response"]?.objectValue
     }

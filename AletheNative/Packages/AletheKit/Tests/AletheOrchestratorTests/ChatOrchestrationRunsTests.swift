@@ -27,6 +27,34 @@ private func job(
         #expect(ChatOrchestrationRuns.runNumber("run-100") > ChatOrchestrationRuns.runNumber("run-99"))
         #expect(ChatOrchestrationRuns.runNumber("run-07") == 7)
         #expect(ChatOrchestrationRuns.runNumber("other") == 0)
+        #expect(ChatOrchestrationRuns.runNumber("run-\u{0663}") == 0)
+    }
+
+    @Test func thePinnedBarCountsLikeWindows() {
+        var waiting = job("w", status: .running)
+        waiting.pendingApproval = ["kind": "command"]
+        let jobs = [
+            job("a", status: .running), job("b", status: .queued), job("c", status: .done), waiting,
+            job("d", status: .blocked), job("e", status: .released), job("f", status: .failed, supersededBy: "g"),
+            JobSnapshot(id: "x", plannerID: "pty-1", agent: "codex", runID: "run-01", runLabel: nil, spec: "s",
+                        cwd: "/w", status: .running),
+        ]
+        let activity = ChatOrchestrationRuns.activity(of: "chat-1", in: OrchestratorSnapshot(jobs: jobs))
+        #expect(activity.total == 5)
+        #expect(activity.running == 3)
+        #expect(activity.settled == 1)
+        #expect(activity.blocked == 2)
+    }
+
+    @Test func aWorkersSnapshotCarriesItsOwnModelAndEffort() {
+        var worker = Job(id: "job-01", plannerID: "chat-1", agent: "codex", runID: "run-01", runLabel: nil,
+                         spec: "s", cwd: "/")
+        worker.model = "gpt-5.5"
+        worker.effort = "high"
+        let snapshot = worker.snapshot(nowMs: 0)
+        #expect(snapshot.model == "gpt-5.5")
+        #expect(snapshot.effort == "high")
+        #expect(snapshot.json.objectValue?["model"] == nil)
     }
 
     @Test func earlierRunsListTheirFailedWorkersWithWhoTookOver() {

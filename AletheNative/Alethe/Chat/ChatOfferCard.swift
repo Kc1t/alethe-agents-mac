@@ -12,7 +12,7 @@ struct ChatOfferCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var showsBrief = false
-    @State private var opening = false
+    @State private var pressed = false
 
     private var answer: ChatOfferAnswer { ChatOffer.answer(offer.toolID, in: context.conversation) }
 
@@ -54,39 +54,48 @@ struct ChatOfferCard: View {
                     Text(verbatim: saves).foregroundStyle(theme[.textTertiary])
                 }
             }
-            HStack(spacing: metrics.space(.s)) {
-                AgentLogo(agent: offer.agent.rawValue, size: 18)
-                VStack(alignment: .leading, spacing: metrics.space(.xxs)) {
-                    Text(verbatim: headline).foregroundStyle(theme[.textPrimary])
-                    HStack(spacing: metrics.space(.s)) {
-                        if !offer.title.isEmpty { Text(verbatim: offer.title).foregroundStyle(theme[.textSecondary]) }
-                        Button(showsBrief ? Self.hideBrief : Self.showBrief) { showsBrief.toggle() }
-                            .buttonStyle(.link)
-                    }
-                }
-                Spacer(minLength: metrics.space(.s))
-                Button("chat.offer.dismiss") { context.keepHere(offer) }
-                    .disabled(opening)
-                Button("chat.offer.accept") {
-                    opening = true
-                    context.openBeside(offer)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(opening)
-            }
-            .padding(metrics.space(.s))
-            .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
-            .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).stroke(theme[.borderSubtle]))
-            if showsBrief {
-                Text(verbatim: offer.brief)
-                    .font(metrics.font(.caption).monospaced())
-                    .foregroundStyle(theme[.textSecondary])
-                    .textSelection(.enabled)
-                    .padding(metrics.space(.s))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
-            }
+            offerRow
+            if showsBrief { briefText }
         }
+    }
+
+    private var offerRow: some View {
+        HStack(spacing: metrics.space(.s)) {
+            AgentLogo(agent: offer.agent.rawValue, size: 18)
+            VStack(alignment: .leading, spacing: metrics.space(.xxs)) {
+                Text(verbatim: headline).foregroundStyle(theme[.textPrimary])
+                HStack(spacing: metrics.space(.s)) {
+                    if !offer.title.isEmpty { Text(verbatim: offer.title).foregroundStyle(theme[.textSecondary]) }
+                    Button(showsBrief ? Self.hideBrief : Self.showBrief) { showsBrief.toggle() }
+                        .buttonStyle(.link)
+                }
+            }
+            Spacer(minLength: metrics.space(.s))
+            Button("chat.offer.dismiss") { respond(with: context.keepHere) }
+                .disabled(pressed || context.busy)
+            Button("chat.offer.accept") { respond(with: context.openBeside) }
+                .buttonStyle(.borderedProminent)
+                .disabled(pressed || context.busy)
+        }
+        .padding(metrics.space(.s))
+        .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
+        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).stroke(theme[.borderSubtle]))
+    }
+
+    private var briefText: some View {
+        Text(verbatim: offer.brief)
+            .font(metrics.font(.caption).monospaced())
+            .foregroundStyle(theme[.textSecondary])
+            .textSelection(.enabled)
+            .padding(metrics.space(.s))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
+    }
+
+    private func respond(with action: @escaping @MainActor (ChatOffer) async -> Bool) {
+        pressed = true
+        let offer = offer
+        Task { pressed = await action(offer) }
     }
 
     private var suggestion: String {

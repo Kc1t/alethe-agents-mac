@@ -42,6 +42,8 @@ private func offer(_ arguments: OrderedJSONObject, planner: String? = "chat-abc"
         #expect(!names(router.tools(for: nil)).contains("alethe_offer_chat"))
         #expect(Array(names(router.tools(for: "chat-abc")).dropLast()) == names(router.tools))
         #expect(ChatPlannerTools.plannerID(conversation: "abc") == "chat-abc")
+        #expect(ChatPlannerTools.conversation(ofPlanner: "chat-abc") == "abc")
+        #expect(ChatPlannerTools.conversation(ofPlanner: "pty-1") == nil)
     }
 
     @Test func onlyAChatPlannerIsToldAboutSideChats() throws {
@@ -55,6 +57,12 @@ private func offer(_ arguments: OrderedJSONObject, planner: String? = "chat-abc"
         #expect(sides.lowerBound < working.lowerBound)
     }
 
+    @Test func theCoreTellsOnlyAChatPlannerAboutSideChats() async {
+        let core = OrchestratorCore()
+        #expect(await core.instructions(planner: "chat-x")?.contains("\nSide chats\n") == true)
+        #expect(await core.instructions(planner: "pty-1")?.contains("Side chats") == false)
+    }
+
     @Test func anOfferIsCheckedLikeWindows() {
         let good: OrderedJSONObject = ["title": "Login form", "brief": "Build the login form"]
         #expect(offer(good) == nil)
@@ -66,6 +74,8 @@ private func offer(_ arguments: OrderedJSONObject, planner: String? = "chat-abc"
         let longRole = String(repeating: "a", count: 41)
         #expect(offer(["title": "x", "brief": "y", "role": .string(longRole)]) == "role must be one or two words")
         #expect(offer(["title": "x", "brief": "y", "agent": "codex", "role": "tests"]) == nil)
+        let accented = String(repeating: "e\u{301}", count: 21)
+        #expect(offer(["title": "x", "brief": "y", "role": .string(accented)]) == "role must be one or two words")
     }
 
     @Test func theRouterAnswersTheOfferItselfAndPassesTheRestOn() async throws {
