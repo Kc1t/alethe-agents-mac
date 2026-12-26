@@ -49,7 +49,40 @@ public enum ProfileFiles {
         return ext == "tmp" || ext == "log"
     }
 
-    public static func copyProfileFolder(from source: URL, to destination: URL, skipping: Set<String> = []) throws {
+    public static let deviceBoundRoots: Set<String> = [
+        "browser-session", "speech-models", "tools", "config-backups", "cloud_sync.json", "sync-state.json",
+    ]
+    public static let deviceBoundRootFiles: Set<String> = ["spotify_tokens.json"]
+    public static let deviceBoundNestedPaths = ["mcp/backups"]
+
+    public static func isDeviceBound(relativePath: String) -> Bool {
+        let components = relativePath.lowercased().split(separator: "/").map(String.init)
+        guard let first = components.first else { return false }
+        if deviceBoundRoots.contains(first) { return true }
+        if components.count == 1, deviceBoundRootFiles.contains(first) { return true }
+        let joined = components.joined(separator: "/")
+        return deviceBoundNestedPaths.contains { joined == $0 || joined.hasPrefix($0 + "/") }
+    }
+
+    public static func isLeftOutOfBackups(relativePath: String) -> Bool {
+        isRuntimeFile(relativePath: relativePath) || isDeviceBound(relativePath: relativePath)
+    }
+
+    public static func copyDeviceBoundEntries(from previous: URL, to target: URL) throws {
+        let manager = FileManager.default
+        let paths = deviceBoundRoots.sorted() + deviceBoundRootFiles.sorted() + deviceBoundNestedPaths
+        for path in paths {
+            let source = previous.appending(path: path)
+            let destination = target.appending(path: path)
+            let missing = !manager.fileExists(atPath: destination.path)
+            guard missing, manager.fileExists(atPath: source.path) else { continue }
+            try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try manager.copyItem(at: source, to: destination)
+        }
+    }
+
+    public static func copyProfileFolder(from source: URL, to destination: URL, skipping: Set<String> = [],
+                                         scope: ProfileCopyScope = .wholeProfile) throws {
         let manager = FileManager.default
         try manager.createDirectory(at: destination, withIntermediateDirectories: true)
         guard manager.fileExists(atPath: source.path) else { return }
@@ -63,7 +96,7 @@ public enum ProfileFiles {
                 .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             guard !relative.isEmpty else { continue }
             let topLevel = relative.split(separator: "/").first.map(String.init) ?? relative
-            if isRuntimeFile(relativePath: relative) || skipping.contains(topLevel) {
+            if scope.leavesOut(relativePath: relative) || skipping.contains(topLevel) {
                 if values.isDirectory == true { enumerator.skipDescendants() }
                 continue
             }

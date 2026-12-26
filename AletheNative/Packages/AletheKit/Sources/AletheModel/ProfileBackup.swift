@@ -54,7 +54,7 @@ public enum ProfileBackup {
         let work = manager.temporaryDirectory.appending(path: "alethe-backup-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { try? manager.removeItem(at: work) }
         let staging = work.appending(path: "profile", directoryHint: .isDirectory)
-        try ProfileFiles.copyProfileFolder(from: directory, to: staging, skipping: skipping)
+        try ProfileFiles.copyProfileFolder(from: directory, to: staging, skipping: skipping, scope: .backup)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
@@ -97,7 +97,7 @@ public enum ProfileBackup {
             try? manager.removeItem(at: staging.appending(path: "__MACOSX"))
             let root = try profileRoot(in: staging)
             if root != staging { try hoist(root, into: staging) }
-            try removeRuntimeFilesAndRefuseLinks(in: staging)
+            try removeLeftOutFilesAndRefuseLinks(in: staging)
             let contents = try validate(staging)
             try? manager.removeItem(at: staging.appending(path: BackupManifest.fileName))
             return StagedBackup(folder: staging, contents: contents)
@@ -129,26 +129,26 @@ public enum ProfileBackup {
         try manager.moveItem(at: moved, to: staging)
     }
 
-    private static func removeRuntimeFilesAndRefuseLinks(in staging: URL) throws {
+    private static func removeLeftOutFilesAndRefuseLinks(in staging: URL) throws {
         let manager = FileManager.default
         let keys: [URLResourceKey] = [.isSymbolicLinkKey, .isDirectoryKey, .isRegularFileKey]
         guard let enumerator = manager.enumerator(at: staging, includingPropertiesForKeys: keys) else { return }
         let base = staging.resolvingSymlinksInPath().path
-        var runtime: [URL] = []
+        var leftOut: [URL] = []
         for case let url as URL in enumerator {
             let values = try url.resourceValues(forKeys: Set(keys))
             let relative = String(url.deletingLastPathComponent().resolvingSymlinksInPath()
                 .appending(path: url.lastPathComponent).path.dropFirst(base.count))
                 .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             if values.isSymbolicLink == true { throw BackupError.unsafeEntry(relative) }
-            if ProfileFiles.isRuntimeFile(relativePath: relative) {
-                runtime.append(url)
+            if ProfileFiles.isLeftOutOfBackups(relativePath: relative) {
+                leftOut.append(url)
                 if values.isDirectory == true { enumerator.skipDescendants() }
             } else if values.isDirectory != true, values.isRegularFile != true {
                 throw BackupError.unsafeEntry(relative)
             }
         }
-        for url in runtime { try? manager.removeItem(at: url) }
+        for url in leftOut { try? manager.removeItem(at: url) }
     }
 
     private static func validate(_ staging: URL) throws -> BackupContents {
@@ -265,6 +265,7 @@ public enum DataMaintenance {
             let target = locations.profileDirectory(id)
             let previous = locations.importStaging.appending(path: "previous-\(UUID().uuidString)")
             let hadTarget = manager.fileExists(atPath: target.path)
+            if hadTarget { try ProfileFiles.copyDeviceBoundEntries(from: target, to: staged) }
             if hadTarget { try manager.moveItem(at: target, to: previous) }
             do {
                 try manager.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)

@@ -82,4 +82,16 @@ import Testing
             #expect(read(path, in: folder) == "local", "\(path) keeps this computer's copy")
         }
     }
+
+    @Test func deviceBoundPathsFollowUpstream() {
+        #expect(ProfileFiles.isDeviceBound(relativePath: "browser-session"))
+        #expect(ProfileFiles.isDeviceBound(relativePath: "Browser-Session/Default/Cookies"))
+        #expect(ProfileFiles.isDeviceBound(relativePath: "mcp/backups/x.json"))
+        #expect(ProfileFiles.isDeviceBound(relativePath: "SYNC-STATE.json"))
+        #expect(ProfileFiles.isDeviceBound(relativePath: "spotify_tokens.json"))
+        #expect(!ProfileFiles.isDeviceBound(relativePath: "projects/spotify_tokens.json"))
+        #expect(!ProfileFiles.isDeviceBound(relativePath: "mcp/servers.json"))
+        #expect(!ProfileFiles.isDeviceBound(relativePath: "scrollback/tools.bin"))
+        #expect(!ProfileFiles.isDeviceBound(relativePath: "workspace.json"))
+    }
 }
