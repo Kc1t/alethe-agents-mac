@@ -1,0 +1,39 @@
+[
+  {
+    "name": "alethe_offer_chat",
+    "description": "Offer the person to continue a side topic in a new chat next to this one, so it does not fill this conversation's context. Alethe shows the offer in the chat with yes and no; on yes it opens a new chat in the same folder and sends your brief as its first message. Returns at once: carry on with your own work and do not wait for the answer.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "A short name for the new chat, a few words."
+        },
+        "role": {
+          "type": "string",
+          "description": "What kind of agent the new chat is, in one or two lowercase words in the person's language (frontend, database, tests). Shown as: start a <role> agent in another chat."
+        },
+        "reason": {
+          "type": "string",
+          "description": "One sentence the person reads on why a separate chat is better."
+        },
+        "brief": {
+          "type": "string",
+          "description": "The new chat's first message: self-contained, with the goal, the decisions made so far, the files involved and what is still open. The new chat sees nothing else."
+        },
+        "agent": {
+          "type": "string",
+          "enum": [
+            "claude",
+            "codex"
+          ],
+          "description": "The agent for the new chat. Defaults to this chat's agent."
+        }
+      },
+      "required": [
+        "title",
+        "brief"
+      ]
+    }
+  }
+]

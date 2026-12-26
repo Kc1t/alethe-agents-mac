@@ -24,7 +24,8 @@ enum OrchestratorWiring {
         guard environment.features.isOn(.orchestrator), OrchestratorPlannerLaunch.supports(context.kind),
               let connection = environment.terminals.hooks.connection else { return [] }
         let tab = context.project.panes.lazy.flatMap(\.tabs).first { $0.id == context.tab }
-        let label = tab.map(environment.terminals.displayName(of:)) ?? AgentLabels.name(for: context.kind.rawValue)
+        let label = tab.map(environment.terminals.displayName(of:)) ?? chatTitle(of: context, environment: environment)
+            ?? AgentLabels.name(for: context.kind.rawValue)
         guard let planner = OrchestratorPlannerLaunch.planner(tab: context.tab.rawValue, label: label, kind: context.kind)
         else { return [] }
         guard OrchestratorPlannerLaunch.usesBridge(context.kind) else {
@@ -35,6 +36,12 @@ enum OrchestratorWiring {
         else { return [] }
         environment.orchestrator.registerPlanner(planner.placed(in: context.workingDirectory))
         return [server]
+    }
+
+    private static func chatTitle(of context: McpLaunchContext, environment: AppEnvironment) -> String? {
+        guard let id = ChatPlannerTools.conversation(ofPlanner: context.tab.rawValue) else { return nil }
+        let title = environment.contentPanes.chats.snapshots[id]?.conversation.title ?? ""
+        return title.isEmpty ? nil : title
     }
 
     private static func bridgeServer(planner: String, endpoint: String, token: String) -> McpLaunchServer? {

@@ -15,7 +15,7 @@ struct ChatBlockView: View {
         } else if case .thinking(let thinking) = block {
             ChatThinkingView(block: thinking)
         } else if case .tool(let tool) = block {
-            ChatToolStepView(tool: tool)
+            ChatToolBlockView(tool: tool)
         } else if case .plan(let plan) = block {
             planView(plan)
         } else if case .notice(let notice) = block {

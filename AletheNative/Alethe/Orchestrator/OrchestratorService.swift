@@ -98,7 +98,8 @@ final class OrchestratorService {
         guard let core = await coreIfEnabled() else { return .unavailable }
         let router = PlannerToolRouter(core: core, workspace: await workspaceControl())
         let reply = await waiting.answer(body, planner: planner) {
-            await OrchestratorMCP.handle(body: body, planner: planner, handler: router, tools: router.tools)
+            await OrchestratorMCP.handle(body: body, planner: planner, handler: router,
+                                         tools: router.tools(for: planner))
         }
         await followAgents()
         return reply.map { .body($0) } ?? .accepted

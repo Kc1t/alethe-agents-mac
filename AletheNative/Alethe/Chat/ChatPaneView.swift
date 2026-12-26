@@ -31,6 +31,7 @@ struct ChatPaneView: View {
             Divider()
             if let snapshot {
                 ChatFindThread(snapshot: snapshot, project: project, finding: $finding, focusRequest: findFocus)
+                    .environment(\.chatOrchestration, orchestration(snapshot))
             } else if isSwitching {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -42,6 +43,7 @@ struct ChatPaneView: View {
                     .id(approval.requestId)
             }
             terminalBanner
+            if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
             ChatQueueView(conversationId: conversationId)
             ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
                              isFocused: isFocused, onSend: send, onStop: interrupt,
@@ -92,6 +94,12 @@ struct ChatPaneView: View {
             return
         }
         await chats.attach(conversationId, pane: paneID, environment: environment)
+    }
+
+    private func orchestration(_ snapshot: ChatSessionSnapshot) -> ChatOrchestrationContext {
+        ChatOrchestrationActions.context(snapshot, project: project, environment: environment) {
+            send($0, attachments: [])
+        }
     }
 
     private var start: ChatStart {

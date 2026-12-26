@@ -98,6 +98,21 @@ final class ChatPaneSessions {
         loadStore(environment)?.files
     }
 
+    func spinOff(_ offer: ChatOffer, from source: ChatConversation, environment: AppEnvironment) async -> String? {
+        guard ChatOffer.answer(offer.toolID, in: source) == .waiting, let store = loadStore(environment),
+              let origin = sessions[source.id] else { return nil }
+        await loadIndex(store)
+        let now = (Date().timeIntervalSince1970 * 1_000).rounded()
+        let made = offer.conversation(from: source, id: ChatIdentifier.make(), at: now)
+        guard await origin.recordOffer(offer.toolID, chat: made.id) else { return nil }
+        index.entries.insert(ChatIndexEntry(conversation: made), at: 0)
+        await open(made, environment: environment)
+        let session = sessions[made.id]
+        let brief = offer.brief
+        Task { await session?.send(brief) }
+        return made.id
+    }
+
     func load(_ conversationId: String, environment: AppEnvironment) async {
         guard let store = loadStore(environment) else { return }
         await loadIndex(store)
@@ -190,6 +205,7 @@ final class ChatPaneSessions {
         var session = ChatSessionEnvironment(program: { agent in
             paths[agent].map { loginShell(running: $0, environment: variables) }
         })
+        session.tools = ChatOrchestrationLaunch.tools(environment)
         session.shell = { await chatShell(environment: variables) }
         return session
     }

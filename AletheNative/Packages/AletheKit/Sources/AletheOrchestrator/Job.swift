@@ -84,7 +84,7 @@ public struct Job: Hashable, Sendable, Identifiable {
     }
 
     public func snapshot(nowMs: UInt64) -> JobSnapshot {
-        JobSnapshot(
+        var made = JobSnapshot(
             id: id,
             plannerID: plannerID,
             agent: agent,
@@ -107,6 +107,9 @@ public struct Job: Hashable, Sendable, Identifiable {
             summary: orchestratorTail(report.isEmpty ? reply : report, limit: OrchestratorLimits.summaryLimit),
             supersededBy: supersededBy
         )
+        made.model = model
+        made.effort = effort
+        return made
     }
 
     public var record: OrderedJSON {
@@ -203,6 +206,8 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
     public var summary: String
     public var native: Bool
     public var supersededBy: String?
+    public var model: String?
+    public var effort: String?
 
     public init(
         id: String,

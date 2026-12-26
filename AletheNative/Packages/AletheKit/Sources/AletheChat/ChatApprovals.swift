@@ -38,7 +38,8 @@ public enum ChatApprovals {
     }
 
     public static func skipsApproval(_ mode: ChatPermissionMode?, tool: String) -> Bool {
-        mode == .bypassPermissions && tool != questionTool
+        guard ChatOrchestration.action(tool) != ChatOrchestration.offerChat else { return true }
+        return mode == .bypassPermissions && tool != questionTool
     }
 
     public static func skipped(by mode: ChatPermissionMode, _ approvals: [ChatApproval]) -> [ChatApproval] {

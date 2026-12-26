@@ -41,7 +41,8 @@ enum CodexChatTools {
         }
         guard let result = item["result"]?.objectValue else { return CodexToolOutcome(isError: false) }
         let text = ChatStreamValues.toolResultText(result["content"])
-        return CodexToolOutcome(result: text.isEmpty ? rendered(.object(result)) : text, isError: false)
+        return CodexToolOutcome(result: text.isEmpty ? rendered(.object(result)) : text,
+                                isError: result["isError"]?.boolValue == true)
     }
 
     static func reasoningText(_ item: JSONObject) -> String {

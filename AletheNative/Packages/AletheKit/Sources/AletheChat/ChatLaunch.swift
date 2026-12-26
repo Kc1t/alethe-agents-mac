@@ -20,6 +20,7 @@ public struct ChatLaunchOptions: Hashable, Sendable {
     public var resumeAt: String?
     public var effort: String?
     public var mcpConfigs: [String] = []
+    public var codexConfig: [String] = []
     public var settingsPath: String?
     public var browser: ChatBrowserAccess = .off
 
@@ -57,7 +58,7 @@ public enum ChatLaunch {
     public static func arguments(for options: ChatLaunchOptions) throws(ChatLaunchError) -> [String] {
         try validateNames(options)
         try validateFiles(options)
-        guard options.agent == .claude else { return codexArguments }
+        guard options.agent == .claude else { return options.codexConfig + codexArguments }
         return claudeArguments(options)
     }
 
@@ -79,7 +80,9 @@ public enum ChatLaunch {
     }
 
     private static func validateNames(_ options: ChatLaunchOptions) throws(ChatLaunchError) {
-        guard agents.contains(options.agent) else { throw ChatLaunchError("unknown chat agent: \(options.agent.rawValue)") }
+        guard agents.contains(options.agent) else {
+            throw ChatLaunchError("unknown chat agent: \(options.agent.rawValue)")
+        }
         guard permissionModes.contains(options.permissionMode) else {
             throw ChatLaunchError("unknown permission mode: \(options.permissionMode.rawValue)")
         }
