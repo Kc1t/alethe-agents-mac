@@ -18,7 +18,7 @@ struct AletheApp: App {
 
     var body: some Scene {
         Window(AppIdentity.displayName, id: "main") {
-            MainWindow()
+            MainWindow().reportsWindowPhase()
                 .environment(environment)
                 .environment(\.theme, environment.theme)
                 .environment(\.metrics, environment.metrics)
