@@ -8,7 +8,8 @@ public struct UsageReader: Sendable {
     private let fetch: @Sendable (AgentKind, String?) async -> ProviderUsage
 
     public init(isAllowed: @escaping Permission) {
-        self.init(isAllowed: isAllowed, detect: { AIUsage.isAuthenticated($0) }, fetch: Self.fetchUsage)
+        self.init(isAllowed: isAllowed, detect: { Self.readsItsOwnSignIn.contains($0) || AIUsage.isAuthenticated($0) },
+                  fetch: Self.fetchUsage)
     }
 
     init(isAllowed: @escaping Permission, detect: @escaping @Sendable (AgentKind) -> Bool,
@@ -33,6 +34,12 @@ public struct UsageReader: Sendable {
         await whileAllowed(provider) { [fetch] in await fetch(provider, executable) }
     }
 
+    public func reading<Value: Sendable>(_ provider: AgentKind, _ read: @Sendable () async -> Value) async -> Value? {
+        await whileAllowed(provider, read)
+    }
+
+    static let readsItsOwnSignIn: Set<AgentKind> = [.kimi, .opencode]
+
     private func whileAllowed<Value: Sendable>(_ provider: AgentKind,
                                                _ read: @Sendable () async -> Value) async -> Value? {
         guard await isAllowed(provider) else { return nil }
@@ -45,8 +52,14 @@ public struct UsageReader: Sendable {
             await AIUsage.claude()
         } else if case .codex = provider {
             await AIUsage.codex(executable: executable)
-        } else {
+        } else if case .antigravity = provider {
             await AIUsage.antigravity(executable: executable)
+        } else if case .kimi = provider {
+            await KimiUsage.usage()
+        } else if case .opencode = provider {
+            await OpenCodeUsage.usage(executable: executable)
+        } else {
+            ProviderUsage(agent: provider, status: .unavailable("provider"))
         }
     }
 }

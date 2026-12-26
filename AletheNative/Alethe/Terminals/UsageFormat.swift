@@ -34,6 +34,17 @@ enum UsageFormat {
         return String(format: String(localized: "usage.updated"), relative)
     }
 
+    static func windowName(_ label: String) -> String {
+        if label == "limit_month_total" { return String(localized: "usage.kimi.monthlyTotal") }
+        if label == "limit_month_code" { return String(localized: "usage.kimi.monthlyCode") }
+        return label == "month" ? String(localized: "usage.opencode.monthly") : label
+    }
+
+    static func usd(_ value: Double) -> String {
+        let small = value.magnitude > 0 && value.magnitude < 0.01
+        return String(format: small ? "$%.4f" : "$%.2f", value)
+    }
+
     static func staleReason(_ reason: String?) -> String? {
         guard let reason else { return nil }
         if reason == AIUsage.claudeTokenExpired { return String(localized: "usage.stale.tokenExpired") }

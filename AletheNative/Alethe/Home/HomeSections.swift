@@ -48,7 +48,7 @@ struct UsageStrip: View {
         VStack(alignment: .leading, spacing: metrics.size(12)) {
             HomeSectionHeader(title: "home.web.usageActivity").accessibilityIdentifier("home.usage.details")
             LazyVGrid(columns: webColumns, alignment: .leading, spacing: metrics.size(6)) {
-                ForEach([AgentKind.claude, .codex], id: \.self) { webCard($0) }
+                ForEach([AgentKind.claude, .codex, .kimi, .opencode], id: \.self) { webCard($0) }
                 ActivityGraph(days: homeActivityDays ?? $activityDays)
             }
             .padding(metrics.size(6))

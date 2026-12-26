@@ -100,6 +100,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   one off stops the readings and clears them. If you already used Alethe, the providers shown in your toolbar stay on
   and the hidden ones stay off. See MD-034.
 - Hiding a usage indicator from the toolbar now only hides it; the switch above is what stops the reading.
+- In the web interface, Home and AI Usage now show usage cards for Kimi Code and OpenCode Go, and AI Usage one for
+  OpenRouter, as on Windows. Kimi shows its 5-hour, weekly and monthly quotas, OpenCode Go its rolling, weekly and
+  monthly limits, and OpenRouter the account balance, spend and how long it lasts, read with a management key you add
+  on its card. Each one stays off until you turn it on; until then nothing is read and nothing is contacted.
 - [Mac-different] Claude usage is precise: one decimal, a model-scoped weekly limit (such as Fable) next to 5h and the
   week, the extra usage spent against its monthly cap in your currency, and how long ago each reading was taken.
   See MD-033.

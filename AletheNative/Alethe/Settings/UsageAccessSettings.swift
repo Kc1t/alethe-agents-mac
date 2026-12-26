@@ -13,11 +13,16 @@ struct UsageAccessSection: View {
 
 struct UsageAccessRows: View {
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.metrics) private var metrics
+
+    private var providers: [AgentKind] {
+        metrics.isWebInterface ? UsageMonitor.webProviders + [.openrouter] : UsageMonitor.providers
+    }
 
     var body: some View {
-        ForEach(UsageMonitor.providers, id: \.self) { provider in
+        ForEach(providers, id: \.self) { provider in
             Toggle(isOn: access(to: provider)) {
-                Text(verbatim: AgentLabels.name(for: provider.rawValue))
+                Text(verbatim: UsageProviderText.name(provider))
                 Text(provider.usageReadingHint)
             }
             .disabled(environment.preferences == nil)
@@ -42,7 +47,7 @@ struct UsageOffNotice: View {
         VStack(alignment: .leading, spacing: metrics.space(.s)) {
             HStack(spacing: metrics.space(.s)) {
                 AgentLogo(agent: provider.rawValue, size: 16)
-                Text(verbatim: AgentLabels.name(for: provider.rawValue)).font(metrics.font(.headline))
+                Text(verbatim: UsageProviderText.name(provider)).font(metrics.font(.headline))
                 Spacer(minLength: 0)
                 Button("usage.access.turnOn") { Task { await environment.usage.turnOn(provider) } }
                     .accessibilityIdentifier("usage.turnOn.\(provider.rawValue)")
@@ -59,6 +64,9 @@ struct UsageOffNotice: View {
 extension AgentKind {
     var usageReadingHint: LocalizedStringKey {
         if self == .claude { return "usage.access.hint.claude" }
-        return self == .codex ? "usage.access.hint.codex" : "usage.access.hint.antigravity"
+        if self == .codex { return "usage.access.hint.codex" }
+        if self == .kimi { return "usage.access.hint.kimi" }
+        if self == .opencode { return "usage.access.hint.opencode" }
+        return self == .openrouter ? "usage.access.hint.openrouter" : "usage.access.hint.antigravity"
     }
 }

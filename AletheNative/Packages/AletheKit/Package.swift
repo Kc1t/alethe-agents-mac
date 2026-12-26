@@ -46,7 +46,7 @@ let package = Package(
         // Objective-C shim so a zero-size SF Symbol draws nothing instead of crashing (macOS 27).
         .target(name: "CAletheGlyphGuard"),
         .target(name: "AletheModel", dependencies: ["AletheFoundation"]),
-        .target(name: "AletheAgents"),
+        .target(name: "AletheAgents", dependencies: ["AletheFoundation"]),
         .target(name: "AletheChat", dependencies: ["AletheFoundation"]),
         .target(name: "AletheDocuments", dependencies: [.product(name: "Markdown", package: "swift-markdown")]),
         .target(name: "AlethePluginKit", dependencies: ["AletheFoundation"]),

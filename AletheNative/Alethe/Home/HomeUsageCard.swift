@@ -25,7 +25,7 @@ struct WebHomeUsageCard: View {
                     .background(theme[accent].opacity(0.14), in: RoundedRectangle(cornerRadius: metrics.size(7)))
                     .overlay(RoundedRectangle(cornerRadius: metrics.size(7))
                         .strokeBorder(theme[accent].opacity(provider == .claude ? 0.26 : 0.28), lineWidth: metrics.size(1)))
-                Text(verbatim: provider == .claude ? "claude code" : provider.rawValue)
+                Text(verbatim: UsageProviderText.cardName(provider))
                     .font(metrics.font(size: 13.5, weight: .medium)).tracking(metrics.size(-0.135))
                     .foregroundStyle(theme[.fg]).lineLimit(1)
                 if width > metrics.size(216), ready, let plan = usage?.plan, !plan.isEmpty {
@@ -62,23 +62,26 @@ struct WebHomeUsageCard: View {
         .accessibilityIdentifier("home.usage.\(provider.rawValue)")
     }
 
-    private var emptyTitle: LocalizedStringKey {
-        if !enabled { return "home.bottom.usageOff" }
+    private var emptyTitle: String {
+        if !enabled { return String(localized: "home.bottom.usageOff") }
         if let usage {
-            if case .noCLI = usage.status {
-                return "usage.noCLI"
+            if let own = UsageProviderText.ownStatus(provider, usage.status) {
+                return own
+            } else if case .noCLI = usage.status {
+                return String(localized: "usage.noCLI")
             } else if case .unavailable = usage.status {
-                return "home.bottom.usageUnavailable"
+                return String(localized: "home.bottom.usageUnavailable")
             }
         }
-        return provider == .claude ? "home.web.noToken" : "home.web.notSignedIn"
+        return provider == .claude ? String(localized: "home.web.noToken") : String(localized: "home.web.notSignedIn")
     }
 
     private var emptyHint: String {
         if !enabled {
             return String(format: String(localized: "home.bottom.usageOffHint"),
-                          AgentLabels.name(for: provider.rawValue), provider == .claude ? "Anthropic" : "OpenAI")
+                          AgentLabels.name(for: provider.rawValue), UsageProviderText.vendor(provider))
         }
+        if let hint = UsageProviderText.signInHint(provider, usage?.status) { return hint }
         if let usage, case .unavailable(let reason) = usage.status {
             return reason == AIUsage.claudeTokenExpired ? String(localized: "usage.stale.tokenExpired")
                 : String(localized: "home.bottom.usageUnavailableHint")
@@ -88,7 +91,8 @@ struct WebHomeUsageCard: View {
 
     private var empty: some View {
         VStack(spacing: metrics.size(6)) {
-            Text(emptyTitle).font(metrics.font(size: 12.5, weight: .medium)).foregroundStyle(theme[.textTertiary])
+            Text(verbatim: emptyTitle).font(metrics.font(size: 12.5, weight: .medium))
+                .foregroundStyle(theme[.textTertiary])
             Text(verbatim: emptyHint)
                 .font(metrics.monoFont(size: 11)).foregroundStyle(theme[.textQuaternary])
             if !enabled {
@@ -218,7 +222,7 @@ struct WebHomeUsageCard: View {
         } else if window.label.hasPrefix("7d ") {
             "\(String(localized: "home.bottom.week")) · \(window.label.dropFirst(3).lowercased())"
         } else {
-            window.label.lowercased()
+            UsageFormat.windowName(window.label).lowercased()
         }
     }
 
