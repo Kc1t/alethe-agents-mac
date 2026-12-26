@@ -266,6 +266,7 @@ struct Router9RoutingTests {
         #expect(getpgid(pid) == pid, "9router leads its own process group")
         let log = await Self.waitForLog(service.paths, containing: "PORT=")
         #expect(log.contains("PORT=31000 HOSTNAME=127.0.0.1 BASE=http://127.0.0.1:31000 DATA_DIR=unset"))
+        #expect(log.contains("args=--tray --no-browser --skip-update --host 127.0.0.1 --port 31000 "))
 
         try await service.start(port: 31000, source: .external)
         #expect(service.processID == pid)

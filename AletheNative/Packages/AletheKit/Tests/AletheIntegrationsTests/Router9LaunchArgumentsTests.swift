@@ -21,7 +21,7 @@ import Testing
     @Test func thePortFlagFollowsTheNormalizedPort() throws {
         let launch = try Router9Launch.make(source: .external, port: 0, paths: paths, entryScriptExists: false,
                                             node: nil, external: "/usr/local/bin/9router")
-        #expect(launch.arguments.suffix(2) == ["--port", String(Router9.normalizePort(0))])
-        #expect(launch.environment["PORT"] == String(Router9.normalizePort(0)))
+        #expect(launch.arguments.suffix(2) == ["--port", "20128"])
+        #expect(launch.environment["PORT"] == "20128")
     }
 }
