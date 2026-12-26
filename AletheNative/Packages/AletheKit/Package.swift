@@ -72,6 +72,7 @@ let package = Package(
             dependencies: ["AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel"],
             resources: [
                 .copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json"),
+                .copy("Resources/chat-tools.json"),
                 .copy("Resources/planner-guide.md"),
             ]
         ),

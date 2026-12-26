@@ -11,6 +11,7 @@ public struct ChatSessionEnvironment: Sendable {
     public var batchWindow = Self.defaultBatchWindow
     public var imageLimit = Self.defaultImageLimit
     public var browser = ChatBrowserAccess.off
+    public var tools: @Sendable (ChatConversation) async -> ChatToolLaunch = { _ in ChatToolLaunch() }
 
     public init(program: @escaping @Sendable (ChatAgent) -> ChatProgram?,
                 now: @escaping @Sendable () -> Double = { (Date().timeIntervalSince1970 * 1_000).rounded() }) {

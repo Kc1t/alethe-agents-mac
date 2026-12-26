@@ -55,10 +55,13 @@ enum PlannerInstructions {
         return text
     }()
 
-    static func make(workers available: [String], limit: Int, ruleSets: [WorkerRuleSet]) -> String {
+    static func make(
+        workers available: [String], limit: Int, ruleSets: [WorkerRuleSet], sideChats: Bool = false
+    ) -> String {
         [
             opening, "\nThis session is a planner: besides your own tools, ", reach, "\n",
-            workers, workersLine(available.sorted(), limit: limit), rules(ruleSets), working,
+            workers, workersLine(available.sorted(), limit: limit), rules(ruleSets),
+            sideChats ? ChatPlannerTools.instructions : "", working,
         ].joined()
     }
 

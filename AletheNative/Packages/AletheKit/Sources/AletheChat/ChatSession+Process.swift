@@ -14,7 +14,9 @@ extension ChatSession {
             await old.stop()
         }
         try checkStart(generation)
-        let started = try launch()
+        let tools = await environment.tools(state.conversation)
+        try checkStart(generation)
+        let started = try launch(with: tools)
         process = started
         runningKey = key
         listen(to: started)
@@ -70,11 +72,13 @@ extension ChatSession {
         guard cancelledStart != generation, generation == startGeneration else { throw ChatSessionError.cancelled }
     }
 
-    private func launch() throws -> ChatProcess {
+    private func launch(with tools: ChatToolLaunch) throws -> ChatProcess {
         let agent = state.conversation.agent
         guard let program = environment.program(agent) else { throw ChatSessionError("\(agent.rawValue)_not_found") }
         var options = ChatLaunchOptions(conversation: state.conversation)
         options.browser = environment.browser
+        options.mcpConfigs = tools.mcpConfigs
+        options.codexConfig = tools.codexConfig
         let arguments = try ChatLaunch.arguments(for: options)
         return try ChatProcess.start(program, arguments: arguments, directory: options.directory)
     }
