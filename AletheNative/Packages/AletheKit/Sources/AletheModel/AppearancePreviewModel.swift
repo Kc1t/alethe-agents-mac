@@ -89,13 +89,14 @@ private struct PreviewBuilder {
         guard !full else { return }
         rows.append(AppearancePreviewRow(kind: .project, key: project.id.rawValue, name: project.name, depth: depth,
                                          color: project.color, iconUrl: project.iconUrl))
-        let panes = project.panes.filter { $0.content.isTerminal }.prefix(AppearancePreviewModel.sessionsPerProject)
+        let panes = project.panes.filter(\.content.isTerminal).prefix(AppearancePreviewModel.sessionsPerProject)
         for pane in panes {
-            guard !full, let tab = pane.activeTab else { return }
-            let name = tab.title ?? tab.agent
+            guard !full else { return }
+            let agent = pane.activeTab?.agent ?? "shell"
+            let name = pane.activeTab?.title ?? agent
             rows.append(AppearancePreviewRow(kind: .session, key: pane.id.rawValue, name: name, depth: depth + 1,
-                                             agent: tab.agent))
-            if focus == nil { focus = AppearancePreviewFocus(project: project.name, session: name, agent: tab.agent) }
+                                             agent: agent))
+            if focus == nil { focus = AppearancePreviewFocus(project: project.name, session: name, agent: agent) }
         }
     }
 }

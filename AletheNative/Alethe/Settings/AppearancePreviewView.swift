@@ -2,6 +2,19 @@ import AletheDesign
 import AletheModel
 import SwiftUI
 
+struct AppearancePreviewSection: View {
+    @Environment(AppEnvironment.self) private var environment
+
+    private var themeID: String { environment.preferences?.document.themeID ?? PreferencesDocument.defaultThemeID }
+
+    var body: some View {
+        Section {
+            AppearancePreviewView(themeID: themeID)
+                .settingsRowSurface(.standalone)
+        }
+    }
+}
+
 struct AppearancePreviewView: View {
     let themeID: String
     @Environment(AppEnvironment.self) private var environment
@@ -39,13 +52,15 @@ struct AppearancePreviewView: View {
             HStack(spacing: metrics.size(6)) {
                 ForEach(Array(preview.tabs.enumerated()), id: \.element.id) { index, tab in
                     HStack(spacing: metrics.size(4)) {
-                        Circle().fill(theme[tab.color?.token ?? .fgFaint]).frame(width: metrics.size(6))
+                        Circle().fill(theme[tab.color?.token ?? .fgFaint])
+                    .frame(width: metrics.size(6), height: metrics.size(6))
                         Text(verbatim: tab.name).lineLimit(1)
                     }
                     .font(metrics.font(size: 10, weight: index == 0 ? .semibold : .regular))
                     .foregroundStyle(theme[index == 0 ? .fg : .fgMuted])
                     .padding(.horizontal, metrics.size(6)).padding(.vertical, metrics.size(3))
-                    .background(theme[index == 0 ? .bgSunken : .bgElevated], in: RoundedRectangle(cornerRadius: 4))
+                    .background(theme[index == 0 ? .bgSunken : .bgElevated],
+                                in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
                 }
                 Spacer(minLength: 0)
             }
@@ -113,6 +128,8 @@ struct AppearancePreviewView: View {
             Text(verbatim: "\(project) ❯").foregroundStyle(ansi(4)) + Text(verbatim: " npm test")
             Text(verbatim: " ✓").foregroundStyle(ansi(2)) + Text(verbatim: " 256 files · 1914 tests ")
                 + Text(verbatim: "14.2s").foregroundStyle(ansi(8))
+            Text(verbatim: " ✓").foregroundStyle(ansi(2)) + Text(verbatim: " src/lib/sidebarOrder.test.ts (6)")
+            Text(verbatim: " ")
             Text(verbatim: "Edit").foregroundStyle(ansi(5)) + Text(verbatim: " src/App.tsx ")
                 + Text(verbatim: "+12").foregroundStyle(ansi(2)) + Text(verbatim: " -48").foregroundStyle(ansi(1))
             Text(verbatim: "warn").foregroundStyle(ansi(3)) + Text(verbatim: " 'useMemo' is declared but never used")

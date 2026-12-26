@@ -193,7 +193,7 @@ struct AppearanceSettings: View {
         .onChange(of: language) { _, language in LanguageSetting().set(language) }
     }
     private var webBody: some View {
-        SettingsPageForm("appearance") {
+        SettingsPageForm("appearance") { AppearancePreviewSection()
             Section {
                 WebVisualStyleGrid()
                 .accessibilityIdentifier("settings.style")

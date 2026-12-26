@@ -13,7 +13,6 @@ struct WebThemeSyncPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: metrics.size(12)) {
-            AppearancePreviewView(themeID: previewThemeID)
             HStack(spacing: metrics.size(10)) {
                 ModalsM2Segments(selection: Binding { sync.followSystem } set: { setFollowing($0) },
                                  options: [(false, "settings.web.reference.prefs.themeModeFixed"),
@@ -34,11 +33,6 @@ struct WebThemeSyncPicker: View {
             ThemeGrid(selectedID: sync.followSystem ? sync[editing] : nil, badge: otherSlotBadge, onSelect: choose)
         }
         .onReceive(SystemAppearance.changed) { _ in systemIsDark = SystemAppearance.prefersDark }
-    }
-
-    private var previewThemeID: String {
-        let fixed = environment.preferences?.document.themeID ?? PreferencesDocument.defaultThemeID
-        return sync.followSystem ? sync[editing] : fixed
     }
 
     private var otherSlotBadge: ThemeGridBadge? {

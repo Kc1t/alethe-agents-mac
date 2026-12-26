@@ -174,6 +174,7 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   the chosen theme, and the title bar and top tabs use softer outlines, as on Windows.
 - A new install starts with the Windows look: Elite Pure Black, the clean style, reduced motion and 90% zoom. An
   existing profile keeps its own look. [Mac-different] MD-038
+
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
   from its install button with its npm package (`@moonshot-ai/kimi-code`, `@xai-official/grok`, `codewhale`), only when
