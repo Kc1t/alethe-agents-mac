@@ -33211,13 +33211,30 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminated with a double ⌃C."
+            "value" : "The process was force-stopped."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrado com ⌃C duplo."
+            "value" : "O processo foi encerrado à força."
+          }
+        }
+      }
+    },
+    "terminal.forceStopHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ⌃C again to force-stop this terminal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione ⌃C de novo para forçar o encerramento deste terminal"
           }
         }
       }
