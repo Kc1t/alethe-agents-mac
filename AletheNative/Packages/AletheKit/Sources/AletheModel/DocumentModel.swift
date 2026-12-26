@@ -8,9 +8,13 @@ public final class DocumentModel<Document: VersionedDocument> {
     public private(set) var document: Document
     public let loadOutcome: DocumentLoadOutcome?
     public let loadError: DocumentStoreError?
+    public private(set) var saveFailure: String?
+    @ObservationIgnored public var onSaveFailed: (@MainActor (String) -> Void)?
+    @ObservationIgnored public var onSaveRecovered: (@MainActor () -> Void)?
 
     @ObservationIgnored private let store: DocumentStore<Document>
     @ObservationIgnored private var revision: UInt64 = 0
+    @ObservationIgnored private var fileName = ""
 
     private init(store: DocumentStore<Document>, document: Document, outcome: DocumentLoadOutcome?, error: DocumentStoreError?) {
         self.store = store
@@ -19,8 +23,16 @@ public final class DocumentModel<Document: VersionedDocument> {
         loadError = error
     }
 
-    public static func load(from url: URL) async -> DocumentModel {
-        let store = DocumentStore<Document>(url: url)
+    public static func load(from url: URL, retryDelay: Duration = .seconds(2)) async -> DocumentModel {
+        let model = await open(DocumentStore<Document>(url: url, retryDelay: retryDelay), at: url)
+        model.fileName = url.lastPathComponent
+        await model.store.observeSaves { [weak model] outcome in
+            Task { @MainActor in model?.noteSave(outcome) }
+        }
+        return model
+    }
+
+    private static func open(_ store: DocumentStore<Document>, at url: URL) async -> DocumentModel {
         let name = url.lastPathComponent
         do {
             let (document, outcome) = try await store.load()
@@ -73,7 +85,30 @@ public final class DocumentModel<Document: VersionedDocument> {
 
     public func flush() async {
         revision += 1
-        try? await store.save(document, revision: revision)
+        do {
+            try await store.save(document, revision: revision)
+        } catch {
+            AppLog.record(.error, .persistence, "\(fileName) not saved: \(error.localizedDescription)")
+        }
+    }
+
+    public func retrySave() {
+        Task { await store.flush() }
+    }
+
+    func noteSave(_ outcome: DocumentSaveOutcome) {
+        if case .failed(let reason) = outcome {
+            let first = saveFailure == nil
+            saveFailure = reason
+            guard first else { return }
+            AppLog.record(.error, .persistence, "\(fileName) not saved, retrying: \(reason)")
+            onSaveFailed?(reason)
+            return
+        }
+        guard saveFailure != nil else { return }
+        saveFailure = nil
+        AppLog.info(.persistence, "\(fileName) saved again")
+        onSaveRecovered?()
     }
 }
 

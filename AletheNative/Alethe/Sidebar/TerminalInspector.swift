@@ -17,7 +17,7 @@ struct TerminalInspector: View {
     private var name: String {
         tab.map { environment.terminals.displayName(of: $0) }
             ?? pane.content.filePath.map { ($0 as NSString).lastPathComponent }
-            ?? pane.content.kind.rawValue
+            ?? pane.content.kindName
     }
     private var path: String {
         if case .web(let url, _) = pane.content { return url }

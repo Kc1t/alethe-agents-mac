@@ -17865,6 +17865,91 @@
         }
       }
     },
+    "save.failedTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save your projects"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar seus projetos"
+          }
+        }
+      }
+    },
+    "save.failedBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Retrying."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Tentando novamente."
+          }
+        }
+      }
+    },
+    "save.retryNow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry now"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar agora"
+          }
+        }
+      }
+    },
+    "save.savedAgainTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projects saved"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projetos salvos"
+          }
+        }
+      }
+    },
+    "save.savedAgainBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your projects are saved again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus projetos voltaram a ser salvos."
+          }
+        }
+      }
+    },
     "notify.done" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39400,6 +39485,125 @@
         }
       }
     },
+    "pane.web.cliMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was not found"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ não foi encontrado"
+          }
+        }
+      }
+    },
+    "pane.web.cliMissingDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alethe looked for “%@”. Check that it is installed and on your PATH and restart this terminal, or choose its CLI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Alethe procurou “%@”. Verifique se ele está instalado e no PATH e reinicie este terminal, ou escolha o CLI."
+          }
+        }
+      }
+    },
+    "pane.web.launchFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't start this terminal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar este terminal"
+          }
+        }
+      }
+    },
+    "pane.web.launchFailedHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart to try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reinicie para tentar de novo."
+          }
+        }
+      }
+    },
+    "pane.web.exitedImmediately" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ exited immediately (code %2$lld)."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ encerrou imediatamente (código %2$lld)."
+          }
+        }
+      }
+    },
+    "pane.web.exitedImmediatelyHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the CLI installation and restart this terminal, or choose its CLI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique a instalação do CLI e reinicie este terminal, ou escolha o CLI."
+          }
+        }
+      }
+    },
+    "pane.web.conversationKept" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your conversation is saved: restarting picks it up again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua conversa continua salva: ao reiniciar, ela é retomada."
+          }
+        }
+      }
+    },
     "pane.web.openInExplorer" : {
       "localizations" : {
         "en" : {
@@ -52887,6 +53091,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O token do Claude Code expirou. Ele renova na próxima vez que o Claude Code rodar."
+          }
+        }
+      }
+    },
+    "pane.unknown.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pane from a newer version"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painel de uma versão mais nova"
+          }
+        }
+      }
+    },
+    "pane.unknown.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of Alethe can't open this pane. It stays saved in the project, so a newer version can still open it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão da Alethe não consegue abrir este painel. Ele continua salvo no projeto, então uma versão mais nova ainda consegue abrir."
+          }
+        }
+      }
+    },
+    "pane.unknown.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove pane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover painel"
           }
         }
       }
