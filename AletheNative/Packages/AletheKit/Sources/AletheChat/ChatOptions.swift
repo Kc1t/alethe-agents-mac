@@ -30,7 +30,7 @@ public enum ChatOptions {
 
     public static func including(_ current: String, in options: [ChatMenuOption]) -> [ChatMenuOption] {
         guard !current.isEmpty, !options.contains(where: { $0.value == current }) else { return options }
-        return options + [ChatMenuOption(value: current, label: current, detail: current)]
+        return options + [ChatMenuOption(value: current, label: ChatFormat.modelLabel(current), detail: current)]
     }
 
     public static func claudeEfforts(model: String, catalog: [ChatCatalogModel]?) -> [String] {

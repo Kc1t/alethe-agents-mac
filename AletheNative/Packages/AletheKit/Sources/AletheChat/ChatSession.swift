@@ -17,6 +17,7 @@ public actor ChatSession {
     var starting = false
     var controlCount = 0
     var shellJob: ChatShellJob?
+    var runningShell = false
     var controlReplies: [String: CheckedContinuation<JSONObject?, Never>] = [:]
     private var shown = false
     private var flushTask: Task<Void, Never>?
@@ -35,6 +36,7 @@ public actor ChatSession {
     deinit {
         continuation.finish()
         process?.terminate()
+        shellJob?.cancel()
     }
 
     public var snapshot: ChatSessionSnapshot {
@@ -71,7 +73,7 @@ public actor ChatSession {
         detach(.cancelled)
         await running?.stop()
         guard process == nil else { return }
-        ChatTurns.applyProcessExit(&state, code: nil, at: environment.now())
+        settleExit(code: nil)
         publish()
     }
 

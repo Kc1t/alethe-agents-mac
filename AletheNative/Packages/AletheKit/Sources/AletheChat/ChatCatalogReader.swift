@@ -66,18 +66,12 @@ public enum ChatCatalogReader {
         }
         let timer = Task {
             try? await Task.sleep(for: deadline)
-            process.terminate()
+            await process.stop()
         }
-        defer {
-            timer.cancel()
-            process.terminate()
-        }
-        do {
-            try process.write(ChatCatalogReading.request(ChatCatalogReading.initRequest, "initialize"))
-        } catch {
-            throw ChatCatalogError.noAnswer
-        }
-        let reading = await follow(process, pollWait: pollWait)
+        let asked = try? process.write(ChatCatalogReading.request(ChatCatalogReading.initRequest, "initialize"))
+        let reading = asked == nil ? ChatCatalogReading() : await follow(process, pollWait: pollWait)
+        timer.cancel()
+        await process.stop()
         guard let initialize = reading.initialize else { throw ChatCatalogError.noAnswer }
         return ChatClaudeCatalog(initialize: initialize, mcp: reading.servers)
     }

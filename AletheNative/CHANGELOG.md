@@ -95,9 +95,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - The chat now has the Windows app's menus under the message field: model, effort and permissions, with the models and
   effort levels Claude Code lists in its first answer (no sign-in token is read) and the models Codex lists. Typing
   `/` lists the chat's own commands (new, model, effort, permissions, plan, MCP, folder, copy, exit) and Claude's
-  commands, filtered as you type. The MCP card shows each server's state and, while the chat runs, reconnects or
-  turns a server on and off. `!command` runs the command in the chat's folder for at most 2 minutes, shows its
-  output in the conversation, and passes it to the agent with the next message.
+  commands, filtered as you type; the arrow keys move in the list and Esc closes it. The MCP card shows each server's state and, while the chat runs, reconnects or
+  turns a server on and off. `!command` runs the command with the terminal's shell and PATH in the chat's folder
+  for at most 2 minutes, shows its output in the conversation and in an export, and passes it to the agent with the
+  next message. A command still running when Alethe quits is stopped.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

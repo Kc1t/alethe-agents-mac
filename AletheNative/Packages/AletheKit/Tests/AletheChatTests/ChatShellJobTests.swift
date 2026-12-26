@@ -5,7 +5,19 @@ import Testing
 
 @Suite("Chat shell commands")
 struct ChatShellJobTests {
-    private static let shell = ChatProgram(executable: URL(filePath: "/bin/sh"), environment: ["PATH": "/usr/bin:/bin"])
+    private static let shell = ChatProgram(executable: URL(filePath: "/bin/sh"),
+                                           environment: ["PATH": "/usr/bin:/bin", "HOME": "/var/empty",
+                                                         "ENV": "/dev/null"])
+
+    private static func groupIsGone(_ leader: pid_t) async -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(3))
+        while clock.now < deadline {
+            if Darwin.kill(-leader, 0) == -1, errno == ESRCH { return true }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return false
+    }
 
     private static func folder() throws -> String {
         let url = FileManager.default.temporaryDirectory.appending(path: "alethe-shell-\(UUID().uuidString)")
@@ -34,7 +46,7 @@ struct ChatShellJobTests {
         let clock = ContinuousClock()
         let started = clock.now
         let job = try ChatShellJob.start("echo start; sleep 30", in: try Self.folder(), shell: Self.shell,
-                                         timeout: .milliseconds(300))
+                                         timeout: .seconds(1))
         let result = await job.result()
         #expect(result.timedOut)
         #expect(result.exitCode == nil)
@@ -49,7 +61,14 @@ struct ChatShellJobTests {
         let result = await job.result()
         #expect(result.cancelled)
         #expect(result.exitCode == nil)
-        #expect(Darwin.kill(job.pid, 0) != 0)
+        #expect(await Self.groupIsGone(job.pid))
+    }
+
+    @Test func theCommandRunsWithoutALoginProfile() async throws {
+        let job = try ChatShellJob.start("shopt -q login_shell 2>/dev/null && echo login", in: try Self.folder(),
+                                         shell: Self.shell)
+        let result = await job.result()
+        #expect(!result.output.contains("login"))
     }
 
     @Test func emptyAndOversizedCommandsAndMissingFoldersAreRefused() throws {

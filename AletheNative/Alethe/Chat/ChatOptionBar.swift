@@ -47,7 +47,7 @@ struct ChatOptionMenu: View {
     let heading: LocalizedStringKey
     let selected: String
     let options: [ChatMenuOption]
-    let onPick: (String) -> Void
+    let onPick: @MainActor (String) -> Void
     @Environment(\.theme) private var theme
 
     private var current: String {

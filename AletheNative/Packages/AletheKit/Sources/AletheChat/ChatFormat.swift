@@ -30,7 +30,8 @@ public enum ChatFormat {
         for message in conversation.messages {
             lines.append("")
             if case .user(let prompt) = message {
-                lines += ["## \(user)", "", prompt.text] + (prompt.attachments ?? []).map { "- \($0.path)" }
+                let files = (prompt.attachments ?? []).map { "- \($0.path)" }
+                lines += ["## \(user)", "", ChatShell.userMessageText(prompt)] + files
             } else if case .assistant(let reply) = message {
                 lines.append("## \(agent)")
                 lines += reply.blocks.flatMap(markdownLines)
@@ -75,7 +76,7 @@ public enum ChatFormat {
 
     private static func handoffEntry(_ message: ChatMessage) -> String? {
         if case .user(let prompt) = message {
-            return "User: \(prompt.text.trimmingCharacters(in: .whitespacesAndNewlines))"
+            return "User: \(ChatShell.userMessageText(prompt).trimmingCharacters(in: .whitespacesAndNewlines))"
         }
         guard case .assistant(let reply) = message else { return nil }
         let text = reply.blocks.compactMap { block -> String? in

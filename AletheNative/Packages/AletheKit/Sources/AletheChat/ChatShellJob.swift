@@ -33,6 +33,11 @@ public struct ChatShellError: Error, Hashable, Sendable, CustomStringConvertible
     }
 }
 
+public enum ChatShellStop: Hashable, Sendable {
+    case cancelled
+    case timedOut
+}
+
 public final class ChatShellJob: Sendable {
     public static let timeout: Duration = .seconds(120)
     static let commandLimit = 8 * 1_024
@@ -52,6 +57,8 @@ public final class ChatShellJob: Sendable {
         var cancelled = false
         var timedOut = false
     }
+
+    private static let running = Mutex<Set<pid_t>>([])
 
     public let pid: pid_t
     private let progress = Mutex(Progress())
@@ -73,13 +80,14 @@ public final class ChatShellJob: Sendable {
         try validate(command, folder: folder)
         let spawned: ChatSpawned
         do {
-            spawned = try ChatSpawn.start(shell, arguments: ["-l", "-c", command], directory: folder)
+            spawned = try ChatSpawn.start(shell, arguments: ["-c", command], directory: folder)
         } catch {
             throw ChatShellError("shell_failed: \(error.description)")
         }
         Darwin.close(spawned.pipes.input)
         let (stream, continuation) = AsyncStream.makeStream(of: ChatShellResult.self)
         let job = ChatShellJob(pid: spawned.pid, results: stream)
+        _ = running.withLock { $0.insert(spawned.pid) }
         job.read(spawned.pipes.output, label: "out")
         job.read(spawned.pipes.errors, label: "err")
         let started = ContinuousClock.now
@@ -88,7 +96,7 @@ public final class ChatShellJob: Sendable {
         waiter.start()
         Task { [weak job] in
             try? await Task.sleep(for: timeout)
-            job?.end(timedOut: true)
+            job?.end(.timedOut)
         }
         return job
     }
@@ -99,7 +107,13 @@ public final class ChatShellJob: Sendable {
     }
 
     public func cancel() {
-        end(timedOut: false)
+        end(.cancelled)
+    }
+
+    public static func cancelAll() {
+        running.withLock { pids in
+            for pid in pids { Darwin.kill(-pid, SIGKILL) }
+        }
     }
 
     private static func validate(_ command: String, folder: String) throws(ChatShellError) {
@@ -112,13 +126,14 @@ public final class ChatShellJob: Sendable {
         }
     }
 
-    private func end(timedOut: Bool) {
-        let running = progress.withLock { state -> Bool in
-            guard !state.exited, !state.cancelled, !state.timedOut else { return false }
-            if timedOut { state.timedOut = true } else { state.cancelled = true }
-            return true
+    private func end(_ reason: ChatShellStop) {
+        let group = -pid
+        progress.withLock { state in
+            guard !state.exited, !state.cancelled, !state.timedOut else { return }
+            state.timedOut = reason == .timedOut
+            state.cancelled = reason == .cancelled
+            Darwin.kill(group, SIGKILL)
         }
-        if running { Darwin.kill(-pid, SIGKILL) }
     }
 
     private func read(_ descriptor: Int32, label: String) {
@@ -138,8 +153,11 @@ public final class ChatShellJob: Sendable {
     }
 
     private func wait(started: ContinuousClock.Instant, continuation: AsyncStream<ChatShellResult>.Continuation) {
-        let code = reap()
+        awaitExit()
         progress.withLock { $0.exited = true }
+        let leader = pid
+        _ = Self.running.withLock { $0.remove(leader) }
+        let code = reap()
         let deadline = ContinuousClock.now.advanced(by: Self.readerGrace)
         while progress.withLock({ $0.readersOpen > 0 }), ContinuousClock.now < deadline {
             Thread.sleep(forTimeInterval: Self.graceStep)
@@ -152,6 +170,12 @@ public final class ChatShellJob: Sendable {
                                            truncated: output.truncated, timedOut: state.timedOut,
                                            cancelled: state.cancelled, durationMs: Self.milliseconds(elapsed)))
         continuation.finish()
+    }
+
+    private func awaitExit() {
+        var info = siginfo_t()
+        var result: Int32
+        repeat { result = waitid(P_PID, id_t(pid), &info, WEXITED | WNOWAIT) } while result < 0 && errno == EINTR
     }
 
     private func reap() -> Int? {

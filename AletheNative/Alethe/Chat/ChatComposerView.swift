@@ -21,10 +21,11 @@ struct ChatComposerView: View {
     let onStop: () -> Void
     var commands: [ChatSlashCommand] = []
     @Environment(AppEnvironment.self) private var environment
-    @Environment(\.theme) private var theme
-    @Environment(\.metrics) private var metrics
+    @Environment(\.theme) var theme
+    @Environment(\.metrics) var metrics
     @State var text = ""
     @State var selection: TextSelection?
+    @State var slash = ChatSlashState()
     @State private var attachments: [ChatAttachment] = []
     @State private var files: [String] = []
 
@@ -61,7 +62,10 @@ struct ChatComposerView: View {
         .task(id: folder) { files = await ProjectFileList.files(in: URL(filePath: folder)) }
         .onAppear { text = drafts.text(for: draftKey) }
         .onChange(of: draftKey) { text = drafts.text(for: draftKey) }
-        .onChange(of: text) { drafts.save(text, for: draftKey) }
+        .onChange(of: text) {
+            drafts.save(text, for: draftKey)
+            slashTextChanged()
+        }
         .dropDestination(for: URL.self) { urls, _ in
             add(urls)
             return true
@@ -80,6 +84,7 @@ struct ChatComposerView: View {
                 .font(metrics.font(.body))
                 .lineLimit(1...10)
                 .onSubmit(send)
+                .onKeyPress(keys: [.upArrow, .downArrow, .escape], action: slashKey)
                 .accessibilityIdentifier("chat.composer")
             if state.busy {
                 Button("chat.stop", action: onStop)

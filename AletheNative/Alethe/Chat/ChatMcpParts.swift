@@ -5,19 +5,21 @@ import SwiftUI
 struct ChatMcpRowActions: View {
     let server: ChatMcpServer
     let working: String?
-    let act: (ChatMcpServer, Bool) -> Void
+    let reconnect: (ChatMcpServer) -> Void
+    let toggle: (ChatMcpServer) -> Void
+    @Environment(\.metrics) private var metrics
 
     private var disabled: Bool { server.status == ChatMcpServer.disabled }
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: metrics.space(.xs)) {
             if !disabled {
-                Button { act(server, true) } label: { Image(systemName: "arrow.triangle.2.circlepath") }
+                Button { reconnect(server) } label: { Image(systemName: "arrow.triangle.2.circlepath") }
                     .help(Text(verbatim: String(format: String(localized: "chat.mcp.reconnect"), server.name)))
                     .accessibilityLabel(Text(verbatim: String(format: String(localized: "chat.mcp.reconnect"),
                                                               server.name)))
             }
-            Button { act(server, false) } label: { Image(systemName: disabled ? "power" : "poweroff") }
+            Button { toggle(server) } label: { Image(systemName: disabled ? "power" : "poweroff") }
                 .help(Text(verbatim: toggleLabel))
                 .accessibilityLabel(Text(verbatim: toggleLabel))
         }

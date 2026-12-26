@@ -55504,7 +55504,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saída %@"
+            "value" : "Código de saída %@"
           }
         }
       }
@@ -55692,6 +55692,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Digite um comando depois do !."
+          }
+        }
+      }
+    },
+    "chat.tools.close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close tools"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar ferramentas"
+          }
+        }
+      }
+    },
+    "chat.slash.noMatch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing matches \"%@\" for /%@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada corresponde a \"%@\" em /%@"
           }
         }
       }

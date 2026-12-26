@@ -14,6 +14,7 @@ extension ChatSession {
         state.conversation.messages.append(.user(message))
         state.conversation.updatedAt = now
         state.live = ChatLive(busy: true)
+        runningShell = true
         publish()
         let run = await shellRun(ChatShell.command(of: input))
         settleShell(message.id, run)
@@ -25,13 +26,18 @@ extension ChatSession {
         return true
     }
 
+    func settleExit(code: Int32?) {
+        guard !runningShell else { return }
+        ChatTurns.applyProcessExit(&state, code: code, at: environment.now())
+    }
+
     func shellContext(for prompt: String) -> String {
         let asked = state.conversation.messages.last { $0.role == "user" }?.id
         return ChatShell.withContext(prompt, runs: ChatShell.runsBefore(state.conversation.messages, beforeId: asked))
     }
 
     private func shellRun(_ command: String) async -> ChatShellRun {
-        guard let shell = environment.shell() else { return Self.failedRun("shell_failed: no shell") }
+        guard let shell = await environment.shell() else { return Self.failedRun("shell_failed: no shell") }
         do {
             let job = try ChatShellJob.start(command, in: state.conversation.cwd, shell: shell,
                                              timeout: environment.shellTimeout)
@@ -51,8 +57,14 @@ extension ChatSession {
             state.conversation.messages[index] = .user(user)
         }
         state.conversation.updatedAt = environment.now()
-        state.live.busy = false
+        runningShell = false
+        if !Self.hasOpenReply(state.conversation.messages) { state.live.busy = false }
         publish()
+    }
+
+    private static func hasOpenReply(_ messages: [ChatMessage]) -> Bool {
+        guard case .assistant(let reply) = messages.last else { return false }
+        return reply.endedAt == nil
     }
 
     private static func failedRun(_ error: String) -> ChatShellRun {

@@ -67,7 +67,7 @@ struct ChatPaneCommands {
         if !folder.isEmpty {
             let url = URL(filePath: folder)
             commands.append(ChatSlashCommand(name: "folder", detail: String(localized: "chat.slash.folder")) { _ in
-                NSWorkspace.shared.open(url)
+                _ = NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: url.path(percentEncoded: false))
             })
         }
         if let reply = lastReply {

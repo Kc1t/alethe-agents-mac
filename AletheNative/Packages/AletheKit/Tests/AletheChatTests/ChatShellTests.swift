@@ -106,4 +106,18 @@ struct ChatShellTests {
         short.push(ArraySlice(Array("world\n".utf8)))
         #expect(short.finish() == ChatShellText(text: "hello\nworld", truncated: false))
     }
+
+    @Test func anExportAndAHandoffShowWhatACommandPrinted() {
+        var prompt = ChatUserMessage(id: "s", text: "!pwd", at: 1)
+        var shell = ChatShellRun(status: .done)
+        shell.exitCode = 0
+        shell.output = "/repo"
+        prompt.shell = shell
+        let conversation = ChatConversation(id: "c", agent: .claude, title: "t", cwd: "/repo", model: "", createdAt: 0,
+                                            messages: [.user(prompt)])
+        let ran = "```\n$ pwd\n/repo\n```\n(exit code 0)"
+        #expect(ChatShell.userMessageText(prompt) == ran)
+        #expect(ChatFormat.conversationMarkdown(conversation, user: "You", agent: "Claude").contains(ran))
+        #expect(ChatFormat.handoffContext(conversation, agent: "Claude Code").contains("User: " + ran))
+    }
 }

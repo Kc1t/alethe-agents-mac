@@ -48,13 +48,14 @@ extension ChatSession {
         let link = codex
         codex = ChatCodexLink()
         link.fail(reason)
+        settleControls()
     }
 
     func receive(_ output: ChatProcessOutput, from source: ChatProcess) {
         guard source === process else { return }
         if case .exit(let code) = output {
             detach()
-            ChatTurns.applyProcessExit(&state, code: code, at: environment.now())
+            settleExit(code: code)
             publish()
             return
         }

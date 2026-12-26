@@ -7,8 +7,6 @@ public struct ChatControlReply: Hashable, Sendable {
     public var response: JSONObject?
     public var failure: String?
     public var notRunning = false
-
-    public var succeeded: Bool { response != nil }
 }
 
 extension ChatSession {
@@ -55,6 +53,12 @@ extension ChatSession {
         guard let requestId = reply["request_id"]?.stringValue, controlReplies[requestId] != nil else { return false }
         settleControl(requestId, reply)
         return true
+    }
+
+    func settleControls() {
+        let waiting = controlReplies
+        controlReplies = [:]
+        for continuation in waiting.values { continuation.resume(returning: nil) }
     }
 
     func settleControl(_ requestId: String, _ reply: JSONObject?) {

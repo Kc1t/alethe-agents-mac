@@ -27,7 +27,8 @@ struct ChatSessionShellTests {
                                             cwd: cli.folder.path(percentEncoded: false), model: "", createdAt: 0)
         let program = cli.program
         var environment = ChatSessionEnvironment(program: { _ in program })
-        let shell = ChatProgram(executable: URL(filePath: "/bin/sh"), environment: ["PATH": "/usr/bin:/bin"])
+        let shell = ChatProgram(executable: URL(filePath: "/bin/sh"),
+                                environment: ["PATH": "/usr/bin:/bin", "HOME": "/var/empty", "ENV": "/dev/null"])
         environment.shell = { shell }
         environment.shellTimeout = shellTimeout
         return ChatSession(conversation: conversation, environment: environment)
@@ -41,10 +42,10 @@ struct ChatSessionShellTests {
     @Test func aBangLineRunsInTheChatFolderWithoutTheAgent() async throws {
         let cli = try FakeChatCLI(Self.echoTurns)
         let session = Self.session(cli)
-        #expect(await session.send("!echo hi"))
+        #expect(await session.send("!pwd"))
         let done = await FakeChatCLI.eventually(session) { !$0.live.busy }
         #expect(Self.shell(done)?.status == .done)
-        #expect(Self.shell(done)?.output == "hi")
+        #expect(Self.shell(done)?.output?.hasSuffix(cli.folder.lastPathComponent) == true)
         #expect(!done.isRunning)
         #expect(cli.received.isEmpty)
     }
@@ -61,7 +62,19 @@ struct ChatSessionShellTests {
         await session.stop()
     }
 
-    @Test func stopEndsARunningCommand() async throws {
+    @Test func stoppingTheChatEndsARunningCommandWithoutAReply() async throws {
+        let cli = try FakeChatCLI(Self.echoTurns)
+        let session = Self.session(cli)
+        let sending = Task { await session.send("!sleep 30") }
+        _ = await FakeChatCLI.eventually(session) { Self.shell($0)?.status == .running }
+        await session.stop()
+        _ = await sending.value
+        let done = await FakeChatCLI.eventually(session) { !$0.live.busy }
+        #expect(Self.shell(done)?.status == .cancelled)
+        #expect(done.conversation.messages.count == 1)
+    }
+
+    @Test func interruptEndsARunningCommand() async throws {
         let cli = try FakeChatCLI(Self.echoTurns)
         let session = Self.session(cli)
         let sending = Task { await session.send("!sleep 30") }
@@ -74,7 +87,7 @@ struct ChatSessionShellTests {
 
     @Test func aCommandThatRunsTooLongStopsAfterTheLimit() async throws {
         let cli = try FakeChatCLI(Self.echoTurns)
-        let session = Self.session(cli, shellTimeout: .milliseconds(300))
+        let session = Self.session(cli, shellTimeout: .seconds(1))
         await session.send("!sleep 30")
         let done = await FakeChatCLI.eventually(session) { !$0.live.busy }
         #expect(Self.shell(done)?.status == .timedOut)

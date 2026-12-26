@@ -51,10 +51,6 @@ struct ChatOptionChoices: Equatable {
         }
     }
 
-    func label(_ options: [ChatMenuOption], _ value: String) -> String {
-        options.first { $0.value == value }?.label ?? value
-    }
-
     static func effortName(_ level: String) -> String {
         text(effortNames[level], level)
     }

@@ -28,9 +28,14 @@ struct ChatSlashList {
     var command: ChatSlashCommand?
     var options: [ChatMenuOption] = []
 
-    var first: ChatSlashChoice? {
-        if let command, let option = options.first { return .option(command, option) }
-        return commands.first.map(ChatSlashChoice.command)
+    var choices: [ChatSlashChoice] {
+        guard let command else { return commands.map(ChatSlashChoice.command) }
+        return options.map { ChatSlashChoice.option(command, $0) }
+    }
+
+    func choice(at index: Int) -> ChatSlashChoice? {
+        let all = choices
+        return all.indices.contains(index) ? all[index] : all.first
     }
 
     init(text: String, commands all: [ChatSlashCommand]) {
@@ -50,6 +55,7 @@ struct ChatSlashList {
 
 struct ChatSlashMenu: View {
     let list: ChatSlashList
+    var selected = 0
     let onPick: (ChatSlashChoice) -> Void
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
@@ -58,13 +64,16 @@ struct ChatSlashMenu: View {
         VStack(alignment: .leading, spacing: 0) {
             if let command = list.command {
                 if list.options.isEmpty { empty("chat.slash.noOption") }
-                ForEach(list.options) { option in
-                    row(title: option.label, detail: option.detail) { onPick(.option(command, option)) }
+                ForEach(Array(list.options.enumerated()), id: \.element.id) { index, option in
+                    row(title: option.label, detail: option.detail, marked: index == selected) {
+                        onPick(.option(command, option))
+                    }
                 }
             } else {
                 if list.commands.isEmpty { empty("chat.slash.empty") }
-                ForEach(list.commands) { command in
-                    row(title: "/" + command.name + (command.hint.map { " " + $0 } ?? ""), detail: command.detail) {
+                ForEach(Array(list.commands.enumerated()), id: \.element.id) { index, command in
+                    row(title: "/" + command.name + (command.hint.map { " " + $0 } ?? ""), detail: command.detail,
+                        marked: index == selected) {
                         onPick(.command(command))
                     }
                 }
@@ -84,7 +93,7 @@ struct ChatSlashMenu: View {
             .padding(.vertical, metrics.space(.xs))
     }
 
-    private func row(title: String, detail: String, action: @escaping () -> Void) -> some View {
+    private func row(title: String, detail: String, marked: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: metrics.space(.m)) {
                 Text(verbatim: title)
@@ -98,6 +107,7 @@ struct ChatSlashMenu: View {
             }
             .padding(.horizontal, metrics.space(.m))
             .padding(.vertical, metrics.space(.xs))
+            .background(theme[.panelHover].opacity(marked ? 1 : 0))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

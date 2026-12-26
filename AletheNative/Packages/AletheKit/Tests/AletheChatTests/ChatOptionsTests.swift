@@ -23,6 +23,7 @@ struct ChatOptionsTests {
         #expect(options.map(\.label) == ["Opus", "Haiku"])
         #expect(options.map(\.detail) == ["Most capable", "haiku"])
         #expect(ChatOptions.including("claude-x[1m]", in: options).last?.value == "claude-x[1m]")
+        #expect(ChatOptions.including("claude-opus-4-1", in: options).last?.label == "Opus 4.1")
         #expect(ChatOptions.including("opus", in: options).count == 2)
         #expect(ChatOptions.including("", in: options).count == 2)
     }
@@ -74,7 +75,7 @@ struct ChatOptionsTests {
     }
 
     @Test func agentCommandsLeaveOutLocalHiddenAndTerminalOnlyOnes() {
-        let listed = ["review", "model", "_hidden", "doctor", "compact"].map {
+        let listed = ["review", "model", "_hidden", "doctor", "compact", "resume", "rewind", "export"].map {
             ChatCatalogCommand(name: $0, description: "")
         }
         #expect(ChatSlash.agentCommands(listed, local: ["model"]).map(\.name) == ["review", "compact"])

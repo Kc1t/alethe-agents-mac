@@ -11,7 +11,7 @@ public struct ChatSessionEnvironment: Sendable {
     public var batchWindow = Self.defaultBatchWindow
     public var imageLimit = Self.defaultImageLimit
     public var browser = ChatBrowserAccess.off
-    public var shell: @Sendable () -> ChatProgram? = { ChatShellJob.defaultShell() }
+    public var shell: @Sendable () async -> ChatProgram? = { ChatShellJob.defaultShell() }
     public var shellTimeout = ChatShellJob.timeout
 
     public init(program: @escaping @Sendable (ChatAgent) -> ChatProgram?,

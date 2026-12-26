@@ -55,8 +55,8 @@ struct ChatMcpCard: View {
             }
             Button(action: onClose) { Image(systemName: "xmark") }
                 .buttonStyle(.borderless)
-                .help(Text("chat.close"))
-                .accessibilityLabel(Text("chat.close"))
+                .help(Text("chat.tools.close"))
+                .accessibilityLabel(Text("chat.tools.close"))
         }
         .font(metrics.font(.caption))
         .foregroundStyle(theme[.textPrimary])
@@ -81,12 +81,15 @@ struct ChatMcpCard: View {
 
     private func row(_ server: ChatMcpServer) -> some View {
         HStack(spacing: metrics.space(.s)) {
-            Circle().fill(theme[Self.statusColors[server.status] ?? .statusIdle]).frame(width: 6, height: 6)
+            Circle().fill(theme[Self.statusColors[server.status] ?? .statusIdle])
+                .frame(width: metrics.space(.s), height: metrics.space(.s))
             Text(verbatim: server.name).foregroundStyle(theme[.textPrimary])
             if let scope = server.scope { Text(verbatim: scope).foregroundStyle(theme[.textTertiary]) }
             Text(Self.statusNames[server.status] ?? "chat.tools.mcpPending").foregroundStyle(theme[.textSecondary])
             Spacer(minLength: 0)
-            if live != nil { ChatMcpRowActions(server: server, working: working, act: act) }
+            if live != nil {
+                ChatMcpRowActions(server: server, working: working, reconnect: reconnect, toggle: toggle)
+            }
         }
         .font(metrics.font(.caption))
         .help(server.error.map { Text(verbatim: $0) } ?? Text(verbatim: ""))
@@ -109,17 +112,20 @@ struct ChatMcpCard: View {
         live = await session.mcpStatus()
     }
 
-    private func act(_ server: ChatMcpServer, _ reconnect: Bool) {
+    private func reconnect(_ server: ChatMcpServer) {
+        perform(server) { await $0.reconnectMcp(server.name) }
+    }
+
+    private func toggle(_ server: ChatMcpServer) {
+        let enable = server.status == ChatMcpServer.disabled
+        perform(server) { await $0.toggleMcp(server.name, enabled: enable) }
+    }
+
+    private func perform(_ server: ChatMcpServer, _ request: @escaping (ChatSession) async -> ChatControlReply) {
         guard let session else { return }
         working = server.name
-        let enable = server.status == ChatMcpServer.disabled
         Task {
-            let reply: ChatControlReply
-            if reconnect {
-                reply = await session.reconnectMcp(server.name)
-            } else {
-                reply = await session.toggleMcp(server.name, enabled: enable)
-            }
+            let reply = await request(session)
             failure = reply.failure
             working = nil
             await refresh()

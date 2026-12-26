@@ -12,6 +12,10 @@ public enum ChatSlash {
         "statusline", "vim",
     ]
 
+    public static let notInChatYet: Set<String> = [
+        "rename", "export", "rewind", "login", "code", "shell", "resume", "terminal", "reload-plugins",
+    ]
+
     public static func query(_ text: String) -> String? {
         guard text.hasPrefix("/"), !text.contains(where: \.isWhitespace) else { return nil }
         return String(text.dropFirst())
@@ -52,6 +56,7 @@ public enum ChatSlash {
     public static func agentCommands(_ commands: [ChatCatalogCommand], local: Set<String>) -> [ChatCatalogCommand] {
         commands.filter { command in
             !local.contains(command.name) && !command.name.hasPrefix("_") && !terminalOnly.contains(command.name)
+                && !notInChatYet.contains(command.name)
         }
     }
 }
