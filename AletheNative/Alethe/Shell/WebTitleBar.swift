@@ -14,6 +14,7 @@ struct WebTitleBar: View {
     @State private var showsNews = false
     @State private var showsMenu = false
     @State private var statusHovered = false
+    @State private var stallWatcher = UIStallWatcher()
     @State private var accessoryWidth: CGFloat = 0
 
     var body: some View {
@@ -52,7 +53,7 @@ struct WebTitleBar: View {
             .frame(width: threeAreas ? max(WebWindowControls.trailingEdge(metrics) + metrics.size(96),
                                            metrics.size(sidebarVisible ? leftWidth : 38)) : nil)
             .fixedSize(horizontal: !threeAreas, vertical: false)
-            .overlay(alignment: .trailing) { theme[.border].frame(width: metrics.size(1)) }
+            .overlay(alignment: .trailing) { theme[.border].opacity(0.7).frame(width: metrics.size(1)) }
             if AppIdentity.isDebugBuild { DebugBuildBadge().padding(.leading, metrics.size(8)) }
             if let workspace = environment.workspace, !workspace.document.workspace.tabs.isEmpty {
                 WorkspaceTabBar(workspace: workspace)
@@ -88,8 +89,8 @@ struct WebTitleBar: View {
                         if shown(.usageClaude) { WebTitleBarUsagePill(provider: .claude) }
                         if shown(.usageCodex) { WebTitleBarUsagePill(provider: .codex) }
                         if shown(.usageAntigravity) { WebTitleBarUsagePill(provider: .antigravity) }
+                        if let stall = stallWatcher.stall { UIStallPill(stall: stall) }
                         if shown(.memory) { WebTitleBarMemoryPill() }
-
                         if shown(.router9) { Router9ToolbarItem() }
                         Button { NotificationCenter.default.post(name: .aletheCustomizeTitleBar, object: nil) } label: {
                             Image(systemName: "pencil").resizable().scaledToFit()
@@ -104,6 +105,7 @@ struct WebTitleBar: View {
                     }
                     .buttonStyle(AletheTitleBarPillStyle())
                     .onHover { statusHovered = $0 }
+                    .task { await stallWatcher.run(relay: environment.terminals.output) }
                     .animation(Motion.animation(Motion.quick, reduceMotion: metrics.reducesMotion), value: statusHovered)
                     .padding(.leading, metrics.size(8))
                     .overlay(alignment: .leading) { theme[.border].frame(width: metrics.size(1), height: metrics.size(24)) }
@@ -130,7 +132,7 @@ struct WebTitleBar: View {
         .background(SettingsWindowOpacity(value: environment.preferences?.document.windowOpacity ?? 1))
         .background(SettingsTerminalThemeBridge())
         .background(theme[.bgElevated])
-        .overlay(alignment: .bottom) { theme[.border].frame(height: metrics.size(1)) }
+        .overlay(alignment: .bottom) { theme[.border].opacity(0.7).frame(height: metrics.size(1)) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chrome.titleBar")
         .preference(key: WebTitleBarNewsKey.self, value: showsNews)

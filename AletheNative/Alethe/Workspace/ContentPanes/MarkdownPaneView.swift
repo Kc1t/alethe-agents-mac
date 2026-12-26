@@ -15,8 +15,8 @@ struct MarkdownPaneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ContentPaneHeader(symbol: "doc.richtext", url: file.url, isFocused: isFocused,
-                              onClose: onClose, onDrag: onDrag) { actions }
+            ContentPaneHeader(symbol: "doc.richtext", url: file.url, isFocused: isFocused, onClose: onClose,
+                              onDrag: onDrag, moreMenu: webMenu) { actions }
             MarkdownFileContent(file: file)
         }
         .background(theme[.bg])
@@ -37,13 +37,17 @@ struct MarkdownPaneView: View {
             ContentPaneButton(symbol: "xmark.circle", label: "markdown.cancelEdit", id: "markdown.cancelEdit", webSize: 22) {
                 file.cancelEditing()
             }
-        } else {
+        } else if !metrics.isWebInterface {
             ContentPaneButton(symbol: "arrow.clockwise", label: "markdown.refresh", id: "markdown.refresh", webSize: 22) { file.reload() }
             ContentPaneButton(symbol: copied ? "checkmark" : "doc.on.doc",
                               label: copied ? "markdown.copied" : "markdown.copySource", id: "markdown.copy", webSize: 22) { copySource() }
             ContentPaneButton(symbol: "pencil", label: "markdown.edit", id: "markdown.edit", webSize: 22) { file.beginEditing() }
                 .disabled(file.loadError != nil)
         }
+    }
+
+    private var webMenu: MarkdownMoreMenu? {
+        metrics.isWebInterface ? MarkdownMoreMenu(file: file, copySource: copySource) : nil
     }
 
     private func copySource() {
