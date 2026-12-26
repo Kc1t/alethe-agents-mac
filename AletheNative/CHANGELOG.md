@@ -46,6 +46,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with their results and diffs, subagent work nested under its step, tasks, compaction, retries, cost and context
   use. It also rebuilds a terminal session's transcript as chat turns, so an existing conversation can be opened as a
   chat later.
+- It reads Codex's app-server events the same way: replies, reasoning, commands with their output and exit code, file
+  changes with diffs, MCP and web search calls, the plan, compaction, token use and the end of a turn, and rebuilds a
+  resumed Codex thread as chat turns. Codex approval requests and questions become cards to answer, and the answers
+  go back in the format Codex expects.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

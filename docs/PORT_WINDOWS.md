@@ -61,7 +61,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | C1 | An unknown pane does not break the project | done |
 | C2 | Chat data | done |
 | C3 | Read Claude events | done |
-| C4 | Read Codex events | todo |
+| C4 | Read Codex events | done |
 | C5 | Conversation engine | todo |
 | C6 | Chat as a grid pane | todo |
 | C7 | The conversation on screen | todo |
