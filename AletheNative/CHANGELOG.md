@@ -92,35 +92,37 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
   approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
   notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
-- With the orchestrator on, the chat's agent gets Alethe's tools as a terminal agent does, and its delegations show in
-  the conversation as a card: each worker with its state, model and result, earlier failed attempts, an offer to hand
-  failed workers to Claude or Codex, a diagram of the run and a bar over the message field. The agent can also offer
-  to continue a side topic in another chat, which opens beside it with the agent's brief as its first message.
-- The chat now has ⌘F: a find bar over the conversation counts the matches in the text you can see, highlights
-  them, marks the current one and moves between them with Return and Shift-Return. A conversation with two or
-  more prompts shows them as lines along the right edge, with their text on hover, to jump back to any of them.
-  Images in replies, and those the agent reads or writes, show as thumbnails that open at full size; an image from
-  the web loads only when you click it. In the web interface, clicking a link opens the same menu as a link in the
-  terminal and ⌘-click opens it in the browser; in the native interface a link opens directly.
-- A Claude or Codex terminal with a saved conversation can now become a chat in the same place, from the sidebar
-  menu or the terminal's ⋯ menu: the terminal stops and the chat picks up the same session with its history, or the
-  terminal closes when a chat already shows it. A terminal in its own worktree can't switch yet. From the chat's ⋯
-  menu, Open in terminal resumes the session in a new terminal and stops the chat; the chat then waits with
-  Continue here, which stays off while a terminal of the grid still holds that session, so the chat and that
-  terminal don't run the session at the same time. The menu also renames the conversation, exports it as Markdown
-  and continues it in the other agent with the conversation so far, and the history button opens an earlier
-  conversation of the project or a new one in the pane.
-- The chat now has the Windows app's menus under the message field: model, effort and permissions, with the models and
-  effort levels Claude Code lists in its first answer (no sign-in token is read) and the models Codex lists. Typing
-  `/` lists the chat's own commands (new, model, effort, permissions, plan, MCP, folder, copy, exit) and Claude's
-  commands, filtered as you type; the arrow keys move in the list and Esc closes it. The MCP card shows each server's state and, while the chat runs, reconnects or
-  turns a server on and off. `!command` runs the command with the terminal's shell and PATH in the chat's folder
-  for at most 2 minutes, shows its output in the conversation and in an export, and passes it to the agent with the
-  next message. A command still running when Alethe quits is stopped.
-- A message sent while the chat's agent is working now waits in a queue above the message field and goes when the
-  reply ends; a stopped reply holds the queue. The queue is saved, so it is still there after Alethe restarts.
-  Send now hands a waiting message to the running turn, where the agent reads it at its next step without stopping
-  what it is doing; slash commands and `!` runs wait for the turn to end.
+- [Mac-different] A message sent while the chat's agent is working now waits in a queue above the message field and
+  goes when the reply or the `!` command ends; a stopped reply holds the queue. The queue is saved, so it is still
+  there after Alethe restarts. Send now hands a waiting message to the running turn, where the agent reads it at its
+  next step without stopping what it is doing; slash commands and `!` runs wait for the turn to end (MD-042).
+- [Mac-different] The chat now has the Windows app's menus under the message field: model, effort and permissions,
+  with the models and effort levels Claude Code lists in its first answer (no sign-in token is read) and the models
+  Codex lists (MD-043). Typing `/` lists the chat's own commands (new, model, effort, permissions, plan, MCP, folder,
+  copy, exit) and Claude's commands, filtered as you type; the arrow keys move in the list and Esc closes it
+  (MD-044). The MCP card shows each server's state and, while the chat runs, reconnects or turns a server on and
+  off. `!command` runs the command with the terminal's shell and PATH in the chat's folder for at most 2 minutes,
+  shows its output in the conversation and in an export, and passes it to the agent with the next message. A
+  command still running when Alethe quits is stopped (MD-045).
+- [Mac-different] A Claude or Codex terminal with a saved conversation can now become a chat in the same place, from
+  the sidebar menu or the terminal's ⋯ menu: the terminal stops and the chat picks up the same session with its
+  history, or the terminal closes when a chat already shows it. A terminal in its own worktree can't switch yet.
+  From the chat's ⋯ menu, Open in terminal resumes the session in a new terminal and stops the chat; the chat then
+  waits with Continue here, which stays off while a terminal of the grid still holds that session, so the chat and
+  that terminal don't run the session at the same time (MD-046). The menu also renames the conversation, exports it
+  as Markdown and continues it in the other agent with the conversation so far, and the history button opens an
+  earlier conversation of the project or a new one in the pane.
+- [Mac-different] The chat now has ⌘F: a find bar over the conversation counts the matches in the text you can see,
+  highlights them, marks the current one and moves between them with Return and Shift-Return. A conversation with
+  two or more prompts shows them as lines along the right edge, with their text on hover, to jump back to any of
+  them. Images in replies, and those the agent reads or writes, show as thumbnails that open at full size; an image
+  from the web loads only when you click it. In the web interface, clicking a link opens the same menu as a link in
+  the terminal and ⌘-click opens it in the browser; in the native interface a link opens directly (MD-047).
+- [Mac-different] With the orchestrator on, the chat's agent gets Alethe's tools as a terminal agent does, and its
+  delegations show in the conversation as a card: each worker with its state, model and result, earlier failed
+  attempts, an offer to hand failed workers to Claude or Codex, a diagram of the run and a bar over the message
+  field. The agent can also offer to continue a side topic in another chat, which opens beside it with the agent's
+  brief as its first message (MD-048).
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
