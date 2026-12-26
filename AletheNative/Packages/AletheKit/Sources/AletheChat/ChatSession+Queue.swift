@@ -27,7 +27,8 @@ extension ChatSession {
             await send(item.text, attachments: item.attachments)
             return
         }
-        guard process != nil, !starting, !state.live.interrupting, ChatQueue.joinsRunningTurn(item.text) else { return }
+        guard process != nil, !starting, !state.live.interrupting, !runningShell,
+              ChatQueue.joinsRunningTurn(item.text) else { return }
         guard state.conversation.agent == .codex else {
             steerClaude(item)
             return

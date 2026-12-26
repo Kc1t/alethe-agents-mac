@@ -79,7 +79,7 @@ struct ChatPaneCommands {
         if let session {
             let detail = String(localized: "chat.slash.exit")
             commands.append(ChatSlashCommand(name: "exit", aliases: ["quit"], detail: detail) { _ in
-                Task { await session.stop() }
+                Task { await session.release() }
             })
         }
         return commands

@@ -17,7 +17,8 @@ public enum ChatQueue {
 
     public static func canSendNow(_ text: String, in snapshot: ChatSessionSnapshot) -> Bool {
         guard snapshot.live.busy else { return true }
-        guard snapshot.isRunning, !snapshot.live.interrupting, joinsRunningTurn(text) else { return false }
+        guard snapshot.isRunning, !snapshot.live.interrupting, !runsShell(snapshot.conversation),
+              joinsRunningTurn(text) else { return false }
         guard snapshot.conversation.agent == .codex else { return true }
         return snapshot.live.turnId != nil && snapshot.conversation.sessionId != nil
     }
@@ -27,6 +28,11 @@ public enum ChatQueue {
         if case .assistant(let reply) = last { return reply.interrupted == true }
         guard case .user(let prompt) = last else { return false }
         return prompt.shell?.status == .cancelled
+    }
+
+    static func runsShell(_ conversation: ChatConversation) -> Bool {
+        guard case .user(let prompt) = conversation.messages.last else { return false }
+        return prompt.shell?.status == .running
     }
 
     private static func leading(_ text: String) -> Substring {

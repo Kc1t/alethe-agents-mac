@@ -60,6 +60,7 @@ extension ChatSession {
         runningShell = false
         if !Self.hasOpenReply(state.conversation.messages) { state.live.busy = false }
         publish()
+        if !state.live.busy { turnEnded() }
     }
 
     private static func hasOpenReply(_ messages: [ChatMessage]) -> Bool {
