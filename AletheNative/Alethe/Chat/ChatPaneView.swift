@@ -21,7 +21,8 @@ struct ChatPaneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose)
+            ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
+                           paneID: paneID, onOpen: onNewConversation)
             Divider()
             if let snapshot {
                 ChatThreadView(snapshot: snapshot)
@@ -33,16 +34,26 @@ struct ChatPaneView: View {
                     .padding(.horizontal, metrics.space(.m))
                     .id(approval.requestId)
             }
+            terminalBanner
             ChatComposerView(draftKey: "grid:\(conversationId)", folder: project.folder,
                              state: ChatComposerState(busy: snapshot?.live.busy ?? false, error: snapshot?.error,
                                                       focused: isFocused),
                              onSend: send, onStop: interrupt)
+                .disabled(isInTerminal)
         }
         .background(theme[.bgSunken])
         .task(id: conversationId) { await attach() }
         .onDisappear { chats.hide(conversationId) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pane.chat")
+    }
+
+    private var isInTerminal: Bool { snapshot?.conversation.openedInTerminalAt != nil }
+
+    @ViewBuilder private var terminalBanner: some View {
+        if let conversation = snapshot?.conversation, isInTerminal {
+            ChatTerminalBanner(conversation: conversation)
+        }
     }
 
     private func attach() async {

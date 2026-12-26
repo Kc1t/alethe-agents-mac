@@ -92,6 +92,13 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
   approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
   notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
+- A Claude or Codex terminal with a saved conversation can now become a chat in the same place, from the sidebar
+  menu or the terminal's ⋯ menu: the terminal stops and the chat picks up the same session with its history, or the
+  terminal closes when a chat already shows it. From the chat's ⋯ menu, Open in terminal resumes the session in a
+  new terminal and stops the chat; the chat then waits with Continue here, which stays off while that terminal
+  still runs, so the two never write to the same session. The menu also renames the conversation, exports it as
+  Markdown and continues it in the other agent with the conversation so far, and the history button opens an
+  earlier conversation of the project or a new one in the pane.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start

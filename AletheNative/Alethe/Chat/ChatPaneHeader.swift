@@ -1,5 +1,6 @@
 import AletheChat
 import AletheDesign
+import AletheModel
 import SwiftUI
 
 struct ChatPaneHeader: View {
@@ -7,6 +8,8 @@ struct ChatPaneHeader: View {
     let isFocused: Bool
     let onStop: () -> Void
     let onClose: () -> Void
+    var paneID: PaneID?
+    var onOpen: ((String) -> Void)?
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
 
@@ -30,6 +33,10 @@ struct ChatPaneHeader: View {
                     .foregroundStyle(theme[.textTertiary])
             }
             Spacer(minLength: 0)
+            if let snapshot, let paneID, let onOpen {
+                ChatPaneMenus(conversation: snapshot.conversation, busy: snapshot.live.busy, paneID: paneID,
+                              onOpen: onOpen)
+            }
             if snapshot?.live.busy == true {
                 Button("chat.stop", action: onStop)
                     .accessibilityIdentifier("chat.stop")

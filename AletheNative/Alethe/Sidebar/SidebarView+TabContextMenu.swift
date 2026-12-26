@@ -54,6 +54,12 @@ struct TabContextMenu: View {
                     actions.workspace.update { $0.minimizePane(pane.id) }
                 }
             }
+            if let session = ChatTerminalActions.chatSession(of: tab, in: pane, project: project,
+                                                             environment: environment) {
+                SidebarMenuButton("chat.switchToChat", symbol: "bubble.left.and.bubble.right") {
+                    ChatTerminalActions.switchToChat(session, tab: tab.id, pane: pane.id, environment: environment)
+                }
+            }
             if pane.tabs.count <= 1 {
                 Button(pane.isLaneVisible ? LocalizedStringKey("pane.web.hideTabsLane") : "pane.web.showTabsLane") {
                     actions.setLaneVisible(!pane.isLaneVisible, for: pane.id)
