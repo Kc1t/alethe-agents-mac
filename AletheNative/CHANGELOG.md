@@ -148,6 +148,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Terminals keep processing titles, folder changes and output while none of them is on screen, so they no longer stop
+  after a burst of title changes. Reading pauses while a terminal has about 2 MB of output still to process, so memory
+  stays bounded.
 - Closing a terminal now ends every process it started, including ones that ignore the hangup or run in their own
   process group, even when the terminal goes away at once. Quitting waits a few seconds at most for them to end.
 - Pasting a large text into a program that is not reading its input no longer freezes the terminal: what the program
