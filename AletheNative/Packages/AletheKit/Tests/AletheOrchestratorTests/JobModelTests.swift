@@ -144,7 +144,8 @@ private func job() -> Job {
         #expect(Planner(json: ["label": "x"]) == nil)
 
         let delivery = Delivery(sequence: 3, kind: "result", jobID: "job-01", outcome: nil, text: "done")
-        #expect(delivery.json.compactRendered() == #"{"seq":3,"type":"result","jobId":"job-01","outcome":null,"text":"done"}"#)
+        #expect(delivery.json.compactRendered()
+            == #"{"seq":3,"type":"result","jobId":"job-01","outcome":null,"text":"done","repeat":false}"#)
     }
 
     @Test func idsAndTheirTrailingNumbers() {
