@@ -150,7 +150,7 @@ final class ResourceMonitor {
                               systemAvailableMB: system.availableMB, systemTotalMB: system.totalMB,
                               processCount: processCount))
         if history.count > Self.historyLimit { history.removeFirst(history.count - Self.historyLimit) }
-        let candidates = ResourceSupervision.candidates(runtimes, policy: policy, now: now.timeIntervalSince1970)
+        let candidates = idleCandidates(runtimes, policy: policy, environment: environment, now: now)
         candidateCount = candidates.count
         events.publish(.resourceMetrics(
             memoryPressure: Self.upstreamLevel(pressure), systemAvailableMB: system.availableMB,
