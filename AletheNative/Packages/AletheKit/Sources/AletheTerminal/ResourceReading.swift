@@ -9,18 +9,6 @@ public struct ResourceProbe: Sendable {
     public var ports: @Sendable (pid_t) -> [UInt16]
     public var system: @Sendable () -> SystemResources.Memory
 
-    public init(parents: @escaping @Sendable () -> [pid_t: pid_t], footprintMB: @escaping @Sendable (pid_t) -> Double,
-                name: @escaping @Sendable (pid_t) -> String, command: @escaping @Sendable (pid_t) -> String,
-                ports: @escaping @Sendable (pid_t) -> [UInt16],
-                system: @escaping @Sendable () -> SystemResources.Memory) {
-        self.parents = parents
-        self.footprintMB = footprintMB
-        self.name = name
-        self.command = command
-        self.ports = ports
-        self.system = system
-    }
-
     public static let live = ResourceProbe(
         parents: { ProcessTree.currentParents() }, footprintMB: { SystemResources.footprintMB(of: $0) },
         name: { ProcessInspector.name(of: $0) }, command: { ProcessInspector.command(of: $0) },

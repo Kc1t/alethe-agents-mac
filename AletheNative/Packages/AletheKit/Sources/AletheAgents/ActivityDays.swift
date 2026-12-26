@@ -54,10 +54,12 @@ public enum ActivityDays {
         return streak
     }
 
-    static func countClaudeMessages(atPath path: String, into counts: inout [String: Int]) {
+    static let claudeDays = TranscriptTally(initial: [String: Int](), capacity: 4096)
+
+    static func countClaudeMessages(atPath path: String, into total: inout [String: Int]) {
         let user = Data(#""type":"user""#.utf8), assistant = Data(#""type":"assistant""#.utf8)
         let stamp = Data(#""timestamp":""#.utf8)
-        JSONLReader.forEachLine(atPath: path) { line in
+        let perDay = claudeDays.state(atPath: path) { counts, line in
             guard line.range(of: user) != nil || line.range(of: assistant) != nil,
                   let marker = line.range(of: stamp), line.endIndex - marker.upperBound >= 10 else { return true }
             let value = line[marker.upperBound..<(marker.upperBound + 10)]
@@ -67,6 +69,7 @@ public enum ActivityDays {
             counts[date, default: 0] += 1
             return true
         }
+        for (date, count) in perDay { total[date, default: 0] += count }
     }
 
     static func countOpenCodeMessages(database: String, since start: Date, into counts: inout [String: Int]) {
