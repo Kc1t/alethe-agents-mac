@@ -61,7 +61,9 @@ import Testing
         let box = McpStoreFixtures.Sandbox()
         defer { box.cleanUp() }
         box.write("home/.claude.json", #"{"mcpServers":{"figma":{"url":"https://f"}}}"#)
-        box.write("home/.codex/config.toml", "[mcp_servers.figma]\nurl = \"https://f\"\nenabled = false\n\n[mcp_servers.swarm]\ncommand = \"x\"\n")
+        let codexConfig = "[mcp_servers.figma]\nurl = \"https://f\"\nenabled = false\n\n"
+            + "[mcp_servers.swarm]\ncommand = \"x\"\n"
+        box.write("home/.codex/config.toml", codexConfig)
         box.write("home/.cursor/mcp.json", "{ broken")
 
         let groups = McpStore.groups(try box.store.scanNow(scope: .global, repository: nil))
