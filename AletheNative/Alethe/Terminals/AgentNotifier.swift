@@ -1,4 +1,5 @@
 import AletheAgents
+import AletheFoundation
 import AletheModel
 import AppKit
 import Observation
@@ -12,6 +13,7 @@ final class AgentNotifier: NSObject, UNUserNotificationCenterDelegate {
     static let maximumToasts = 4
     @ObservationIgnored private weak var environment: AppEnvironment?
     @ObservationIgnored private var permission: Bool?
+    @ObservationIgnored private var saveFailures: SaveFailureNotice?
 
     func start(environment: AppEnvironment) {
         self.environment = environment
@@ -38,12 +40,14 @@ final class AgentNotifier: NSObject, UNUserNotificationCenterDelegate {
         if !NSApp.isActive { Task { await deliver(entry) } }
     }
 
+    @discardableResult
     func post(title: String, body: String, agent: String? = nil, tab: TabID? = nil,
-              actions: [InAppToast.Action] = [], silent: Bool = false) {
+              actions: [InAppToast.Action] = [], silent: Bool = false) -> UUID? {
         let entry = AppNotification(title: title, body: body, tab: tab, agent: agent)
-        guard log.post(entry) else { return }
+        guard log.post(entry) else { return nil }
         if !silent { pushToast(entry, actions: actions) }
         if !NSApp.isActive { Task { await deliver(entry) } }
+        return entry.id
     }
 
     private func pushToast(_ entry: AppNotification, actions: [InAppToast.Action]) {
@@ -52,6 +56,12 @@ final class AgentNotifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func dismissToast(_ id: UUID) { toasts.removeAll { $0.id == id } }
+
+    func watchSaves<Document: VersionedDocument>(of model: DocumentModel<Document>) {
+        let notice = saveFailures ?? SaveFailureNotice(notifier: self)
+        saveFailures = notice
+        notice.watch(model)
+    }
 
     private func deliver(_ entry: AppNotification) async {
         let center = UNUserNotificationCenter.current()

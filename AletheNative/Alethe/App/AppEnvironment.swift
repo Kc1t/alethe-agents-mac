@@ -17,8 +17,8 @@ import Observation
 @MainActor
 final class AppEnvironment {
     private(set) var profiles: DocumentModel<ProfileIndexDocument>?
-    private(set) var workspace: WorkspaceModel?
-    private(set) var preferences: PreferencesModel?
+    private(set) var workspace: WorkspaceModel? { didSet { workspace.map { notifier.watchSaves(of: $0) } } }
+    private(set) var preferences: PreferencesModel? { didSet { preferences.map { notifier.watchSaves(of: $0) } } }
     private(set) var promptHistory: PromptHistoryModel?
     private(set) var pullRequestReviews: PullRequestReviewsModel?
     private(set) var locations: DataLocations?

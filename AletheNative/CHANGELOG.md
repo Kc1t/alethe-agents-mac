@@ -60,6 +60,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   saved one is kept for when the CLI is back. This also applies to the mac interface, which shows its CLI-not-found
   panel for it.
 
+### Saving
+- When your projects or preferences can't be saved (for example, the data folder is not writable), Alethe now tells
+  you once, with the reason and a Retry now button, keeps retrying every 2 seconds, and confirms when saving works
+  again. Before, the failure was silent and the change could be lost.
+
 ### Orchestration
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
   Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send
