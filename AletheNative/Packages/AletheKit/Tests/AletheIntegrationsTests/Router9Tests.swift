@@ -208,7 +208,8 @@ struct Router9RoutingTests {
         let launch = try Router9Launch.make(source: .managed, port: 31000, paths: paths, entryScriptExists: true,
                                             node: "/opt/homebrew/bin/node", external: "/x/9router")
         #expect(launch.executable == "/opt/homebrew/bin/node")
-        #expect(launch.arguments == ["/p/tools/9router/node_modules/9router/cli.js"])
+        let entry = "/p/tools/9router/node_modules/9router/cli.js"
+        #expect(launch.arguments == [entry] + Router9Launch.loopbackArguments(port: 31000))
         #expect(launch.directory == "/p/tools/9router")
         #expect(launch.environment == [
             "DATA_DIR": "/p/tools/9router-data",
@@ -223,7 +224,7 @@ struct Router9RoutingTests {
         let launch = try Router9Launch.make(source: .external, port: 0, paths: paths, entryScriptExists: false,
                                             node: nil, external: "/usr/local/bin/9router")
         #expect(launch.executable == "/usr/local/bin/9router")
-        #expect(launch.arguments.isEmpty)
+        #expect(launch.arguments == Router9Launch.loopbackArguments(port: 20128))
         #expect(launch.environment["DATA_DIR"] == nil)
         #expect(launch.environment["PORT"] == "20128")
         #expect(launch.environment["HOSTNAME"] == "127.0.0.1")

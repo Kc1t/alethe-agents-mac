@@ -81,10 +81,15 @@ public struct Router9Launch: Hashable, Sendable {
             launch = Router9Launch(executable: external, arguments: [], directory: nil, environment: [:])
         }
         let port = Router9.normalizePort(port)
+        launch.arguments += loopbackArguments(port: port)
         launch.environment["PORT"] = String(port)
         launch.environment["NEXT_PUBLIC_BASE_URL"] = Router9.baseURL(port: port)
         launch.environment["HOSTNAME"] = "127.0.0.1"
         return launch
+    }
+
+    static func loopbackArguments(port: Int) -> [String] {
+        ["--tray", "--no-browser", "--skip-update", "--host", "127.0.0.1", "--port", String(port)]
     }
 }
 
