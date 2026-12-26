@@ -23,8 +23,10 @@ extension AppEnvironment {
     }
 
     func offerCrashNoticeThenGreet() {
+        let interrupted = locations.map { diagnostics.resume.start(environment: self, folder: $0.logs) } ?? []
         Task {
             let notice = await diagnostics.searchedCrashNotice()
+            if notice != nil { diagnostics.resume.offer(interrupted) }
             if notice != nil, editorRequest == nil, Self.showsCrashNotice { editorRequest = .crashNotice }
             greetLaunch()
             offerMcpIntro()

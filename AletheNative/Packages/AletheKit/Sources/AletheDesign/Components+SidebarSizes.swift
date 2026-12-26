@@ -39,13 +39,16 @@ private struct SidebarSizeLayoutButton: View {
 public struct AletheSidebarSizeSpinner: View {
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
+    @Environment(\.scenePhase) private var scenePhase
 
     public init() {}
 
     private var side: CGFloat { metrics.style == .clean ? 13 : 14 }
 
+    private var isPaused: Bool { metrics.reducesMotion || scenePhase == .background }
+
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: metrics.reducesMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: isPaused)) { context in
             Canvas { canvas, _ in
                 let ring = [1, 2, 3, 9, 14, 19, 23, 22, 21, 15, 10, 5]
                 for index in 0..<25 {
@@ -58,8 +61,8 @@ public struct AletheSidebarSizeSpinner: View {
                         let phase = (context.date.timeIntervalSinceReferenceDate + Double(order) * 0.05 / 1.2)
                             .truncatingRemainder(dividingBy: 1.5) / 1.5
                         let step = Int(phase * 12) % 4
-                        alpha = metrics.reducesMotion ? 0.4 : step == 0 ? 0.95 : step == 1 || step == 2 ? 0.4 : 0.08
-                        expansion = !metrics.reducesMotion && step == 0 ? 1.12 : 1
+                        alpha = isPaused ? 0.4 : step == 0 ? 0.95 : step == 1 || step == 2 ? 0.4 : 0.08
+                        expansion = !isPaused && step == 0 ? 1.12 : 1
                     }
                     let dot = metrics.size(2 * side / 14) * expansion
                     let centerX = metrics.size((1 + CGFloat(column) * 3) * side / 14)

@@ -21,6 +21,7 @@ final class DiagnosticsController {
     @ObservationIgnored private var metricKit: MetricKitCollector?
     @ObservationIgnored private var observer: (any NSObjectProtocol)?
     @ObservationIgnored private var crashSearch: Task<Void, Never>?
+    let resume = CrashResumeController()
 
     func start(logs: URL) async {
         guard logsDirectory == nil else { return }

@@ -220,6 +220,7 @@ struct CrashNoticeSheet: View {
                         }
                     }
                 }
+                CrashResumeSection()
                 Text("crash.privacy")
                     .font(metrics.font(.caption))
                     .foregroundStyle(theme[.textTertiary])
@@ -255,6 +256,7 @@ struct CrashNoticeSheet: View {
                         }
                     }
                 }
+                CrashResumeSection()
                 Text("crash.privacy")
                     .font(metrics.font(.caption))
                     .foregroundStyle(theme[.textTertiary])

@@ -10,12 +10,25 @@ final class MarkdownPaneTests: XCTestCase {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 
+    private func startEditing(_ app: XCUIApplication) {
+        element(app, "markdown.more").click()
+        XCTAssertTrue(element(app, "markdown.edit").waitForExistence(timeout: 5), "the ⋯ menu offers Edit")
+        element(app, "markdown.edit").click()
+    }
+
+    private func close(_ app: XCUIApplication) {
+        element(app, "pane.close").click()
+        let sheet = app.sheets.buttons["Close"].firstMatch
+        let confirm = sheet.waitForExistence(timeout: 2) ? sheet : app.dialogs.buttons["Close"].firstMatch
+        confirm.click()
+    }
+
     func testRendersEditsSavesAndCloses() {
         let (app, _) = launchAlethe(arguments: ["-AletheUITestSeed", "markdown"])
         XCTAssertTrue(element(app, "markdown.rendered").waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Seeded"].waitForExistence(timeout: 5), "the heading is rendered")
 
-        element(app, "markdown.edit").click()
+        startEditing(app)
         let editor = app.textViews["markdown.editor"]
         XCTAssertTrue(editor.waitForExistence(timeout: 5))
         editor.click()
@@ -24,7 +37,7 @@ final class MarkdownPaneTests: XCTestCase {
         element(app, "markdown.save").click()
         XCTAssertTrue(app.staticTexts["Updated"].waitForExistence(timeout: 5), "saved text is rendered")
 
-        element(app, "pane.close").click()
+        close(app)
         XCTAssertTrue(eventually { !self.element(app, "markdown.pane").exists })
         app.typeKey("z", modifierFlags: .command)
         XCTAssertTrue(element(app, "markdown.pane").waitForExistence(timeout: 5), "closing is undoable")
@@ -36,11 +49,11 @@ final class MarkdownPaneTests: XCTestCase {
             let (app, _) = launchAlethe(arguments: ["-AletheUITestSeed", "markdown"])
             XCTAssertTrue(element(app, "markdown.rendered").waitForExistence(timeout: 5))
             for key in keys { app.typeKey(key, modifierFlags: .command) }
-            element(app, "markdown.edit").click()
+            startEditing(app)
             XCTAssertTrue(app.textViews["markdown.editor"].waitForExistence(timeout: 5), "edit missed at \(label)")
             element(app, "markdown.cancelEdit").click()
             XCTAssertTrue(element(app, "markdown.rendered").waitForExistence(timeout: 5), "cancel missed at \(label)")
-            element(app, "pane.close").click()
+            close(app)
             XCTAssertTrue(eventually { !self.element(app, "markdown.pane").exists }, "close missed at \(label)")
             app.terminate()
         }

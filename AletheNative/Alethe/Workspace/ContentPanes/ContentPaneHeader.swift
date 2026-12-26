@@ -9,6 +9,7 @@ struct ContentPaneHeader<Actions: View>: View {
     let isFocused: Bool
     let onClose: () -> Void
     let onDrag: (CGSize?) -> Void
+    var moreMenu: MarkdownMoreMenu?
     @ViewBuilder let actions: () -> Actions
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
@@ -82,19 +83,13 @@ struct ContentPaneHeader<Actions: View>: View {
                 .foregroundStyle(theme[diff ? .fgMuted : .fg])
                 .lineLimit(1)
                 .help(Text(verbatim: url.path))
-            Text(verbatim: shortPath)
-                .font(metrics.monoFont(size: media ? 10 : diff ? 11 : 10, weight: media ? .regular : .medium))
-                .foregroundStyle(theme[.fgFaint])
-                .lineLimit(1)
-                .help(Text(verbatim: url.path))
-                .padding(.horizontal, metrics.size(media ? 0 : 7))
-                .padding(.vertical, metrics.size(media ? 0 : 1))
-                .frame(maxWidth: media ? nil : metrics.size(240))
-                .background(theme[.bgElevated], in: Capsule())
-                .overlay { if !media { Capsule().strokeBorder(theme[.border], lineWidth: metrics.size(1)) } }
+            if moreMenu == nil { pathPill }
             actions()
-            ContentPaneButton(symbol: "folder", label: "markdown.revealInFinder", id: "pane.reveal", webSize: media ? 23 : 22) {
-                NSWorkspace.shared.activateFileViewerSelecting([url])
+            if moreMenu == nil {
+                ContentPaneButton(symbol: "folder", label: "markdown.revealInFinder", id: "pane.reveal",
+                                  webSize: media ? 23 : 22) {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                }
             }
             if let paneID {
                 ContentPaneButton(symbol: inFocusMode ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
@@ -102,6 +97,7 @@ struct ContentPaneHeader<Actions: View>: View {
                     environment.focusModePaneID = inFocusMode ? nil : paneID
                 }
             }
+            if let moreMenu { moreMenu }
             ContentPaneButton(symbol: "trash", label: "markdown.close", id: "pane.close", webSize: media ? 23 : 22) {
                 confirmingClose = true
             }
@@ -122,6 +118,19 @@ struct ContentPaneHeader<Actions: View>: View {
         } message: {
             Text(verbatim: format("paneGroup.confirmClose", url.lastPathComponent))
         }
+    }
+
+    private var pathPill: some View {
+        Text(verbatim: shortPath)
+            .font(metrics.monoFont(size: media ? 10 : diff ? 11 : 10, weight: media ? .regular : .medium))
+            .foregroundStyle(theme[.fgFaint])
+            .lineLimit(1)
+            .help(Text(verbatim: url.path))
+            .padding(.horizontal, metrics.size(media ? 0 : 7))
+            .padding(.vertical, metrics.size(media ? 0 : 1))
+            .frame(maxWidth: media ? nil : metrics.size(240))
+            .background(theme[.bgElevated], in: Capsule())
+            .overlay { if !media { Capsule().strokeBorder(theme[.border], lineWidth: metrics.size(1)) } }
     }
 
     private var shortPath: String {

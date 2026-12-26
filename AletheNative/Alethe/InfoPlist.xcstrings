@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "O Alethe usa a rede local quando você liga Computadores ou Controle Remoto, para encontrar computadores, vinculá-los após sua confirmação e permitir que celulares pareados acompanhem terminais compartilhados."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当你启用“电脑”或“远程控制”时，Alethe 会使用本地网络来查找电脑、在你确认后进行关联，并让已配对的手机跟随共享的终端。"
+          }
         }
       }
     },
@@ -33,6 +39,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O Alethe usa o microfone para ditado em terminais e campos. A fala é transcrita neste Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alethe 使用麦克风在终端和输入框中进行听写。语音在这台 Mac 上转写。"
           }
         }
       }

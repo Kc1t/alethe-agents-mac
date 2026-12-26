@@ -59,6 +59,8 @@ struct WorkspaceTabBar: View {
         return nil
     }
 
+    private var outlineFade: Double { metrics.isWebInterface ? 0.7 : 1 }
+
     private func tabView(_ tab: WorkspaceTab) -> some View {
         let isActive = tab.id == document.workspace.activeTabID
         let isHovered = hovered == tab.id
@@ -80,7 +82,7 @@ struct WorkspaceTabBar: View {
         .overlay {
             if (isActive || (metrics.isWebInterface && tab.pinned)) && (!metrics.isWebInterface
                 || metrics.style != .clean) {
-                RoundedRectangle(cornerRadius: radius).strokeBorder(theme[.borderStrong],
+                RoundedRectangle(cornerRadius: radius).strokeBorder(theme[.borderStrong].opacity(outlineFade),
                 lineWidth: metrics.isWebInterface ? metrics.size(1) : 1) }
         }
         .offset(y: (isActive || isHovered) && metrics.style == .normal ? -metrics.size(1) : 0)

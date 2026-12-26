@@ -34,6 +34,13 @@ import Testing
         #expect(release.published == Date(timeIntervalSince1970: 1_797_267_962))
     }
 
+    @Test func listsOnlyOlderVersionsNewestFirst() throws {
+        let published = try releases(entry("v0.9.0"), entry("v0.10.0"), entry("v0.1.0"), entry("v0.11.0"))
+        #expect(NativeReleaseFeed.older(than: "0.10.0", in: published).map(\.tag) == ["v0.9.0", "v0.1.0"])
+        #expect(NativeReleaseFeed.older(than: "0.1.0", in: published).isEmpty)
+        #expect(NativeReleaseFeed.older(than: "not-a-version", in: published).isEmpty)
+    }
+
     @Test func offersOnlyVersionsNewerThanTheInstalledOne() throws {
         let published = try releases(entry("v0.9.0"), entry("v0.10.0"), entry("v0.1.0"))
         #expect(published.map(\.tag) == ["v0.10.0", "v0.9.0", "v0.1.0"])

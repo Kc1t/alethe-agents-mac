@@ -27,7 +27,8 @@ struct PaneHostContext {
         AnyView(view
             .environment(environment)
             .environment(\.theme, theme)
-            .environment(\.metrics, metrics))
+            .environment(\.metrics, metrics)
+            .modifier(WindowPhaseBridge()))
     }
 
     func closePane(_ pane: PaneID) {

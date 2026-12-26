@@ -22,6 +22,11 @@ public enum NativeReleaseFeed {
         return releases.filter { current < $0.version }.max { $0.version < $1.version }
     }
 
+    public static func older(than installed: String, in releases: [NativeRelease]) -> [NativeRelease] {
+        guard let current = NativeVersion(installed) else { return [] }
+        return releases.filter { $0.version < current }.sorted { $1.version < $0.version }
+    }
+
     static func releases(in data: Data) throws -> [NativeRelease] {
         try JSONDecoder().decode([Entry].self, from: data)
             .compactMap(\.release)

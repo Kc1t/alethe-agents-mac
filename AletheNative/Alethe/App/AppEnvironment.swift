@@ -174,7 +174,7 @@ final class AppEnvironment {
         let profile = profiles.document.activeProfile.id
         profileID = profile
         async let workspace = WorkspaceModel.load(from: locations.workspace(profile))
-        async let preferences = PreferencesModel.load(from: locations.preferences(profile))
+        async let preferences = PreferencesModel.loadStartingNew(from: locations.preferences(profile))
         async let promptHistory = PromptHistoryModel.load(from: locations.promptHistory(profile))
         async let reviews = PullRequestReviewsModel.load(from: locations.pullRequestReviews(profile))
         let (loadedWorkspace, loadedPreferences, loadedHistory) = await (workspace, preferences, promptHistory)

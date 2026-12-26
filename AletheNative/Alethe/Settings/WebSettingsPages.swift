@@ -258,50 +258,6 @@ struct WebTerminalSettings: View {
     }
 }
 
-struct WebAboutSettings: View {
-    @Environment(\.metrics) private var metrics
-    @State private var updates = SettingsUpdateController()
-
-    var body: some View {
-        SettingsPageForm("about") {
-            Section {
-                HStack {
-                    VStack(alignment: .leading, spacing: metrics.size(2)) {
-                        Text(verbatim: "Alethe").font(metrics.font(size: 14, weight: .semibold))
-                        Text(verbatim: "com.kc1t.alethe").font(metrics.font(size: 11))
-                    }
-                    Spacer(minLength: 0)
-                    Text(verbatim: "v" + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"))
-                        .font(metrics.font(size: 15, weight: .bold).monospacedDigit())
-                }
-                .settingsRowSurface(.version)
-            } header: { Text("settings.web.reference.prefs.aboutVersionTitle") }
-              footer: { Text("settings.web.reference.prefs.aboutVersionDesc") }
-            Section {
-                if case .checking = updates.phase {
-                    WebBusyIndicator()
-                    Text("settings.updates.checking")
-                } else if case .downloading = updates.phase {
-                    WebBusyIndicator()
-                    Text("settings.updates.downloading")
-                } else if case .available = updates.phase {
-                    Text(verbatim: updates.version).font(metrics.font(size: 12, weight: .semibold))
-                    if !updates.notes.isEmpty { Text(verbatim: updates.notes).textSelection(.enabled) }
-                    Button("settings.updates.download") { Task { await updates.download() } }
-                } else if case .ready = updates.phase {
-                    Button("settings.updates.openInstaller") { updates.openInstaller() }
-                    Text("settings.updates.manualInstall").font(metrics.font(size: 11))
-                } else if updates.phase == .idle || updates.phase == .current || updates.phase == .failed {
-                    Button("settings.web.reference.prefs.aboutCheckUpdates") { Task { await updates.check() } }
-                    if updates.phase == .current { Text("settings.updates.current") }
-                    if !updates.error.isEmpty { Text(verbatim: updates.error).textSelection(.enabled) }
-                }
-            } header: { Text("settings.web.reference.prefs.aboutUpdatesTitle") }
-              footer: { Text("settings.web.reference.prefs.aboutUpdatesDesc") }
-        }
-    }
-}
-
 private struct SpawnConcurrencyField: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.metrics) private var metrics
@@ -326,55 +282,5 @@ private struct SpawnConcurrencyField: View {
     private func set(_ n: Int) {
         let clamped = min(8, max(1, n))
         environment.preferences?.update { $0.spawnConcurrency = clamped == 3 ? nil : clamped }
-    }
-}
-
-private struct ShellPathField: View {
-    @Environment(AppEnvironment.self) private var environment
-    @Environment(\.metrics) private var metrics
-    @Environment(\.theme) private var theme
-    private var path: String? { environment.preferences?.document.shellPath }
-
-    var body: some View {
-        HStack(spacing: metrics.size(10)) {
-            Text(verbatim: path ?? String(localized: "settings.shell.auto"))
-                .font(metrics.monoFont(size: 11)).foregroundStyle(theme[path == nil ? .fgMuted : .fg])
-                .lineLimit(1).truncationMode(.middle).help(path ?? "")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button("settings.shell.set") {
-                let panel = NSOpenPanel()
-                panel.title = String(localized: "settings.shell.pick")
-                panel.canChooseDirectories = false
-                panel.allowsMultipleSelection = false
-                guard panel.runModal() == .OK, let url = panel.url else { return }
-                environment.preferences?.update { $0.shellPath = url.path }
-            }
-            if path != nil {
-                Button("settings.shell.reset") { environment.preferences?.update { $0.shellPath = nil } }
-            }
-        }
-    }
-}
-
-private struct TerminalFontField: View {
-    @Environment(AppEnvironment.self) private var environment
-    @State private var draft = ""
-    @FocusState private var focused: Bool
-    private static let fallback = "Cascadia Mono, Consolas, \"Courier New\", monospace"
-
-    var body: some View {
-        TextField(text: $draft, prompt: Text(verbatim: Self.fallback)) { Text("settings.web.reference.prefs.terminalFontFamily") }
-            .focused($focused)
-            .onSubmit(commit)
-            .onChange(of: focused) { _, now in if !now { commit() } }
-            .onAppear { draft = environment.preferences?.document.terminalFontFamily ?? "" }
-    }
-
-    private func commit() {
-        let next = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        let stored: String? = next.isEmpty || next == Self.fallback ? nil : next
-        draft = stored ?? ""
-        guard stored != environment.preferences?.document.terminalFontFamily else { return }
-        environment.preferences?.update { $0.terminalFontFamily = stored }
     }
 }

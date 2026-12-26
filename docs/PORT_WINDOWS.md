@@ -19,9 +19,9 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | T7 | Lighter startup and measuring | done |
 | T8 | Hibernate only agents that are really idle | done |
 | T9 | Do not reread whole conversations | done |
-| T10 | Offer to bring agents back after a crash | todo |
+| T10 | Offer to bring agents back after a crash | done |
 | T11 | Release hidden terminals after 5 minutes | todo |
-| T12 | Less redrawing in the sidebar and the grid | todo |
+| T12 | Less redrawing in the sidebar and the grid | in progress |
 | O1 | Backup without data tied to the computer | done |
 | O2 | 9router on this computer only | done |
 | O3 | Safer conversation handoff | done |
@@ -55,9 +55,9 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I11 | Lighter sidebar | done |
 | I12 | Sidebar by keyboard and multiple selection | done |
 | I13 | Quick shell and duplicate session | done |
-| I14 | Appearance page with preview | todo |
-| I15 | Finishing touches | todo |
-| I16 | Simplified Chinese | todo |
+| I14 | Appearance page with preview | done |
+| I15 | Finishing touches | done |
+| I16 | Simplified Chinese | in progress |
 | C1 | An unknown pane does not break the project | done |
 | C2 | Chat data | done |
 | C3 | Read Claude events | done |

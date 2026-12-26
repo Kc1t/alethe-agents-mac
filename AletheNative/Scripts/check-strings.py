@@ -2,7 +2,8 @@
 """String-catalog gate (ADR-6). Fails when:
 
   1. a key in any Localizable.xcstrings lacks a translated, non-empty value for a required
-     language (en, pt-BR) — unless the key is marked "shouldTranslate": false;
+     language (en, pt-BR) — unless the key is marked "shouldTranslate": false; zh-Hans is only
+     counted and reported, and becomes required with --complete;
      InfoPlist.xcstrings holds Info.plist keys (e.g. `NSMicrophoneUsageDescription`): only rule 1;
   2. a key is an orphan: no Swift source in the catalog's module references it as a literal;
   3. Swift code uses a dotted key that is missing from its module's catalog;
@@ -12,7 +13,7 @@
 Keys are dotted identifiers (e.g. `sidebar.projects.title`), used as
 `Text("sidebar.projects.title", bundle: .module)` / `String(localized: "…", bundle: .module)`.
 
-    Scripts/check-strings.py [<AletheNative root>]
+    Scripts/check-strings.py [--complete] [<AletheNative root>]
 """
 import json
 import re
@@ -20,6 +21,7 @@ import sys
 from pathlib import Path
 
 REQUIRED_LANGUAGES = ("en", "pt-BR")
+COMPLETE_LANGUAGES = ("zh-Hans",)
 KEY_PATTERN = r"[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+"
 # First string-literal argument of APIs that render or resolve localized text.
 LOCALIZED_CALL = re.compile(
@@ -56,8 +58,9 @@ def swift_files(folder: Path) -> list[Path]:
     return sorted(p for p in folder.rglob("*.swift"))
 
 
-def check(root: Path) -> list[str]:
+def check(root: Path, complete: bool = False) -> tuple[list[str], list[str]]:
     problems: list[str] = []
+    gaps: list[str] = []
     catalogs = sorted(p for p in root.rglob("*.xcstrings") if "/build/" not in str(p))
     catalog_by_module: dict[Path, set[str]] = {}
 
@@ -78,6 +81,11 @@ def check(root: Path) -> list[str]:
             for language in REQUIRED_LANGUAGES:
                 if not unit_ok(localizations.get(language, {})):
                     problems.append(f"{catalog.name}: '{key}' has no translated {language} value")
+            if catalog.name == "Localizable.xcstrings" and catalog.parent == root / "Alethe":
+                for language in COMPLETE_LANGUAGES:
+                    if not unit_ok(localizations.get(language, {})):
+                        gap = f"{catalog.name}: '{key}' has no translated {language} value"
+                        (problems if complete else gaps).append(gap)
         catalog_by_module.setdefault(module_root(catalog, root), set()).update(keys)
 
     # Every Swift module folder: the app target and each SwiftPM source target.
@@ -105,12 +113,15 @@ def check(root: Path) -> list[str]:
                         )
         for orphan in sorted(keys - referenced):
             problems.append(f"{module.relative_to(root)}: orphan key '{orphan}' is never referenced")
-    return problems
+    return problems, gaps
 
 
 def main() -> int:
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
-    problems = check(root)
+    arguments = [argument for argument in sys.argv[1:] if argument != "--complete"]
+    root = Path(arguments[0]) if arguments else Path(__file__).resolve().parent.parent
+    problems, gaps = check(root, complete="--complete" in sys.argv[1:])
+    if gaps:
+        print(f"note: {len(gaps)} key(s) have no {', '.join(COMPLETE_LANGUAGES)} value yet (--complete lists them)")
     for problem in problems:
         print(f"error: {problem}")
     if problems:

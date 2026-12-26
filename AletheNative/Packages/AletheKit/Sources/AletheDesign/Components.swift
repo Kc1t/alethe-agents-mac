@@ -340,6 +340,7 @@ public struct AletheActivitySpinner: View {
     let color: ThemeToken
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(_ color: ThemeToken = .statusWorking) { self.color = color }
 
@@ -347,12 +348,12 @@ public struct AletheActivitySpinner: View {
         (0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3), (2, 3), (1, 3), (0, 3), (0, 2), (0, 1),
     ]
 
-    @ViewBuilder public var body: some View {
-        if metrics.isWebInterface { webSpinner } else { nativeSpinner }
-    }
+    @ViewBuilder public var body: some View { if metrics.isWebInterface { webSpinner } else { nativeSpinner } }
+
+    private var isPaused: Bool { metrics.reducesMotion || scenePhase == .background }
 
     private var webSpinner: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: metrics.reducesMotion)) { context in
+        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: isPaused)) { context in
             Canvas { canvas, _ in
                 let ring = [1, 2, 3, 9, 14, 19, 23, 22, 21, 15, 10, 5]
                 for index in 0..<25 {
@@ -365,8 +366,8 @@ public struct AletheActivitySpinner: View {
                         let phase = (context.date.timeIntervalSinceReferenceDate + Double(order) * 0.05 / 1.2)
                             .truncatingRemainder(dividingBy: 1.5) / 1.5
                         let step = Int(phase * 12) % 4
-                        alpha = metrics.reducesMotion ? 0.4 : step == 0 ? 0.95 : step == 1 || step == 2 ? 0.4 : 0.08
-                        expansion = !metrics.reducesMotion && step == 0 ? 1.12 : 1
+                        alpha = isPaused ? 0.4 : step == 0 ? 0.95 : step == 1 || step == 2 ? 0.4 : 0.08
+                        expansion = !isPaused && step == 0 ? 1.12 : 1
                     }
                     let dot = metrics.size(2) * expansion
                     let centerX = metrics.size(1 + CGFloat(column) * 3)
@@ -382,7 +383,7 @@ public struct AletheActivitySpinner: View {
 
     @ViewBuilder private var nativeSpinner: some View {
         let side = metrics.size(14)
-        if metrics.reducesMotion {
+        if isPaused {
             AletheStatusDot(color, side: 7)
                 .frame(width: side, height: side)
         } else {
