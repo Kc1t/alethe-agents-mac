@@ -8,11 +8,20 @@ struct ChatToolStepView: View {
     let tool: ChatToolBlock
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.chatFolder) private var folder
     @State private var open = false
 
     private var running: Bool { tool.endedAt == nil }
 
     var body: some View {
+        disclosure
+        if let image = ChatMedia.toolImage(tool) {
+            ChatImageView(source: URL(filePath: ChatMedia.localPath(image, cwd: folder)),
+                          alt: ChatMedia.relativePath(image, cwd: folder))
+        }
+    }
+
+    private var disclosure: some View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: metrics.space(.s)) {
                 ForEach(Array((tool.children ?? []).enumerated()), id: \.offset) { _, child in
@@ -30,6 +39,7 @@ struct ChatToolStepView: View {
                 }
             }
             .padding(.leading, metrics.space(.m))
+            .environment(\.markdownFind, nil)
         } label: {
             label
         }

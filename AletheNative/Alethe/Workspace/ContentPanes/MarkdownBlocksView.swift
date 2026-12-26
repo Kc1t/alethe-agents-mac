@@ -22,11 +22,12 @@ private struct MarkdownBlockView: View {
     let block: MarkdownBlock
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.markdownChatImages) private var chatImages
 
     var body: some View {
         if case .heading(let level, let text) = block {
             VStack(alignment: .leading, spacing: metrics.space(.xs)) {
-                Text(text)
+                MarkedText(text)
                     .font(headingFont(level))
                     .foregroundStyle(theme[.textPrimary])
                 if level <= 2 { Rectangle().fill(theme[.borderSubtle]).frame(height: metrics.size(1)) }
@@ -34,16 +35,18 @@ private struct MarkdownBlockView: View {
             .padding(.top, level <= 2 ? metrics.space(.s) : 0)
             .accessibilityAddTraits(.isHeader)
         } else if case .paragraph(let text) = block {
-            Text(text)
+            MarkedText(text)
                 .font(metrics.isWebInterface ? metrics.font(size: 14) : metrics.font(.body))
                 .foregroundStyle(theme[.textPrimary])
                 .lineSpacing(metrics.isWebInterface ? metrics.size(9.1) : metrics.space(.xxs))
                 .fixedSize(horizontal: false, vertical: true)
+        } else if case .image(let source, let alt) = block, chatImages {
+            ChatImageView(source: source, alt: alt)
         } else if case .image(let source, let alt) = block {
             MarkdownImage(source: source, alt: alt)
         } else if case .code(_, let code) = block {
             ScrollView(.horizontal) {
-                Text(verbatim: code)
+                MarkedText(AttributedString(code))
                     .font(metrics.font(.body).monospaced())
                     .foregroundStyle(theme[.textPrimary])
                     .padding(metrics.space(.m))
@@ -53,7 +56,7 @@ private struct MarkdownBlockView: View {
             .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
             .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).strokeBorder(theme[.borderSubtle]))
         } else if case .html(let html) = block {
-            Text(verbatim: html)
+            MarkedText(AttributedString(html))
                 .font(metrics.font(.body).monospaced())
                 .foregroundStyle(theme[.textSecondary])
         } else if case .quote(let blocks) = block {
@@ -128,7 +131,7 @@ private struct MarkdownBlockView: View {
     }
 
     private func tableCell(_ text: AttributedString, alignment: MarkdownColumnAlignment, header: Bool) -> some View {
-        Text(text)
+        MarkedText(text)
             .font(header ? metrics.font(.body).weight(.semibold) : metrics.font(.body))
             .foregroundStyle(theme[.textPrimary])
             .multilineTextAlignment(alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)

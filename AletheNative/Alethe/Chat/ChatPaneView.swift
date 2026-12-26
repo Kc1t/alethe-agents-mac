@@ -1,6 +1,7 @@
 import AletheChat
 import AletheDesign
 import AletheModel
+import AppKit
 import SwiftUI
 
 struct ChatPaneView: View {
@@ -15,6 +16,9 @@ struct ChatPaneView: View {
     @Environment(\.metrics) private var metrics
     @State private var agent = ChatAgent.claude
     @State private var fullAccess = false
+    @State private var finding = false
+    @State private var findFocus = 0
+    @State private var lightbox = ChatLightbox()
 
     private var chats: ChatPaneSessions { environment.contentPanes.chats }
     private var snapshot: ChatSessionSnapshot? { chats.snapshots[conversationId] }
@@ -22,10 +26,11 @@ struct ChatPaneView: View {
     var body: some View {
         VStack(spacing: 0) {
             ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
-                           paneID: paneID, projectId: project.id.rawValue, onOpen: open)
+                           paneID: paneID, projectId: project.id.rawValue, onOpen: open,
+                           onFind: snapshot == nil ? nil : toggleFind)
             Divider()
             if let snapshot {
-                ChatThreadView(snapshot: snapshot)
+                ChatFindThread(snapshot: snapshot, project: project, finding: $finding, focusRequest: findFocus)
             } else if isSwitching {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -44,6 +49,10 @@ struct ChatPaneView: View {
                 .disabled(isInTerminal || isSwitching)
         }
         .background(theme[.bgSunken])
+        .environment(\.chatLightbox, lightbox)
+        .sheet(item: $lightbox.image) { image in
+            ChatLightboxView(image: image) { lightbox.image = nil }
+        }
         .task(id: conversationId) { await attach() }
         .onDisappear { chats.hide(conversationId) }
         .accessibilityElement(children: .contain)
@@ -64,6 +73,16 @@ struct ChatPaneView: View {
     @ViewBuilder private var terminalBanner: some View {
         if let conversation = snapshot?.conversation, isInTerminal {
             ChatTerminalBanner(conversation: conversation)
+        }
+    }
+
+    private func toggleFind() {
+        if !finding {
+            finding = true
+        } else if NSApp.currentEvent?.type == .keyDown {
+            findFocus += 1
+        } else {
+            finding = false
         }
     }
 

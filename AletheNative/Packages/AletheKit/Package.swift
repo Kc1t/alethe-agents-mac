@@ -47,7 +47,7 @@ let package = Package(
         .target(name: "CAletheGlyphGuard"),
         .target(name: "AletheModel", dependencies: ["AletheFoundation"]),
         .target(name: "AletheAgents"),
-        .target(name: "AletheChat", dependencies: ["AletheFoundation"]),
+        .target(name: "AletheChat", dependencies: ["AletheFoundation", "AletheDocuments"]),
         .target(name: "AletheDocuments", dependencies: [.product(name: "Markdown", package: "swift-markdown")]),
         .target(name: "AlethePluginKit", dependencies: ["AletheFoundation"]),
         .target(name: "AletheGit"),

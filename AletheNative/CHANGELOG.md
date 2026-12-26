@@ -92,6 +92,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   with a note, Allow, and Allow for this chat when the agent offers it. A finished plan can be kept in planning or
   approved with or without accepting edits, and a question card takes one or more answers or one of your own. A
   notification says the agent is waiting when the chat is out of sight or Alethe is in the background.
+- The chat now has ⌘F: a find bar over the conversation counts the matches in the text you can see, highlights
+  them, marks the current one and moves between them with Return and Shift-Return. A conversation with two or
+  more prompts shows them as lines along the right edge, with their text on hover, to jump back to any of them.
+  Images in replies, and those the agent reads or writes, show as thumbnails that open at full size; an image from
+  the web loads only when you click it. In the web interface, clicking a link opens the same menu as a link in the
+  terminal and ⌘-click opens it in the browser; in the native interface a link opens directly.
 - A Claude or Codex terminal with a saved conversation can now become a chat in the same place, from the sidebar
   menu or the terminal's ⋯ menu: the terminal stops and the chat picks up the same session with its history, or the
   terminal closes when a chat already shows it. A terminal in its own worktree can't switch yet. From the chat's ⋯
