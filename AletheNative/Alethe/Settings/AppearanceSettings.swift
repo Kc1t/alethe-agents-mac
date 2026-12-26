@@ -213,7 +213,7 @@ struct AppearanceSettings: View {
                 .settingsRowSurface(.option)
             } header: { Text("settings.web.reference.prefs.motion") }
               footer: { Text("settings.web.reference.prefs.motionDesc") }
-            Section { ThemeGrid() }
+            Section { WebThemeSyncPicker() }
                 header: { Text("settings.web.reference.prefs.uiTheme") }
                 footer: { Text("settings.web.reference.prefs.uiThemeDesc") }
             Section { AppIconGrid() }

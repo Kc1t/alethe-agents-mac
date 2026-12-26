@@ -49,6 +49,11 @@ struct TabContextMenu: View {
                 reveal(pane.id)
                 environment.focusModePaneID = pane.id
             }
+            if pane.content.isTerminal && !pane.isMinimized {
+                SidebarMenuButton("pane.web.minimize", symbol: "minus") {
+                    actions.workspace.update { $0.minimizePane(pane.id) }
+                }
+            }
             if pane.tabs.count <= 1 {
                 Button(pane.isLaneVisible ? LocalizedStringKey("pane.web.hideTabsLane") : "pane.web.showTabsLane") {
                     actions.setLaneVisible(!pane.isLaneVisible, for: pane.id)

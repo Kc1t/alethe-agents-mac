@@ -207,6 +207,7 @@ public enum TauriImport {
         var pane = Pane(id: id, tabs: tabs, activeTabID: activeTab)
         pane.gridID = (terminal["gridId"] as? String).flatMap { $0.isEmpty || $0 == "default" ? nil : ProjectGridID(rawValue: $0) }
         if isRemoteShared(terminal) { pane.remoteShared = true }
+        pane.lastUsedAt = terminal["lastUsedAt"] as? Double
         return pane
     }
 

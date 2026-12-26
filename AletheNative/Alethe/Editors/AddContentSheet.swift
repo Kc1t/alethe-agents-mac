@@ -1,3 +1,4 @@
+import AletheChat
 import AletheDesign
 import AletheModel
 import AppKit
@@ -61,6 +62,10 @@ struct AddContentSheet: View {
         Option(kind: .orchestrator, title: "addContent.orchestrator", detail: "addContent.orchestrator.detail",
                symbol: "flowchart") { _ in
             .orchestrator
+        },
+        Option(kind: .chat, title: "addContent.chat", detail: "addContent.chat.detail",
+               symbol: "bubble.left.and.bubble.right") { _ in
+            .chat(conversationId: ChatIdentifier.make())
         },
     ]
 

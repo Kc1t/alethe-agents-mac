@@ -24,6 +24,11 @@ import Testing
         return (workspace, preferences, report)
     }
 
+    @Test func importedTerminalsKeepWhenTheyWereLastUsed() throws {
+        let (doc, _, _) = try imported("v9")
+        #expect(doc.pane(PaneID(rawValue: "t-1"))?.pane.lastUsedAt == 1_758_000_000_123)
+    }
+
     @Test func importsVersion9() throws {
         let (doc, prefs, report) = try imported("v9")
 

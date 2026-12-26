@@ -10,18 +10,21 @@ public enum PaneContent: Hashable, Sendable {
     case web(url: String, options: WebPaneOptions)
     case graphify
     case orchestrator
+    case chat(conversationId: String)
     case unknown(kind: String, fields: JSONObject)
 
     public enum Kind: String, Codable, CaseIterable, Sendable {
-        case terminal, markdown, image, video, diff, web, graphify, orchestrator, unknown
+        case terminal, markdown, image, video, diff, web, graphify, orchestrator, chat, unknown
 
         public static var known: [Kind] { allCases.filter { $0 != .unknown } }
     }
 
     public var kind: Kind {
-        if case .terminal = self {
-            return .terminal
-        } else if case .markdown = self {
+        fileKind ?? toolKind
+    }
+
+    private var fileKind: Kind? {
+        if case .markdown = self {
             return .markdown
         } else if case .image = self {
             return .image
@@ -29,15 +32,28 @@ public enum PaneContent: Hashable, Sendable {
             return .video
         } else if case .diff = self {
             return .diff
+        }
+        return nil
+    }
+
+    private var toolKind: Kind {
+        if case .terminal = self {
+            return .terminal
         } else if case .web = self {
             return .web
         } else if case .graphify = self {
             return .graphify
         } else if case .orchestrator = self {
             return .orchestrator
-        } else {
-            return .unknown
+        } else if case .chat = self {
+            return .chat
         }
+        return .unknown
+    }
+
+    public var chatConversationId: String? {
+        guard case .chat(let conversationId) = self else { return nil }
+        return conversationId
     }
 
     public var kindName: String {
@@ -73,7 +89,7 @@ public enum PaneContent: Hashable, Sendable {
 }
 
 extension PaneContent: Codable {
-    private enum CodingKeys: String, CodingKey { case kind, path, url, staged, options }
+    private enum CodingKeys: String, CodingKey { case kind, path, url, staged, options, chatConversationId }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -96,14 +112,25 @@ extension PaneContent: Codable {
         } else if case .web = matchedValue {
             self = .web(url: try container.decodeIfPresent(String.self, forKey: .url) ?? "",
                         options: try container.decodeIfPresent(WebPaneOptions.self, forKey: .options) ?? WebPaneOptions())
-        } else if case .graphify = matchedValue {
-            self = .graphify
         } else {
-            self = .orchestrator
+            self = try Self.decodeTool(matchedValue, from: container)
         }
     }
 
+    private static func decodeTool(_ kind: Kind,
+                                   from container: KeyedDecodingContainer<CodingKeys>) throws -> PaneContent {
+        if case .graphify = kind { return .graphify }
+        guard case .chat = kind else { return .orchestrator }
+        return .chat(conversationId: try container.decodeIfPresent(String.self, forKey: .chatConversationId) ?? "")
+    }
+
     public func encode(to encoder: Encoder) throws {
+        if case .chat(let conversationId) = self {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(Kind.chat, forKey: .kind)
+            try container.encode(conversationId, forKey: .chatConversationId)
+            return
+        }
         guard case .unknown(let name, let fields) = self else {
             try encodeKnown(to: encoder)
             return

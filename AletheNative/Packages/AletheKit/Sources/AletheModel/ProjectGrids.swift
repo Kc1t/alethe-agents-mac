@@ -45,7 +45,9 @@ extension Project {
 
     public var visiblePanes: [Pane] {
         let shown = shownGridID
-        return panes.filter { pane in pane.gridID.flatMap { id in namedGrids.contains { $0.id == id } ? id : nil } == shown }
+        return panes.filter { pane in
+            !pane.isMinimized && pane.gridID.flatMap { id in namedGrids.contains { $0.id == id } ? id : nil } == shown
+        }
     }
 
     public func panes(in grid: ProjectGridID?) -> [Pane] {

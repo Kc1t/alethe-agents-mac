@@ -76,6 +76,15 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   permission mode. A chat nobody is looking at closes its agent after 3 minutes without work, and the next message
   resumes it. Fast replies update the conversation in batches, and what the CLI writes to its error output is kept
   and shown as the reason when it fails. Claude in Chrome starts off; nothing in the app shows the chat yet.
+- A chat can now live in the grid: Add Content › Chat opens a pane where you pick Claude or Codex, and optionally
+  full access, then talk with it in the project's folder. The pane shows the conversation, a Stop button while the
+  agent works and the reason when a turn fails, and the sidebar lists it with its title. Conversations are kept in
+  the profile in the Windows app's format, and a Windows project file brings its chat panes with their
+  conversation.
+- The chat pane now shows the conversation as the Windows app does: replies in Markdown, the agent's thinking and
+  each tool step folded with its result and file changes, the plan, a greeting on a new chat, and a live line while
+  the agent thinks or answers. The view follows the reply as it grows, stops when you scroll up or select text, and
+  offers Jump to latest; sending a message goes back to the end.
 
 ### Usage
 - [Mac-different] Reading your usage now needs your permission, per provider: Claude Code, Codex and Antigravity start
@@ -116,6 +125,21 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Pressing ⌃C twice no longer kills the terminal, because shells and agents such as Claude Code read a double ⌃C as
   their own "really quit". The second ⌃C reaches the program and shows "Press ⌃C again to force-stop this terminal";
   a third within 2 seconds of the first force-stops it and everything it started.
+
+### Quick search
+- Quick search (⌘P) in the web interface now also finds projects, matches every word you type in any order and
+  ignores case and accents. Exact names come first, then names that start with what you typed, then terminals by
+  last use, projects, and commands.
+
+### Appearance
+- In the web interface, Settings > Appearance can now follow the system: pick a theme for light mode and one for dark
+  mode, and Alethe switches when macOS does. Turning it on keeps the theme in use under the mode it suits.
+
+### Terminal header
+- The terminal header in the web interface keeps only expand, focus mode, a "⋯" menu and delete, as on Windows. The
+  menu holds recent chats, handoff, open in VS Code, restart, pin or unpin the header and show or hide the tabs lane.
+- A terminal can be minimized from its header or from its menu in the sidebar: it leaves the grid and keeps running,
+  and clicking it in the sidebar brings it back.
 
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the

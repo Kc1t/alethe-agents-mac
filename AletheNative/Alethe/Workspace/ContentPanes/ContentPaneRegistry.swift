@@ -6,6 +6,7 @@ import Observation
 
 @MainActor
 final class ContentPaneRegistry {
+    let chats = ChatPaneSessions()
     private var markdown: [PaneID: MarkdownFile] = [:]
     private var images: [PaneID: ImageFile] = [:]
     private var players: [PaneID: (path: String, player: AVPlayer)] = [:]

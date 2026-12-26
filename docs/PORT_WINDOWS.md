@@ -46,10 +46,10 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | I2 | Say why the terminal did not open | done |
 | I3 | Warn when saving fails | done |
 | I4 | Ctrl+C twice does not end the session | done |
-| I5 | Complete quick search | todo |
-| I6 | Theme follows the system | todo |
-| I7 | Leaner terminal header | todo |
-| I8 | Minimize a terminal | todo |
+| I5 | Complete quick search | done |
+| I6 | Theme follows the system | done |
+| I7 | Leaner terminal header | done |
+| I8 | Minimize a terminal | done |
 | I9 | Home and notifications in the title bar | todo |
 | I10 | Top tabs | todo |
 | I11 | Lighter sidebar | todo |
@@ -63,8 +63,8 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | C3 | Read Claude events | done |
 | C4 | Read Codex events | done |
 | C5 | Conversation engine | done |
-| C6 | Chat as a grid pane | todo |
-| C7 | The conversation on screen | todo |
+| C6 | Chat as a grid pane | done |
+| C7 | The conversation on screen | done |
 | C8 | Message field | todo |
 | C9 | Permissions, plans and questions | todo |
 | C10 | Message queue | todo |
