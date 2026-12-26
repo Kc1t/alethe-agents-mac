@@ -18,27 +18,39 @@ final class GitControlModel {
     }
 
     let folder: URL
-    private(set) var phase: Phase = .loading
-    private(set) var status: GitStatus?
+    let discoversNested: Bool
+    var repositories: [DiscoveredRepository] = []
+    var changeCounts: [String: Int] = [:]
+    var suggesting = false
+    var suggestEngine = CommitSuggestEngine.stored { didSet { CommitSuggestEngine.store(suggestEngine) } }
+    var phase: Phase = .loading
+    var status: GitStatus?
     private(set) var branches: [GitBranch] = []
     private(set) var incomingOutgoing: GitIncomingOutgoing?
-    private(set) var error: String? { didSet { if error != oldValue { AppLog.shown(error, .git) } } }
+    var error: String? { didSet { if error != oldValue { AppLog.shown(error, .git) } } }
     private(set) var remoteAction: RemoteAction?
     private(set) var progress: String?
     private(set) var busy = false
     var message = ""
     var amend = false
 
-    private(set) var repository: GitRepository?
-    private(set) var root: URL?
+    var repository: GitRepository?
+    var root: URL?
+    @ObservationIgnored var pickedRoot: String?
+    @ObservationIgnored var countTask: Task<Void, Never>?
     private var watcher: GitWatcher?
     private var watchTask: Task<Void, Never>?
 
-    init(folder: URL) {
+    init(folder: URL, discoversNested: Bool = false) {
         self.folder = folder
+        self.discoversNested = discoversNested
     }
 
     func start() async {
+        if discoversNested {
+            await startNested()
+            return
+        }
         do {
             let root = try await GitRepository.discover(folder)
             let repository = GitRepositories.shared.repository(at: root)
@@ -55,14 +67,20 @@ final class GitControlModel {
     }
 
     func stop() {
+        stopWatching()
+        countTask?.cancel()
+        countTask = nil
+    }
+
+    private func stopWatching() {
         watchTask?.cancel()
         watchTask = nil
         watcher?.stop()
         watcher = nil
     }
 
-    private func watch(_ root: URL) {
-        stop()
+    func watch(_ root: URL) {
+        stopWatching()
         let watcher = GitWatcher(root: root)
         watcher.start()
         self.watcher = watcher
@@ -76,9 +94,13 @@ final class GitControlModel {
     func refresh() async {
         guard let repository else { return }
         do {
-            status = try await repository.status()
-            branches = (try? await repository.branches())?.filter { !$0.isRemote } ?? []
-            incomingOutgoing = try? await repository.incomingOutgoing(limit: 50)
+            let status = try await repository.status()
+            let branches = (try? await repository.branches())?.filter { !$0.isRemote } ?? []
+            let incomingOutgoing = try? await repository.incomingOutgoing(limit: 50)
+            guard repository === self.repository else { return }
+            self.status = status
+            self.branches = branches
+            self.incomingOutgoing = incomingOutgoing
             phase = .ready
         } catch {
             self.error = Self.describe(error)
@@ -91,6 +113,7 @@ final class GitControlModel {
             self.root = root
             self.repository = GitRepositories.shared.repository(at: root)
             self.watch(root)
+            if self.discoversNested { await self.rediscover() }
         }
     }
 

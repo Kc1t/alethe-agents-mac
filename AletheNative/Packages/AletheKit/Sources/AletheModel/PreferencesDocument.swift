@@ -20,6 +20,7 @@ public struct PreferencesDocument: VersionedDocument, Hashable {
     public var workerRuleSets: [WorkerRuleSet]?
 
     public var orchestration: OrchestrationPreferences?
+    public var workersOnScreen: Bool?
 
     public var schemaVersion: Int
     public var displayName: String?

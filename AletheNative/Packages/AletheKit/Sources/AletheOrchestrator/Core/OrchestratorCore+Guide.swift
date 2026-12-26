@@ -6,12 +6,13 @@ extension OrchestratorCore {
     public func instructions(planner: String?) -> String? {
         PlannerInstructions.make(
             workers: Array(launchers.launchers.keys), limit: concurrencyLimit, ruleSets: workerRuleSets,
-            sideChats: ChatPlannerTools.isChatPlanner(planner)
+            sideChats: ChatPlannerTools.isChatPlanner(planner), shells: hasShellHost
         )
     }
 
     func guideTool(name: String, arguments: OrderedJSONObject) throws(OrchestratorToolError) -> OrderedJSON {
         if case "alethe_guide" = name { return .string(PlannerInstructions.guide) }
+        if case "alethe_playbooks" = name { return try playbooksTool(arguments) }
         guard case "alethe_rules" = name else { throw OrchestratorToolError("unknown tool \(name)") }
         let wanted = arguments["name"]?.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !wanted.isEmpty else { return ["sets": .array(workerRuleSets.map { OrderedJSON.string($0.name) })] }

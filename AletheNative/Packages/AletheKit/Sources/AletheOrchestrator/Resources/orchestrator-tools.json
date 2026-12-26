@@ -1,7 +1,7 @@
 [
     {
         "name": "alethe_delegate",
-        "description": "Hand independent units of work to Codex or Claude workers that Alethe runs as separate processes. These are NOT your own subagents: they are a different agent on its own token budget, so their reading and writing costs you nothing but the task text. Prefer this over launching subagents of your own for the same work. They also outlive the turn, can be corrected mid-run with alethe_steer, and can each take an isolated git worktree. Returns job ids immediately; the workers run in parallel. Delegate when the work splits into units that each need their own reading and judgement, and there are at least two of them: one unit per area of the codebase, per service, per feature. Send every unit in ONE call so they run at the same time, and make each task self contained. Always say what the work is in kind, and set effortClass when you can tell how much thinking it needs. Name neither role nor model and Alethe picks the role from the person's routing rules - kind, effortClass and the live quotas decide; a role or model you name always wins over the rules. Do NOT delegate work that is uniform across its inputs, that one command or script does in a single pass, or that is quicker to finish than to describe.",
+        "description": "Hand independent units of work to Codex or Claude workers that Alethe runs as separate processes. These are NOT your own subagents: they are a different agent on its own token budget, so their reading and writing costs you nothing but the task text. Prefer this over launching subagents of your own for the same work. They also outlive the turn, can be corrected mid-run with alethe_steer, and can each take an isolated git worktree. Returns job ids immediately; the workers run in parallel. Delegate when the work splits into units that each need their own reading and judgement, and there are at least two of them: one unit per area of the codebase, per service, per feature. Send every unit in ONE call so they run at the same time, and make each task self contained. Always say what the work is in kind, and set effortClass when you can tell how much thinking it needs. Name neither role nor model and Alethe picks the role from the person's routing rules - kind, effortClass and the live quotas decide; a role or model you name always wins over the rules. To run a worker phase of one of the person's playbooks (see alethe_playbooks), pass playbook and phase instead: the phase, its rules, your facts and the live quotas then pick agent, model, effort, readOnly and isolate, and the response says why. Do NOT delegate work that is uniform across its inputs, that one command or script does in a single pass, or that is quicker to finish than to describe.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -83,11 +83,26 @@
                 },
                 "role": {
                     "type": "string",
-                    "description": "A role the person configured in Alethe's Orchestration settings, such as a reviewer. A row whose orchestrator is your own agent wins over the row with no orchestrator of the same name. The role sets agent, model, effort, readOnly and the time budget, so do not pass any of those with it. Prefer a role over spelling those out when one fits the work."
+                    "description": "A role the person configured in Alethe's Orchestration settings, such as a reviewer. A row whose orchestrator is your own agent wins over the row with no orchestrator of the same name. The role sets agent, model, effort, readOnly and the time budget, so do not pass any of those with it. Prefer a role over spelling those out when one fits the work. Not with playbook."
+                },
+                "playbook": {
+                    "type": "string",
+                    "description": "The id of a playbook from alethe_playbooks whose worker phase this batch runs. It replaces the routing rules; agent, model, effort, readOnly or isolate you pass still win and are noted in the response's playbook.why."
+                },
+                "phase": {
+                    "type": "string",
+                    "description": "The phase of that playbook to run, required with playbook. A phase with who: lead is yours to do and is refused."
+                },
+                "facts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Conditions from the phase's if and rules that you know hold, such as narrow, risky, checks-failed, checks-failed-twice, report-weak, conflict, stuck, no-pass, findings-left, budget-low or codex-spare. Every other condition counts as false unless kind, effortClass or the live quota makes it true."
                 },
                 "queue": {
                     "type": "boolean",
-                    "description": "When the agent is strained or rate-limited, persist tasks until it has room. Returns queueIds and resetsAt."
+                    "description": "When the agent is strained or rate-limited, persist tasks until it has room. Returns queueIds and resetsAt. Not with playbook."
                 }
             },
             "required": [
@@ -141,14 +156,27 @@
         }
     },
     {
+        "name": "alethe_playbooks",
+        "description": "The person's orchestration playbooks from Preferences > Playbooks. Without id: the active profile, the provider order, pickOrder (which playbook fits which kind of task, checked top to bottom) and every playbook with its phases. With id: that playbook with each worker phase resolved to the agent, model and effort it runs on, plus every phase's if, gate, with, after, then and rules, so you know which facts to pass to alethe_delegate.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "description": "A playbook id from the list, for example scout-then-build."
+                }
+            }
+        }
+    },
+    {
         "name": "alethe_status",
-        "description": "Your workers without blocking: status, elapsed time, the last plan steps and token usage, with long texts trimmed. Lists the ones still active plus your most recent settled ones; omitted and omittedPlanners say how many were left out. Use alethe_check for what a worker reported.",
+        "description": "Your workers and shells without blocking: status, elapsed time, the last plan steps and token usage, with long texts trimmed. Lists the ones still active plus your most recent settled ones; omitted, omittedPlanners and omittedShells say how many were left out. Use alethe_check for what a worker reported.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "all": {
                     "type": "boolean",
-                    "description": "Also list other planners and their workers, and older settled workers, still trimmed and capped."
+                    "description": "Also list other planners, their workers and shells, and older settled workers, still trimmed and capped."
                 }
             }
         }

@@ -4,15 +4,23 @@ import AletheModel
 import Foundation
 import Testing
 
-private let windowsOnly: Set<String> = [
-    "alethe_playbooks", "alethe_open_shell", "alethe_shell_output", "alethe_offer_chat",
-]
+private let windowsOnly: Set<String> = ["alethe_offer_chat"]
+private let shellTools = ["alethe_open_shell", "alethe_shell_output"]
+private let windowsShells = """
+
+    Shells - plain terminals
+    - For anything that should keep running where the person can see it (a dev server, a watcher,
+      logs, a long build), open it with alethe_open_shell instead of running it hidden in your own
+      shell. The person sees it on Alethe's board, can stop and restart it there, and it outlives
+      you. Read what it printed with alethe_shell_output.
+    - Keep the command in the foreground (docker compose up, not up -d): a detached command returns
+      at once, and the person can no longer stop it from the board.
+    - Pass the project's folder as cwd; without it the shell starts in your terminal's folder.
+
+    """
 private let macOnly = [
     "alethe_queue_add", "alethe_queue_list", "alethe_queue_cancel", "alethe_queue_run_now", "alethe_queue_reorder",
 ]
-private let playbookSentence = "To run a worker phase of one of the person's playbooks (see alethe_playbooks), "
-    + "pass playbook and phase instead: the phase, its rules, your facts and the live quotas then pick agent, "
-    + "model, effort, readOnly and isolate, and the response says why. "
 private let unknownMobile = #"error: unknown rule set "Mobile". Available: General, Backend, Frontend"#
 
 private struct ProseHandler: OrchestratorToolHandler {
@@ -30,11 +38,8 @@ private func windowsTools() throws -> [OrderedJSONObject] {
     try OrderedJSON.parse(fixture("tools", "json")).arrayValue?.compactMap(\.objectValue) ?? []
 }
 
-private func windowsInstructionsWithoutPlaybooks() throws -> String {
-    let text = try fixture("planner-instructions", "txt").trimmingCharacters(in: .whitespacesAndNewlines)
-    let start = try #require(text.range(of: "\nPlaybooks\n"))
-    let end = try #require(text.range(of: "\nWorking with workers\n"))
-    return String(text[..<start.lowerBound]) + String(text[end.lowerBound...])
+private func windowsInstructions() throws -> String {
+    try fixture("planner-instructions", "txt").trimmingCharacters(in: .whitespacesAndNewlines)
 }
 
 private func replacing(_ text: String?, _ pairs: [(String, String)]) -> OrderedJSON {
@@ -59,32 +64,14 @@ private func editingProperty(
 }
 
 private func macDelegate(_ windows: OrderedJSONObject, queue: OrderedJSON?) -> OrderedJSONObject {
-    var tool = editingProperty(windows) { properties in
-        for key in ["playbook", "phase", "facts"] { properties.removeValue(forKey: key) }
+    editingProperty(windows) { properties in
         var role = properties["role"]?.objectValue ?? [:]
         role["description"] = replacing(role["description"]?.stringValue, [
-            (" Not with playbook.", ""), (" alethe_status lists the roles and what each one runs on; a row", " A row"),
+            (" alethe_status lists the roles and what each one runs on; a row", " A row"),
         ])
         properties["role"] = .object(role)
         properties["queue"] = queue
     }
-    tool["description"] = replacing(tool["description"]?.stringValue, [(playbookSentence, "")])
-    return tool
-}
-
-private func macStatus(_ windows: OrderedJSONObject) -> OrderedJSONObject {
-    var tool = editingProperty(windows) { properties in
-        var all = properties["all"]?.objectValue ?? [:]
-        all["description"] = replacing(all["description"]?.stringValue, [
-            ("planners, their workers and shells,", "planners and their workers,"),
-        ])
-        properties["all"] = .object(all)
-    }
-    tool["description"] = replacing(tool["description"]?.stringValue, [
-        ("Your workers and shells without", "Your workers without"),
-        ("omitted, omittedPlanners and omittedShells say", "omitted and omittedPlanners say"),
-    ])
-    return tool
 }
 
 private func rpc(
@@ -118,18 +105,47 @@ private func launchers(_ kinds: [String]) -> WorkerLaunchers {
 @Suite struct PlannerGuideTests {
     @Test func theToolListIsWindowsApartFromWhatTheMacCannotRun() throws {
         let windows = try windowsTools()
-        let mac = OrchestratorMCP.tools.arrayValue?.compactMap(\.objectValue) ?? []
+        let mac = OrchestratorMCP.listedTools(shells: true).arrayValue?.compactMap(\.objectValue) ?? []
         let shared = windows.filter { !windowsOnly.contains($0["name"]?.stringValue ?? "") }
-        #expect(mac.compactMap { $0["name"]?.stringValue } == shared.compactMap { $0["name"]?.stringValue } + macOnly)
+        let sharedNames = shared.compactMap { $0["name"]?.stringValue }.filter { !shellTools.contains($0) }
+        #expect(mac.compactMap { $0["name"]?.stringValue } == sharedNames + macOnly + shellTools)
+        let bare = OrchestratorMCP.tools.arrayValue?.compactMap { $0.objectValue?["name"]?.stringValue }
+        #expect(bare == sharedNames + macOnly, "without a shell host the shell tools are left out")
         let delegate = mac.first(where: { $0["name"] == "alethe_delegate" })
         let queue = delegate?["inputSchema"]?.objectValue?["properties"]?.objectValue?["queue"]
         #expect(queue != nil, "the Mac keeps its own queue option on alethe_delegate")
         for tool in shared {
             let name = tool["name"]?.stringValue ?? ""
-            let expected = name == "alethe_delegate" ? macDelegate(tool, queue: queue)
-                : name == "alethe_status" ? macStatus(tool) : tool
+            let expected = name == "alethe_delegate" ? macDelegate(tool, queue: queue) : tool
             #expect(mac.first(where: { $0["name"] == tool["name"] }) == expected, "\(name) differs from Windows")
         }
+    }
+
+    @Test func theRouterListsTheShellToolsOnlyWhereSomethingCanRunThem() async throws {
+        let names = { (router: PlannerToolRouter) in
+            router.tools.arrayValue?.compactMap { $0.objectValue?["name"]?.stringValue } ?? []
+        }
+        let bare = PlannerToolRouter(core: OrchestratorCore(), workspace: nil)
+        #expect(!names(bare).contains("alethe_open_shell"))
+        let core = OrchestratorCore(configuration: .init(shellHost: FakeShellHost()))
+        let hosted = PlannerToolRouter(core: core, workspace: nil, shells: await core.hasShellHost)
+        #expect(names(hosted).suffix(2) == ["alethe_open_shell", "alethe_shell_output"])
+        #expect(await !OrchestratorCore().hasShellHost)
+    }
+
+    @Test func withAShellHostTheHandshakeAddsTheShellsSectionInWindowsWords() async throws {
+        let workers = launchers(["codex", "claude"])
+        let core = OrchestratorCore(configuration: .init(launchers: workers, concurrencyLimit: 3,
+                                                         shellHost: FakeShellHost()))
+        await core.applyWorkerRules(nil)
+        let windows = try windowsInstructions()
+        let line = "Up to 3 run at once; the rest wait in line.\n"
+        #expect(windows.contains(line))
+        let expected = windows
+            .replacingOccurrences(of: "Alethe can run other agents as workers for you.",
+                                  with: "Alethe can run work for you in two ways.")
+            .replacingOccurrences(of: line, with: line + windowsShells)
+        #expect(try await instructions(core) == expected)
     }
 
     @Test func answeringOffersCancelAndSaysCancelEndsTheTurn() throws {
@@ -145,7 +161,7 @@ private func launchers(_ kinds: [String]) -> WorkerLaunchers {
         let workers = launchers(["codex", "claude"])
         let core = OrchestratorCore(configuration: .init(launchers: workers, concurrencyLimit: 3))
         await core.applyWorkerRules(nil)
-        let expected = try windowsInstructionsWithoutPlaybooks()
+        let expected = try windowsInstructions()
         #expect(try await instructions(core) == expected)
     }
 
@@ -160,6 +176,7 @@ private func launchers(_ kinds: [String]) -> WorkerLaunchers {
         #expect(text.contains("\nRule sets: General (always applied)\n- Read a set with alethe_rules before"))
         #expect(!text.contains("When you delegate, name the set"))
         for tool in windowsOnly { #expect(!text.contains(tool), "the Mac does not offer \(tool)") }
+        for tool in shellTools { #expect(!text.contains(tool), "no shell host, so no \(tool)") }
 
         await core.applyWorkerRules([])
         #expect(try await instructions(core)?.contains("Rule sets") == false)

@@ -17,5 +17,6 @@ struct WorkspaceControlSection: View {
             .accessibilityIdentifier("settings.orchestration.workspaceControl")
             TrustedFoldersRows(folders: $settings.trustedFolders)
         } header: { Text("settings.orchestration.workspaceControl.header") }
+        WorkersOnScreenSection()
     }
 }

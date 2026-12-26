@@ -179,7 +179,7 @@ final class AppEnvironment {
         async let reviews = PullRequestReviewsModel.load(from: locations.pullRequestReviews(profile))
         let (loadedWorkspace, loadedPreferences, loadedHistory) = await (workspace, preferences, promptHistory)
         pullRequestReviews = await reviews
-        loadedWorkspace.update { $0.repair() }
+        loadedWorkspace.update { $0.repairForLaunch() }
         await SidebarProjectVisibility.migrate(loadedWorkspace, profile: profile)
         if loadedPreferences.document.startClean == true { loadedWorkspace.update { $0.startClean() } }
         showingHome = loadedPreferences.document.startOnHome == true && !loadedWorkspace.document.projects.isEmpty

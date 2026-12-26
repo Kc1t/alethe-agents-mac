@@ -46,7 +46,7 @@ let package = Package(
         // Objective-C shim so a zero-size SF Symbol draws nothing instead of crashing (macOS 27).
         .target(name: "CAletheGlyphGuard"),
         .target(name: "AletheModel", dependencies: ["AletheFoundation"]),
-        .target(name: "AletheAgents"),
+        .target(name: "AletheAgents", dependencies: ["AletheFoundation"]),
         .target(name: "AletheChat", dependencies: ["AletheFoundation", "AletheDocuments"]),
         .target(name: "AletheDocuments", dependencies: [.product(name: "Markdown", package: "swift-markdown")]),
         .target(name: "AlethePluginKit", dependencies: ["AletheFoundation"]),
@@ -69,11 +69,14 @@ let package = Package(
         ),
         .target(
             name: "AletheOrchestrator",
-            dependencies: ["AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel"],
+            dependencies: [
+                "AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel", "CAlethePTY",
+            ],
             resources: [
                 .copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json"),
                 .copy("Resources/chat-tools.json"),
-                .copy("Resources/planner-guide.md"),
+                .copy("Resources/planner-guide.md"), .copy("Resources/orchestrator-shell-tools.json"),
+                .copy("Resources/playbooks.yaml"), .copy("Resources/prices.json"),
             ]
         ),
         .executableTarget(name: "alethe-orchestrator-mcp", dependencies: ["AletheOrchestrator"]),

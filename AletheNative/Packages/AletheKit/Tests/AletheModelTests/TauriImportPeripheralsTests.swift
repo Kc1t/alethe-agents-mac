@@ -67,7 +67,7 @@ import Testing
         let fixture = try imported()
         let report = fixture.report
         let secrets = fixture.secrets
-        #expect(report.secrets == Set(KeychainItem.allCases))
+        #expect(report.secrets == Set(KeychainItem.allCases).subtracting([.openrouterManagementKey]))
         #expect(Set(secrets.values.keys) == report.secrets)
         func text(_ item: KeychainItem) -> String? { secrets.values[item].map { String(decoding: $0, as: UTF8.self) } }
         #expect(text(.spotifyClientSecret) == "FIXTURE-SPOTIFY-SECRET-0001")

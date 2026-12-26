@@ -34,6 +34,23 @@ extension WorkspaceDocument {
         return nil
     }
 
+    public var remoteSharedProjectFolders: [String] {
+        projects.flatMap { project -> [String] in
+            let shared = remoteSharedTerminals(in: project)
+            return shared.isEmpty ? [] : [project.folder] + shared.map(\.cwd)
+        }
+    }
+
+    @discardableResult
+    public mutating func openRemoteAgent(_ agent: String, in projectID: ProjectID) -> TabID? {
+        guard project(projectID) != nil else { return nil }
+        let tab = PaneTab(agent: agent)
+        openInTab(projectID)
+        guard let pane = addPane(to: projectID, tab: tab) else { return nil }
+        setRemoteShared(pane, true)
+        return tab.id
+    }
+
     public mutating func setRemoteShared(_ paneID: PaneID, _ shared: Bool) {
         updatePane(paneID) { pane in
             guard pane.content.isTerminal else { return }

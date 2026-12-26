@@ -142,7 +142,7 @@ public enum WebProjectFile {
     private static func decodePane(_ value: JSONValue, folder: String) throws -> Pane? {
             guard let terminal = value.objectValue, let id = terminal["id"]?.stringValue,
                   let tabs = terminal["tabs"]?.arrayValue else { throw Failure.invalidProject }
-            guard let content = paneContent(terminal) else { return nil }
+            guard let content = paneContent(terminal, folder: folder) else { return nil }
             let decodedTabs = try tabs.map { value -> PaneTab in
                 guard let tab = value.objectValue, let tabID = tab["id"]?.stringValue,
                       let agent = tab["type"]?.stringValue else { throw Failure.invalidProject }
@@ -165,17 +165,23 @@ public enum WebProjectFile {
             return pane
     }
 
-    private static func paneContent(_ terminal: JSONObject) -> PaneContent? {
+    private static func paneContent(_ terminal: JSONObject, folder: String) -> PaneContent? {
         let path = terminal["filePath"]?.stringValue ?? ""
         let contents: [String: PaneContent] = [
             "terminal": .terminal, "orchestrator": .orchestrator, "graphify": .graphify,
             "markdown": .markdown(path: path), "image": .image(path: path), "video": .video(path: path),
-            "diff": .diff(path: terminal["filePath"]?.stringValue, staged: boolean(terminal["staged"]) ?? false),
+            "diff": .diff(path: terminal["filePath"]?.stringValue, staged: boolean(terminal["staged"]) ?? false,
+                          repoRoot: repositoryRoot(terminal["cwd"]?.stringValue, folder: folder)),
             "web": .web(url: terminal["url"]?.stringValue ?? "", options: WebPaneOptions()),
             "file": .markdown(path: path),
             "chat": .chat(conversationId: terminal["chatConversationId"]?.stringValue ?? ""),
         ]
         return contents[terminal["kind"]?.stringValue ?? "terminal"]
+    }
+
+    static func repositoryRoot(_ cwd: String?, folder: String) -> String? {
+        guard let cwd, !cwd.isEmpty, cwd != folder else { return nil }
+        return cwd
     }
 
     private static func encodedPanes(_ project: Project, raw: JSONObject) -> JSONValue {
@@ -188,14 +194,14 @@ public enum WebProjectFile {
             if terminal["kind"]?.stringValue != "file" ||
                 pane.content.kind != .markdown { terminal["kind"] = .string(pane.content.kindName) }
             terminal["name"] = terminal["name"] ?? .string(fallbackName(of: pane))
-            terminal["cwd"] = .string(pane.activeTab?.workingDirectory ?? project.folder)
+            terminal["cwd"] = .string(pane.activeTab?.workingDirectory ?? pane.content.diffRepoRoot ?? project.folder)
             terminal["activeTabId"] = .string(pane.activeTabID?.rawValue ?? "")
             terminal["disabled"] = .bool(pane.disabled ?? false)
             terminal["laneVisible"] = pane.laneVisible.map(JSONValue.bool) ?? .null
             terminal["remoteShared"] = pane.remoteShared.map(JSONValue.bool)
             terminal["gridId"] = pane.gridID.map { .string($0.rawValue) }
             terminal["filePath"] = pane.content.filePath.map(JSONValue.string)
-            if case .diff(let path, let staged) = pane.content {
+            if case .diff(let path, let staged, _) = pane.content {
                 terminal["filePath"] = path.map(JSONValue.string)
                 terminal["staged"] = .bool(staged)
             }

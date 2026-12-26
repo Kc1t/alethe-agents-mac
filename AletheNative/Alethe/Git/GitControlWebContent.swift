@@ -87,8 +87,7 @@ extension GitControlSheet {
     private func webRepositoryHeader(_ model: GitControlModel) -> some View {
         HStack(spacing: metrics.size(8)) {
             VStack(alignment: .leading, spacing: metrics.size(2)) {
-                Text(verbatim: project?.name ?? model.folder.lastPathComponent)
-                    .font(metrics.font(size: 11, weight: 650))
+                webRepositoryTitle(model)
                 Text(verbatim: model.root?.path ?? model.folder.path)
                     .font(metrics.font(size: 9)).foregroundStyle(theme[.fgFaint])
             }.lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
@@ -96,7 +95,7 @@ extension GitControlSheet {
                 Image(systemName: "folder.badge.magnifyingglass").font(metrics.font(size: 13))
             }
             .buttonStyle(AletheIconButtonStyle(side: 24)).accessibilityLabel(Text("gitModals.revealFolder"))
-            Button { Task { await model.refresh() } } label: {
+            Button { Task { await model.rediscover() } } label: {
                 Image(systemName: "arrow.clockwise").font(metrics.font(size: 13))
             }
             .buttonStyle(AletheIconButtonStyle(side: 24)).disabled(model.busy)
@@ -138,7 +137,7 @@ extension GitControlSheet {
         VStack(spacing: metrics.size(6)) {
             TextEditor(text: Bindable(model).message)
                 .font(metrics.font(size: 11)).scrollContentBackground(.hidden)
-                .frame(height: metrics.size(48)).modifier(GitWebEditor())
+                .frame(height: metrics.size(48)).modifier(GitWebEditor()).disabled(model.suggesting)
                 .overlay(alignment: .topLeading) {
                     if model.message.isEmpty {
                         Text("git.web.commit.placeholder").font(metrics.font(size: 11))
@@ -147,6 +146,7 @@ extension GitControlSheet {
                     }
                 }
                 .accessibilityLabel(Text("git.commitMessage")).accessibilityIdentifier("git.message")
+            webSuggestBar(model)
             HStack(spacing: metrics.size(6)) {
                 Button { requestCommit(model) } label: {
                     HStack(spacing: metrics.size(6)) {

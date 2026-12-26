@@ -367,8 +367,8 @@ public struct RemoteMessageEvent: Codable, Equatable, Sendable {
 
 public enum RemoteEvent: Equatable, Sendable {
     case message(RemoteMessageEvent)
-    case startFailed
-    case autoDisabled
+    case startFailed, autoDisabled
+    case openAgent(RemoteOpenAgentEvent)
 }
 
 public enum RemoteFrame {

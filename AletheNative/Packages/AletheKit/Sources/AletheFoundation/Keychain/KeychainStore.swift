@@ -7,6 +7,7 @@ public enum KeychainItem: String, CaseIterable, Codable, Hashable, Sendable {
     case spotifyTokens
     case githubToken
     case router9APIKey
+    case openrouterManagementKey
 }
 
 public enum SecretStoreError: Error, Equatable, Sendable {

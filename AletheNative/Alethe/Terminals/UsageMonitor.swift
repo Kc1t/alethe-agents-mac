@@ -1,4 +1,5 @@
 import AletheAgents
+import AletheFoundation
 import AletheModel
 import Foundation
 import Observation
@@ -7,16 +8,21 @@ import Observation
 @MainActor
 final class UsageMonitor {
     static let providers: [AgentKind] = [.claude, .codex, .antigravity]
+    static let webProviders: [AgentKind] = providers + [.kimi, .opencode]
 
     private(set) var usage: [AgentKind: ProviderUsage] = [:]
     private(set) var refreshing: Set<AgentKind> = []
     private(set) var authenticated: Set<AgentKind> = []
     private(set) var stale: Set<AgentKind> = []
     private(set) var staleReason: [AgentKind: String] = [:]
+    var openRouter: OpenRouterUsage?
+    var refreshingOpenRouter = false
+    @ObservationIgnored var lastOpenRouterRefresh: Date?
+    let secrets: any SecretStore = KeychainStore.forLaunch()
     @ObservationIgnored private var lastRefresh: [AgentKind: Date] = [:]
-    @ObservationIgnored private weak var environment: AppEnvironment?
+    @ObservationIgnored private(set) weak var environment: AppEnvironment?
     @ObservationIgnored private var loop: Task<Void, Never>?
-    @ObservationIgnored private lazy var reader = UsageReader { [weak self] in await self?.allows($0) ?? false }
+    @ObservationIgnored private(set) lazy var reader = UsageReader { [weak self] in await self?.allows($0) ?? false }
 
     func start(environment: AppEnvironment) {
         self.environment = environment
@@ -29,7 +35,7 @@ final class UsageMonitor {
                     let detected = await self.reader.signedIn(among: providers)
                     let newlySignedIn = detected.subtracting(self.authenticated)
                     self.authenticated = detected
-                    for provider in Self.providers where !detected.contains(provider) {
+                    for provider in Self.webProviders where !detected.contains(provider) {
                         self.usage[provider] = nil
                         self.stale.remove(provider)
                         self.staleReason[provider] = nil
@@ -38,6 +44,7 @@ final class UsageMonitor {
                     await self.refresh(providers.filter {
                         detected.contains($0) && (newlySignedIn.contains($0) || self.isDue($0))
                     })
+                    if self.openRouterIsDue { await self.refreshOpenRouter() }
                 }
                 try? await Task.sleep(for: .seconds(15))
             }
@@ -57,28 +64,30 @@ final class UsageMonitor {
         return Self.providers.filter { shown.contains($0.rawValue) }
     }
 
-    var allowedProviders: [AgentKind] { Self.providers.filter(allows) }
+    var allowedProviders: [AgentKind] { Self.webProviders.filter(allows) }
 
     func allows(_ provider: AgentKind) -> Bool {
-        environment?.preferences?.document.allowsUsageReading(of: provider.rawValue) == true
+        guard Self.providers.contains(provider) || environment?.interfaceStyle == .web else { return false }
+        return environment?.preferences?.document.allowsUsageReading(of: provider.rawValue) == true
     }
 
     func turnOn(_ provider: AgentKind) async {
         environment?.preferences?.update { $0.allowUsageReading(of: provider.rawValue) }
-        await refresh([provider])
+        if provider == .openrouter { await refreshOpenRouter() } else { await refresh([provider]) }
     }
 
     func turnOff(_ provider: AgentKind) {
         environment?.preferences?.update { $0.stopUsageReading(of: provider.rawValue) }
         usage[provider] = nil
+        if provider == .openrouter { openRouter = nil }
         authenticated.remove(provider)
         AIUsage.reconnectCredentials()
     }
 
-    func refresh(_ providers: [AgentKind] = UsageMonitor.providers) async {
+    func refresh(_ providers: [AgentKind] = UsageMonitor.webProviders) async {
         guard let environment else { return }
         var jobs: [(AgentKind, String?)] = []
-        for provider in providers where allows(provider) && !refreshing.contains(provider) {
+        for provider in providers where allows(provider) && !refreshing.contains(provider) && provider != .openrouter {
             refreshing.insert(provider)
             let executable = AgentRegistry.builtin.descriptor(for: provider)?.cliCommand.flatMap {
                 environment.launchers.resolve($0, override: environment.preferences?.document.cliPaths?[provider.rawValue])
@@ -126,7 +135,8 @@ final class UsageMonitor {
             for window in AIUsage.resets(from: previous, to: fresh) {
                 environment?.notifier.post(
                     title: String(format: String(localized: "usage.limitReset"), AgentLabels.name(for: fresh.agent.rawValue)),
-                    body: String(format: String(localized: "usage.limitReset.body"), window.label), agent: fresh.agent.rawValue)
+                    body: String(format: String(localized: "usage.limitReset.body"),
+                                 UsageFormat.windowName(window.label)), agent: fresh.agent.rawValue)
             }
         }
         usage[fresh.agent] = AIUsage.retainedReading(previous: usage[fresh.agent], fresh: fresh)

@@ -1,0 +1,45 @@
+[
+    {
+        "name": "alethe_open_shell",
+        "description": "Start a long-running command (a dev server, docker compose up, a watcher, a long build) as a shell Alethe keeps running and shows the person on its board, where they can stop and restart it. Keep the command in the foreground: a detached one returns at once. If a shell with the same command and cwd is already running - for example because you reconnected and forgot about it - this adopts that shell as yours instead of starting a duplicate, and the result carries \"reused\": true. Returns a shellId for alethe_shell_output.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "command": {
+                    "type": "string",
+                    "description": "The command line, run by the system shell exactly as typed."
+                },
+                "cwd": {
+                    "type": "string",
+                    "description": "Folder to run it in. Pass the project's folder; without it the shell starts in your terminal's folder."
+                },
+                "name": {
+                    "type": "string",
+                    "description": "A short name the person will recognise on the board. Defaults to the command's first word."
+                }
+            },
+            "required": [
+                "command"
+            ]
+        }
+    },
+    {
+        "name": "alethe_shell_output",
+        "description": "Read what a shell printed last, with terminal escape codes removed, and whether it is still running or has exited, with its exit code.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "shellId": {
+                    "type": "string"
+                },
+                "lines": {
+                    "type": "number",
+                    "description": "How many lines from the end, 40 by default, at most 200."
+                }
+            },
+            "required": [
+                "shellId"
+            ]
+        }
+    }
+]

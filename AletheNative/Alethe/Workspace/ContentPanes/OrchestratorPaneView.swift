@@ -100,6 +100,12 @@ struct OrchestratorPaneView: View {
         return plannerTab(id) == nil
     }
 
+    private func boardShells(_ group: PlannerGroup) -> [BoardShell] {
+        let folder = environment.workspace?.document.projects.first { $0.id == project }?.folder
+        return BoardShells.forBoard(environment.orchestrator.snapshot.shells, activePlanner: group.id,
+                                    livePlanners: Set(board.groups.compactMap(\.id)), projectFolder: folder)
+    }
+
     private func reveal(_ group: PlannerGroup) {
         guard let tab = plannerTab(group.id) else { return }
         environment.showingHome = false
@@ -187,8 +193,11 @@ struct OrchestratorPaneView: View {
                 BoardPlannerTabs(board: board, label: label, isGone: isGone,
                                  onAddPlanner: { environment.editorRequest = .newTerminal(project) })
                 HStack(spacing: 0) {
+                    let shells = boardShells(group)
                     BoardCanvasView(board: board, group: group, plannerGone: isGone(group), project: project,
-                                    onRevealPlanner: { reveal(group) }, onOpenMedia: open)
+                                    onRevealPlanner: { reveal(group) }, onOpenMedia: open,
+                                    hasShells: metrics.isWebInterface && !shells.isEmpty)
+                        .overlay(alignment: .topTrailing) { BoardShellsOverlay(shells: shells) }
                     BoardRail(board: board, snapshot: environment.orchestrator.snapshot,
                               plannerName: label(group), label: label)
                 }

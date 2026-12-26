@@ -37,6 +37,7 @@ public struct Job: Hashable, Sendable, Identifiable {
     public var nextRequestID = OrchestratorLimits.firstRequestID
     public var turn: UInt64 = 0
     public var supersededBy: String?
+    public var playbook: OrderedJSON?
 
     public static let defaultApprovalPolicy = "never"
     public static let defaultSandbox = "workspace-write"
@@ -105,7 +106,8 @@ public struct Job: Hashable, Sendable, Identifiable {
             pendingApproval: pending,
             hasDiff: diff != nil,
             summary: orchestratorTail(report.isEmpty ? reply : report, limit: OrchestratorLimits.summaryLimit),
-            supersededBy: supersededBy
+            supersededBy: supersededBy,
+            playbook: playbook
         )
         made.model = model
         made.effort = effort
@@ -140,6 +142,7 @@ public struct Job: Hashable, Sendable, Identifiable {
         if let model { object["model"] = .string(model) }
         if let effort { object["effort"] = .string(effort) }
         if let supersededBy { object["supersededBy"] = .string(supersededBy) }
+        if let playbook { object["playbook"] = playbook }
         return .object(object)
     }
 
@@ -175,6 +178,7 @@ public struct Job: Hashable, Sendable, Identifiable {
         startedAt = object["startedAt"]?.uint64Value
         endedAt = object["endedAt"]?.uint64Value
         supersededBy = text("supersededBy")
+        playbook = object["playbook"].flatMap { $0.objectValue == nil ? nil : $0 }
     }
 
     static func savedTimeout(_ value: OrderedJSON?) -> UInt64? {
@@ -208,6 +212,7 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
     public var supersededBy: String?
     public var model: String?
     public var effort: String?
+    public var playbook: OrderedJSON?
 
     public init(
         id: String,
@@ -231,7 +236,8 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
         hasDiff: Bool = false,
         summary: String = "",
         native: Bool = false,
-        supersededBy: String? = nil
+        supersededBy: String? = nil,
+        playbook: OrderedJSON? = nil
     ) {
         self.id = id
         self.plannerID = plannerID
@@ -255,6 +261,7 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
         self.summary = summary
         self.native = native
         self.supersededBy = supersededBy
+        self.playbook = playbook
     }
 
     public var json: OrderedJSON {
@@ -282,38 +289,7 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
         ]
         if native { object["native"] = .bool(true) }
         if let supersededBy { object["supersededBy"] = .string(supersededBy) }
+        if let playbook { object["playbook"] = playbook }
         return .object(object)
-    }
-}
-
-public struct OrchestratorSnapshot: Hashable, Sendable {
-    public var jobs: [JobSnapshot]
-    public var planners: [Planner]
-    public var running: Int
-    public var queued: Int
-    public var concurrencyLimit: Int
-
-    public init(
-        jobs: [JobSnapshot] = [],
-        planners: [Planner] = [],
-        running: Int = 0,
-        queued: Int = 0,
-        concurrencyLimit: Int = OrchestratorLimits.defaultConcurrency
-    ) {
-        self.jobs = jobs
-        self.planners = planners
-        self.running = running
-        self.queued = queued
-        self.concurrencyLimit = concurrencyLimit
-    }
-
-    public var json: OrderedJSON {
-        [
-            "jobs": .array(jobs.map(\.json)),
-            "planners": .array(planners.map(\.json)),
-            "running": .integer(running),
-            "queued": .integer(queued),
-            "concurrencyLimit": .integer(concurrencyLimit),
-        ]
     }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Recopies the upstream remote-control phone client (src-tauri/remote/ and the files its server
 # embeds) into AletheRemote's resources, byte for byte, then applies the native patches in
-# Scripts/remote-client-patches/*.patch (none today) and writes bundle-manifest.json: the upstream
+# Scripts/remote-client-patches/*.patch and writes bundle-manifest.json: the upstream
 # SHA, each file's source and checksums, and the patches applied. The Caskaydia fonts are not copied
 # (AletheDesign serves them); the script only checks they still match upstream's.
 #

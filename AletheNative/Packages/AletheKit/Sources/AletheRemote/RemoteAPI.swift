@@ -2,9 +2,10 @@ import Foundation
 
 public struct RemoteAPI: RemoteRouter {
     public let hub: RemoteHub
-    private let terminals: any RemoteTerminalSource
-    private let workspace: any RemoteWorkspaceSource
+    let terminals: any RemoteTerminalSource
+    let workspace: any RemoteWorkspaceSource
     private let assets: any RemoteAssetSource
+    let orchestration: any RemoteOrchestrationSource
 
     static let maxTerminalID = 128
     static let maxCustomAnswer = 1_000
@@ -13,12 +14,14 @@ public struct RemoteAPI: RemoteRouter {
         hub: RemoteHub,
         terminals: any RemoteTerminalSource,
         workspace: any RemoteWorkspaceSource,
-        assets: any RemoteAssetSource
+        assets: any RemoteAssetSource,
+        orchestration: any RemoteOrchestrationSource = RemoteNoOrchestration()
     ) {
         self.hub = hub
         self.terminals = terminals
         self.workspace = workspace
         self.assets = assets
+        self.orchestration = orchestration
     }
 
     public func route(_ request: RemoteRequest) async -> RemoteResponse {
@@ -29,12 +32,8 @@ public struct RemoteAPI: RemoteRouter {
         guard request.body.count <= RemoteLimits.maxBody else { return .badRequest }
         let path = request.path
 
-        if path == "/api/pair", request.method == "POST" {
-            return await pair(request)
-        }
-        if path == "/appearance.json", request.method == "GET" {
-            return .json(200, encoding: await workspace.appearance().normalized)
-        }
+        if path == "/api/pair", request.method == "POST" { return await pair(request) }
+        if path == "/appearance.json", request.method == "GET" { return await appearanceResponse() }
         if path.hasPrefix("/api/") {
             guard let sessionID = await hub.sessionID(for: request.bearerToken) else {
                 await hub.recordAuthFailure(address)
@@ -109,7 +108,7 @@ public struct RemoteAPI: RemoteRouter {
             if let refused = await inputGate(sessionID) { return refused }
             return await message(request, sessionID: sessionID)
         } else {
-            return .error(404, "Not found")
+            return await orchestrationAPI(request, path: path, sessionID: sessionID)
         }
     }
 
@@ -165,7 +164,7 @@ public struct RemoteAPI: RemoteRouter {
         }
     }
 
-    private func inputGate(_ sessionID: Int) async -> RemoteResponse? {
+    func inputGate(_ sessionID: Int) async -> RemoteResponse? {
         if await hub.isReadOnly {
             return .error(403, "Remote control is in read-only mode")
         }
@@ -217,6 +216,7 @@ public struct RemoteAPI: RemoteRouter {
         guard tab.isControllableAgent else {
             return .error(409, "Only Codex and Claude Code can be controlled remotely")
         }
+        guard payload.action != "send_now" else { return await sendQueuedNow(to: tab, sessionID: sessionID) }
         guard payload.action == "interrupt" else {
             return .error(400, "Unknown agent control action")
         }
@@ -242,7 +242,7 @@ public struct RemoteAPI: RemoteRouter {
         return await deliver(text + "\r", to: id, sessionID: sessionID, preview: text)
     }
 
-    private func deliver(_ input: String, to terminalID: String, sessionID: Int, preview: String) async -> RemoteResponse {
+    func deliver(_ input: String, to terminalID: String, sessionID: Int, preview: String) async -> RemoteResponse {
         do {
             try await terminals.write(terminalID: terminalID, text: input)
         } catch {
@@ -266,7 +266,7 @@ public struct RemoteAPI: RemoteRouter {
         return await assets.asset(at: path, appIconTheme: iconTheme)?.response ?? .notFound
     }
 
-    private static func decode<Value: Decodable>(_ type: Value.Type, _ body: Data) -> Value? {
+    static func decode<Value: Decodable>(_ type: Value.Type, _ body: Data) -> Value? {
         try? JSONDecoder().decode(type, from: body)
     }
 

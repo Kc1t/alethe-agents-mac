@@ -7,18 +7,22 @@ public struct OrchestratorJobsFile: Hashable, Sendable {
 
     public var jobs: [Job]
     public var planners: [Planner]
+    public var shells: [Shell]
 
-    public init(jobs: [Job] = [], planners: [Planner] = []) {
+    public init(jobs: [Job] = [], planners: [Planner] = [], shells: [Shell] = []) {
         self.jobs = jobs
         self.planners = planners
+        self.shells = shells
     }
 
     public var json: OrderedJSON {
-        [
+        var object: OrderedJSONObject = [
             "version": .integer(Self.version),
             "jobs": .array(jobs.map(\.record)),
             "planners": .array(planners.map(\.json)),
         ]
+        object["shells"] = shells.isEmpty ? nil : OrderedJSON.array(shells.map(\.record))
+        return .object(object)
     }
 
     public init?(json: OrderedJSON) {
@@ -40,7 +44,8 @@ public struct OrchestratorJobsFile: Hashable, Sendable {
                 planners.append(planner)
             }
         }
-        self.init(jobs: jobs, planners: planners)
+        let shells = (object["shells"]?.arrayValue ?? []).compactMap { Shell(record: $0) }
+        self.init(jobs: jobs, planners: planners, shells: shells)
     }
 }
 
@@ -53,13 +58,17 @@ public struct OrchestratorRestore: Hashable, Sendable {
 
     public var jobs: [Job]
     public var planners: [Planner]
+    public var shells: [Shell]
     public var jobCounter: UInt64
     public var runCounter: UInt64
+    public var shellCounter: UInt64
     public var outcome: Outcome
 
     public init(file: OrchestratorJobsFile, outcome: Outcome) {
         jobs = file.jobs
         planners = file.planners
+        shells = file.shells
+        shellCounter = file.shells.map { OrchestratorID.trailingNumber($0.id) }.max() ?? 0
         jobCounter = file.jobs.map { OrchestratorID.trailingNumber($0.id) }.max() ?? 0
         runCounter = file.jobs.map { OrchestratorID.trailingNumber($0.runID) }.max() ?? 0
         self.outcome = outcome
@@ -120,8 +129,8 @@ public final class OrchestratorJobStore: Sendable {
         if schedule { queue.async { self.drain() } }
     }
 
-    public func persist(jobs: [Job], planners: [Planner]) {
-        persist(OrchestratorJobsFile(jobs: jobs, planners: planners))
+    public func persist(jobs: [Job], planners: [Planner], shells: [Shell] = []) {
+        persist(OrchestratorJobsFile(jobs: jobs, planners: planners, shells: shells))
     }
 
     public func flush() async {

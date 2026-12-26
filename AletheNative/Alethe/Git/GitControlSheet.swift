@@ -65,7 +65,7 @@ struct GitControlSheet: View {
 
     func loadModel() async {
         guard let project else { return }
-        let model = GitControlModel(folder: URL(filePath: project.folder, directoryHint: .isDirectory))
+        let model = GitControlModel(project: project, nested: metrics.isWebInterface)
         self.model = model
         await model.start()
     }
@@ -409,7 +409,7 @@ struct GitControlSheet: View {
     func openDiff(_ entry: GitStatusEntry, staged: Bool) {
         guard let projectID else { return }
         workspace.update(undoManager: undoManager, actionName: String(localized: "undo.addContent")) {
-            _ = $0.addPane(to: projectID, content: .diff(path: model?.folderRelativePath(entry.path) ?? entry.path, staged: staged))
+            _ = $0.addPane(to: projectID, content: diffContent(entry, staged: staged))
         }
         if metrics.isWebInterface, let closeOverlay { closeOverlay() } else { dismiss() }
     }

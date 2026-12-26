@@ -72,12 +72,7 @@ extension OrchestratorCore: OrchestratorToolHandler {
 
     func dispatchTool(name: String, arguments: OrderedJSONObject, planner: String?) async throws(OrchestratorToolError) -> OrderedJSON {
         if case "alethe_delegate" = name {
-            let configured = try configuredArguments(arguments, planner: planner)
-            let request = try DelegateRequest(arguments: delegateArguments(configured, planner: planner))
-            if arguments["queue"]?.boolValue == true, fitnessReadings[request.agent]?.isStrained == true {
-                return try await enqueueDelegate(request, planner: planner)
-            }
-            return try await delegate(request, planner: planner)
+            return try await delegateTool(arguments, planner: planner)
         } else if [
             "alethe_queue_add", "alethe_queue_list", "alethe_queue_cancel", "alethe_queue_run_now", "alethe_queue_reorder",
         ].contains(name) {
@@ -92,6 +87,8 @@ extension OrchestratorCore: OrchestratorToolHandler {
             return ["released": .array(release(Self.jobIDs(arguments)).map(OrderedJSON.string))]
         } else if ["alethe_steer", "alethe_send", "alethe_answer", "alethe_diff"].contains(name) {
             return try followUpTool(name: name, arguments: arguments)
+        } else if ["alethe_open_shell", "alethe_shell_output"].contains(name) {
+            return try await shellTool(name: name, arguments: arguments, planner: planner)
         } else {
             return try guideTool(name: name, arguments: arguments)
         }

@@ -139,7 +139,8 @@ private func job() -> Job {
             queued: 2
         )
         #expect(snapshot.json.compactRendered()
-            == #"{"jobs":[],"planners":[{"id":"tab-1","label":"Claude","agent":"claude"}],"running":1,"queued":2,"concurrencyLimit":4}"#)
+            == #"{"jobs":[],"planners":[{"id":"tab-1","label":"Claude","agent":"claude"}],"shells":[],"#
+            + #""running":1,"queued":2,"concurrencyLimit":4}"#)
         #expect(Planner(json: ["id": "tab-2"]) == Planner(id: "tab-2", label: "tab-2", agent: ""))
         #expect(Planner(json: ["label": "x"]) == nil)
 

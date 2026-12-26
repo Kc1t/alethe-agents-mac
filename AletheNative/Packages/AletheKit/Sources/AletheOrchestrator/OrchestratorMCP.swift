@@ -25,6 +25,12 @@ public enum OrchestratorMCP {
     public static let defaultProtocolVersion = "2025-06-18"
 
     public static let tools = toolList("orchestrator-tools")
+    public static let shellTools = toolList("orchestrator-shell-tools")
+
+    public static func listedTools(shells: Bool) -> OrderedJSON {
+        guard shells else { return tools }
+        return .array((tools.arrayValue ?? []) + (shellTools.arrayValue ?? []))
+    }
 
     static func toolList(_ resource: String) -> OrderedJSON {
         guard let url = resourceBundle.url(forResource: resource, withExtension: "json"),

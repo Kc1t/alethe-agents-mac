@@ -1,0 +1,512 @@
+--- a/app.js
++++ b/app.js
+@@ -137,6 +137,12 @@
+ let reconnectTimer = null
+ let reconnectAttempt = 0
+ let workspaceSyncing = false
++// Agents a paired device may start; the backend enforces the same list.
++const STARTABLE_AGENTS = ['claude', 'codex']
++const OPEN_AGENT_TIMEOUT_MS = 15_000
++let startingAgent = null
++let startAgentError = null
++let workers = []
+ let connectionState = 'connecting'
+ let currentFilter = ''
+ const openProjects = new Set()
+@@ -245,8 +251,12 @@
+   if (!sessionToken || workspaceSyncing || document.visibilityState === 'hidden') return
+   workspaceSyncing = true
+   try {
+-    const next = await api('/api/state')
++    const [next, board] = await Promise.all([
++      api('/api/state'),
++      api('/api/orchestration').catch(() => ({ jobs: [] })),
++    ])
+     state = next
++    workers = board.jobs || []
+     if (selected && !findChat(selected)) {
+       selected = null
+       renderHome()
+@@ -387,7 +397,8 @@
+         )
+       }),
+     }))
+-    .filter((project) => project.chats.length > 0)
++    // Without a search, projects with no shared chat still show so an agent can be started there.
++    .filter((project) => project.chats.length > 0 || (!query && !readOnly))
+ 
+   if (!projects.length) {
+     const hasChats = (state.projects || []).some((project) => (project.chats || []).length)
+@@ -425,10 +436,71 @@
+       <span class="project-name">${escapeHtml(project.name)}</span>
+       <span class="project-meta">${!isOpen ? `<span class="meta-text">${plural('home.chatCount', 'home.chatCountPlural', project.chats.length)}</span>` : ''}${collapsible ? `<span class="chevron">${icons.chevronRight}</span>` : ''}</span>
+     </div>
+-    <div class="terminal-list"${isOpen ? '' : ' hidden'}>${project.chats.map((chat) => terminalRowMarkup(chat)).join('')}</div>
++    <div class="terminal-list"${isOpen ? '' : ' hidden'}>${project.chats.map((chat) => terminalRowMarkup(chat)).join('')}${newAgentMarkup(project)}</div>
+   </div>`
+ }
+ 
++function newAgentMarkup(project) {
++  if (readOnly) return ''
++  const busy = startingAgent !== null
++  const buttons = STARTABLE_AGENTS.map((agent) => {
++    const label = agentName(agent)
++    const starting =
++      startingAgent !== null &&
++      startingAgent.projectId === project.id &&
++      startingAgent.agent === agent
++    return `<button class="new-agent-button" type="button" data-new-agent="${agent}" data-project="${escapeHtml(project.id)}"${busy ? ' disabled' : ''} aria-label="${escapeHtml(t('home.newAgent', { agent: label }))}">${icons.fontLarger}<span>${escapeHtml(starting ? t('home.startingAgent') : label)}</span></button>`
++  }).join('')
++  const error =
++    startAgentError !== null && startAgentError.projectId === project.id
++      ? `<p class="new-agent-error" role="alert">${escapeHtml(t('home.startAgentError', { message: startAgentError.message }))}</p>`
++      : ''
++  return `<div class="new-agent">${buttons}</div>${error}`
++}
++
++function projectPtyIds(projectId) {
++  const project = (state.projects || []).find((candidate) => candidate.id === projectId)
++  return new Set((project?.chats || []).map((chat) => chat.ptyId))
++}
++
++async function startAgent(projectId, agent) {
++  if (startingAgent) return
++  const known = projectPtyIds(projectId)
++  startingAgent = { projectId, agent }
++  startAgentError = null
++  renderWorkspaceList(currentFilter)
++  try {
++    await api('/api/open-agent', {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ projectId, agent }),
++    })
++    // The desktop creates the terminal; wait for it to appear in the shared workspace.
++    const deadline = Date.now() + OPEN_AGENT_TIMEOUT_MS
++    while (Date.now() < deadline) {
++      await new Promise((resolve) => window.setTimeout(resolve, 1000))
++      state = await api('/api/state')
++      const project = state.projects.find((candidate) => candidate.id === projectId)
++      const created = (project?.chats || []).find((chat) => !known.has(chat.ptyId))
++      if (created) {
++        startingAgent = null
++        openChat(created.ptyId)
++        return
++      }
++    }
++    throw new Error(t('home.startAgentTimeout'))
++  } catch (error) {
++    if (error instanceof SessionError) {
++      startingAgent = null
++      renderSessionLost(error.message)
++      return
++    }
++    startAgentError = { projectId, message: error.message }
++  }
++  startingAgent = null
++  renderWorkspaceList(currentFilter)
++}
++
+ function terminalRowMarkup(chat) {
+   const session = chatSession(chat.ptyId)
+   const status = session.ended
+@@ -451,14 +523,65 @@
+   </button>`
+ }
+ 
++const WORKER_STATUS = {
++  running: 'working',
++  blocked: 'question',
++  queued: 'draft',
++}
++
++function workerStatusKey(worker) {
++  if (worker.needsApproval) return 'workers.needsApproval'
++  if (['running', 'blocked', 'queued', 'done', 'failed'].includes(worker.status))
++    return `workers.status.${worker.status}`
++  return 'workers.status.stopped'
++}
++
++function workerMeta(worker) {
++  const parts = []
++  if (typeof worker.seconds === 'number') parts.push(`${Math.round(worker.seconds / 60)} min`)
++  if (typeof worker.costUsd === 'number') parts.push(`US$ ${worker.costUsd.toFixed(2)}`)
++  return parts.join(' · ')
++}
++
++function workersMarkup(filter) {
++  if (!workers.length || filter.trim()) return ''
++  const rows = workers
++    .map((worker) => {
++      const status = worker.needsApproval ? 'question' : WORKER_STATUS[worker.status] || 'ended'
++      const hint = worker.needsApproval
++        ? `<span class="worker-summary">${t('workers.approveOnDesktop')}</span>`
++        : worker.summary
++          ? `<span class="worker-summary">${escapeHtml(worker.summary)}</span>`
++          : ''
++      return `<div class="worker-row">
++      <span class="terminal-lead">${agentIconMarkup(worker.agent)}</span>
++      <span class="worker-body"><span class="terminal-name">${escapeHtml(worker.task || agentName(worker.agent))}</span>${hint}<span class="worker-meta">${escapeHtml(workerMeta(worker))}</span></span>
++      <span class="terminal-status" data-status="${status}"><i aria-hidden="true"></i>${t(workerStatusKey(worker))}</span>
++    </div>`
++    })
++    .join('')
++  return `<section class="group-block">
++    <div class="group-tag"><span>${t('workers.title')}</span><span class="group-rule"></span></div>
++    <div class="group-body">${rows}</div>
++  </section>`
++}
++
+ function renderWorkspaceList(filter) {
+   currentFilter = filter
+   const list = document.querySelector('#workspace-list')
+   if (!list) return
+-  list.innerHTML = workspaceSections(filter)
++  list.innerHTML = workersMarkup(filter) + workspaceSections(filter)
+   list
+     .querySelectorAll('[data-chat]')
+     .forEach((button) => button.addEventListener('click', () => void openChat(button.dataset.chat)))
++  list
++    .querySelectorAll('[data-new-agent]')
++    .forEach((button) =>
++      button.addEventListener(
++        'click',
++        () => void startAgent(button.dataset.project, button.dataset.newAgent),
++      ),
++    )
+   list.querySelectorAll('[data-toggle]').forEach((row) =>
+     row.addEventListener('click', () => {
+       const id = row.dataset.toggle
+@@ -1329,18 +1452,67 @@
+   const input = form.querySelector('#message')
+   const button = form.querySelector('.send-button')
+   input.readOnly = session.sending || session.ended
++  // With an empty box the button doubles as "send now" for a message Claude
++  // Code queued while busy (its ctrl+x ctrl+s, which a phone cannot type).
++  const sendNow = !input.value.trim() && canSendNow()
+   button.disabled =
+     session.sending ||
+     session.ended ||
+     connectionState !== 'live' ||
+-    !input.value.trim() ||
+-    (chatView === 'messages' && supportsMessages() && !transcript)
++    (!input.value.trim() && !sendNow) ||
++    (chatView === 'messages' && supportsMessages() && !transcript && !sendNow)
+   button.classList.toggle('is-loading', session.sending)
+   button.setAttribute('aria-label', t(session.sending ? 'chat.sending' : 'chat.send'))
+   form.setAttribute('aria-busy', String(session.sending))
+   form.querySelector('#composer-error').textContent = session.error
+ }
+ 
++const SEND_NOW_DOUBLE_TAP_MS = 2_000
++
++function canSendNow(ptyId = selected) {
++  return !readOnly && findChat(ptyId)?.agent === 'claude'
++}
++
++async function sendQueuedNow(ptyId, session) {
++  const now = Date.now()
++  if (now - (session.sendNowArmedAt || 0) > SEND_NOW_DOUBLE_TAP_MS) {
++    session.sendNowArmedAt = now
++    session.controlNotice = 'chat.sendNowArmed'
++    updateChatFeedback()
++    window.setTimeout(() => {
++      if (session.controlNotice !== 'chat.sendNowArmed') return
++      session.controlNotice = ''
++      if (selected === ptyId) updateChatFeedback()
++    }, SEND_NOW_DOUBLE_TAP_MS)
++    return
++  }
++  session.sendNowArmedAt = 0
++  session.sending = true
++  session.error = ''
++  updateComposer()
++  try {
++    await api('/api/agent-control', {
++      method: 'POST',
++      headers: { 'Content-Type': 'application/json' },
++      body: JSON.stringify({ ptyId, action: 'send_now' }),
++    })
++    session.controlNotice = 'chat.sendNowSent'
++    void loadTranscript(ptyId)
++  } catch (error) {
++    if (error instanceof SessionError) {
++      renderSessionLost(error.message)
++      return
++    }
++    session.error = t('chat.sendNowError', { message: error.message || error })
++  } finally {
++    session.sending = false
++    if (selected === ptyId) {
++      updateComposer()
++      updateChatFeedback()
++    }
++  }
++}
++
+ function bindComposer() {
+   const form = document.querySelector('#composer')
+   const input = document.querySelector('#message')
+@@ -1377,6 +1549,10 @@
+   form.addEventListener('submit', async (event) => {
+     event.preventDefault()
+     const text = input.value.trim()
++    if (!text && canSendNow(ptyId) && !session.sending && connectionState === 'live') {
++      await sendQueuedNow(ptyId, session)
++      return
++    }
+     if (
+       !text ||
+       session.sending ||
+--- a/app.css
++++ b/app.css
+@@ -393,6 +393,70 @@
+   text-overflow: ellipsis;
+   white-space: nowrap;
+ }
++.worker-row {
++  display: flex;
++  align-items: flex-start;
++  gap: 0.62rem;
++  padding: 0.55rem 0.55rem 0.55rem 0.2rem;
++}
++.worker-body {
++  display: flex;
++  min-width: 0;
++  flex: 1;
++  flex-direction: column;
++  gap: 0.2rem;
++}
++.worker-body .terminal-name {
++  white-space: normal;
++}
++.worker-summary {
++  display: -webkit-box;
++  overflow: hidden;
++  color: var(--fg-muted);
++  font-size: 0.72rem;
++  line-height: 1.4;
++  -webkit-box-orient: vertical;
++  -webkit-line-clamp: 3;
++}
++.worker-meta {
++  color: var(--fg-faint);
++  font-size: 0.66rem;
++}
++.worker-meta:empty {
++  display: none;
++}
++.new-agent {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 0.4rem;
++  padding: 0.35rem 0.2rem 0.2rem;
++}
++.new-agent-button {
++  display: inline-flex;
++  align-items: center;
++  gap: 0.35rem;
++  min-height: 40px;
++  padding: 0 0.7rem;
++  border: 1px dashed var(--border-strong);
++  border-radius: var(--radius-md);
++  background: transparent;
++  color: var(--fg-muted);
++  font-size: 0.72rem;
++  font-weight: 600;
++}
++.new-agent-button:hover {
++  border-color: var(--accent-border);
++  color: var(--fg);
++}
++.new-agent-button svg {
++  width: 14px;
++  height: 14px;
++}
++.new-agent-error {
++  margin: 0.2rem 0.2rem 0;
++  color: var(--status-offline);
++  font-size: 0.72rem;
++}
+ .terminal-tag {
+   overflow: hidden;
+   margin-left: auto;
+--- a/locales.js
++++ b/locales.js
+@@ -1,5 +1,19 @@
+ export const messages = {
+   en: {
++    'workers.title': 'Orchestration workers',
++    'workers.needsApproval': 'Needs approval',
++    'workers.approveOnDesktop': 'Waiting for your approval. Approve it on the desktop.',
++    'workers.status.running': 'Working',
++    'workers.status.blocked': 'Blocked',
++    'workers.status.queued': 'Queued',
++    'workers.status.done': 'Done',
++    'workers.status.failed': 'Failed',
++    'workers.status.stopped': 'Stopped',
++    'home.newAgent': 'Start {agent} in this project',
++    'home.startingAgent': 'Starting…',
++    'home.startAgentError': 'Agent not started: {message}',
++    'home.startAgentTimeout':
++      'The desktop did not open the agent in time. Check Alethe on the computer.',
+     'chat.loading': 'Loading conversation…',
+     'chat.loadFailed': 'Conversation could not refresh. Your messages are kept here.',
+     'chat.loadTimeout': 'The desktop took too long to respond.',
+@@ -19,6 +33,9 @@
+     'chat.interrupt': 'Stop',
+     'chat.interruptSent': 'Stop requested. Updating the conversation…',
+     'chat.interruptError': 'Could not stop the agent: {message}',
++    'chat.sendNowArmed': 'Tap send again to send the queued message now',
++    'chat.sendNowSent': 'Queued message sent now. Updating the conversation…',
++    'chat.sendNowError': 'Could not send the queued message: {message}',
+     'chat.copy': 'Copy',
+     'chat.copied': 'Copied',
+     'chat.copyFailed': 'Copy failed',
+@@ -100,6 +117,20 @@
+     'state.terminalError': 'Unable to load terminal output.',
+   },
+   'pt-BR': {
++    'workers.title': 'Workers da orquestração',
++    'workers.needsApproval': 'Precisa de aprovação',
++    'workers.approveOnDesktop': 'Esperando sua aprovação. Aprove no computador.',
++    'workers.status.running': 'Trabalhando',
++    'workers.status.blocked': 'Bloqueado',
++    'workers.status.queued': 'Na fila',
++    'workers.status.done': 'Concluído',
++    'workers.status.failed': 'Falhou',
++    'workers.status.stopped': 'Parado',
++    'home.newAgent': 'Iniciar {agent} neste projeto',
++    'home.startingAgent': 'Iniciando…',
++    'home.startAgentError': 'Agente não iniciado: {message}',
++    'home.startAgentTimeout':
++      'O computador não abriu o agente a tempo. Confira o Alethe no computador.',
+     'chat.loading': 'Carregando conversa…',
+     'chat.loadFailed': 'Não foi possível atualizar a conversa. Suas mensagens continuam aqui.',
+     'chat.loadTimeout': 'O desktop demorou para responder.',
+@@ -120,6 +151,9 @@
+     'chat.interrupt': 'Parar',
+     'chat.interruptSent': 'Interrupção solicitada. Atualizando a conversa…',
+     'chat.interruptError': 'Não foi possível parar o agente: {message}',
++    'chat.sendNowArmed': 'Toque em enviar de novo para mandar a mensagem da fila agora',
++    'chat.sendNowSent': 'Mensagem da fila enviada agora. Atualizando a conversa…',
++    'chat.sendNowError': 'Não foi possível enviar a mensagem da fila: {message}',
+     'chat.copy': 'Copiar',
+     'chat.copied': 'Copiado',
+     'chat.copyFailed': 'Falha ao copiar',
+@@ -203,4 +237,115 @@
+     'state.sessionTitle': 'Sessão remota encerrada',
+     'state.terminalError': 'Não foi possível carregar a saída do terminal.',
+   },
++  'zh-CN': {
++    'workers.title': '编排工作者',
++    'workers.needsApproval': '需要批准',
++    'workers.approveOnDesktop': '正在等待你的批准。请在桌面端批准。',
++    'workers.status.running': '工作中',
++    'workers.status.blocked': '已阻塞',
++    'workers.status.queued': '排队中',
++    'workers.status.done': '已完成',
++    'workers.status.failed': '失败',
++    'workers.status.stopped': '已停止',
++    'home.newAgent': '在此项目中启动 {agent}',
++    'home.startingAgent': '正在启动…',
++    'home.startAgentError': '智能体未启动：{message}',
++    'home.startAgentTimeout': '桌面端未能及时打开智能体。请在电脑上检查 Alethe。',
++    'chat.loading': '正在加载对话…',
++    'chat.loadFailed': '无法刷新对话。你的消息仍保留在这里。',
++    'chat.loadTimeout': '桌面端响应超时。',
++    'chat.sent': '已发送',
++    'chat.synced': '对话已同步',
++    'chat.waiting': '正在等待 {agent} 回复…',
++    'chat.waitingLong': '仍在等待。若智能体需要你批准，请查看终端。',
++    'chat.reconnecting': '正在重新连接… 你的草稿仍安全保留在这里。',
++    'chat.emptyTitle': '开始与 {agent} 对话',
++    'chat.emptyHint': '在下方描述任务或提问。回复会自动出现在这里。',
++    'chat.agentPlaceholder': '向 {agent} 发送消息…',
++    'chat.mobileHint': '使用发送按钮发送 · 在手机上按 Enter 换行',
++    'chat.viewLabel': '对话视图',
++    'chat.sendUncertain': '无法确认是否送达。再次发送前请检查对话；草稿已保留。',
++    'chat.interrupt': '停止',
++    'chat.interruptSent': '已请求停止。正在更新对话…',
++    'chat.interruptError': '无法停止智能体：{message}',
++    'chat.sendNowArmed': '再次点按发送，立即发送排队的消息',
++    'chat.sendNowSent': '排队的消息已立即发送。正在更新对话…',
++    'chat.sendNowError': '无法发送排队的消息：{message}',
++    'chat.copy': '复制',
++    'chat.copied': '已复制',
++    'chat.copyFailed': '复制失败',
++    'question.title': '问题',
++    'question.multiple': '请选择一个或多个选项。',
++    'question.submit': '发送回答',
++    'question.answered': '此问题已回答。',
++    'question.readOnly': '请在桌面端打开 Alethe 来回答此问题。',
++    'question.sendError': '回答未发送：{message}',
++    'question.sendUncertain': '无法确认是否送达。重试前请检查问题。',
++    'question.other': '其他回答',
++    'question.otherPlaceholder': '写下你的回答…',
++    'brand.remote': 'Alethe Remote',
++    'common.back': '返回',
++    'common.details': '技术详情',
++    'common.reload': '重试',
++    'common.terminal': '终端',
++    'connection.connecting': '正在连接',
++    'connection.live': '实时',
++    'connection.reconnecting': '正在重连',
++    'device.browser': '浏览器',
++    'device.mobile': '移动设备',
++    'home.activeChats': '{count} 个可用对话',
++    'home.activeChatsPlural': '{count} 个可用对话',
++    'home.chatCount': '{count} 个对话',
++    'home.chatCountPlural': '{count} 个对话',
++    'home.description': '选择一个已共享的终端，从这台设备继续工作。',
++    'home.emptyDescription': '在 Alethe 中打开终端，或允许远程访问已有终端。',
++    'home.emptyTitle': '还没有共享对话',
++    'home.noMatchesDescription': '试试项目、分组、智能体或终端名称。',
++    'home.noMatchesTitle': '没有匹配的对话',
++    'home.openChat': '打开 {name}',
++    'home.projectCount': '{count} 个项目',
++    'home.projectCountPlural': '{count} 个项目',
++    'home.remoteAccess': '可远程访问',
++    'home.search': '搜索项目、分组或智能体',
++    'home.title': '从离开的地方继续',
++    'home.status.working': '工作中',
++    'home.status.question': '需要回答',
++    'home.status.draft': '草稿',
++    'home.status.ended': '已结束',
++    'home.ungrouped': '未分组',
++    'home.workspace': '工作区',
++    'chat.context': '{project} · {agent}',
++    'chat.emptyTerminal': '正在等待终端输出…',
++    'chat.fitWidth': '适应宽度',
++    'chat.fontLarger': '增大字号',
++    'chat.fontSmaller': '减小字号',
++    'chat.jumpLatest': '跳到最新',
++    'chat.liveTerminal': '实时终端',
++    'chat.messagesEmpty': '此会话尚无消息。',
++    'chat.messagesError': '无法读取此会话：{message}',
++    'chat.messagesUnsupported':
++      '消息视图读取智能体对话记录，目前只有 Claude Code 与 Codex 会写入。请改用终端查看此会话。',
++    'chat.messageHint': 'Enter 发送 · Shift + Enter 换行',
++    'chat.readOnly': '此设备为只读访问。Alethe 中已禁用发送消息。',
++    'chat.send': '发送消息',
++    'chat.sendError': '消息未发送：{message}',
++    'chat.sendPlaceholder': '向此终端发送消息…',
++    'chat.sending': '正在发送消息',
++    'chat.sessionEnded': '终端会话已结束。',
++    'chat.toolResult': '结果',
++    'chat.viewMessages': '聊天',
++    'chat.viewTerminal': '终端',
++    'role.assistant': '智能体',
++    'role.user': '你',
++    'state.connectionDescription':
++      '无法在局域网上联系到 Alethe。请确认桌面应用与此设备仍连接到同一网络。',
++    'state.connectionTitle': '连接不可用',
++    'state.loadingDescription': '正在准备共享工作区…',
++    'state.loadingTitle': '正在连接 Alethe',
++    'state.pairingDescription': '在 Alethe 中打开远程控制并扫描二维码以连接此设备。',
++    'state.pairingTitle': '配对此设备',
++    'state.sessionDescription': '此设备已不再配对。请在 Alethe 中打开远程控制并扫描新的二维码。',
++    'state.sessionTitle': '远程会话已结束',
++    'state.terminalError': '无法加载终端输出。',
++  },
+ }

@@ -25,6 +25,7 @@ public struct ProviderUsage: Hashable, Sendable {
         case ready
         case noCLI
         case noAuth
+        case noSubscription
         case unavailable(String)
     }
 

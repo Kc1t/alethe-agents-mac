@@ -3,6 +3,7 @@ import AletheFoundation
 import AletheIntegrations
 import AletheModel
 import AletheOrchestrator
+import AletheTerminal
 import Foundation
 import Observation
 
@@ -11,21 +12,26 @@ import Observation
 final class OrchestratorService {
     private(set) var snapshot = OrchestratorSnapshot()
     private(set) var isPrepared = false
+    private(set) var hasSnapshot = false
     private var workerRules: [WorkerRuleSet]? = []
     private var settings = OrchestrationPreferences()
     @ObservationIgnored var workspaceHost: (any WorkspaceControlHost)?
     @ObservationIgnored var linkedComputers: @MainActor () -> (any LinkedComputerCalls)? = { nil }
 
     @ObservationIgnored let followed = FollowedAgents()
+    @ObservationIgnored let workerPanes = WorkerPaneFollower()
     @ObservationIgnored var following: Task<Void, Never>?
     @ObservationIgnored nonisolated private let waiting = WaitingCalls()
 
     @ObservationIgnored private var setup: Setup?
     @ObservationIgnored private var isEnabled: @MainActor () -> Bool = { false }
     @ObservationIgnored private var leftovers: Task<Void, Never>?
-    @ObservationIgnored private var preparing: Task<OrchestratorCore?, Never>?
+    @ObservationIgnored var preparing: Task<OrchestratorCore?, Never>?
     @ObservationIgnored private var observation: Task<Void, Never>?
     @ObservationIgnored private var isShutDown = false
+    @ObservationIgnored var shellsWanted = false
+    @ObservationIgnored var shellSetup: OrchestratorShellSetup?
+    @ObservationIgnored var playbooksWatch: Task<Void, Never>?
 
     private struct Setup {
         var profileDirectory: URL
@@ -54,8 +60,10 @@ final class OrchestratorService {
         let overrides = setup.overrides()
         let leftovers = leftovers
         let (cache, registry, profileDirectory) = (setup.launchers, setup.registry, setup.profileDirectory)
+        let (shell, shellEnvironment) = (ShellLaunch.userShell, ShellLaunch.environment())
         let task = Task { [weak self] () -> OrchestratorCore? in
-            let core = await Task.detached(priority: .userInitiated) { () -> OrchestratorCore in
+            let (core, shells) = await Task.detached(priority: .userInitiated) {
+                () -> (OrchestratorCore, OrchestratorShellSetup) in
                 await leftovers?.value
                 let launchers = WorkerLaunchers.resolve { cache.resolve($0, override: overrides[$0]) }
                 let directories = cache.searchDirectories
@@ -66,11 +74,15 @@ final class OrchestratorService {
                     environment: { WorkerEnvironment.make(for: $0, searchDirectories: directories) }
                 ))
                 await core.restore()
-                return core
+                let environment = OrchestratorShells.environment(shellEnvironment, searchDirectories: directories)
+                return (core, OrchestratorShellSetup(shell: shell, environment: environment, registry: registry))
             }.value
             if let self {
+                self.shellSetup = shells
                 await core.applySettings(self.settings)
                 await core.applyWorkerRules(self.workerRules)
+                await self.syncShells(core)
+                self.watchPlaybooks(core)
             }
             self?.observe(core)
             return core
@@ -86,6 +98,7 @@ final class OrchestratorService {
             for await snapshot in await core.snapshots() {
                 guard let self else { return }
                 self.snapshot = snapshot
+                if !self.hasSnapshot { self.hasSnapshot = true }
             }
         }
     }
@@ -96,7 +109,8 @@ final class OrchestratorService {
 
     nonisolated func handleMcp(body: Data, planner: String?) async -> AgentHookServer.McpReply {
         guard let core = await coreIfEnabled() else { return .unavailable }
-        let router = PlannerToolRouter(core: core, workspace: await workspaceControl())
+        let shells = await core.hasShellHost
+        let router = PlannerToolRouter(core: core, workspace: await workspaceControl(), shells: shells)
         let reply = await waiting.answer(body, planner: planner) {
             await OrchestratorMCP.handle(body: body, planner: planner, handler: router,
                                          tools: router.tools(for: planner))
@@ -166,6 +180,7 @@ final class OrchestratorService {
     func shutdown() async {
         isShutDown = true
         following?.cancel()
+        playbooksWatch?.cancel()
         if let preparing, let core = await preparing.value {
             await core.shutdown()
         }

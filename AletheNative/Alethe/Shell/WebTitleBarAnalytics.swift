@@ -76,9 +76,11 @@ struct WebTitleBarUsage: View {
                     }.padding(metrics.size(8)).modifier(AletheTitleBarSurface())
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: metrics.size(260)), spacing: metrics.size(6))], spacing: metrics.size(6)) {
-                    ForEach(UsageMonitor.providers, id: \.self) { provider in
+                    ForEach(UsageMonitor.webProviders + [.openrouter], id: \.self) { provider in
                         Group {
-                            if environment.usage.allows(provider) {
+                            if provider == .openrouter, environment.usage.allows(provider) {
+                                OpenRouterUsageCard()
+                            } else if environment.usage.allows(provider) {
                                 card(provider)
                             } else {
                                 UsageOffNotice(provider: provider)
@@ -114,7 +116,8 @@ struct WebTitleBarUsage: View {
                     .background(theme[accent].opacity(0.14), in: RoundedRectangle(cornerRadius: metrics.size(7)))
                     .overlay(RoundedRectangle(cornerRadius: metrics.size(7)).strokeBorder(theme[accent].opacity(0.26),
                         lineWidth: metrics.size(1)))
-                Text(verbatim: AgentLabels.name(for: provider.rawValue)).font(metrics.font(size: 13.5, weight: .medium)).lineLimit(1)
+                Text(verbatim: UsageProviderText.title(provider)).font(metrics.font(size: 13.5, weight: .medium))
+                    .lineLimit(1)
                 Spacer(minLength: 0)
                 Button { Task { await environment.usage.refresh([provider]) } } label: {
                     Image(systemName: "arrow.clockwise").resizable().scaledToFit()
@@ -132,13 +135,9 @@ struct WebTitleBarUsage: View {
                 if let credits = usage?.resetCredits, !credits.isEmpty {
                     resetCreditBox(count: credits.count)
                 }
-            } else if case .noCLI? = usage?.status {
-                Text("usage.noCLI").font(metrics.font(size: 12))
-            } else if case .noAuth? = usage?.status {
-                Text("usage.noAuth").font(metrics.font(size: 12))
-            } else if case .unavailable(let reason)? = usage?.status {
-                Text(verbatim: String(format: String(localized: "usage.unavailable"), reason)).font(metrics.font(size: 12))
-            } else if case nil = usage?.status {
+            } else if let status = usage?.status {
+                Text(verbatim: UsageProviderText.statusLine(provider, status)).font(metrics.font(size: 12))
+            } else {
                 ProgressView().controlSize(.small)
             }
             Spacer(minLength: 0)
@@ -148,7 +147,8 @@ struct WebTitleBarUsage: View {
     private func usageWindowRow(_ window: UsageWindow, accent: ThemeToken) -> some View {
         VStack(spacing: metrics.size(7)) {
             HStack(alignment: .firstTextBaseline, spacing: metrics.size(8)) {
-                Text(verbatim: window.label).font(metrics.font(size: 11.5)).foregroundStyle(theme[.textSecondary])
+                Text(verbatim: UsageFormat.windowName(window.label)).font(metrics.font(size: 11.5))
+                    .foregroundStyle(theme[.textSecondary])
                 Spacer(minLength: 0)
                 Text(verbatim: "\(Int(window.usedPercent.rounded()))%")
                     .font(metrics.monoFont(size: 11)).foregroundStyle(theme[.fgMuted])

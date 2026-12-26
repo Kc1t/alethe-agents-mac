@@ -2,6 +2,7 @@ import AletheAgents
 import AletheModel
 import AletheOrchestrator
 import Foundation
+import Observation
 
 @MainActor
 enum OrchestratorWiring {
@@ -18,6 +19,18 @@ enum OrchestratorWiring {
             guard let environment else { return [] }
             return servers(for: context, environment: environment)
         }
+        followInterface(environment)
+        service.workerPanes.start(environment: environment)
+    }
+
+    private static func followInterface(_ environment: AppEnvironment) {
+        let web = withObservationTracking { environment.interfaceStyle == .web } onChange: { [weak environment] in
+            Task { @MainActor in
+                guard let environment else { return }
+                OrchestratorWiring.followInterface(environment)
+            }
+        }
+        environment.orchestrator.showShells(web)
     }
 
     private static func servers(for context: McpLaunchContext, environment: AppEnvironment) -> [McpLaunchServer] {

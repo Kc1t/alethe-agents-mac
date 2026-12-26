@@ -131,6 +131,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   one off stops the readings and clears them. If you already used Alethe, the providers shown in your toolbar stay on
   and the hidden ones stay off. See MD-034.
 - Hiding a usage indicator from the toolbar now only hides it; the switch above is what stops the reading.
+- In the web interface, Home and AI Usage now show usage cards for Kimi Code and OpenCode Go, and AI Usage one for
+  OpenRouter, as on Windows. Kimi shows its 5-hour, weekly and monthly quotas, OpenCode Go its rolling, weekly and
+  monthly limits, and OpenRouter the account balance, spend and how long it lasts, read with a management key you add
+  on its card. Each one stays off until you turn it on; until then nothing is read and nothing is contacted.
 - [Mac-different] Claude usage is precise: one decimal, a model-scoped weekly limit (such as Fable) next to 5h and the
   week, the extra usage spent against its monthly cap in your currency, and how long ago each reading was taken.
   See MD-033.
@@ -234,6 +238,35 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   there.
 
 ### Orchestration
+- An agent that puts workers to work can now run your orchestration playbooks, as on Windows. It lists them, picks
+  one by its pick order and runs each worker phase with the agent, model, effort and read-only mode that the phase,
+  its rules, the facts it reports and the live quotas decide; the answer says why. A worker remembers the phase it
+  ran for, also after a restart. The playbooks live in the same `alethe-playbooks.yaml` file as on Windows, and the
+  bundled playbooks are used until you save your own.
+- In the web interface, Preferences › Orchestration now has a Playbooks section, a simpler version of the Windows
+  Playbooks editor: pick the profile that sets how much to spend, change the limits at which work moves to the other
+  provider or stops, choose who runs each step of a playbook (cheap, standard or strong) and whether it is read-only,
+  then save. Changes you have not saved stay while Alethe runs, also when you fold the section or open another page, and
+  a save that fails says why. A file that cannot be read can be copied and replaced with the bundled playbooks, which
+  keeps the old file next to it as a `.bak` copy.
+- With remote control on, a paired phone lists the orchestration workers of the projects that have a shared terminal,
+  with their task, status, time, cost and summary, and says when one waits for your approval on the computer, as on
+  Windows. Unless remote control is read-only, the phone can also start Claude Code or Codex in a project: Alethe opens
+  it as a shared terminal, shows it and tells you which device started it. In a Claude Code chat, tapping send twice
+  with an empty box sends the message Claude queued while busy.
+- In the web interface, turning on Show workers on screen in Preferences › Orchestration opens each new worker as a
+  live pane beside the agent that delegated it, as on Windows. The pane shows the worker's task, its plan and what it
+  does as it happens: its replies, reasoning, commands with their output and exit code, files it changes and the tools
+  it calls. A project holds up to 8 worker panes; a released worker's pane closes a moment later, and worker panes are
+  not kept when Alethe restarts. From the pane you can stop a running worker, then read its report and diff.
+- In the web interface, an agent that puts workers to work can now open a dev server, a watcher or a long build as a
+  shell that Alethe keeps running, as on Windows. Asked again for the same command in the same folder, it takes over the
+  shell already running instead of starting a second one. The board lists these shells beside the agent's workers; a
+  shell whose agent is gone stays listed under its project. Stop, restart, run again or remove each one there, and click
+  it to read what it printed. A shell runs on a terminal, so programs print as they go instead of holding their output
+  back, and it finds the same tools workers do, such as npm from nvm, fnm or asdf. It outlives the agent that opened it
+  and is stopped, with anything it left running, when Alethe quits or you change to the Mac interface; it comes back
+  stopped, one click from running again.
 - In the web interface, a Codex role in Preferences › Orchestration now lists the models your Codex offers, by name,
   and offers only the efforts the chosen model accepts, as on Windows. Codex is asked when you open the page and its
   answer is reused for 10 minutes; if it cannot answer, a hint asks you to type the model name. Choosing another model
@@ -309,6 +342,15 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   title the tab and resume it with the wrong one.
 - Codex no longer stops at "Hooks need review" in every new terminal: Alethe tells it to trust the two hooks Alethe
   itself adds. Hooks from a project or from your own configuration still ask.
+
+### Source control
+- In the web interface, Git Control also finds the repositories inside the project folder, up to three folders deep
+  (skipping hidden and dependency folders such as node_modules, at most 40), as on Windows. A repository menu in the
+  header switches between them and shows how many changes each one has, checked every 30 seconds. A diff opened from
+  a nested repository shows that repository's change, and keeps it after a restart.
+- A ✨ button under the commit message writes a message for the current changes with Claude Code or Codex, only when
+  you press it. The menu beside it picks the agent, model and effort; the choice is kept. An agent that hangs is stopped
+  after 90 seconds together with everything it started.
 
 ### Menus
 - Fixed right-click acting on the wrong item: in the top bar and the projects sidebar the menu opened for the narrowest

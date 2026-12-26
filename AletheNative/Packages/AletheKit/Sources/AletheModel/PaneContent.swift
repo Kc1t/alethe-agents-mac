@@ -6,15 +6,16 @@ public enum PaneContent: Hashable, Sendable {
     case markdown(path: String)
     case image(path: String)
     case video(path: String)
-    case diff(path: String?, staged: Bool)
+    case diff(path: String?, staged: Bool, repoRoot: String? = nil)
     case web(url: String, options: WebPaneOptions)
     case graphify
     case orchestrator
     case chat(conversationId: String)
+    case worker(jobId: String, plannerId: String?)
     case unknown(kind: String, fields: JSONObject)
 
     public enum Kind: String, Codable, CaseIterable, Sendable {
-        case terminal, markdown, image, video, diff, web, graphify, orchestrator, chat, unknown
+        case terminal, markdown, image, video, diff, web, graphify, orchestrator, chat, worker, unknown
 
         public static var known: [Kind] { allCases.filter { $0 != .unknown } }
     }
@@ -47,6 +48,8 @@ public enum PaneContent: Hashable, Sendable {
             return .orchestrator
         } else if case .chat = self {
             return .chat
+        } else if case .worker = self {
+            return .worker
         }
         return .unknown
     }
@@ -54,6 +57,11 @@ public enum PaneContent: Hashable, Sendable {
     public var chatConversationId: String? {
         guard case .chat(let conversationId) = self else { return nil }
         return conversationId
+    }
+
+    public var workerJobId: String? {
+        guard case .worker(let jobId, _) = self else { return nil }
+        return jobId
     }
 
     public var kindName: String {
@@ -64,6 +72,11 @@ public enum PaneContent: Hashable, Sendable {
     public var isUnknown: Bool { kind == .unknown }
 
     public var isTerminal: Bool { self == .terminal }
+
+    public var diffRepoRoot: String? {
+        guard case .diff(_, _, let repoRoot) = self else { return nil }
+        return repoRoot
+    }
 
     public var filePath: String? {
         if case .markdown(let path) = self {
@@ -89,7 +102,9 @@ public enum PaneContent: Hashable, Sendable {
 }
 
 extension PaneContent: Codable {
-    private enum CodingKeys: String, CodingKey { case kind, path, url, staged, options, chatConversationId }
+    private enum CodingKeys: String, CodingKey {
+        case kind, path, url, staged, repoRoot, options, chatConversationId, workerJobId, workerPlannerId
+    }
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -108,7 +123,8 @@ extension PaneContent: Codable {
         } else if case .video = matchedValue {
             self = .video(path: path ?? "")
         } else if case .diff = matchedValue {
-            self = .diff(path: path, staged: try container.decodeIfPresent(Bool.self, forKey: .staged) ?? false)
+            self = .diff(path: path, staged: try container.decodeIfPresent(Bool.self, forKey: .staged) ?? false,
+                         repoRoot: try container.decodeIfPresent(String.self, forKey: .repoRoot))
         } else if case .web = matchedValue {
             self = .web(url: try container.decodeIfPresent(String.self, forKey: .url) ?? "",
                         options: try container.decodeIfPresent(WebPaneOptions.self, forKey: .options) ?? WebPaneOptions())
@@ -120,11 +136,22 @@ extension PaneContent: Codable {
     private static func decodeTool(_ kind: Kind,
                                    from container: KeyedDecodingContainer<CodingKeys>) throws -> PaneContent {
         if case .graphify = kind { return .graphify }
+        if case .worker = kind {
+            return .worker(jobId: try container.decodeIfPresent(String.self, forKey: .workerJobId) ?? "",
+                           plannerId: try container.decodeIfPresent(String.self, forKey: .workerPlannerId))
+        }
         guard case .chat = kind else { return .orchestrator }
         return .chat(conversationId: try container.decodeIfPresent(String.self, forKey: .chatConversationId) ?? "")
     }
 
     public func encode(to encoder: Encoder) throws {
+        if case .worker(let jobId, let plannerId) = self {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(Kind.worker, forKey: .kind)
+            try container.encode(jobId, forKey: .workerJobId)
+            try container.encodeIfPresent(plannerId, forKey: .workerPlannerId)
+            return
+        }
         if case .chat(let conversationId) = self {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(Kind.chat, forKey: .kind)
@@ -152,9 +179,10 @@ extension PaneContent: Codable {
             try container.encode(path, forKey: .path)
         } else if case .video(let path) = self {
             try container.encode(path, forKey: .path)
-        } else if case .diff(let path, let staged) = self {
+        } else if case .diff(let path, let staged, let repoRoot) = self {
             try container.encodeIfPresent(path, forKey: .path)
             if staged { try container.encode(true, forKey: .staged) }
+            try container.encodeIfPresent(repoRoot, forKey: .repoRoot)
         } else {
             guard case .web(let url, let options) = self else {
                 preconditionFailure("Unexpected enum case")

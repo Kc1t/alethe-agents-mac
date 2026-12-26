@@ -16,7 +16,9 @@ extension OrchestratorCore {
         guard let job = jobs[jobID] else { throw OrchestratorToolError("unknown job \(jobID)") }
         if Self.activeStatuses.contains(job.status) { cancel([jobID]) }
         let arguments = Self.restartArguments(job)
-        return try await callTool(name: "alethe_delegate", arguments: arguments, planner: job.plannerID)
+        let restarted = try await callTool(name: "alethe_delegate", arguments: arguments, planner: job.plannerID)
+        if let tag = job.playbook { tagPlaybook(restarted, tag) }
+        return restarted
     }
 
     static func restartArguments(_ job: Job) -> OrderedJSONObject {

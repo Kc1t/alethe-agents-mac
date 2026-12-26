@@ -3,15 +3,18 @@ import AletheIntegrations
 public struct PlannerToolRouter: OrchestratorToolHandler {
     private let core: any OrchestratorToolHandler
     private let workspace: WorkspaceControl?
+    private let shells: Bool
 
-    public init(core: any OrchestratorToolHandler, workspace: WorkspaceControl?) {
+    public init(core: any OrchestratorToolHandler, workspace: WorkspaceControl?, shells: Bool = false) {
         self.core = core
         self.workspace = workspace
+        self.shells = shells
     }
 
     public var tools: OrderedJSON {
-        guard workspace != nil else { return OrchestratorMCP.tools }
-        return .array((OrchestratorMCP.tools.arrayValue ?? []) + (WorkspaceControl.tools.arrayValue ?? []))
+        let orchestrator = OrchestratorMCP.listedTools(shells: shells)
+        guard workspace != nil else { return orchestrator }
+        return .array((orchestrator.arrayValue ?? []) + (WorkspaceControl.tools.arrayValue ?? []))
     }
 
     public func instructions(planner: String?) async -> String? {
