@@ -69,10 +69,12 @@ let package = Package(
         ),
         .target(
             name: "AletheOrchestrator",
-            dependencies: ["AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel"],
+            dependencies: [
+                "AletheFoundation", "AletheGit", "AletheAgents", "AletheIntegrations", "AletheModel", "CAlethePTY",
+            ],
             resources: [
                 .copy("Resources/orchestrator-tools.json"), .copy("Resources/workspace-tools.json"),
-                .copy("Resources/planner-guide.md"),
+                .copy("Resources/planner-guide.md"), .copy("Resources/orchestrator-shell-tools.json"),
             ]
         ),
         .executableTarget(name: "alethe-orchestrator-mcp", dependencies: ["AletheOrchestrator"]),

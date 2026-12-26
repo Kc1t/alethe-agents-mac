@@ -178,6 +178,14 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   there.
 
 ### Orchestration
+- In the web interface, an agent that puts workers to work can now open a dev server, a watcher or a long build as a
+  shell that Alethe keeps running, as on Windows. Asked again for the same command in the same folder, it takes over the
+  shell already running instead of starting a second one. The board lists these shells beside the agent's workers; a
+  shell whose agent is gone stays listed under its project. Stop, restart, run again or remove each one there, and click
+  it to read what it printed. A shell runs on a terminal, so programs print as they go instead of holding their output
+  back, and it finds the same tools workers do, such as npm from nvm, fnm or asdf. It outlives the agent that opened it
+  and is stopped, with anything it left running, when Alethe quits or you change to the Mac interface; it comes back
+  stopped, one click from running again.
 - In the web interface, a Codex role in Preferences › Orchestration now lists the models your Codex offers, by name,
   and offers only the efforts the chosen model accepts, as on Windows. Codex is asked when you open the page and its
   answer is reused for 10 minutes; if it cannot answer, a hint asks you to type the model name. Choosing another model

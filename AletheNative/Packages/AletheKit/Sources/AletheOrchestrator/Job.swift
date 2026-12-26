@@ -280,35 +280,3 @@ public struct JobSnapshot: Hashable, Sendable, Identifiable {
         return .object(object)
     }
 }
-
-public struct OrchestratorSnapshot: Hashable, Sendable {
-    public var jobs: [JobSnapshot]
-    public var planners: [Planner]
-    public var running: Int
-    public var queued: Int
-    public var concurrencyLimit: Int
-
-    public init(
-        jobs: [JobSnapshot] = [],
-        planners: [Planner] = [],
-        running: Int = 0,
-        queued: Int = 0,
-        concurrencyLimit: Int = OrchestratorLimits.defaultConcurrency
-    ) {
-        self.jobs = jobs
-        self.planners = planners
-        self.running = running
-        self.queued = queued
-        self.concurrencyLimit = concurrencyLimit
-    }
-
-    public var json: OrderedJSON {
-        [
-            "jobs": .array(jobs.map(\.json)),
-            "planners": .array(planners.map(\.json)),
-            "running": .integer(running),
-            "queued": .integer(queued),
-            "concurrencyLimit": .integer(concurrencyLimit),
-        ]
-    }
-}

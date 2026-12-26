@@ -8,6 +8,7 @@ enum PlannerStatus {
     static let settledShown = 10
     static let settledShownWithAll = 40
     static let plannersShownWithAll = 20
+    static let shellsShownWithAll = 20
 
     static func make(_ snapshot: OrchestratorSnapshot, planner: String?, all: Bool) -> OrderedJSON {
         guard case .object(var object) = snapshot.json else { return snapshot.json }
@@ -19,7 +20,22 @@ enum PlannerStatus {
         let planners = shown(snapshot.planners, caller: planner, all: all)
         object["planners"] = .array(planners.map(\.json))
         object["omittedPlanners"] = .integer(snapshot.planners.count - planners.count)
+        let shells = shown(snapshot.shells, caller: planner, all: all)
+        object["shells"] = .array(shells.map(\.json))
+        object["omittedShells"] = .integer(snapshot.shells.count - shells.count)
         return .object(object)
+    }
+
+    static func shown(_ shells: [Shell], caller: String, all: Bool) -> [Shell] {
+        let owned = { (shell: Shell) in shell.owner?.id == caller }
+        guard all else { return shells.filter(owned) }
+        let newest = Array(shells.reversed())
+        let ranked: [Shell] = [true, false].flatMap { mine in
+            [true, false].flatMap { running in
+                newest.filter { owned($0) == mine && ($0.status == .running) == running }
+            }
+        }
+        return Array(ranked.prefix(shellsShownWithAll))
     }
 
     static func recent(_ jobs: [JobSnapshot], keepingSettled limit: Int) -> [JobSnapshot] {

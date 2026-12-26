@@ -92,6 +92,8 @@ extension OrchestratorCore: OrchestratorToolHandler {
             return ["released": .array(release(Self.jobIDs(arguments)).map(OrderedJSON.string))]
         } else if ["alethe_steer", "alethe_send", "alethe_answer", "alethe_diff"].contains(name) {
             return try followUpTool(name: name, arguments: arguments)
+        } else if ["alethe_open_shell", "alethe_shell_output"].contains(name) {
+            return try await shellTool(name: name, arguments: arguments, planner: planner)
         } else {
             return try guideTool(name: name, arguments: arguments)
         }

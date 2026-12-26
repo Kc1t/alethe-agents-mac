@@ -5,7 +5,8 @@ import Foundation
 extension OrchestratorCore {
     public func instructions(planner: String?) -> String? {
         PlannerInstructions.make(
-            workers: Array(launchers.launchers.keys), limit: concurrencyLimit, ruleSets: workerRuleSets
+            workers: Array(launchers.launchers.keys), limit: concurrencyLimit, ruleSets: workerRuleSets,
+            shells: hasShellHost
         )
     }
 

@@ -7,6 +7,8 @@ enum PlannerInstructions {
 
     static let reach = "Alethe can run other agents as workers for you."
 
+    static let reachWithShells = "Alethe can run work for you in two ways."
+
     static let workers = """
 
         Workers - other agents
@@ -14,6 +16,19 @@ enum PlannerInstructions {
           judgement: send every unit in one alethe_delegate call instead of using your own subagents.
           Workers are separate processes on their own token budget, and they outlive your turn.
         - Do not delegate what one command does, or what is quicker to do than to describe.
+
+        """
+
+    static let shellsSection = """
+
+        Shells - plain terminals
+        - For anything that should keep running where the person can see it (a dev server, a watcher,
+          logs, a long build), open it with alethe_open_shell instead of running it hidden in your own
+          shell. The person sees it on Alethe's board, can stop and restart it there, and it outlives
+          you. Read what it printed with alethe_shell_output.
+        - Keep the command in the foreground (docker compose up, not up -d): a detached command returns
+          at once, and the person can no longer stop it from the board.
+        - Pass the project's folder as cwd; without it the shell starts in your terminal's folder.
 
         """
 
@@ -55,11 +70,14 @@ enum PlannerInstructions {
         return text
     }()
 
-    static func make(workers available: [String], limit: Int, ruleSets: [WorkerRuleSet]) -> String {
-        [
-            opening, "\nThis session is a planner: besides your own tools, ", reach, "\n",
-            workers, workersLine(available.sorted(), limit: limit), rules(ruleSets), working,
-        ].joined()
+    static func make(workers available: [String], limit: Int, ruleSets: [WorkerRuleSet],
+                     shells: Bool = false) -> String {
+        let parts: [String] = [
+            opening, "\nThis session is a planner: besides your own tools, ", shells ? reachWithShells : reach, "\n",
+            workers, workersLine(available.sorted(), limit: limit), shells ? shellsSection : "", rules(ruleSets),
+            working,
+        ]
+        return parts.joined()
     }
 
     static func workersLine(_ available: [String], limit: Int) -> String {

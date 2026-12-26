@@ -3,6 +3,7 @@ import AletheFoundation
 import AletheIntegrations
 import AletheModel
 import AletheOrchestrator
+import AletheTerminal
 import Foundation
 import Observation
 
@@ -23,9 +24,11 @@ final class OrchestratorService {
     @ObservationIgnored private var setup: Setup?
     @ObservationIgnored private var isEnabled: @MainActor () -> Bool = { false }
     @ObservationIgnored private var leftovers: Task<Void, Never>?
-    @ObservationIgnored private var preparing: Task<OrchestratorCore?, Never>?
+    @ObservationIgnored var preparing: Task<OrchestratorCore?, Never>?
     @ObservationIgnored private var observation: Task<Void, Never>?
     @ObservationIgnored private var isShutDown = false
+    @ObservationIgnored var shellsWanted = false
+    @ObservationIgnored var shellSetup: OrchestratorShellSetup?
 
     private struct Setup {
         var profileDirectory: URL
@@ -54,8 +57,10 @@ final class OrchestratorService {
         let overrides = setup.overrides()
         let leftovers = leftovers
         let (cache, registry, profileDirectory) = (setup.launchers, setup.registry, setup.profileDirectory)
+        let (shell, shellEnvironment) = (ShellLaunch.userShell, ShellLaunch.environment())
         let task = Task { [weak self] () -> OrchestratorCore? in
-            let core = await Task.detached(priority: .userInitiated) { () -> OrchestratorCore in
+            let (core, shells) = await Task.detached(priority: .userInitiated) {
+                () -> (OrchestratorCore, OrchestratorShellSetup) in
                 await leftovers?.value
                 let launchers = WorkerLaunchers.resolve { cache.resolve($0, override: overrides[$0]) }
                 let directories = cache.searchDirectories
@@ -66,11 +71,14 @@ final class OrchestratorService {
                     environment: { WorkerEnvironment.make(for: $0, searchDirectories: directories) }
                 ))
                 await core.restore()
-                return core
+                let environment = OrchestratorShells.environment(shellEnvironment, searchDirectories: directories)
+                return (core, OrchestratorShellSetup(shell: shell, environment: environment, registry: registry))
             }.value
             if let self {
+                self.shellSetup = shells
                 await core.applySettings(self.settings)
                 await core.applyWorkerRules(self.workerRules)
+                await self.syncShells(core)
             }
             self?.observe(core)
             return core
@@ -96,7 +104,8 @@ final class OrchestratorService {
 
     nonisolated func handleMcp(body: Data, planner: String?) async -> AgentHookServer.McpReply {
         guard let core = await coreIfEnabled() else { return .unavailable }
-        let router = PlannerToolRouter(core: core, workspace: await workspaceControl())
+        let shells = await core.hasShellHost
+        let router = PlannerToolRouter(core: core, workspace: await workspaceControl(), shells: shells)
         let reply = await waiting.answer(body, planner: planner) {
             await OrchestratorMCP.handle(body: body, planner: planner, handler: router, tools: router.tools)
         }

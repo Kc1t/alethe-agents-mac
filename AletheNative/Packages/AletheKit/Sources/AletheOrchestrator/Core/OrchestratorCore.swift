@@ -16,6 +16,7 @@ public actor OrchestratorCore {
         public var terminationGrace: Duration
         public var worktrees: GitWorktrees
         public var worktreeSuffix: @Sendable () -> String
+        public var shellHost: (any ShellHost)?
 
         public init(
             launchers: WorkerLaunchers = WorkerLaunchers(),
@@ -26,14 +27,15 @@ public actor OrchestratorCore {
             uncommittedDiff: @escaping @Sendable (String) async -> String? = { await ClaudeWorkerProtocol.uncommittedDiff(in: $0) },
             terminationGrace: Duration = WorkerProcess.terminationGrace,
             worktrees: GitWorktrees = GitWorktrees(),
-            worktreeSuffix: @escaping @Sendable () -> String = { OrchestratorCore.worktreeSuffix() }
+            worktreeSuffix: @escaping @Sendable () -> String = { OrchestratorCore.worktreeSuffix() },
+            shellHost: (any ShellHost)? = nil
         ) {
             self.launchers = launchers
             self.concurrencyLimit = concurrencyLimit
             self.store = store; self.registry = registry
             self.environment = environment; self.uncommittedDiff = uncommittedDiff
             self.terminationGrace = terminationGrace
-            self.worktrees = worktrees; self.worktreeSuffix = worktreeSuffix
+            self.worktrees = worktrees; self.worktreeSuffix = worktreeSuffix; self.shellHost = shellHost
         }
     }
 
@@ -64,6 +66,8 @@ public actor OrchestratorCore {
     var jobCounter: UInt64 = 0
     var runCounter: UInt64 = 0
     var planners: [Planner] = []
+    var shells: [Shell] = []
+    var shellCounter: UInt64 = 0, retiringShells: Task<Void, Never>?
     var workers: [String: WorkerHandle] = [:]
     var spawning: [String: UInt64] = [:]
     var spawnTasks: [UInt64: Task<Void, Never>] = [:]
@@ -103,6 +107,7 @@ public actor OrchestratorCore {
         for planner in restored.planners { upsert(planner) }
         jobCounter = max(jobCounter, restored.jobCounter)
         runCounter = max(runCounter, restored.runCounter)
+        adoptShells(restored)
         evictSettledJobs()
         let prompts = promptQueue()
         Task { await prompts.tick() }
@@ -143,6 +148,7 @@ public actor OrchestratorCore {
         return OrchestratorSnapshot(
             jobs: order.compactMap { jobs[$0]?.snapshot(nowMs: now) },
             planners: planners,
+            shells: shells,
             running: slots.count,
             queued: queue.count,
             concurrencyLimit: concurrencyLimit
@@ -187,7 +193,7 @@ public actor OrchestratorCore {
 
     func persist() {
         evictSettledJobs()
-        configuration.store?.persist(jobs: order.compactMap { jobs[$0] }, planners: planners)
+        configuration.store?.persist(jobs: order.compactMap { jobs[$0] }, planners: planners, shells: shells)
     }
 
     func pushDelivery(kind: String, jobID: String, outcome: String?, text: String) {
@@ -249,6 +255,7 @@ public actor OrchestratorCore {
             }
         }
         slots.removeAll()
+        await endShells()
         notify()
         persist()
         signal()

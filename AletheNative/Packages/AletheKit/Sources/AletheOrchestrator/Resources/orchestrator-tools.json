@@ -142,13 +142,13 @@
     },
     {
         "name": "alethe_status",
-        "description": "Your workers without blocking: status, elapsed time, the last plan steps and token usage, with long texts trimmed. Lists the ones still active plus your most recent settled ones; omitted and omittedPlanners say how many were left out. Use alethe_check for what a worker reported.",
+        "description": "Your workers and shells without blocking: status, elapsed time, the last plan steps and token usage, with long texts trimmed. Lists the ones still active plus your most recent settled ones; omitted, omittedPlanners and omittedShells say how many were left out. Use alethe_check for what a worker reported.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "all": {
                     "type": "boolean",
-                    "description": "Also list other planners and their workers, and older settled workers, still trimmed and capped."
+                    "description": "Also list other planners, their workers and shells, and older settled workers, still trimmed and capped."
                 }
             }
         }

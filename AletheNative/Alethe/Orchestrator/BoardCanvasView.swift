@@ -11,6 +11,7 @@ struct BoardCanvasView: View {
     let project: ProjectID
     let onRevealPlanner: () -> Void
     let onOpenMedia: (MediaItem) -> Void
+    var hasShells = false
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var dragged = CGSize.zero
@@ -29,7 +30,7 @@ struct BoardCanvasView: View {
                     .contentShape(Rectangle())
                     .gesture(pan(ui: ui))
                     .accessibilityHidden(true)
-                if group.runs.isEmpty {
+                if group.runs.isEmpty, !hasShells {
                     Text("orchestrator.emptyPlanner")
                         .font(metrics.font(.footnote))
                         .foregroundStyle(theme[.textTertiary])
@@ -94,8 +95,7 @@ struct BoardCanvasView: View {
     }
 
     private func visibleRect(view: ViewTransform, ui: Double, viewport: CGSize) -> BoardBox {
-        let scale = max(view.scale, BoardLayout.minScale)
-        let margin = Self.cullMargin
+        let (scale, margin) = (max(view.scale, BoardLayout.minScale), Self.cullMargin)
         return BoardBox(
             x: -view.x / scale - margin,
             y: -view.y / scale - margin,

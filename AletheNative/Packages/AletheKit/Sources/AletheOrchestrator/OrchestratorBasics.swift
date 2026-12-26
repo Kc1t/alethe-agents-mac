@@ -123,6 +123,7 @@ public struct Launcher: Hashable, Sendable {
 public enum OrchestratorID {
     public static func job(_ number: UInt64) -> String { "job-" + padded(number) }
     public static func run(_ number: UInt64) -> String { "run-" + padded(number) }
+    public static func shell(_ number: UInt64) -> String { "shell-" + padded(number) }
 
     public static func trailingNumber(_ id: String) -> UInt64 {
         let tail = id.split(separator: "-", omittingEmptySubsequences: false).last ?? ""
