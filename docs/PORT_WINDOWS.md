@@ -24,12 +24,12 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | T12 | Less redrawing in the sidebar and the grid | todo |
 | O1 | Backup without data tied to the computer | done |
 | O2 | 9router on this computer only | done |
-| O3 | Safer conversation handoff | todo |
-| O4 | Review before installing an MCP from the catalog | todo |
-| O5 | Limits and logs | todo |
-| O6 | MCP: names and types | todo |
-| O7 | Codex: a failure is a failure | todo |
-| O8 | Worker in the right folder | todo |
+| O3 | Safer conversation handoff | done |
+| O4 | Review before installing an MCP from the catalog | done |
+| O5 | Limits and logs | done |
+| O6 | MCP: names and types | done |
+| O7 | Codex: a failure is a failure | done |
+| O8 | Worker in the right folder | done |
 | O9 | `alethe_check` and `alethe_status` per planner | todo |
 | O10 | Per-turn time limit without losing work | todo |
 | O11 | Correct and light board | todo |

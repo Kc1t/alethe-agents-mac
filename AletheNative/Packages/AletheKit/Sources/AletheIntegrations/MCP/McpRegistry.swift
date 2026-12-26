@@ -174,8 +174,7 @@ public enum McpRegistryParser {
     }
 
     static func runtime(registryType: String, hint: String?) -> String? {
-        if let hint, ["npx", "uvx", "docker", "dnx"].contains(hint) { return hint }
-        return ["npm": "npx", "pypi": "uvx", "oci": "docker", "nuget": "dnx"][registryType]
+        McpPackagePin.runtime(registryType: registryType, hint: hint)
     }
 
     private static func packageInstall(_ package: Object) -> McpInstallOption? {
@@ -186,11 +185,12 @@ public enum McpRegistryParser {
         guard transport == "stdio" else { return nil }
 
         var args = argumentValues(package["runtimeArguments"])
-        if registryType == "npm", let version = text(package, "version") {
-            args.append("\(identifier)@\(version)")
-        } else {
-            args.append(identifier)
+        let version = text(package, "version")
+        let pin = McpPackagePin(identifier: identifier, registryType: registryType, version: version)
+        guard let pinned = pin.argument else {
+            return nil
         }
+        args.append(pinned)
         args += argumentValues(package["packageArguments"])
         return McpInstallOption(kind: .stdio, label: "\(runtime) \(identifier)", command: runtime, args: args,
                                 env: envHints(package["environmentVariables"]))

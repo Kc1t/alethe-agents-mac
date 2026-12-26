@@ -122,7 +122,7 @@ extension OrchestratorCore {
         let step = session.receive(message)
         var changed = false
         var asked = false
-        var ended: (succeeded: Bool, summary: String)?
+        var ended: CodexTurnEnd?
         for event in step.events {
             job.apply(event)
             if case .replyDelta = event {
@@ -130,8 +130,8 @@ extension OrchestratorCore {
             } else if case .approvalRequested = event {
                 asked = true
                 changed = true
-            } else if case .turnEnded(let succeeded, let summary) = event {
-                ended = (succeeded, summary)
+            } else if case .turnEnded(let end) = event {
+                ended = end
             } else {
                 changed = true
             }
@@ -142,8 +142,8 @@ extension OrchestratorCore {
         for outgoing in step.outgoing { handle.process.writer.send(outgoing) }
 
         if let ended {
-            finishTurn(jobID, status: ended.succeeded ? .done : .failed,
-                       outcome: ended.succeeded ? "succeeded" : "failed", text: ended.summary, terminal: false)
+            finishTurn(jobID, status: ended.status, outcome: ended.outcome, text: ended.summary,
+                       terminal: ended.terminal)
         } else if changed {
             notify()
         }

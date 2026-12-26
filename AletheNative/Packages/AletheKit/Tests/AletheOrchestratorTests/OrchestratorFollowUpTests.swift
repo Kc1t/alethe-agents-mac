@@ -77,7 +77,7 @@ private func makeCore(_ launchers: [Launcher] = []) -> OrchestratorCore {
         launchers: configured,
         uncommittedDiff: { _ in nil },
         terminationGrace: .milliseconds(500),
-        worktrees: GitWorktrees(runner: GitRunner(environment: gitEnvironment))
+        worktrees: GitWorktrees(runner: GitRunner(environment: gitEnvironment)), worktreeSuffix: { "x" }
     ))
 }
 
@@ -204,14 +204,14 @@ private func removeRepository(_ folder: URL) {
             let path = try #require(job.objectValue?["worktree"]?.stringValue, "a worktree path")
             #expect(FileManager.default.fileExists(atPath: URL(filePath: path).appending(path: "seed.txt").path),
                     "worktree was not checked out at \(path)")
-            #expect(path.hasSuffix(".alethe/worktrees/job-0\(index + 1)"), "\(path)")
+            #expect(path.hasSuffix(".alethe/worktrees/job-0\(index + 1)-x"), "\(path)")
             paths.append(path)
         }
         #expect(paths.count == 2 && paths[0] != paths[1], "both workers landed in the same directory")
         #expect(await core.job("job-01")?.cwd == paths.first)
         #expect(await core.job("job-01")?.worktree == paths.first)
-        try git(["rev-parse", "--verify", "refs/heads/alethe/agent-job-01"], in: repo)
-        try git(["rev-parse", "--verify", "refs/heads/alethe/agent-job-02"], in: repo)
+        try git(["rev-parse", "--verify", "refs/heads/alethe/agent-job-01-x"], in: repo)
+        try git(["rev-parse", "--verify", "refs/heads/alethe/agent-job-02-x"], in: repo)
 
         _ = try await call(core, "alethe_check", ["wait": true, "timeoutMs": 30000])
         await core.shutdown()
@@ -221,7 +221,7 @@ private func removeRepository(_ folder: URL) {
         let repo = try seededRepository("rollback")
         defer { removeRepository(repo) }
         try FileManager.default.createDirectory(
-            at: repo.appending(path: ".alethe/worktrees/job-02"), withIntermediateDirectories: true)
+            at: repo.appending(path: ".alethe/worktrees/job-02-x"), withIntermediateDirectories: true)
         let core = makeCore([silentLauncher()])
         let result = try await call(core, "alethe_delegate", [
             "cwd": .string(repo.path), "tasks": ["one", "two"], "isolate": true,
@@ -229,8 +229,8 @@ private func removeRepository(_ folder: URL) {
         let error = try #require(result["error"]?.stringValue, "\(result)")
         #expect(error.contains("git repository") && error.contains("already exists"), "\(error)")
 
-        #expect(!FileManager.default.fileExists(atPath: repo.appending(path: ".alethe/worktrees/job-01").path))
-        #expect(try git(["branch", "--list", "alethe/agent-job-01"], in: repo).isEmpty, "the branch was left behind")
+        #expect(!FileManager.default.fileExists(atPath: repo.appending(path: ".alethe/worktrees/job-01-x").path))
+        #expect(try git(["branch", "--list", "alethe/agent-job-01-x"], in: repo).isEmpty, "the branch was left behind")
         #expect(GitWorktrees.parsePorcelain(try git(["worktree", "list", "--porcelain"], in: repo)).count == 1)
         #expect(await core.snapshot().jobs.isEmpty, "nothing of the batch was accepted")
         #expect(await core.counts().queued == 0)

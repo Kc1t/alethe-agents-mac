@@ -15,6 +15,7 @@ public actor OrchestratorCore {
         public var uncommittedDiff: @Sendable (_ cwd: String) async -> String?
         public var terminationGrace: Duration
         public var worktrees: GitWorktrees
+        public var worktreeSuffix: @Sendable () -> String
 
         public init(
             launchers: WorkerLaunchers = WorkerLaunchers(),
@@ -24,16 +25,15 @@ public actor OrchestratorCore {
             environment: @escaping @Sendable (Launcher) -> [String: String] = OrchestratorCore.defaultEnvironment,
             uncommittedDiff: @escaping @Sendable (String) async -> String? = { await ClaudeWorkerProtocol.uncommittedDiff(in: $0) },
             terminationGrace: Duration = WorkerProcess.terminationGrace,
-            worktrees: GitWorktrees = GitWorktrees()
+            worktrees: GitWorktrees = GitWorktrees(),
+            worktreeSuffix: @escaping @Sendable () -> String = { OrchestratorCore.worktreeSuffix() }
         ) {
             self.launchers = launchers
             self.concurrencyLimit = concurrencyLimit
-            self.store = store
-            self.registry = registry
-            self.environment = environment
-            self.uncommittedDiff = uncommittedDiff
+            self.store = store; self.registry = registry
+            self.environment = environment; self.uncommittedDiff = uncommittedDiff
             self.terminationGrace = terminationGrace
-            self.worktrees = worktrees
+            self.worktrees = worktrees; self.worktreeSuffix = worktreeSuffix
         }
     }
 
@@ -130,9 +130,9 @@ public actor OrchestratorCore {
 
     private func upsert(_ planner: Planner) {
         if let index = planners.firstIndex(where: { $0.id == planner.id }) {
-            planners[index] = planner
+            planners[index] = planner.keepingFolder(of: planners[index])
         } else {
-            planners.append(planner)
+            planners.append(planner.keepingFolder(of: nil))
         }
     }
 

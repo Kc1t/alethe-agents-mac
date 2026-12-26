@@ -135,7 +135,7 @@ struct TelemetryTests {
         #expect(await telemetry.traces().map(\.type) == ["A", "B", "C"])
     }
 
-    @Test func fileLinesAreRedactedJSON() async throws {
+    @Test func fileLinesLeaveTextOut() async throws {
         let directory = temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
         let secret = "sk-ant-api03-AbCdEfGhIjKlMnOpQrStUv"
@@ -144,7 +144,7 @@ struct TelemetryTests {
                                         data: .object(["api_key": .string(secret), "note": .string("key \(secret)")])))
         let text = try String(contentsOf: directory.appending(path: Telemetry.fileName), encoding: .utf8)
         #expect(!text.contains(secret))
-        #expect(text.contains(SecretRedactor.placeholder))
+        #expect(!text.contains("api_key") && !text.contains("note"))
         let lines = text.split(separator: "\n")
         #expect(lines.count == 1)
         let decoded = try JSONDecoder().decode(BusEvent.self, from: Data(lines[0].utf8))

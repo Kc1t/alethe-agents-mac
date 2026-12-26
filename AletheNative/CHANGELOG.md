@@ -28,6 +28,27 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - 9router now starts with the same flags as on Windows, for Alethe's own copy and for one you installed: it skips its
   interactive menu and only listens on this computer, at the port set in Settings. Like on Windows, 9router then shows
   its own icon in the menu bar while it runs.
+- Conversation handoff is safer, as on Windows: the packet written for the other agent can only be read by you, a
+  secret pasted while editing it is hidden again before it is written, and in the web interface you can choose to
+  send only your own messages, with the branch and how many files changed but no assistant replies, tool activity
+  or file names. The choice is kept for the next handoff.
+- In the web interface, adding an MCP server from the catalog now shows where it comes from first, as on Windows: its
+  registry name, the published title and version and its repository, and it is added only after you tick that you
+  understand it is third-party software. In both interfaces, catalog packages are pinned to the exact published
+  version (npm and PyPI), and servers that would run through Docker or dnx are no longer offered.
+- The local telemetry log (`telemetry.jsonl` in the logs folder) now keeps only each event's type, time and
+  identifiers and its duration, cost and memory figures, as on Windows; message text, paths and other details are no
+  longer written to it.
+- Remote control keeps at most 256 messages waiting for each phone, as on Windows. A phone that stops reading is
+  disconnected and reconnects on its own, instead of the queue growing without limit.
+- The local hook listener that agents report to only accepts the routes Alethe sets up (Claude Code, Codex and Codex
+  subagents) and answers 404 to any other, as on Windows.
+- The scripts that forward Codex events to Alethe no longer put the listener's token in curl's command line, where
+  other programs on this Mac could read it; curl now reads it from its configuration input.
+- MCP health checks in the project view run in the open project's folder, so its project servers are checked too, and
+  read Claude Code servers whose names hold a colon (such as plugin servers) and their status from the marker, as on
+  Windows. Switching project or scope clears the old results. An SSE server is no longer written to Codex's
+  configuration or offered to it, and Codex's target says why: Codex only connects to streamable HTTP servers.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
@@ -87,6 +108,15 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   again. Before, the failure was silent and the change could be lost.
 
 ### Orchestration
+- A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the
+  app's own folder, as on Windows; if Alethe does not know that terminal's folder, the agent is asked to pass one.
+  Each isolated worker's worktree and branch get a short unique suffix, so restarting the app no longer collides
+  with the worktrees an earlier session left, and `readOnly` must be true or false instead of being read as false.
+- A Codex worker whose turn fails now shows as failed, with Codex's reason, and one whose turn was interrupted as
+  cancelled; before, every finished turn counted as a success. A worker Codex will not open, or whose next turn it
+  refuses, fails at once instead of showing running until its time ran out, or for good. Stopping a worker from its
+  question now reaches Codex as a cancel, every turn keeps the worker's own approval setting, and a request for more
+  permissions waits for your answer like a command does, as on Windows.
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
   Claude or Codex terminal can list your projects and terminals, add a project, open agents in the background, send
   messages to your other agents, read their answers, and suspend the ones idle the longest to free memory. It never

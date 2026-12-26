@@ -43,9 +43,12 @@ final class ApplyWorktreeCenter {
         if case .applied = phase(job.id) { return }
         let apply = WorktreeApply(operations: operations)
         let (id, worktree) = (job.id, URL(filePath: path, directoryHint: .isDirectory))
+        let folderName = worktree.lastPathComponent
         start(id, .previewing) { generation in
             let result = await Task.detached { () -> Result<WorktreeApplyPreview, Error> in
-                do { return .success(try await apply.preview(worktree: worktree, agentID: id)) } catch { return .failure(error) }
+                do {
+                    return .success(try await apply.preview(worktree: worktree, agentID: folderName))
+                } catch { return .failure(error) }
             }.value
             guard self.isCurrent(id, generation) else { return }
             if case .success(let preview) = result {

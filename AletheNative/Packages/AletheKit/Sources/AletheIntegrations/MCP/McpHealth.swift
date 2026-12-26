@@ -31,22 +31,12 @@ public enum McpHealthParser {
     public static func parseClaude(_ stdout: String) -> [McpHealth] {
         stdout.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).compactMap { raw in
             let line = String(raw)
-            guard let colon = line.firstIndex(of: ":") else { return nil }
-            let name = line[..<colon].trimmingCharacters(in: .whitespaces)
-            let rest = line[line.index(after: colon)...]
-            guard !name.isEmpty, let separator = rest.range(of: " - ", options: .backwards) else { return nil }
-            let tail = rest[separator.upperBound...].lowercased()
-            let status: McpHealthStatus
-            if tail.contains("connected") {
-                status = .connected
-            } else if tail.contains("auth") {
-                status = .needsAuth
-            } else if tail.contains("failed") || tail.contains("error") {
-                status = .failed
-            } else {
-                status = .unknown
-            }
-            return McpHealth(name: name, status: status)
+            guard let dash = line.range(of: " - ", options: .backwards),
+                  let colon = line[..<dash.lowerBound].range(of: ": ", options: .backwards) else { return nil }
+            let name = line[..<colon.lowerBound].trimmingCharacters(in: .whitespaces)
+            let tail = line[dash.upperBound...].trimmingCharacters(in: .whitespaces)
+            guard !name.isEmpty, !tail.isEmpty else { return nil }
+            return McpHealth(name: name, status: McpClaudeStatus.status(of: tail))
         }
     }
 
@@ -102,8 +92,9 @@ public enum McpHealthParser {
 }
 
 public struct McpHealthChecker: Sendable {
-    public typealias Runner = @Sendable (_ executable: String, _ arguments: [String], _ timeout: Duration)
-        async throws(ExternalCommandError) -> ExternalCommandResult
+    public typealias Runner = @Sendable (_ executable: String, _ arguments: [String], _ folder: URL?,
+                                         _ timeout: Duration) async throws(ExternalCommandError)
+        -> ExternalCommandResult
 
     public static let timeout: Duration = .seconds(45)
 
@@ -114,9 +105,9 @@ public struct McpHealthChecker: Sendable {
     public init(
         resolve: @escaping @Sendable (String) -> String? = { LauncherResolver().resolve($0) },
         timeout: Duration = McpHealthChecker.timeout,
-        run: @escaping Runner = { (executable: String, arguments: [String], timeout: Duration)
+        run: @escaping Runner = { (executable: String, arguments: [String], folder: URL?, timeout: Duration)
             async throws(ExternalCommandError) -> ExternalCommandResult in
-            try await ExternalCommand.run(executable, arguments, timeout: timeout)
+            try await ExternalCommand.run(executable, arguments, directory: folder, timeout: timeout)
         }
     ) {
         self.resolve = resolve
@@ -125,12 +116,12 @@ public struct McpHealthChecker: Sendable {
     }
 
     @concurrent
-    public func check(_ agent: McpAgent) async throws(McpHealthError) -> [McpHealth] {
+    public func check(_ agent: McpAgent, in folder: URL? = nil) async throws(McpHealthError) -> [McpHealth] {
         guard let cli = McpHealthParser.cli(for: agent) else { throw .unsupportedAgent }
         guard let executable = resolve(cli.binary) else { throw .cliNotFound }
         let result: ExternalCommandResult
         do {
-            result = try await run(executable, cli.arguments, timeout)
+            result = try await run(executable, cli.arguments, folder, timeout)
         } catch {
             if case .timedOut = error { throw .timedOut }
             if case .cancelled = error { throw .cancelled }

@@ -88,21 +88,21 @@ private func pageBody(cursor: String? = "abc:1.0") -> Data {
     @Test func registryTypesMapToRuntimes() throws {
         #expect(McpRegistryParser.runtime(registryType: "npm", hint: nil) == "npx")
         #expect(McpRegistryParser.runtime(registryType: "pypi", hint: nil) == "uvx")
-        #expect(McpRegistryParser.runtime(registryType: "oci", hint: nil) == "docker")
-        #expect(McpRegistryParser.runtime(registryType: "nuget", hint: nil) == "dnx")
+        #expect(McpRegistryParser.runtime(registryType: "oci", hint: nil) == nil)
+        #expect(McpRegistryParser.runtime(registryType: "nuget", hint: nil) == nil)
         #expect(McpRegistryParser.runtime(registryType: "mcpb", hint: nil) == nil)
-        #expect(McpRegistryParser.runtime(registryType: "npm", hint: "docker") == "docker")
+        #expect(McpRegistryParser.runtime(registryType: "npm", hint: "docker") == nil)
         let pypi = #"{"name":"a/b","packages":[{"registryType":"pypi","identifier":"srv","version":"1.2"}]}"#
-        #expect(try entry(pypi).installs.first?.args == ["srv"])
+        #expect(try entry(pypi).installs.first?.args == ["srv==1.2"])
     }
 
     @Test func namedArgumentsKeepNameThenValue() throws {
         let raw = #"""
-        {"name":"a/b","packages":[{"registryType":"oci","identifier":"img","runtimeArguments":[
+        {"name":"a/b","packages":[{"registryType":"npm","identifier":"img","version":"1.0.0","runtimeArguments":[
           {"type":"named","name":"--rm"},{"type":"named","name":"-e","value":"X=1"}],
           "packageArguments":[{"type":"positional","default":"serve"}]}]}
         """#
-        #expect(try entry(raw).installs.first?.args == ["--rm", "-e", "X=1", "img", "serve"])
+        #expect(try entry(raw).installs.first?.args == ["--rm", "-e", "X=1", "img@1.0.0", "serve"])
     }
 
     @Test func aPackageWithARemoteTransportIsLeftToItsRemote() throws {

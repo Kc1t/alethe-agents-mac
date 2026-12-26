@@ -113,10 +113,19 @@ public final class AgentHookServer: @unchecked Sendable {
             let planner = request.headers["x-alethe-planner"].flatMap { $0.isEmpty ? nil : $0 }
             return .mcp(handler, body: request.body, planner: planner)
         }
-        guard request.method == "POST", request.path.hasPrefix("/hook/"),
+        guard request.method == "POST", let agent = Self.hookAgent(path),
               let tab = request.headers["x-alethe-tab"], !tab.isEmpty else { return .status(404) }
-        handler(String(request.path.dropFirst("/hook/".count)), tab, request.body)
+        handler(agent, tab, request.body)
         return .status(200)
+    }
+
+    static let hookAgents: Set<String> = ["claude", "codex", AgentHookWiring.codexSubagentRoute]
+
+    static func hookAgent(_ path: String) -> String? {
+        let prefix = "/hook/"
+        guard path.hasPrefix(prefix) else { return nil }
+        let agent = String(path.dropFirst(prefix.count))
+        return hookAgents.contains(agent) ? agent : nil
     }
 
     private func respond(_ connection: NWConnection, with reply: McpReply) {

@@ -29,6 +29,11 @@ struct HandoffSheet: View {
     }
 
     private var target: AgentKind? { source.flatMap { Handoff.counterpart(of: AgentKind(rawValue: $0.tab.agent)) } }
+    private var scope: Handoff.Scope { Handoff.Scope(preference: environment.preferences?.document.handoffScope) }
+    private var shownScope: Handoff.Scope { metrics.isWebInterface ? scope : .full }
+    private var scopeBinding: Binding<Handoff.Scope> {
+        Binding(get: { scope }, set: { next in environment.preferences?.update { $0.handoffScope = next.rawValue } })
+    }
     private var byteCount: Int { content.utf8.count }
 
     var body: some View {
@@ -43,6 +48,7 @@ struct HandoffSheet: View {
             } else { Text("menu.terminal.handoff") }
         } content: {
             VStack(alignment: .leading, spacing: metrics.size(10)) {
+            HandoffScopePicker(scope: scopeBinding)
             if let draft {
                 HStack(spacing: metrics.space(.l)) {
                     Text(String(format: String(localized: "handoff.included"), draft.includedEvents))
@@ -95,7 +101,7 @@ struct HandoffSheet: View {
                 }
             }
         }
-        .task { await prepare() }
+        .task(id: scope) { await prepare() }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("handoff")
     }
@@ -166,10 +172,18 @@ struct HandoffSheet: View {
 
     private func prepare() async {
         guard let source, let target else { failure = .unsupported; return }
-        unrestricted = source.tab.unrestricted || (environment.preferences?.document.alwaysStartUnrestricted ?? false)
+        if draft == nil, failure == nil {
+            let always = environment.preferences?.document.alwaysStartUnrestricted ?? false
+            unrestricted = source.tab.unrestricted || always
+        }
         let kind = AgentKind(rawValue: source.tab.agent), session = source.tab.sessionID
         let cwd = source.tab.workingDirectory ?? source.project.folder
-        let result = await Task.detached(operation: { Handoff.prepare(source: kind, target: target, sessionID: session, cwd: cwd) }).value
+        let request = Handoff.Request(source: kind, target: target, sessionID: session, cwd: cwd, scope: shownScope)
+        draft = nil
+        failure = nil
+        error = nil
+        let result = await Task.detached(operation: { Handoff.prepare(request) }).value
+        guard !Task.isCancelled, request.scope == shownScope else { return }
         if case .success(let prepared) = result {
             draft = prepared
             content = prepared.content
