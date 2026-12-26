@@ -60,7 +60,7 @@ struct SidebarRowKeys: ViewModifier {
                             .allowsHitTesting(false)
                     }
                 }
-                .onKeyPress(keys: [.return, .space]) { press in
+                .onKeyPress(keys: [.return, .space], phases: .down) { press in
                     guard press.modifiers.isEmpty else { return .ignored }
                     activate()
                     return .handled

@@ -40,10 +40,31 @@ extension WorkspaceDocument {
     }
 
     public mutating func addPanesToCurrent(_ ids: [PaneID]) {
+        if let index = workspace.tabs.firstIndex(where: { $0.id == workspace.activeTabID }),
+           let picked = workspace.tabs[index].pickedPaneIDs {
+            addPanes(ids, toPicked: picked, at: index)
+            return
+        }
         for id in ids {
             guard let (project, _) = pane(id) else { continue }
             addWebProject(project.id)
             focusWebPane(id)
         }
+    }
+
+    private mutating func addPanes(_ ids: [PaneID], toPicked picked: [PaneID], at index: Int) {
+        let added = ids.filter { pane($0) != nil && !picked.contains($0) }
+        guard let last = added.last else { return }
+        workspace.tabs[index].pickedPaneIDs = picked + added
+        for id in added {
+            restorePane(id)
+            restoreGrid(holding: id)
+            if let owner = pane(id)?.project.id, !workspace.openProjectIDs.contains(owner) {
+                workspace.openProjectIDs.append(owner)
+            }
+        }
+        workspace.focusedPaneID = last
+        workspace.selectedProjectID = pane(last)?.project.id
+        syncActiveTab()
     }
 }

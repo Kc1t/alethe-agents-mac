@@ -149,7 +149,7 @@ extension WorkspaceDocument {
 
     public mutating func openInTab(_ id: ProjectID) {
         guard project(id) != nil else { return }
-        if workspace.openProjectIDs.contains(id), !isShowingAgents {
+        if workspace.openProjectIDs.contains(id), !isShowingPaneScope {
             workspace.selectedProjectID = id
             syncActiveTab()
             return

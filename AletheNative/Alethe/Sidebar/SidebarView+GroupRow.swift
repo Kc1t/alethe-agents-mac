@@ -145,6 +145,7 @@ private struct GroupRowLabel: View {
         actions.openGroup(group.id, adding: false, web: metrics.isWebInterface)
         environment.showingHome = false
     })
+    .modifier(SidebarRowKeys { actions.setCollapsed(group.id, !group.isCollapsed) })
     .modifier(SidebarWebRow(kind: .group,
         first: doc.childGroups(of: metrics.style == .clean ? group.parentID : nil).first?.id == group.id))
     .modifier(SidebarGroupRowDrop(target: group.id, actions: actions, targeted: $dropTarget))

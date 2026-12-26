@@ -249,7 +249,7 @@ extension WorkspaceDocument {
 
     public mutating func open(_ id: ProjectID) {
         guard project(id) != nil else { return }
-        guard !isShowingAgents else {
+        guard !isShowingPaneScope else {
             openWebProject(id)
             return
         }

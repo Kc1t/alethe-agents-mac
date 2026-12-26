@@ -7,6 +7,7 @@ extension WorkspaceTab {
 extension WorkspaceDocument {
     public var agentsTab: WorkspaceTab? { workspace.tabs.first(where: \.isAgents) }
     public var isShowingAgents: Bool { activeWorkspaceTab?.isAgents == true }
+    public var isShowingPaneScope: Bool { activeWorkspaceTab?.shownIDs != nil }
 
     public func shownPanes(of project: Project) -> [Pane] {
         guard let shown = activeWorkspaceTab?.shownIDs else { return project.visiblePanes }

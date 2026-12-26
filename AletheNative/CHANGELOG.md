@@ -144,8 +144,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   several terminals, and right-clicking one of them opens them together in a new tab or adds them to the current view.
 
 ### Quick sessions
-- In the web interface, ⌘⇧` (or ⌃⇧`, the key left of 1) opens a shell in the active project's folder, and ⌘⇧D (or
-  ⌃⇧D) duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
+- In the web interface, ⌃⇧` (the key left of 1) opens a shell in the active project's folder, and ⌘⇧D (or ⌃⇧D)
+  duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
+  [Mac-different] MD-036
 
 ### Orchestration
 - A worker delegated without a folder now runs in the folder of the agent terminal that delegated it, not in the

@@ -100,7 +100,7 @@ extension WorkspaceDocument {
 
     public mutating func addWebProject(_ id: ProjectID) {
         guard project(id) != nil else { return }
-        guard workspace.activeTabID != nil, !isShowingAgents else { openWebProject(id); return }
+        guard workspace.activeTabID != nil, !isShowingPaneScope else { openWebProject(id); return }
         open(id)
         if let index = workspace.tabs.firstIndex(where: { $0.id == workspace.activeTabID }) {
             workspace.tabs[index].kind = .composition
