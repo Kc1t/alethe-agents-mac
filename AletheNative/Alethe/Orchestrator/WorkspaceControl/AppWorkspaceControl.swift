@@ -2,6 +2,7 @@ import AletheAgents
 import AletheIntegrations
 import AletheModel
 import AletheOrchestrator
+import AletheTerminal
 import Foundation
 
 @MainActor
@@ -259,8 +260,15 @@ extension AppWorkspaceControl {
         result.memoryMB = usage.map { Int($0.memoryMB) }
         result.liveWorkers = environment.orchestrator.snapshot.jobs
             .count { $0.plannerID == tab.id.rawValue && !$0.status.settled }
-        result.runsBackgroundCommand = BackgroundCommand.isRunning(in: usage?.children.map(\.command) ?? [])
+        result.runsBackgroundCommand = BackgroundCommand.isRunning(in: usage?.children.lazy.map(Self.command) ?? [])
         return result
+    }
+
+    private static let shells: Set<String> = ["zsh", "bash", "sh", "fish"]
+
+    private static func command(of node: ProcessNode) -> String {
+        guard node.command.isEmpty, shells.contains(String(node.name.drop { $0 == "-" })) else { return node.command }
+        return ProcessInspector.command(of: node.pid)
     }
 
     private static func description(_ text: String?, _ date: Date?) -> ControlledDescription? {

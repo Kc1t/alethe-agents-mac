@@ -48,6 +48,8 @@ final class ResourceMonitor {
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var pressureSource: DispatchSourceMemoryPressure?
     @ObservationIgnored private var sampling = false
+    @ObservationIgnored private var sampleAgain = false
+    @ObservationIgnored private var detailViewers = 0
     @ObservationIgnored private var background: Set<TabID> = []
     @ObservationIgnored private var lastUsed: [TabID: Date] = [:]
     @ObservationIgnored private var pressureChanges = 0
@@ -71,39 +73,35 @@ final class ResourceMonitor {
         pressureSource = source
     }
 
+    func showDetails() {
+        detailViewers += 1
+        guard detailViewers == 1 else { return }
+        if sampling { sampleAgain = true } else { check() }
+    }
+
+    func hideDetails() {
+        detailViewers = max(0, detailViewers - 1)
+    }
+
     func check() {
         guard !sampling, let environment, let workspace = environment.workspace else { return }
         sampling = true
+        sampleAgain = false
         let processes = environment.terminals.running.map { $0.view.processID }
+        let details = detailViewers > 0
         Task {
-            defer { sampling = false }
             let sample = await Task.detached(priority: .utility) {
-                let parents = ProcessTree.currentParents()
-                var memory: [pid_t: Double] = [:]
-                var counts: [pid_t: Int] = [:]
-                var children: [pid_t: [ProcessNode]] = [:]
-                for pid in processes where pid > 0 {
-                    let descendants = ProcessTree.descendants(of: pid, parents: parents)
-                    counts[pid] = descendants.count
-                    memory[pid] = descendants.reduce(0) { $0 + SystemResources.footprintMB(of: $1) }
-                    children[pid] = ProcessInspector.children(of: pid, parents: parents)
-                }
-                return Reading(parents: parents, memory: memory, counts: counts, children: children,
-                              system: SystemResources.memory(), appMB: SystemResources.footprintMB(of: getpid()))
+                ResourceReading.sample(processes, details: details)
             }.value
-            guard environment.workspace === workspace else { return }
-            apply(sample, environment: environment, document: workspace.document)
+            sampling = false
+            if environment.workspace === workspace {
+                apply(sample, environment: environment, document: workspace.document)
+            }
+            if sampleAgain { check() }
         }
     }
 
-    private struct Reading: Sendable {
-        let parents: [pid_t: pid_t]
-        let memory: [pid_t: Double]
-        let counts: [pid_t: Int]
-        let children: [pid_t: [ProcessNode]]
-        let system: SystemResources.Memory
-        let appMB: Double
-    }
+    private typealias Reading = ResourceReading
 
     private func apply(_ sample: Reading, environment: AppEnvironment, document: WorkspaceDocument) {
         let policy = environment.preferences?.document.resources ?? ResourcePolicy()

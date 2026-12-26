@@ -40,6 +40,8 @@ struct AIProcessList: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("memory.ai.list")
+        .onAppear { environment.resources.showDetails() }
+        .onDisappear { environment.resources.hideDetails() }
     }
 
     private func session(_ usage: ResourceMonitor.TerminalUsage) -> some View {
