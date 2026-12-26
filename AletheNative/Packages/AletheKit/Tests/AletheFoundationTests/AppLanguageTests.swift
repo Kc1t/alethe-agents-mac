@@ -28,9 +28,16 @@ import Testing
         withDomain { defaults, setting in
             defaults.setPersistentDomain(["AppleLanguages": ["en-GB"]], forName: setting.domain)
             #expect(setting.current(in: defaults) == .english)
+            defaults.setPersistentDomain(["AppleLanguages": ["zh-Hans-CN"]], forName: setting.domain)
+            #expect(setting.current(in: defaults) == .chineseSimplified)
             defaults.setPersistentDomain(["AppleLanguages": ["fr"]], forName: setting.domain)
             #expect(setting.current(in: defaults) == .system)
         }
+    }
+
+    @Test func offersSimplifiedChineseByItsOwnName() {
+        #expect(AppLanguage.chineseSimplified.rawValue == "zh-Hans")
+        #expect(AppLanguage.chineseSimplified.nativeName == "简体中文")
     }
 
     @Test func relaunchDropsLanguageOverridesOnly() {

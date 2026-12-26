@@ -4,6 +4,7 @@ public enum AppLanguage: String, CaseIterable, Sendable {
     case system
     case english = "en"
     case portugueseBrazil = "pt-BR"
+    case chineseSimplified = "zh-Hans"
 
     public var nativeName: String? {
         Self.nativeNames[self]
@@ -12,6 +13,7 @@ public enum AppLanguage: String, CaseIterable, Sendable {
     private static let nativeNames: [Self: String] = [
         .english: "English",
         .portugueseBrazil: "Português (Brasil)",
+        .chineseSimplified: "简体中文",
     ]
 }
 

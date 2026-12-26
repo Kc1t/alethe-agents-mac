@@ -187,6 +187,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - In the web interface, About ends with the Alethe tutorial videos, which play right there or open on YouTube.
   [Mac-different] MD-041
 
+### Languages
+- Alethe can now be used in Simplified Chinese: pick 简体中文 in Settings or at the start of onboarding. The texts
+  that the Windows app already has come from its translation. `Scripts/check-strings.py` counts any key still
+  missing its Chinese text, and `--complete` makes that an error.
+
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
   from its install button with its npm package (`@moonshot-ai/kimi-code`, `@xai-official/grok`, `codewhale`), only when

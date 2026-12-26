@@ -142,7 +142,7 @@ struct OnboardingWebHeader: View {
             .accessibilityLabel(Text(verbatim: progressLabel))
             .accessibilityIdentifier("onboarding.progress")
             HStack(spacing: metrics.size(2)) {
-                ForEach([AppLanguage.english, .portugueseBrazil], id: \.self) { option in
+                ForEach([AppLanguage.english, .portugueseBrazil, .chineseSimplified], id: \.self) { option in
                     Button { language = option; LanguageSetting().set(option) } label: {
                         Text(verbatim: String(option.rawValue.prefix(2)).uppercased())
                             .font(metrics.font(size: 10.5))
