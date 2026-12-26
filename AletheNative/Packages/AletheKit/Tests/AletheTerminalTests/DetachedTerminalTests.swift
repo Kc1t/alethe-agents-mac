@@ -29,8 +29,8 @@ import Testing
         pane.frame = host.bounds
         window.orderBack(nil)
         defer { window.close() }
-        var exited = false
-        pane.onExit = { _ in exited = true }
+        let output = OutputWatch()
+        _ = pane.tap.observeOutput { output.record($0) }
         pump(1.5)
         pane.removeFromSuperview()
         pump(0.2)
@@ -38,17 +38,37 @@ import Testing
         var peak = baseline
         pane.type("go\n")
         let deadline = Date().addingTimeInterval(Self.patience)
-        while !exited, Date() < deadline {
+        while !output.finished, Date() < deadline {
             pump(0.1)
             peak = max(peak, SystemResources.footprintMB(of: getpid()))
         }
         pane.terminate()
-        #expect(exited)
+        #expect(output.finished, "read \(output.byteCount) bytes")
         #expect(peak - baseline < Self.memoryAllowanceMB, "memory grew by \(peak - baseline) MB")
     }
 
     private func pump(_ seconds: TimeInterval) {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+    }
+}
+
+private final class OutputWatch: @unchecked Sendable {
+    private static let marker = Data("finished".utf8)
+    private let lock = NSLock()
+    private var tail = Data()
+    private var bytes = 0
+    private var done = false
+
+    var finished: Bool { lock.withLock { done } }
+    var byteCount: Int { lock.withLock { bytes } }
+
+    func record(_ chunk: Data) {
+        lock.withLock {
+            bytes += chunk.count
+            let window = tail + chunk
+            done = done || window.range(of: Self.marker) != nil
+            tail = window.suffix(Self.marker.count)
+        }
     }
 }
