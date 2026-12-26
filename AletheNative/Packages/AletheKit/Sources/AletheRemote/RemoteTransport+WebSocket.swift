@@ -93,7 +93,7 @@ extension RemoteTransport {
                     guard let self, await self.send(frame, on: session) else { return }
                 }
                 guard !Task.isCancelled else { return }
-                await self?.send(RemoteFrame.expired, on: session)
+                await self?.sendExpiredUnlessAlive(id, on: session)
                 session.socket.closeWebSocket()
             }
             RemoteLog.logger.info("device \(id, privacy: .public) connected over WebSocket")
@@ -137,6 +137,11 @@ extension RemoteTransport {
                 return
             }
         }
+    }
+
+    private func sendExpiredUnlessAlive(_ id: Int, on session: WebSocketSession) async {
+        guard await !hub.sessionAlive(id) else { return }
+        await send(RemoteFrame.expired, on: session)
     }
 
     @discardableResult

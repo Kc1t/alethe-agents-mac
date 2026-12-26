@@ -39,6 +39,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - The local telemetry log (`telemetry.jsonl` in the logs folder) now keeps only each event's type, time and
   identifiers and its duration, cost and memory figures, as on Windows; message text, paths and other details are no
   longer written to it.
+- Remote control keeps at most 256 messages waiting for each phone, as on Windows. A phone that stops reading is
+  disconnected and reconnects on its own, instead of the queue growing without limit.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
