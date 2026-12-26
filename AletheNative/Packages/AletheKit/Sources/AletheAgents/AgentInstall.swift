@@ -45,6 +45,7 @@ public enum AgentInstallCatalog {
     private static func native(_ command: String) -> InstallMethod { InstallMethod(kind: .native, command: command) }
     private static func brew(_ command: String) -> InstallMethod { InstallMethod(kind: .brew, command: command, requires: .brew) }
     private static func npm(_ command: String) -> InstallMethod { InstallMethod(kind: .npm, command: command, requires: .npm) }
+    private static func docs(_ link: String) -> URL { URL(string: link) ?? URL(filePath: link) }
 
     public static let entries: [AgentKind: Entry] = [
         .claude: Entry(docsURL: URL(string: "https://code.claude.com/docs/en/setup")!, methods: [
@@ -81,6 +82,14 @@ public enum AgentInstallCatalog {
         ]),
         .kiro: Entry(docsURL: URL(string: "https://kiro.dev/cli/")!, methods: [
             native("curl -fsSL https://cli.kiro.dev/install | bash"),
+        ]),
+        .kimi: Entry(docsURL: docs("https://www.kimi.com/code/docs/en/kimi-code-cli/guides/getting-started.html"),
+                     methods: [npm("npm install -g @moonshot-ai/kimi-code")]),
+        .grok: Entry(docsURL: docs("https://docs.x.ai/build/overview"), methods: [
+            npm("npm install -g @xai-official/grok"),
+        ]),
+        .codewhale: Entry(docsURL: docs("https://codewhale.net/en"), methods: [
+            npm("npm install -g codewhale"),
         ]),
     ]
 

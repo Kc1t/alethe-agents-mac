@@ -49607,6 +49607,23 @@
         }
       }
     },
+    "settings.orchestration.orchestrationModelsFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't list the Codex models. Type a model name instead."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não deu para listar os modelos do Codex. Digite o nome do modelo."
+          }
+        }
+      }
+    },
     "settings.web.reference.prefs.pluginsCatalogReinstall" : {
       "localizations" : {
         "en" : {

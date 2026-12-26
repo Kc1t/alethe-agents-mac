@@ -32,6 +32,7 @@ final class OrchestratorService {
         var registry: WorkerRegistry
         var launchers: LauncherCache
         var overrides: @MainActor () -> [String: String]
+        var codexModels = CodexModelCatalog()
     }
 
     func start(profileDirectory: URL, launchers: LauncherCache,
@@ -138,6 +139,18 @@ final class OrchestratorService {
     func applySettings(_ value: OrchestrationPreferences) async {
         settings = value.normalized
         if let preparing, let core = await preparing.value { await core.applySettings(settings) }
+    }
+
+    func codexModels() async throws(CodexModelListError) -> [CodexModelOption] {
+        guard let setup else { throw CodexModelListError.notInstalled }
+        let (cache, override) = (setup.launchers, setup.overrides()["codex"])
+        return try await setup.codexModels.models { () async throws(CodexModelListError) -> [CodexModelOption] in
+            guard let path = cache.resolve("codex", override: override) else { throw CodexModelListError.notInstalled }
+            let launcher = Launcher.codexAppServer(program: URL(filePath: path))
+            let environment = WorkerEnvironment.make(for: launcher, searchDirectories: cache.searchDirectories)
+            return try await CodexModelList.ask(launcher, environment: environment,
+                                                directory: FileManager.default.homeDirectoryForCurrentUser)
+        }
     }
 
     func setConcurrencyLimit(_ limit: Int) async {

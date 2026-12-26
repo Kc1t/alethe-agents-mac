@@ -112,7 +112,20 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   their own "really quit". The second ⌃C reaches the program and shows "Press ⌃C again to force-stop this terminal";
   a third within 2 seconds of the first force-stops it and everything it started.
 
+### Agents
+- Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
+  from its install button with its npm package (`@moonshot-ai/kimi-code`, `@xai-official/grok`, `codewhale`), only when
+  you start the install. A Grok Build or Codewhale tab that already carries a session id reopens it with `--resume` or
+  `resume`; Kimi Code starts a new session each time. Kimi Code and Grok Build skip their permission prompts with
+  `--yolo` when you choose unrestricted; Codewhale sets full access inside its own screen. Grok Build is also found in
+  `~/.grok/bin`. If you ever turned an agent off in Settings › Agents, the three new ones start off: turn them on
+  there.
+
 ### Orchestration
+- In the web interface, a Codex role in Preferences › Orchestration now lists the models your Codex offers, by name,
+  and offers only the efforts the chosen model accepts, as on Windows. Codex is asked when you open the page and its
+  answer is reused for 10 minutes; if it cannot answer, a hint asks you to type the model name. Choosing another model
+  clears an effort it does not accept.
 - An agent that puts workers to work now learns, when it connects, that it runs inside Alethe, which workers it can
   start, how many run at once and which rule sets apply, as on Windows. Ask it how to use or configure Alethe and it
   reads Alethe's guide first; it can also read a rule set before writing code itself. Its tools now use the Windows

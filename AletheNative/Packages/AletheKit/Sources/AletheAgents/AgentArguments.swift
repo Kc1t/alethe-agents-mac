@@ -40,7 +40,21 @@ public struct AgentArguments: Equatable, Sendable {
                 .filter { !$0.hasPrefix("--resume=") }
             return AgentArguments(arguments: sessionID.map { ["--resume", $0] + clean } ?? clean, sessionID: sessionID)
         } else {
-            return AgentArguments(arguments: base)
+            return resuming(kind, base: base, sessionID: sessionID) ?? AgentArguments(arguments: base)
+        }
+    }
+
+    private static func resuming(_ kind: AgentKind, base: [String], sessionID: String?) -> AgentArguments? {
+        if case .grok = kind {
+            let clean = stripping(base, flagsWithValue: ["--resume", "-r", "--session-id", "-s"],
+                                  flags: ["--continue", "-c"])
+            return AgentArguments(arguments: sessionID.map { ["--resume", $0] + clean } ?? clean, sessionID: sessionID)
+        } else if case .codewhale = kind {
+            let clean = stripping(strippingCodexResume(base), flagsWithValue: ["--resume", "-r"],
+                                  flags: ["--continue", "-c"])
+            return AgentArguments(arguments: sessionID.map { ["resume", $0] + clean } ?? clean, sessionID: sessionID)
+        } else {
+            return nil
         }
     }
 

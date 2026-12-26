@@ -44,6 +44,7 @@ public struct LauncherResolver: Sendable {
             "\(home)/.claude/local",
             "\(home)/.opencode/bin",
             "\(home)/.cargo/bin",
+            "\(home)/.grok/bin",
             "\(home)/.bun/bin",
             "\(home)/.npm-global/bin",
         ]

@@ -34,7 +34,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | O10 | Per-turn time limit without losing work | done |
 | O11 | Correct and light board | done |
 | O12 | The agent knows it is in Alethe | done |
-| O13 | Kimi, Grok and Codewhale; Codex models | todo |
+| O13 | Kimi, Grok and Codewhale; Codex models | done |
 | O14 | Agent shells on the board | todo |
 | O15 | Workers in live panes | todo |
 | O16 | Phone opens agents and follows workers | todo |

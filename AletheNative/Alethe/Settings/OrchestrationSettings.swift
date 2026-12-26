@@ -8,6 +8,7 @@ struct OrchestrationSettings: View {
     @Environment(\.theme) private var theme
     @State private var pluginsDraft: String?
     @FocusState private var pluginsFocused: Bool
+    @State private var codexModels = CodexModelChoices()
     private var settings: OrchestrationPreferences { environment.preferences?.document.orchestration ?? .init() }
 
     private func binding<Value>(_ path: WritableKeyPath<OrchestrationPreferences, Value>) -> Binding<Value> {
@@ -69,7 +70,8 @@ struct OrchestrationSettings: View {
                     } set: { value in
                         pluginsDraft = value
                         binding(\.workerDisabledPlugins)
-                            .wrappedValue = value.components(separatedBy: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ",")))
+                            .wrappedValue = value.components(separatedBy: .whitespacesAndNewlines
+                                .union(CharacterSet(charactersIn: ",")))
                     }, height: 72, label: "orchestrationWorkerPlugins")
                     .focused($pluginsFocused)
                     .onChange(of: pluginsFocused) { _, focused in if !focused { pluginsDraft = nil } }
@@ -87,9 +89,10 @@ struct OrchestrationSettings: View {
                             }
                         }
                         ForEach(settings.roles.indices, id: \.self) { index in
-                            OrchestrationRoleRow(role: settings.roles[index], roles: settings.roles,
+                            OrchestrationRoleRow(role: settings.roles[index], roles: settings.roles, codex: codexModels,
                                 save: { saveRole(index, $0) }, remove: {
-                                    var roles = settings.roles; roles.remove(at: index); binding(\.roles).wrappedValue = roles
+                                    var roles = settings.roles; roles.remove(at: index)
+                                    binding(\.roles).wrappedValue = roles
                                 })
                         }
                     }
@@ -98,13 +101,18 @@ struct OrchestrationSettings: View {
                     var number = 1
                     while settings.roles.contains(where: { $0.name == "role-\(number)" }) { number += 1 }
                     binding(\.roles).wrappedValue.append(.init(name: "role-\(number)"))
-                } label: { Label { label("orchestrationAddRole") } icon: { Image(systemName: "plus").font(metrics.font(size: 14)) } }
+                } label: {
+                    Label { label("orchestrationAddRole") } icon: {
+                        Image(systemName: "plus").font(metrics.font(size: 14))
+                    }
+                }
             } header: { label("orchestrationRoles") } footer: { label("orchestrationRolesDesc") }
             WorkspaceControlSection(settings: binding(\.self))
             OrchestrationRoutingSection(
                 settings: binding(\.self))
         }
         .accessibilityIdentifier("settings.orchestration")
+        .task { if metrics.isWebInterface { codexModels = await environment.orchestrator.codexModelChoices() } }
         .onChange(of: settings) { _, value in
             Task { await environment.orchestrator.applySettings(value) }
         }
@@ -114,7 +122,8 @@ struct OrchestrationSettings: View {
         var roles = settings.roles
         guard roles.indices.contains(index), role.isValid,
               !roles.enumerated().contains(where: {
-                  $0.offset != index && $0.element.name == role.name && $0.element.orchestrator == role.orchestrator }) else { return }
+                  $0.offset != index && $0.element.name == role.name
+                      && $0.element.orchestrator == role.orchestrator }) else { return }
         let old = roles[index].name
         roles[index] = role
         if old != role.name, !roles.contains(where: { $0.name == old }) {
@@ -130,8 +139,9 @@ struct OrchestrationSettings: View {
     }
     private func provider(_ key: String, selection: Binding<String?>, empty: String) -> some View {
         OrchestrationField(key) {
-            InterfaceSelect(selection: Binding { selection.wrappedValue ?? "" } set: { selection.wrappedValue = $0.isEmpty ? nil : $0 },
-                         options: [""] + OrchestrationSkill.providers) { value in
+            InterfaceSelect(selection: Binding { selection.wrappedValue ?? "" } set: {
+                selection.wrappedValue = $0.isEmpty ? nil : $0
+            }, options: [""] + OrchestrationSkill.providers) { value in
                 if value.isEmpty { label(empty) } else { Text(verbatim: orchestrationAgentName(value)) }
             }
         }
@@ -186,13 +196,15 @@ struct OrchestrationTextArea: View {
 private struct OrchestrationRoleRow: View {
     let role: OrchestrationRole
     let roles: [OrchestrationRole]
+    let codex: CodexModelChoices
     let save: (OrchestrationRole) -> Void
     let remove: () -> Void
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
     @State private var draft = ""
     private var invalid: Bool {
-        !OrchestrationPreferences.isName(draft) || roles.contains { $0 != role && $0.name == draft && $0.orchestrator == role.orchestrator }
+        !OrchestrationPreferences.isName(draft)
+            || roles.contains { $0 != role && $0.name == draft && $0.orchestrator == role.orchestrator }
     }
     private func binding<Value>(_ path: WritableKeyPath<OrchestrationRole, Value>) -> Binding<Value> {
         Binding { role[keyPath: path] } set: { value in var next = role; next[keyPath: path] = value; save(next) }
@@ -211,21 +223,9 @@ private struct OrchestrationRoleRow: View {
                 }.frame(width: metrics.size(88))
                 InterfaceSelect(selection: Binding { role.agent } set: { agent in
                     var next = role; next.agent = agent; next.model = nil; next.effort = nil; next.readOnly = false; save(next)
-                }, options: ["codex", "claude"]) { Text(verbatim: orchestrationAgentName($0)) }.frame(width: metrics.size(104))
-                if metrics.isWebInterface {
-                    WebDropdown(selection: optional(\.model), options: [""] + (role.model.map { [$0] } ?? []),
-                        searchable: true, searchText: { $0 }, customValue: { $0 },
-                        customOptionLabel: { String(localized: "dropdown.orchestration.custom")
-                            .replacingOccurrences(of: "{value}", with: $0) }) { value in
-                        if value.isEmpty { label("orchestrationCliDefault") } else { Text(verbatim: value) }
-                    }.frame(width: metrics.size(120)).accessibilityLabel(label("orchestrationModel"))
-                } else {
-                TextField(text: optional(\.model), prompt: label("orchestrationCliDefault")) { label("orchestrationModel") }
-                    .modifier(ProjectGroupWebInput()).frame(width: metrics.size(120))
-                }
-                InterfaceSelect(selection: optional(\.effort), options: ["", "low", "medium", "high", "xhigh", "max"]) { value in
-                    if value.isEmpty { label("orchestrationModelDefault") } else { Text(verbatim: value) }
-                }.frame(width: metrics.size(96))
+                }, options: ["codex", "claude"]) { Text(verbatim: orchestrationAgentName($0)) }
+                    .frame(width: metrics.size(104))
+                OrchestrationRoleModelFields(role: role, codex: codex, save: save)
                 Toggle(isOn: binding(\.readOnly)) { label("orchestrationReadOnly") }.labelsHidden()
                     .toggleStyle(.switch).disabled(role.agent != "codex").frame(width: metrics.size(40))
                 TextField(text: Binding { role.timeoutSeconds.map(String.init) ?? "" } set: { value in
