@@ -3,13 +3,17 @@ import AppKit
 import SwiftUI
 
 struct WebContextMenuLayer: ViewModifier {
+    let covered: Bool
+
     func body(content: Content) -> some View {
         content.overlay { WebContextMenuLayerBody() }
+            .onChange(of: covered, initial: true) { _, covered in WebMenuHost.shared.windowCovered = covered }
     }
 }
 
 private struct WebContextMenuLayerBody: View {
     private let host = WebMenuHost.shared
+    @Environment(AppEnvironment.self) private var environment
     @State private var origin: CGPoint = .zero
 
     var body: some View {
@@ -32,6 +36,9 @@ private struct WebContextMenuLayerBody: View {
         }
         .background(WebMenuMonitor())
         .allowsHitTesting(host.presentation != nil)
+        #if DEBUG
+        .task { if WebMenuSelfTest.enabled { await WebMenuSelfTest.run(environment) } }
+        #endif
     }
 }
 

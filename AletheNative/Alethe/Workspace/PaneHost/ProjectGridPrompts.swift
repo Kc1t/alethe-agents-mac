@@ -74,43 +74,57 @@ enum ProjectGridPrompts {
 
     static func renameGrid(_ grid: ProjectGridID, in project: ProjectID, workspace: WorkspaceModel,
                            undoManager: UndoManager?) {
-        guard let current = workspace.document.project(project)?.gridName(grid) else { return }
-        let problem = { (name: String) in workspace.document.gridNameProblem(name, in: project, except: grid) }
-        let apply = { (name: String) in
-            workspace.update(undoManager: undoManager, actionName: String(localized: "undo.renameGrid")) {
-                $0.renameGrid(grid, in: project, to: name)
-            }
-        }
         if WebDialogCenter.shared.themed {
-            Task {
-                guard let name = await webName(rename: true, initial: current, problem: problem) else { return }
-                apply(name)
-            }
+            Task { await renameGridInWeb(grid, in: project, workspace: workspace, undoManager: undoManager) }
             return
         }
+        guard let current = workspace.document.project(project)?.gridName(grid) else { return }
         guard let name = name(title: String(localized: "projectGrid.rename.title"), initial: current,
-                              action: String(localized: "projectGrid.rename"), problem: problem) else { return }
-        apply(name)
+                              action: String(localized: "projectGrid.rename"), problem: { name in
+            workspace.document.gridNameProblem(name, in: project, except: grid)
+        }) else { return }
+        applyRename(grid, in: project, to: name, workspace: workspace, undoManager: undoManager)
+    }
+
+    static func renameGridInWeb(_ grid: ProjectGridID, in project: ProjectID, workspace: WorkspaceModel,
+                                undoManager: UndoManager?) async {
+        guard let current = workspace.document.project(project)?.gridName(grid),
+              let name = await webName(rename: true, initial: current, problem: { name in
+                  workspace.document.gridNameProblem(name, in: project, except: grid)
+              }) else { return }
+        applyRename(grid, in: project, to: name, workspace: workspace, undoManager: undoManager)
+    }
+
+    private static func applyRename(_ grid: ProjectGridID, in project: ProjectID, to name: String,
+                                    workspace: WorkspaceModel, undoManager: UndoManager?) {
+        workspace.update(undoManager: undoManager, actionName: String(localized: "undo.renameGrid")) {
+            $0.renameGrid(grid, in: project, to: name)
+        }
     }
 
     static func deleteGrid(_ grid: ProjectGridID, in project: ProjectID, workspace: WorkspaceModel,
                            undoManager: UndoManager?) {
-        guard let model = workspace.document.project(project), let name = model.gridName(grid) else { return }
-        let count = model.panes(in: grid).count
-        let apply = { (choice: DeleteChoice) in
-            workspace.update(undoManager: undoManager, actionName: String(localized: "undo.deleteGrid")) {
-                $0.deleteGrid(grid, in: project, closingPanes: choice == .closePanes)
-            }
-        }
         if WebDialogCenter.shared.themed {
-            Task {
-                guard let choice = await webDelete(grid: name, paneCount: count) else { return }
-                apply(choice)
-            }
+            Task { await deleteGridInWeb(grid, in: project, workspace: workspace, undoManager: undoManager) }
             return
         }
-        guard let choice = delete(grid: name, paneCount: count) else { return }
-        apply(choice)
+        guard let model = workspace.document.project(project), let name = model.gridName(grid),
+              let choice = delete(grid: name, paneCount: model.panes(in: grid).count) else { return }
+        applyDelete(grid, in: project, choice: choice, workspace: workspace, undoManager: undoManager)
+    }
+
+    static func deleteGridInWeb(_ grid: ProjectGridID, in project: ProjectID, workspace: WorkspaceModel,
+                                undoManager: UndoManager?) async {
+        guard let model = workspace.document.project(project), let name = model.gridName(grid),
+              let choice = await webDelete(grid: name, paneCount: model.panes(in: grid).count) else { return }
+        applyDelete(grid, in: project, choice: choice, workspace: workspace, undoManager: undoManager)
+    }
+
+    private static func applyDelete(_ grid: ProjectGridID, in project: ProjectID, choice: DeleteChoice,
+                                    workspace: WorkspaceModel, undoManager: UndoManager?) {
+        workspace.update(undoManager: undoManager, actionName: String(localized: "undo.deleteGrid")) {
+            $0.deleteGrid(grid, in: project, closingPanes: choice == .closePanes)
+        }
     }
 
     enum DeleteChoice { case keepPanes, closePanes }

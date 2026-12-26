@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         #if DEBUG
+        if WebMenuSelfTest.enabled { MainActor.assumeIsolated { _ = NSApp.setActivationPolicy(.accessory) } }
         if UserDefaults.standard.string(forKey: "AletheDataRoot") != nil { return }
         #endif
         let current = ProcessInfo.processInfo.processIdentifier

@@ -65,9 +65,9 @@ struct MainWindow: View {
         }
         .frame(minWidth: metrics.isWebInterface ? metrics.size(800 / metrics.scale) : 800,
                minHeight: metrics.isWebInterface ? metrics.size(500 / metrics.scale) : 500)
-        .blur(radius: webTerminalPresented || showsTitleBarMemory || showsTitleBarNews || showsTitleBarCustomization ? metrics.size(10) : 0)
-        .allowsHitTesting(!webTerminalPresented && !showsTitleBarMemory && !showsTitleBarNews && !showsTitleBarCustomization)
-        .accessibilityHidden(webTerminalPresented || showsTitleBarMemory || showsTitleBarNews || showsTitleBarCustomization)
+        .blur(radius: covered ? metrics.size(10) : 0)
+        .allowsHitTesting(!covered)
+        .accessibilityHidden(covered)
         .sheet(item: systemEditorRequest) { request in
             if let workspace = environment.workspace { editor(for: request, workspace: workspace) }
         }
@@ -75,6 +75,7 @@ struct MainWindow: View {
             if webTerminalPresented, let request = environment.editorRequest, let workspace = environment.workspace {
                 editorOverlay(for: request, workspace: workspace)
                 .id(request.id)
+                .environment(\.webMenuAboveModal, true)
             }
         }
         .overlay {
@@ -97,12 +98,16 @@ struct MainWindow: View {
         .overlay { if metrics.isWebInterface { InAppToastHost() } }
         .gitWebModalLayer()
         .webDialogLayer()
-        .modifier(WebChoiceActionLayer())
+        .modifier(WebChoiceActionLayer(covered: covered))
     }
 
     private func closeTitleBarNews() {
         showsTitleBarNews = false
         NotificationCenter.default.post(name: .aletheCloseTitleBarNews, object: nil)
+    }
+
+    private var covered: Bool {
+        webTerminalPresented || showsTitleBarMemory || showsTitleBarNews || showsTitleBarCustomization
     }
 
     private var webTerminalPresented: Bool {

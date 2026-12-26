@@ -16,7 +16,7 @@ struct UsagePill: View {
                 if metrics.isWebInterface {
                     HStack(spacing: metrics.size(6)) {
                         AgentLogo(agent: provider.rawValue, size: 13)
-                        Text(verbatim: peak.map { "\(Int($0.usedPercent.rounded()))%" } ?? "…")
+                        Text(verbatim: peak.map { UsageFormat.percent($0.usedPercent) } ?? "…")
                             .font(metrics.monoFont(size: 11, weight: .semibold))
                             .lineLimit(1)
                     }
@@ -29,7 +29,7 @@ struct UsagePill: View {
                 } else {
                     HStack(spacing: metrics.size(6)) {
                         AgentLogo(agent: provider.rawValue, size: 13)
-                        Text(verbatim: peak.map { "\(Int($0.usedPercent.rounded()))%" } ?? "…")
+                        Text(verbatim: peak.map { UsageFormat.percent($0.usedPercent) } ?? "…")
                     }
                         .font(metrics.font(.caption).monospacedDigit())
                         .padding(.horizontal, metrics.space(.s))
@@ -128,42 +128,60 @@ struct AIUsageSheet: View {
                 Toggle("usage.showPill", isOn: pill(provider)).toggleStyle(.checkbox)
                     .accessibilityIdentifier("usage.pillToggle.\(provider.rawValue)")
             }
-            if case .ready? = usage?.status {
-                ForEach(usage?.windows ?? []) { window in
-                    VStack(alignment: .leading, spacing: metrics.space(.xxs)) {
-                        HStack {
-                            Text(verbatim: window.label)
-                            Spacer()
-                            Text(verbatim: "\(Int(window.usedPercent.rounded()))%").monospacedDigit()
-                            if let reset = window.resetsAt {
-                                Text("usage.resets") + Text(reset, format: .relative(presentation: .named))
-                            }
-                        }
-                        .font(metrics.font(.footnote))
-                        if metrics.isWebInterface {
-                            WebProgressBar(value: min(window.usedPercent, 100), token: UsageLevel.token(window.usedPercent))
-                        } else {
-                            ProgressView(value: min(window.usedPercent, 100), total: 100)
-                                .tint(theme[UsageLevel.token(window.usedPercent)])
-                        }
-                    }
-                }
-                if provider == .codex, let credits = usage?.resetCredits, !credits.isEmpty {
-                    HStack {
-                        Text(String(format: String(localized: "usage.credits"), credits.count)).font(metrics.font(.footnote))
-                        Spacer()
-                        Button("usage.credit.useEllipsis") { confirmCredit = credits.first }
-                    }
-                    if creditFailed { Text("usage.credit.failed").font(metrics.font(.footnote)).foregroundStyle(theme[.statusStopped]) }
-                }
+            if let usage, case .ready = usage.status {
+                readyDetails(usage, provider: provider)
             } else if case .noCLI? = usage?.status {
                 Text("usage.noCLI").foregroundStyle(theme[.textTertiary])
             } else if case .noAuth? = usage?.status {
                 Text("usage.noAuth").foregroundStyle(theme[.textTertiary])
             } else if case .unavailable(let reason)? = usage?.status {
-                Text(String(format: String(localized: "usage.unavailable"), reason)).foregroundStyle(theme[.textTertiary])
+                Text(verbatim: UsageFormat.staleReason(reason) ?? "").foregroundStyle(theme[.textTertiary])
             } else if case nil = usage?.status {
                 WebBusyIndicator()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func readyDetails(_ usage: ProviderUsage, provider: AgentKind) -> some View {
+        ForEach(usage.windows) { window in
+            VStack(alignment: .leading, spacing: metrics.space(.xxs)) {
+                HStack {
+                    Text(verbatim: window.label)
+                    Spacer()
+                    Text(verbatim: UsageFormat.percent(window.usedPercent)).monospacedDigit()
+                    if let reset = window.resetsAt {
+                        Text("usage.resets") + Text(reset, format: .relative(presentation: .named))
+                    }
+                }
+                .font(metrics.font(.footnote))
+                if metrics.isWebInterface {
+                    WebProgressBar(value: min(window.usedPercent, 100), token: UsageLevel.token(window.usedPercent))
+                } else {
+                    ProgressView(value: min(window.usedPercent, 100), total: 100)
+                        .tint(theme[UsageLevel.token(window.usedPercent)])
+                }
+            }
+        }
+        if let spend = usage.spend, spend.isWorthShowing {
+            HStack {
+                Text("usage.spend.title")
+                Text(verbatim: UsageFormat.spendState(spend)).foregroundStyle(theme[.textTertiary])
+                Spacer()
+                Text(verbatim: UsageFormat.spend(spend)).monospacedDigit()
+            }
+            .font(metrics.font(.footnote))
+        }
+        UsageFreshness(provider: provider, fetchedAt: usage.fetchedAt).font(metrics.font(.footnote))
+        if provider == .codex, !usage.resetCredits.isEmpty {
+            HStack {
+                Text(String(format: String(localized: "usage.credits"), usage.resetCredits.count))
+                    .font(metrics.font(.footnote))
+                Spacer()
+                Button("usage.credit.useEllipsis") { confirmCredit = usage.resetCredits.first }
+            }
+            if creditFailed {
+                Text("usage.credit.failed").font(metrics.font(.footnote)).foregroundStyle(theme[.statusStopped])
             }
         }
     }

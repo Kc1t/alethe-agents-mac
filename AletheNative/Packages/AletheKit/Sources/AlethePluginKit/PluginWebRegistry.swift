@@ -10,6 +10,22 @@ public struct WebPluginManifest: Codable, Sendable, Identifiable {
     public let description: String
     public let capabilities: [String]
 
+    enum CodingKeys: String, CodingKey {
+        case id, name, version, kind, apiVersion, description, capabilities
+    }
+
+    /// Published plugins leave the description and the capabilities out, or send null.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        version = try values.decode(String.self, forKey: .version)
+        kind = try values.decode(String.self, forKey: .kind)
+        apiVersion = try values.decode(Int.self, forKey: .apiVersion)
+        description = try values.decodeIfPresent(String.self, forKey: .description) ?? ""
+        capabilities = try values.decodeIfPresent([String].self, forKey: .capabilities) ?? []
+    }
+
     public static func validate(_ data: Data) throws -> Self {
         let value = try JSONDecoder().decode(Self.self, from: data)
         guard PluginManifest(id: value.id, version: value.version, name: value.name).hasValidID,

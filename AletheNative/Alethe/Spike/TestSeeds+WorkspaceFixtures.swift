@@ -13,6 +13,7 @@ extension TestSeeds {
         "focusExpand": seedFocusExpandFixture,
         "grid": seedGridFixture,
         "gridTabs": seedGridTabsFixture,
+        "menus": seedMenusFixture,
         "subtabs": seedSubtabsFixture,
         "markdown": seedMarkdownFixture,
         "media": seedMediaFixture,
@@ -102,6 +103,22 @@ extension TestSeeds {
             if title == "Old", let grid { doc.archiveGrid(grid, in: api) }
         }
         doc.activateGrid(nil, in: api)
+    }
+
+    private static func seedMenusFixture(_ name: String, into doc: inout WorkspaceDocument) {
+        let first = doc.addGroup(name: "Group 0", color: .purple)
+        for index in 1..<20 { doc.addGroup(name: "Group \(index)", color: .purple) }
+        for title in ["FIAP", "Kc1t", "Alethe", "Acme", "Orbit Pod", "App de Pagamentos"] {
+            let project = doc.addProject(name: title, folder: "/private/tmp", color: .orange, in: .group(first))
+            for pane in title == "App de Pagamentos" ? ["top", "middle", "bottom"] : ["main"] {
+                doc.addPane(to: project, tab: PaneTab(agent: "shell", title: pane))
+            }
+            doc.close(project)
+            doc.openWebProject(project)
+        }
+        for index in 0..<8 {
+            doc.addProject(name: "Project \(index)", folder: "/private/tmp", color: .teal, in: .group(first))
+        }
     }
 
     private static func seedGridFixture(_ name: String, into doc: inout WorkspaceDocument) {

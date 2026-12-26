@@ -23,7 +23,7 @@ struct WebTitleBarUsagePill: View {
             } label: {
                 HStack(spacing: metrics.size(6)) {
                     AgentLogo(agent: provider.rawValue, size: 13)
-                    Text(verbatim: headline.map { "\(Int($0.usedPercent.rounded()))%" } ?? "…")
+                    Text(verbatim: headline.map { UsageFormat.percent($0.usedPercent) } ?? "…")
                         .font(metrics.monoFont(size: 11, weight: metrics.style == .clean ? .medium : .semibold))
                 }
                 .foregroundStyle(theme[headline.map { level($0.usedPercent) } ?? .fgFaint])
@@ -77,6 +77,24 @@ struct WebTitleBarUsagePill: View {
         }
     }
 
+    @ViewBuilder private func figures(_ usage: ProviderUsage) -> some View {
+        ForEach(usage.windows) { window in
+            HStack(alignment: .firstTextBaseline, spacing: metrics.size(12)) {
+                Text(verbatim: window.label).lineLimit(1).foregroundStyle(theme[.fgMuted])
+                Spacer(minLength: 0)
+                Text(verbatim: UsageFormat.percent(window.usedPercent))
+                    .font(metrics.font(size: 11, weight: .bold))
+            }
+        }
+        if let spend = usage.spend, spend.isWorthShowing {
+            HStack(alignment: .firstTextBaseline, spacing: metrics.size(12)) {
+                Text("usage.spend.title").lineLimit(1).foregroundStyle(theme[.fgMuted])
+                Spacer(minLength: 0)
+                Text(verbatim: UsageFormat.spend(spend)).font(metrics.font(size: 11, weight: .bold)).lineLimit(1)
+            }
+        }
+    }
+
     private func details(_ usage: ProviderUsage) -> some View {
         VStack(alignment: .leading, spacing: metrics.size(2)) {
             HStack(spacing: metrics.size(6)) {
@@ -84,14 +102,7 @@ struct WebTitleBarUsagePill: View {
                 Text(verbatim: AgentLabels.name(for: provider.rawValue))
                     .font(metrics.font(size: 11, weight: .bold))
             }.padding(.bottom, metrics.size(6))
-            ForEach(usage.windows) { window in
-                HStack(alignment: .firstTextBaseline, spacing: metrics.size(12)) {
-                    Text(verbatim: window.label).lineLimit(1).foregroundStyle(theme[.fgMuted])
-                    Spacer(minLength: 0)
-                    Text(verbatim: "\(Int(window.usedPercent.rounded()))%")
-                        .font(metrics.font(size: 11, weight: .bold))
-                }
-            }
+            figures(usage)
             if provider == .codex {
                 HStack(spacing: metrics.size(12)) {
                     Text("titlebar.usage.status").foregroundStyle(theme[.fgMuted])
@@ -110,6 +121,9 @@ struct WebTitleBarUsagePill: View {
                 .font(metrics.font(size: 10)).foregroundStyle(theme[.fgFaint])
                 .padding(.top, metrics.size(6))
             }
+            UsageFreshness(provider: provider, fetchedAt: usage.fetchedAt)
+                .font(metrics.font(size: 10)).foregroundStyle(theme[.fgFaint])
+                .padding(.top, metrics.size(4))
         }
         .font(metrics.font(size: 11)).foregroundStyle(theme[.fg])
         .padding(.horizontal, metrics.size(12)).padding(.vertical, metrics.size(10))

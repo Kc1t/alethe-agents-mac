@@ -51,9 +51,10 @@ enum WebDropdownMenuStyle: Equatable, Sendable {
 }
 
 struct WebChoiceActionLayer: ViewModifier {
+    let covered: Bool
     @Environment(\.metrics) private var metrics
     func body(content: Content) -> some View {
-        if metrics.isWebInterface { content.modifier(WebContextMenuLayer()) } else { content }
+        if metrics.isWebInterface { content.modifier(WebContextMenuLayer(covered: covered)) } else { content }
     }
 }
 

@@ -36,6 +36,22 @@ import Testing
         #expect(throws: (any Error).self) { try WebPluginManifest.validate(future) }
     }
 
+    @Test func aManifestWithoutTheOptionalFieldsIsListed() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let registry = PluginWebRegistry(root: directory)
+        let bare = Data(#"{"id":"test.bare","name":"Bare","version":"1.0","kind":"ui","apiVersion":1}"#.utf8)
+        try await registry.install(manifest: bare)
+        let nulls = Data(#"""
+        {"id":"test.nulls","name":"Nulls","version":"1.0","kind":"ui","apiVersion":1,"description":null,\#
+        "capabilities":null,"spec":null}
+        """#.utf8)
+        try await registry.install(manifest: nulls)
+        let records = try await registry.installed()
+        #expect(records.map(\.id) == ["test.bare", "test.nulls"])
+        #expect(records.allSatisfy { $0.description.isEmpty && $0.capabilities.isEmpty })
+    }
+
     @Test func builtinsCannotBeOverwrittenOrUninstalled() async throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         let registry = PluginWebRegistry(root: directory, protectedIDs: ["test.notes"])

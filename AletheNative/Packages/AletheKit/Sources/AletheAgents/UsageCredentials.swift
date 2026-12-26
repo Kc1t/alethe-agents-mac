@@ -11,6 +11,9 @@ final class UsageCredentialCache: @unchecked Sendable {
     private var entries: [String: Credential] = [:]
     private var attempted: Set<String> = []
     private var rejected: [String: Set<String>] = [:]
+    private var recheckAt: [String: Date] = [:]
+
+    static let recheckDelay: TimeInterval = 60
 
     func token(key: String, allowInteraction: Bool = true, now: Date = Date(),
                local: () -> Credential?, secret: () -> Credential?) -> String? {
@@ -22,9 +25,17 @@ final class UsageCredentialCache: @unchecked Sendable {
             entries[key] = nil
             attempted.remove(key)
         }
+        if let due = recheckAt[key], due <= now {
+            recheckAt[key] = nil
+            attempted.remove(key)
+        }
         guard allowInteraction, !attempted.contains(key) else { return nil }
         attempted.insert(key)
-        guard let value = secret(), value.expiresAt.map({ $0 > now }) ?? true else { return nil }
+        guard let value = secret() else { return nil }
+        guard value.expiresAt.map({ $0 > now }) ?? true, rejected[key]?.contains(value.token) != true else {
+            recheckAt[key] = now.addingTimeInterval(Self.recheckDelay)
+            return nil
+        }
         entries[key] = value
         return value.token
     }
@@ -45,6 +56,7 @@ final class UsageCredentialCache: @unchecked Sendable {
         entries.removeAll()
         attempted.removeAll()
         rejected.removeAll()
+        recheckAt.removeAll()
     }
 }
 

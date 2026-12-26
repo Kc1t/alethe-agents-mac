@@ -9,7 +9,6 @@ import SwiftUI
 struct ProjectContextMenu: View {
     @AppStorage(SidebarProjectVisibility.archivedGroupsKey) private var archivedGroups = "[]"
 
-    @AppStorage(ProjectGridTabsVisibility.key) private var hiddenGridTabs = ""
     let project: Project
     let actions: SidebarActions
     @Environment(AppEnvironment.self) private var environment
@@ -64,24 +63,8 @@ struct ProjectContextMenu: View {
                 environment.editorRequest = .layoutDesigner(.project(project.id))
             }
             WebSubmenu("sidebar.grids") {
-                SidebarMenuButton("projectGrid.main", symbol: "square.grid.2x2") { actions.workspace.update {
-                    $0.activateGrid(nil, in: project.id)
-                }
-                }
-                ForEach(project.openGrids) { grid in
-                    Button { actions.workspace.update { $0.activateGrid(grid.id, in: project.id) } } label: { Text(verbatim: grid.name) }
-                }
-                WebMenuDivider()
-                SidebarMenuButton("projectGrid.newEllipsis", symbol: "plus") {
-                    ProjectGridPrompts.createGrid(in: project.id, workspace: actions.workspace, undoManager: actions.undoManager)
-                }
-                if metrics.isWebInterface {
-                    let hidden = ProjectGridTabsVisibility.isHidden(project.id, in: hiddenGridTabs)
-                    SidebarMenuButton(hidden ? "projectGrid.web.showTabs" : "projectGrid.web.hideTabs",
-                                      symbol: hidden ? "chevron.down" : "chevron.up") {
-                        hiddenGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: hiddenGridTabs)
-                    }
-                }
+                ProjectGridsSubmenu(project: project, workspace: actions.workspace, environment: environment,
+                                    undoManager: actions.undoManager, isWeb: metrics.isWebInterface)
             }
         }
         projectGroup("sidebar.web.group.git", symbol: "arrow.triangle.branch") {

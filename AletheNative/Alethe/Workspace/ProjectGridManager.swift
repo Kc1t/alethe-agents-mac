@@ -4,20 +4,57 @@ import SwiftUI
 
 @MainActor
 enum ProjectGridManager {
+    enum Action: String {
+        case archive, rename, delete
+
+        func encoded(_ grid: ProjectGridID) -> String { "\(rawValue):\(grid.rawValue)" }
+
+        static func decode(_ value: String) -> (Action, ProjectGridID)? {
+            let parts = value.split(separator: ":", maxSplits: 1).map(String.init)
+            guard parts.count == 2, let action = Action(rawValue: parts[0]) else { return nil }
+            return (action, ProjectGridID(rawValue: parts[1]))
+        }
+    }
+
     static func show(for project: ProjectID, environment: AppEnvironment, workspace: WorkspaceModel,
                      undoManager: UndoManager?) {
         Task {
             while true {
-                let outcome = await WebDialogCenter.shared.present(width: 480) { finish in
+                let outcome = await WebDialogCenter.shared.present(width: 520) { finish in
                     ProjectGridManagerModal(projectID: project, workspace: workspace, environment: environment,
                                             undoManager: undoManager, finish: finish)
                 }
-                guard case .confirmed(let working) = outcome else { return }
-                await ProjectGridArchive.confirmAndArchive(ProjectGridID(rawValue: working), in: project,
-                                                           environment: environment, workspace: workspace,
-                                                           undoManager: undoManager)
+                guard case .confirmed(let value) = outcome, let (action, grid) = Action.decode(value) else { return }
+                await perform(action, on: grid, in: Context(project: project, environment: environment,
+                                                            workspace: workspace, undoManager: undoManager))
             }
         }
+    }
+
+    private struct Context {
+        let project: ProjectID
+        let environment: AppEnvironment
+        let workspace: WorkspaceModel
+        let undoManager: UndoManager?
+    }
+
+    private static func perform(_ action: Action, on grid: ProjectGridID, in context: Context) async {
+        let handlers: [Action: () async -> Void] = [
+            .archive: {
+                await ProjectGridArchive.confirmAndArchive(grid, in: context.project, environment: context.environment,
+                                                           workspace: context.workspace,
+                                                           undoManager: context.undoManager)
+            },
+            .rename: {
+                await ProjectGridPrompts.renameGridInWeb(grid, in: context.project, workspace: context.workspace,
+                                                         undoManager: context.undoManager)
+            },
+            .delete: {
+                await ProjectGridPrompts.deleteGridInWeb(grid, in: context.project, workspace: context.workspace,
+                                                         undoManager: context.undoManager)
+            },
+        ]
+        await handlers[action]?()
     }
 }
 
@@ -29,7 +66,6 @@ private struct ProjectGridManagerModal: View {
     let finish: (WebDialogCenter.Outcome) -> Void
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
-    @AppStorage(ProjectGridTabsVisibility.tabsKey) private var hiddenTabs = ""
 
     var body: some View {
         let project = workspace.document.project(projectID)
@@ -42,6 +78,7 @@ private struct ProjectGridManagerModal: View {
                             in: project)
                     section("projectGrid.web.archivedTitle", grids: project.archivedGrids,
                             empty: "projectGrid.web.archivedEmpty", in: project)
+                    Text("projectGrid.manage.hint").font(metrics.font(size: 11)).foregroundStyle(theme[.fgFaint])
                 }
             }
         } footer: {
@@ -54,58 +91,23 @@ private struct ProjectGridManagerModal: View {
 
     private func section(_ title: LocalizedStringKey, grids: [ProjectGrid], empty: LocalizedStringKey,
                          in project: Project) -> some View {
-        VStack(alignment: .leading, spacing: metrics.size(4)) {
-            Text(title).font(metrics.font(size: 11, weight: .semibold)).foregroundStyle(theme[.fgFaint])
+        VStack(alignment: .leading, spacing: metrics.size(2)) {
+            HStack(spacing: metrics.size(6)) {
+                Text(title)
+                Text(verbatim: String(grids.count)).foregroundStyle(theme[.fgFaint].opacity(0.8))
+            }
+            .font(metrics.font(size: 11, weight: .semibold)).foregroundStyle(theme[.fgFaint])
+            .padding(.bottom, metrics.size(2))
             if grids.isEmpty {
                 Text(empty).font(metrics.font(size: 12)).foregroundStyle(theme[.fgMuted])
                     .padding(.vertical, metrics.size(4))
             }
-            ForEach(grids) { grid in row(grid, in: project) }
-        }
-    }
-
-    private func row(_ grid: ProjectGrid, in project: Project) -> some View {
-        let hidden = ProjectGridTabsVisibility.isTabHidden(grid.id, in: projectID, stored: hiddenTabs)
-        return HStack(spacing: metrics.size(8)) {
-            Image(systemName: grid.isArchived ? "archivebox" : "square.grid.2x2")
-                .font(metrics.font(size: 11)).foregroundStyle(theme[.fgMuted])
-                .frame(width: metrics.size(16))
-            Text(verbatim: grid.name).font(metrics.font(size: 12.5, weight: .medium)).lineLimit(1)
-                .foregroundStyle(theme[grid.isArchived || hidden ? .fgMuted : .fg])
-            Text(verbatim: String(project.panes(in: grid.id).count))
-                .font(metrics.font(size: 11)).foregroundStyle(theme[.fgFaint])
-            Spacer(minLength: 0)
-            if grid.isArchived {
-                action("projectGrid.web.restore", id: "restore", grid: grid) {
-                    ProjectGridArchive.restore(grid.id, in: projectID, environment: environment,
-                                               workspace: workspace, undoManager: undoManager)
-                }
-            } else {
-                action(hidden ? "projectGrid.web.showTab" : "projectGrid.web.hideTab", id: "visibility", grid: grid) {
-                    hiddenTabs = ProjectGridTabsVisibility.tabToggled(grid.id, in: projectID, stored: hiddenTabs)
-                }
-                action("projectGrid.web.archiveShort", id: "archive", grid: grid) { archive(grid.id) }
+            ForEach(grids) { grid in
+                ProjectGridManagerRow(grid: grid, project: project, workspace: workspace, environment: environment,
+                                      undoManager: undoManager, finish: finish)
             }
         }
-        .frame(minHeight: metrics.size(34))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("projectGrid.manage.\(grid.id.rawValue)")
-    }
-
-    private func action(_ title: LocalizedStringKey, id: String, grid: ProjectGrid,
-                        perform: @escaping () -> Void) -> some View {
-        Button(title, action: perform)
-            .buttonStyle(AletheButtonStyle())
-            .accessibilityIdentifier("projectGrid.manage.\(id).\(grid.id.rawValue)")
     }
 
     private func cancel() { finish(.cancelled) }
-
-    private func archive(_ grid: ProjectGridID) {
-        if ProjectGridArchive.isWorking(grid, in: projectID, environment: environment, workspace: workspace) {
-            finish(.confirmed(grid.rawValue))
-        } else {
-            ProjectGridArchive.apply(grid, in: projectID, workspace: workspace, undoManager: undoManager)
-        }
-    }
 }
