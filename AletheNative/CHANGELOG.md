@@ -175,6 +175,11 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A new install starts with the Windows look: Elite Pure Black, the clean style, reduced motion and 90% zoom. An
   existing profile keeps its own look. [Mac-different] MD-038
 
+### Responsiveness
+- In the web interface, the title bar says when the interface froze for more than 0.4 s, for 15 seconds after it
+  recovers, and whether a terminal printing a flood of output was the likely cause, as on Windows. Clicking it opens
+  the memory panel.
+
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
   from its install button with its npm package (`@moonshot-ai/kimi-code`, `@xai-official/grok`, `codewhale`), only when

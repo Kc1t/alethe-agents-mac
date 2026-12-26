@@ -882,6 +882,57 @@
         }
       }
     },
+    "titlebar.stall.pill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Froze %@ s"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Travou %@ s"
+          }
+        }
+      }
+    },
+    "titlebar.stall.flooding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The interface stopped answering for %1$@ s while %2$@ was printing %3$@ per second. Click to see memory use."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A interface parou de responder por %1$@ s enquanto %2$@ imprimia %3$@ por segundo. Clique para ver o uso de memória."
+          }
+        }
+      }
+    },
+    "titlebar.stall.machine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The interface stopped answering for %@ s and no terminal was printing much, so the Mac is likely busy with something else. Click to see memory use."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A interface parou de responder por %@ s e nenhum terminal imprimia muito, então o Mac provavelmente está ocupado com outra coisa. Clique para ver o uso de memória."
+          }
+        }
+      }
+    },
     "titlebar.sidebar.close" : {
       "localizations" : {
         "en" : {
