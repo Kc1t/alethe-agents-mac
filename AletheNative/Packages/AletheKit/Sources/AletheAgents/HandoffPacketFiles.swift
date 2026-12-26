@@ -14,18 +14,29 @@ enum HandoffPacketFiles {
 
     static func write(_ data: Data, to file: URL) throws {
         let descriptor = open(file.path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, filePermissions)
-        guard descriptor >= 0 else { throw POSIXError(errno: errno) }
+        guard descriptor >= 0 else {
+            let failure = POSIXError(errno: errno)
+            discardFolder(of: file)
+            throw failure
+        }
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: false)
-        do {
+        let written = Result<Void, any Error> {
             guard fchmod(descriptor, filePermissions) == 0 else { throw POSIXError(errno: errno) }
             try handle.write(contentsOf: data)
             try handle.synchronize()
-            try handle.close()
+        }
+        let closed = Result<Void, any Error> { try handle.close() }
+        do {
+            try written.get()
+            try closed.get()
         } catch {
-            try? handle.close()
-            try? FileManager.default.removeItem(at: file)
+            discardFolder(of: file)
             throw error
         }
+    }
+
+    private static func discardFolder(of file: URL) {
+        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
     }
 }
 

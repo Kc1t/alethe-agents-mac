@@ -30,6 +30,7 @@ struct HandoffSheet: View {
 
     private var target: AgentKind? { source.flatMap { Handoff.counterpart(of: AgentKind(rawValue: $0.tab.agent)) } }
     private var scope: Handoff.Scope { Handoff.Scope(preference: environment.preferences?.document.handoffScope) }
+    private var shownScope: Handoff.Scope { metrics.isWebInterface ? scope : .full }
     private var scopeBinding: Binding<Handoff.Scope> {
         Binding(get: { scope }, set: { next in environment.preferences?.update { $0.handoffScope = next.rawValue } })
     }
@@ -177,10 +178,12 @@ struct HandoffSheet: View {
         }
         let kind = AgentKind(rawValue: source.tab.agent), session = source.tab.sessionID
         let cwd = source.tab.workingDirectory ?? source.project.folder
-        let request = Handoff.Request(source: kind, target: target, sessionID: session, cwd: cwd, scope: scope)
+        let request = Handoff.Request(source: kind, target: target, sessionID: session, cwd: cwd, scope: shownScope)
         draft = nil
         failure = nil
+        error = nil
         let result = await Task.detached(operation: { Handoff.prepare(request) }).value
+        guard !Task.isCancelled, request.scope == shownScope else { return }
         if case .success(let prepared) = result {
             draft = prepared
             content = prepared.content

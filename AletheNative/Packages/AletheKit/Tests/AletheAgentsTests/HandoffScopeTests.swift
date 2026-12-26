@@ -43,4 +43,26 @@ import Testing
         #expect(capsule.contains("### User message 3\n\nshort"))
         #expect(omitted == 1)
     }
+
+    @Test func preparingWithTheUserOnlyScopeLeavesTheAssistantOut() throws {
+        let base = FileManager.default.temporaryDirectory.appending(path: "alethe-handoff-scope-\(UUID().uuidString)")
+        let home = base.appending(path: "home").path, repo = base.appending(path: "repo").path
+        try FileManager.default.createDirectory(atPath: repo, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let folder = "\(home)/.claude/projects/\(ClaudeSessions.projectFolderName(for: repo))"
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let lines = [
+            #"{"type":"user","message":{"content":"Fix the login"}}"#,
+            #"{"type":"assistant","message":{"content":[{"type":"text","text":"Edited Auth.swift"}]}}"#,
+        ]
+        try Data(lines.joined(separator: "\n").utf8).write(to: URL(filePath: "\(folder)/s1.jsonl"))
+        let request = Handoff.Request(source: .claude, target: .codex, sessionID: "s1", cwd: repo, scope: .userOnly,
+                                      homeDirectory: home)
+        guard case .success(let draft) = Handoff.prepare(request) else {
+            Issue.record("no draft")
+            return
+        }
+        #expect(draft.content.contains("Fix the login"))
+        #expect(!draft.content.contains("Auth.swift"))
+    }
 }
