@@ -9887,6 +9887,91 @@
         }
       }
     },
+    "handoff.scopeFull" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full conversation"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversa completa"
+          }
+        }
+      }
+    },
+    "handoff.scopeFullHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your messages, the assistant replies, tool activity and the names of changed files. File contents or secrets that appeared in the conversation may reach another vendor."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas mensagens, as respostas do assistente, a atividade de ferramentas e os nomes dos arquivos alterados. Conteúdo de arquivos ou segredos que apareceram na conversa podem chegar a outro fornecedor."
+          }
+        }
+      }
+    },
+    "handoff.scopeLabel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What the other agent receives"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o outro agente recebe"
+          }
+        }
+      }
+    },
+    "handoff.scopeUserOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only my messages"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só as minhas mensagens"
+          }
+        }
+      }
+    },
+    "handoff.scopeUserOnlyHint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only what you typed, plus the branch and how many files changed. No assistant replies, no tool activity, no file names from Git."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só o que você digitou, mais a branch e quantos arquivos mudaram. Sem respostas do assistente, sem atividade de ferramentas, sem nomes de arquivos do Git."
+          }
+        }
+      }
+    },
     "handoff.title" : {
       "extractionState" : "manual",
       "localizations" : {
