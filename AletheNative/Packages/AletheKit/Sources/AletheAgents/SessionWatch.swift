@@ -31,7 +31,9 @@ public struct SessionWatch: Sendable {
             return AntigravitySessions.snapshot(cwd: cwd, homeDirectory: homeDirectory)
         } else if case .opencode = kind {
             guard let executable else { return [] }
-            return await OpenCodeSessions.snapshot(cwd: cwd, executable: executable)
+            return await SessionSnapshotThrottle.openCode.sessions(for: SessionPaths.normalize(cwd)) {
+                await OpenCodeSessions.snapshot(cwd: cwd, executable: executable)
+            }
         } else {
             return []
         }
