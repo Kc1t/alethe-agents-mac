@@ -41,7 +41,7 @@ final class TerminalTests: XCTestCase {
         app.terminate()
     }
 
-    func testDoubleInterruptForceKills() {
+    func testThirdInterruptForceKills() {
         let (app, _) = launchAlethe(arguments: ["-AletheUITestSeed", "sidebar"])
         let project = element(app, "sidebar.project.scratch")
         XCTAssertTrue(project.waitForExistence(timeout: 5))
@@ -54,14 +54,13 @@ final class TerminalTests: XCTestCase {
         pane.click()
 
         pane.typeKey("c", modifierFlags: .control)
-        RunLoop.current.run(until: Date().addingTimeInterval(1.8))
         pane.typeKey("c", modifierFlags: .control)
         let overlay = element(app, "terminal.overlay")
-        XCTAssertFalse(eventually(timeout: 0.5) { overlay.exists }, "⌃C 1.8 s apart must not kill")
+        XCTAssertFalse(eventually(timeout: 0.5) { overlay.exists }, "a double ⌃C only interrupts")
 
         pane.typeKey("c", modifierFlags: .control)
-        XCTAssertTrue(overlay.waitForExistence(timeout: 5), "a double ⌃C must kill the shell")
-        XCTAssertTrue(app.staticTexts["Terminated with a double ⌃C."].exists)
+        XCTAssertTrue(overlay.waitForExistence(timeout: 5), "a third ⌃C within 2 s of the first must kill the shell")
+        XCTAssertTrue(app.staticTexts["The process was force-stopped."].exists)
         element(app, "terminal.restart").click()
         XCTAssertTrue(eventually { !overlay.exists })
         app.terminate()
