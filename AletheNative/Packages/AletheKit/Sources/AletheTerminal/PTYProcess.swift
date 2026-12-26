@@ -46,16 +46,17 @@ public final class PTYProcess: @unchecked Sendable {
     private let queue: DispatchQueue
     private var readSource: DispatchSourceRead?
     private var exitSource: DispatchSourceProcess?
-    private var scrollback: ScrollbackRing
+    private lazy var input = PTYInputWriter { [queue = self.queue] descriptor in
+        DispatchSource.makeWriteSource(fileDescriptor: descriptor, queue: queue)
+    }
     private var exited = false
 
     public var onOutput: (@Sendable (Data) -> Void)?
     public var onExit: (@Sendable (Int32) -> Void)?
 
-    public init(_ launch: PTYLaunch, scrollbackCapacity: Int = ScrollbackRing.defaultCapacity, spawnNow: Bool = true) throws {
+    public init(_ launch: PTYLaunch, spawnNow: Bool = true) throws {
         queue = DispatchQueue(label: "alethe.pty", qos: .userInteractive)
         queue.setSpecific(key: Self.queueKey, value: ObjectIdentifier(queue))
-        scrollback = ScrollbackRing(capacity: scrollbackCapacity)
         self.launch = launch
         if spawnNow { try spawnChild(size: launch.size) }
     }
@@ -152,22 +153,7 @@ public final class PTYProcess: @unchecked Sendable {
     }
 
     private func writeNow(_ data: Data) {
-        let masterFD = masterFD
-            data.withUnsafeBytes { raw in
-                guard var pointer = raw.baseAddress else { return }
-                var remaining = raw.count
-                while remaining > 0 {
-                    let written = Darwin.write(masterFD, pointer, remaining)
-                    if written > 0 {
-                        remaining -= written
-                        pointer += written
-                    } else if written < 0, errno == EAGAIN || errno == EINTR {
-                        continue
-                    } else {
-                        return
-                    }
-                }
-            }
+        input.write(data, to: masterFD)
     }
 
     public func resize(_ size: PTYSize) {
@@ -240,17 +226,12 @@ public final class PTYProcess: @unchecked Sendable {
         }
     }
 
-    public var scrollbackContents: Data {
-        queue.sync { scrollback.contents }
-    }
-
     private func drain() {
         var buffer = [UInt8](repeating: 0, count: 64 * 1024)
         while true {
             let count = buffer.withUnsafeMutableBytes { Darwin.read(masterFD, $0.baseAddress, $0.count) }
             if count > 0 {
                 let chunk = Data(buffer[0..<count])
-                scrollback.append(chunk)
                 onOutput?(chunk)
             } else if count < 0, errno == EINTR {
                 continue
@@ -267,6 +248,7 @@ public final class PTYProcess: @unchecked Sendable {
         drain()
         var status: Int32 = 0
         waitpid(pid, &status, 0)
+        input.stop()
         readSource?.cancel()
         exitSource?.cancel()
         close(masterFD)
@@ -277,6 +259,7 @@ public final class PTYProcess: @unchecked Sendable {
     deinit {
         if !exited, pid > 0 {
             kill(-pid, SIGHUP)
+            input.stop()
             readSource?.cancel()
             exitSource?.cancel()
             close(masterFD)

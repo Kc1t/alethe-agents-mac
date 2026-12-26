@@ -10,7 +10,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | B2 | CI that builds and tests the Swift code | done |
 | B3 | Screen captures in CI | done |
 | B4 | Review the pending entries of the port ledger | todo |
-| T1 | Pasting large text does not freeze the terminal | todo |
+| T1 | Pasting large text does not freeze the terminal | done |
 | T2 | Closing a terminal ends everything it started | todo |
 | T3 | A hidden terminal keeps processing | todo |
 | T4 | Discover sessions without scanning the disk every 2 s | todo |
