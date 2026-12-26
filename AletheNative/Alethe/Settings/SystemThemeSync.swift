@@ -4,10 +4,10 @@ import Combine
 import SwiftUI
 
 enum SystemAppearance {
-    static var changed: Publishers.ReceiveOn<NotificationCenter.Publisher, DispatchQueue> {
+    static var changed: Publishers.ReceiveOn<NotificationCenter.Publisher, RunLoop> {
         DistributedNotificationCenter.default()
             .publisher(for: Notification.Name("AppleInterfaceThemeChangedNotification"))
-            .receive(on: DispatchQueue.main)
+            .receive(on: RunLoop.main)
     }
 
     static var prefersDark: Bool {
