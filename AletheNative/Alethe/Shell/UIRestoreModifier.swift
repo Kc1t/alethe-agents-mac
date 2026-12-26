@@ -4,7 +4,7 @@ import SwiftUI
 struct UIRestoreModifier: ViewModifier {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.metrics) private var metrics
-    @State private var restoredProfile: ProfileID?
+    @MainActor private static var restored: Set<String> = []
 
     func body(content: Content) -> some View {
         content
@@ -15,20 +15,23 @@ struct UIRestoreModifier: ViewModifier {
     }
 
     private func restore() {
-        guard metrics.isWebInterface, let profile = environment.profileID, restoredProfile != profile,
-              let workspace = environment.workspace else { return }
-        restoredProfile = profile
-        let saved = UIRestore.read(UserDefaults.standard.data(forKey: UIRestore.key(for: profile)))
-        let alwaysHome = environment.preferences?.document.startOnHome == true
-        if UIRestore.startsOnHome(alwaysStartOnHome: alwaysHome, saved: saved), !workspace.document.projects.isEmpty {
+        guard metrics.isWebInterface, let profile = environment.profileID, let workspace = environment.workspace,
+              Self.restored.insert(storageKey(for: profile)).inserted else { return }
+        let saved = UIRestore.read(UserDefaults.standard.data(forKey: storageKey(for: profile)))
+        if UIRestore.startsOnHome(alwaysStartOnHome: false, saved: saved), !workspace.document.projects.isEmpty {
             environment.showingHome = true
         }
         if let right = saved.rightSidebarMode { environment.rightSidebarTab = right }
     }
 
+    private func storageKey(for profile: ProfileID) -> String {
+        UIRestore.key(for: profile, root: environment.locations?.root.path ?? "")
+    }
+
     private func save() {
-        guard metrics.isWebInterface, let profile = environment.profileID, restoredProfile == profile else { return }
-        let key = UIRestore.key(for: profile)
+        guard metrics.isWebInterface, let profile = environment.profileID,
+              Self.restored.contains(storageKey(for: profile)) else { return }
+        let key = storageKey(for: profile)
         let previous = UIRestore.read(UserDefaults.standard.data(forKey: key))
         let next = UIRestore.saving(showingHome: environment.showingHome, rightSidebarMode: environment.rightSidebarTab,
                                     leftSidebarTab: nil, previous: previous)

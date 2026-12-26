@@ -19,8 +19,8 @@ public enum UIRestore {
     public static let restorableViews: Set<String> = [homeView, workspaceView, "agentSandbox", "chat"]
     public static let transientRightModes: Set<String> = ["docs", "markdown", "chat"]
 
-    public static func key(for profile: ProfileID) -> String {
-        storageKey + "." + profile.rawValue
+    public static func key(for profile: ProfileID, root: String) -> String {
+        [storageKey, root, profile.rawValue].joined(separator: ".")
     }
 
     public static func read(_ data: Data?) -> SavedUI {

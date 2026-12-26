@@ -254,8 +254,10 @@ extension WorkspaceTabBar {
     }
 
     fileprivate func rename(_ tab: WorkspaceTab, from name: String) {
-        SidebarRenamePrompt.name(initial: name, width: metrics.size(280), height: metrics.size(24)) { next in
-            workspace.update { $0.renameWorkspaceTab(tab.id, to: next) }
+        Task {
+            if let answer = await WebDialogCenter.shared.prompt(String(localized: "dialog.newName"), initial: name) {
+                workspace.update { $0.renameWorkspaceTab(tab.id, to: answer) }
+            }
         }
     }
 }
