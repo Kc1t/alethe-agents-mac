@@ -141,6 +141,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 ### Appearance
 - In the web interface, Settings > Appearance can now follow the system: pick a theme for light mode and one for dark
   mode, and Alethe switches when macOS does. Turning it on keeps the theme in use under the mode it suits.
+- In the web interface, the Appearance page opens with a live preview drawn from your own projects and sessions in
+  the chosen theme, and the title bar and top tabs use softer outlines, as on Windows.
+- A new install starts with the Windows look: Elite Pure Black, the clean style, reduced motion and 90% zoom. An
+  existing profile keeps its own look. [Mac-different] MD-038
 
 ### Terminal header
 - The terminal header in the web interface keeps only expand, focus mode, a "⋯" menu and delete, as on Windows. The
@@ -169,16 +173,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
   [Mac-different] MD-037
 
-### Appearance
-- In the web interface, the Appearance page opens with a live preview drawn from your own projects and sessions in
-  the chosen theme, and the title bar and top tabs use softer outlines, as on Windows.
-- A new install starts with the Windows look: Elite Pure Black, the clean style, reduced motion and 90% zoom. An
-  existing profile keeps its own look. [Mac-different] MD-038
-
 ### Responsiveness
 - In the web interface, the title bar says when the interface froze for more than 0.4 s, for 15 seconds after it
   recovers, and whether a terminal printing a flood of output was the likely cause, as on Windows. Clicking it opens
   the memory panel.
+
+### Panes and About
 - In the web interface, a Markdown pane's top bar matches the terminal's: the name without the path, focus, a ⋯ menu
   with refresh, copy, edit and show in Finder, and close, as on Windows.
 - In the web interface, About shows who makes Alethe with their links, a list of older Mac versions to download,
