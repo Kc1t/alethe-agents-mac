@@ -41,6 +41,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   longer written to it.
 - Remote control keeps at most 256 messages waiting for each phone, as on Windows. A phone that stops reading is
   disconnected and reconnects on its own, instead of the queue growing without limit.
+- The local hook listener that agents report to only accepts the routes Alethe sets up (Claude Code, Codex and Codex
+  subagents) and answers 404 to any other, as on Windows.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
