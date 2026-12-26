@@ -240,6 +240,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Reopening a terminal with a long history reads only the last 1 MB of it, starting at a clean point so no color or
+  title sequence is cut, instead of the whole file. Saving the history keeps the file open and no longer forces it to
+  disk four times a second.
 - Looking for the conversation a new Codex, OpenCode or Antigravity terminal started now waits while the terminal is
   off screen, gives up after 18 tries instead of trying every 15 seconds forever, and tries again for a short while
   after you send a line. Codex conversations are read once per run instead of on every look, the check that follows
