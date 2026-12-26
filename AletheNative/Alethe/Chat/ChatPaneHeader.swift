@@ -7,6 +7,7 @@ struct ChatPaneHeader: View {
     let isFocused: Bool
     let onStop: () -> Void
     let onClose: () -> Void
+    var onFind: (() -> Void)?
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
 
@@ -33,6 +34,14 @@ struct ChatPaneHeader: View {
             if snapshot?.live.busy == true {
                 Button("chat.stop", action: onStop)
                     .accessibilityIdentifier("chat.stop")
+            }
+            if let onFind {
+                Button(action: onFind) { Image(systemName: "magnifyingglass") }
+                    .buttonStyle(.borderless)
+                    .keyboardShortcut(isFocused ? KeyboardShortcut("f", modifiers: .command) : nil)
+                    .help(Text("chat.find.open"))
+                    .accessibilityLabel(Text("chat.find.open"))
+                    .accessibilityIdentifier("chat.find.open")
             }
             Button(action: onClose) { Image(systemName: "xmark") }
                 .buttonStyle(.borderless)

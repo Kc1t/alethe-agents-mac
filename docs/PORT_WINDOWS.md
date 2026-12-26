@@ -70,5 +70,5 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | C10 | Message queue | todo |
 | C11 | Model, effort, commands and `!` | todo |
 | C12 | Terminal becomes chat and back | todo |
-| C13 | Search, outline, images and links | todo |
+| C13 | Search, outline, images and links | done |
 | C14 | Chat that orchestrates | todo |

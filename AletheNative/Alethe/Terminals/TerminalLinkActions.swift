@@ -43,7 +43,7 @@ extension AppEnvironment {
     }
 }
 
-private struct TerminalLinkActions: View {
+struct TerminalLinkActions: View {
     let environment: AppEnvironment
     let project: ProjectID
     let text: String

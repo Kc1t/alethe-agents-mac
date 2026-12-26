@@ -16,10 +16,12 @@ struct ChatScrollGeometry: Equatable {
 
 struct ChatThreadView: View {
     let snapshot: ChatSessionSnapshot
+    var find: ChatFindFocus?
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var follow = ChatScrollFollow()
     @State private var position = ScrollPosition(edge: .bottom)
+    @State private var visible: [String] = []
 
     private var messages: [ChatMessage] { snapshot.conversation.messages }
 
@@ -36,8 +38,13 @@ struct ChatThreadView: View {
             .simultaneousGesture(DragGesture(minimumDistance: 0)
                 .onChanged { _ in follow.hold() }
                 .onEnded { _ in follow.release() })
+            .onScrollTargetVisibilityChange(idType: String.self) { visible = $0 }
             .onChange(of: lastPrompt) { jump() }
             .onChange(of: snapshot.conversation.id) { jump() }
+            .onChange(of: find) { reveal() }
+            .environment(\.markdownHighlight, find?.query ?? "")
+            .environment(\.markdownChatImages, true)
+            .overlay(alignment: .trailing) { outline }
             if follow.away {
                 Button("chat.jumpToLatest", systemImage: "arrow.down", action: jump)
                     .buttonStyle(.borderedProminent)
@@ -57,6 +64,29 @@ struct ChatThreadView: View {
                 ChatMessageView(message: message, live: message.id == messages.last?.id ? snapshot.live : nil)
             }
         }
+        .scrollTargetLayout()
+    }
+
+    @ViewBuilder
+    private var outline: some View {
+        let items = ChatOutline.items(messages)
+        if ChatOutline.shows(items) {
+            GeometryReader { geometry in
+                ChatOutlineView(items: items, active: ChatOutline.active(items, messages: messages, visible: visible)) {
+                    follow.wheel(deltaY: -1)
+                    position.scrollTo(id: $0, anchor: .top)
+                }
+                .frame(maxHeight: geometry.size.height * 0.8)
+                .clipped()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            }
+        }
+    }
+
+    private func reveal() {
+        guard let target = find?.messageId else { return }
+        follow.wheel(deltaY: -1)
+        position.scrollTo(id: target, anchor: .center)
     }
 
     private func scrolled(_ old: ChatScrollGeometry, _ new: ChatScrollGeometry) {

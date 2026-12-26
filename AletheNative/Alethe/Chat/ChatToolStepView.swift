@@ -13,6 +13,13 @@ struct ChatToolStepView: View {
     private var running: Bool { tool.endedAt == nil }
 
     var body: some View {
+        disclosure
+        if let image = ChatMedia.toolImage(tool) {
+            ChatImageView(source: URL(filePath: image), alt: URL(filePath: image).lastPathComponent)
+        }
+    }
+
+    private var disclosure: some View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: metrics.space(.s)) {
                 ForEach(Array((tool.children ?? []).enumerated()), id: \.offset) { _, child in

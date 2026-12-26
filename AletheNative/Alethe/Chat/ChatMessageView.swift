@@ -20,10 +20,11 @@ struct ChatUserBubble: View {
     let message: ChatUserMessage
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.markdownHighlight) private var highlight
 
     var body: some View {
         VStack(alignment: .trailing, spacing: metrics.space(.xs)) {
-            Text(verbatim: message.text)
+            Text(AttributedString.linked(message.text).highlighting(highlight, in: theme[.accentSoft]))
                 .font(metrics.font(.body))
                 .foregroundStyle(theme[.textPrimary])
                 .textSelection(.enabled)

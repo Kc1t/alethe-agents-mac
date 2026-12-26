@@ -22,11 +22,13 @@ private struct MarkdownBlockView: View {
     let block: MarkdownBlock
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.markdownHighlight) private var highlight
+    @Environment(\.markdownChatImages) private var chatImages
 
     var body: some View {
         if case .heading(let level, let text) = block {
             VStack(alignment: .leading, spacing: metrics.space(.xs)) {
-                Text(text)
+                Text(text.highlighting(highlight, in: theme[.accentSoft]))
                     .font(headingFont(level))
                     .foregroundStyle(theme[.textPrimary])
                 if level <= 2 { Rectangle().fill(theme[.borderSubtle]).frame(height: metrics.size(1)) }
@@ -34,11 +36,13 @@ private struct MarkdownBlockView: View {
             .padding(.top, level <= 2 ? metrics.space(.s) : 0)
             .accessibilityAddTraits(.isHeader)
         } else if case .paragraph(let text) = block {
-            Text(text)
+            Text(text.highlighting(highlight, in: theme[.accentSoft]))
                 .font(metrics.isWebInterface ? metrics.font(size: 14) : metrics.font(.body))
                 .foregroundStyle(theme[.textPrimary])
                 .lineSpacing(metrics.isWebInterface ? metrics.size(9.1) : metrics.space(.xxs))
                 .fixedSize(horizontal: false, vertical: true)
+        } else if case .image(let source, let alt) = block, chatImages {
+            ChatImageView(source: source, alt: alt)
         } else if case .image(let source, let alt) = block {
             MarkdownImage(source: source, alt: alt)
         } else if case .code(_, let code) = block {
