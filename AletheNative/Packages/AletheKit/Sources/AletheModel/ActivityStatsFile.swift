@@ -74,7 +74,7 @@ public struct ActivityStatsFile: Sendable {
 
     private static func stamp(of url: URL) -> Stamp {
         let attributes = try? FileManager.default.attributesOfItem(atPath: url.path)
-        let size = (attributes?[.size] as? NSNumber)?.intValue
+        let size = attributes?[.size] as? Int
         return Stamp(size: size, modified: attributes?[.modificationDate] as? Date)
     }
 }
