@@ -21,15 +21,15 @@ import Testing
         }
     }
 
-    @Test func minimizingLeavesTheGridKeepsThePaneAndFocusesTheNeighbour() throws {
+    @Test func minimizingLeavesTheGridKeepsThePaneAndFocusesTheNextOne() throws {
         var fixture = try Fixture()
         let project = fixture.project, panes = fixture.panes
         fixture.doc.workspace.focusedPaneID = panes[1]
         let next = fixture.doc.minimizePane(panes[1])
         #expect(fixture.doc.project(project)?.panes.count == 3)
         #expect(fixture.doc.project(project)?.visiblePanes.map(\.id) == [panes[0], panes[2]])
-        #expect(next == panes[0])
-        #expect(fixture.doc.workspace.focusedPaneID == panes[0])
+        #expect(next == panes[2])
+        #expect(fixture.doc.workspace.focusedPaneID == panes[2])
         #expect(fixture.doc.minimizedPaneIDs == [panes[1]])
     }
 
@@ -41,6 +41,16 @@ import Testing
         #expect(fixture.doc.project(project)?.visiblePanes.map(\.id) == panes)
         #expect(fixture.doc.pane(panes[2])?.pane.minimized == nil)
         #expect(fixture.doc.workspace.focusedPaneID == panes[2])
+    }
+
+    @Test func openingTheProjectDoesNotBringAMinimizedPaneBack() throws {
+        var fixture = try Fixture()
+        let project = fixture.project, panes = fixture.panes
+        fixture.doc.minimizePane(panes[0])
+        fixture.doc.workspace.openProjectIDs = []
+        fixture.doc.openInTab(project)
+        #expect(fixture.doc.workspace.focusedPaneID == panes[1])
+        #expect(fixture.doc.pane(panes[0])?.pane.isMinimized == true)
     }
 
     @Test func aMinimizedPaneLeavesItsGroup() throws {
