@@ -1,8 +1,13 @@
 import Foundation
+import Synchronization
 
 public final class ScrollbackFile: @unchecked Sendable {
     public static let cap = 4 * 1024 * 1024
     public static let flushInterval: Duration = .milliseconds(250)
+    public static let replayLimit = 1 << 20
+    static let replayMargin = 64 << 10
+    public static let maxOpenFiles = 64
+    private static let openFiles = Mutex(0)
 
     public let url: URL
     private let cap: Int
@@ -10,6 +15,8 @@ public final class ScrollbackFile: @unchecked Sendable {
     private let queue = DispatchQueue(label: "alethe.scrollback", qos: .utility)
     private var pending = Data()
     private var flushScheduled = false
+    private var handle: FileHandle?
+    private var keepsHandle = false
 
     public init(url: URL, cap: Int = ScrollbackFile.cap, flushInterval: Duration = ScrollbackFile.flushInterval) {
         precondition(cap > 0 && cap <= Int.max / 2)
@@ -18,11 +25,44 @@ public final class ScrollbackFile: @unchecked Sendable {
         self.flushInterval = flushInterval
     }
 
-    public func load() -> Data {
-        queue.sync {
-            guard let data = try? Data(contentsOf: url) else { return Data() }
-            return Self.safeTail(data, capacity: cap)
+    deinit {
+        if keepsHandle { Self.openFiles.withLock { $0 -= 1 } }
+    }
+
+    public func load(limit: Int = ScrollbackFile.replayLimit) -> Data {
+        let limit = max(1, min(limit, cap))
+        return queue.sync { readTail(limit: limit) }
+    }
+
+    private func readTail(limit: Int) -> Data {
+        guard let reader = try? FileHandle(forReadingFrom: url) else { return Data() }
+        defer { try? reader.close() }
+        guard let size = try? reader.seekToEnd() else { return Data() }
+        let span = UInt64(limit + Self.replayMargin)
+        let start = size > span ? size - span : 0
+        guard (try? reader.seek(toOffset: start)) != nil, let window = try? reader.readToEnd() else { return Data() }
+        return Self.safeTail(start > 0 ? Self.cleanStart(window) : window, capacity: limit)
+    }
+
+    static func cleanStart(_ window: Data) -> Data {
+        if let afterTerminator = firstStringTerminatorEnd(in: window) { return Data(window[afterTerminator...]) }
+        guard window.first != 0x1b else { return window }
+        let escape = window.firstIndex(of: 0x1b)
+        if let newline = window.firstIndex(of: 0x0a), escape.map({ newline < $0 }) ?? true {
+            return Data(window[window.index(after: newline)...])
         }
+        return escape.map { Data(window[$0...]) } ?? Data()
+    }
+
+    private static func firstStringTerminatorEnd(in window: Data) -> Data.Index? {
+        var index = window.startIndex
+        while index < window.endIndex {
+            let next = window.index(after: index)
+            if window[index] == 0x07 { return next }
+            if window[index] == 0x1b, next < window.endIndex, window[next] == 0x5c { return window.index(after: next) }
+            index = next
+        }
+        return nil
     }
 
     public func append(_ data: Data) {
@@ -43,6 +83,7 @@ public final class ScrollbackFile: @unchecked Sendable {
     public func clear() {
         queue.async { [self] in
             pending.removeAll()
+            closeHandle()
             try? Data().write(to: url, options: .atomic)
         }
     }
@@ -50,33 +91,56 @@ public final class ScrollbackFile: @unchecked Sendable {
     public func delete() {
         queue.async { [self] in
             pending.removeAll()
+            closeHandle()
             try? FileManager.default.removeItem(at: url)
         }
     }
 
     private func writePending() {
         flushScheduled = false
-        guard !pending.isEmpty else { return }
+        guard !pending.isEmpty, let handle = openHandle() else { return }
         let bytes = pending
+        guard let end = try? handle.seekToEnd() else {
+            closeHandle()
+            return
+        }
+        do {
+            try handle.write(contentsOf: bytes)
+        } catch {
+            try? handle.truncate(atOffset: end)
+            closeHandle()
+            return
+        }
+        pending.removeFirst(bytes.count)
+        if !keepsHandle { closeHandle() }
+        if end + UInt64(bytes.count) > UInt64(cap * 2) { compact() }
+    }
+
+    private func openHandle() -> FileHandle? {
+        if let handle { return handle }
         try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if !FileManager.default.fileExists(atPath: url.path) {
             FileManager.default.createFile(atPath: url.path, contents: nil)
         }
-        guard let handle = try? FileHandle(forWritingTo: url) else { return }
-        defer { try? handle.close() }
-        guard let end = try? handle.seekToEnd() else { return }
-        do {
-            try handle.write(contentsOf: bytes)
-            try handle.synchronize()
-        } catch {
-            try? handle.truncate(atOffset: end)
-            return
+        handle = try? FileHandle(forWritingTo: url)
+        guard handle != nil else { return nil }
+        keepsHandle = Self.openFiles.withLock { open in
+            guard open < Self.maxOpenFiles else { return false }
+            open += 1
+            return true
         }
-        pending.removeFirst(bytes.count)
-        if end + UInt64(bytes.count) > UInt64(cap * 2) { compact() }
+        return handle
+    }
+
+    private func closeHandle() {
+        try? handle?.close()
+        handle = nil
+        if keepsHandle { Self.openFiles.withLock { $0 -= 1 } }
+        keepsHandle = false
     }
 
     private func compact() {
+        closeHandle()
         guard let data = try? Data(contentsOf: url), data.count > cap else { return }
         try? Self.safeTail(data, capacity: cap).write(to: url, options: .atomic)
     }

@@ -14,7 +14,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | T2 | Closing a terminal ends everything it started | done |
 | T3 | A hidden terminal keeps processing | draft |
 | T4 | Discover sessions without scanning the disk every 2 s | done |
-| T5 | Restore a terminal with long history without freezing the window | todo |
+| T5 | Restore a terminal with long history without freezing the window | in progress |
 | T6 | Open many terminals in a queue | todo |
 | T7 | Lighter startup and measuring | todo |
 | T8 | Hibernate only agents that are really idle | todo |
