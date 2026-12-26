@@ -5,7 +5,7 @@ extension ChatSession {
     @discardableResult
     public func send(_ text: String, attachments: [ChatAttachment] = []) async -> Bool {
         let prompt = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !prompt.isEmpty, !state.live.busy else { return false }
+        guard !prompt.isEmpty, !state.live.busy, !isInTerminal else { return false }
         error = nil
         if ChatShell.isShellInput(prompt) {
             await runShell(prompt)

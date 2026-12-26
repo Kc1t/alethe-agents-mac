@@ -21,10 +21,13 @@ struct ChatPaneView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose)
+            ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
+                           paneID: paneID, projectId: project.id.rawValue, onOpen: open)
             Divider()
             if let snapshot {
                 ChatThreadView(snapshot: snapshot)
+            } else if isSwitching {
+                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ChatStartView(agent: $agent, fullAccess: $fullAccess)
             }
@@ -33,16 +36,35 @@ struct ChatPaneView: View {
                     .padding(.horizontal, metrics.space(.m))
                     .id(approval.requestId)
             }
+            terminalBanner
             ChatQueueView(conversationId: conversationId)
             ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
                              isFocused: isFocused, onSend: send, onStop: interrupt,
                              onNewConversation: { onNewConversation(ChatIdentifier.make()) })
+                .disabled(isInTerminal || isSwitching)
         }
         .background(theme[.bgSunken])
         .task(id: conversationId) { await attach() }
         .onDisappear { chats.hide(conversationId) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pane.chat")
+    }
+
+    private var isInTerminal: Bool { snapshot?.conversation.openedInTerminalAt != nil }
+    private var isSwitching: Bool { snapshot == nil && chats.switching.contains(conversationId) }
+
+    private func open(_ id: String) {
+        if let conversation = snapshot?.conversation {
+            agent = conversation.agent
+            fullAccess = conversation.permissionMode == .bypassPermissions
+        }
+        onNewConversation(id)
+    }
+
+    @ViewBuilder private var terminalBanner: some View {
+        if let conversation = snapshot?.conversation, isInTerminal {
+            ChatTerminalBanner(conversation: conversation)
+        }
     }
 
     private func attach() async {

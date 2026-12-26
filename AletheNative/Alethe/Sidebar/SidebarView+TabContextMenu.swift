@@ -54,6 +54,7 @@ struct TabContextMenu: View {
                     actions.workspace.update { $0.minimizePane(pane.id) }
                 }
             }
+            ChatSwitchMenuItem(tab: tab, symbol: "bubble.left.and.bubble.right")
             if pane.tabs.count <= 1 {
                 Button(pane.isLaneVisible ? LocalizedStringKey("pane.web.hideTabsLane") : "pane.web.showTabsLane") {
                     actions.setLaneVisible(!pane.isLaneVisible, for: pane.id)
@@ -130,6 +131,7 @@ struct TabContextMenu: View {
         SidebarMenuButton("terminal.restart", symbol: "arrow.clockwise") { environment.terminals.restart(tab,
             in: project, environment: environment)
         }
+        ChatSwitchMenuItem(tab: tab, symbol: "bubble.left.and.bubble.right")
         SidebarMenuButton("openIn.vscode", symbol: "chevron.left.forwardslash.chevron.right") {
             OpenInActions.vsCode(tab.workingDirectory ?? project.folder, launchers: environment.launchers)
         }

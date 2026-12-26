@@ -221,6 +221,7 @@ struct PaneHeader: View {
             if let onHandoff {
                 Button("menu.terminal.handoff", action: onHandoff)
             }
+            ChatSwitchMenuItem(tab: tab)
             if metrics.isWebInterface {
                 Button(action: onToggleRemoteShared) {
                     WebMenuCheckRow(title: Text("remote.share"), symbol: "iphone", selected: isRemoteShared)

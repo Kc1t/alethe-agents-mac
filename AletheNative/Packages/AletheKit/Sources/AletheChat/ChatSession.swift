@@ -64,7 +64,7 @@ public actor ChatSession {
     }
 
     public func open() async {
-        guard !state.live.busy else { return }
+        guard !state.live.busy, state.conversation.openedInTerminalAt == nil else { return }
         do {
             try await ensureProcess()
         } catch {

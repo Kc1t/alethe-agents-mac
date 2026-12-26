@@ -25,16 +25,21 @@ final class ChatPaneSessions {
     @ObservationIgnored let catalogs = ChatCatalogs()
     @ObservationIgnored private var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var store: ChatStore?
-    @ObservationIgnored private var index = ChatIndex()
+    @ObservationIgnored private(set) var index = ChatIndex()
     @ObservationIgnored private var watchers: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var saves: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var visible: Set<String> = []
-    @ObservationIgnored private var panes: [PaneID: String] = [:]
-    @ObservationIgnored private var loads: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored private(set) var panes: [PaneID: String] = [:]
+    @ObservationIgnored var loads: [String: Task<Void, Never>] = [:]
+    var switching: Set<String> = []
     @ObservationIgnored private var indexLoaded = false
     @ObservationIgnored private weak var notifier: AgentNotifier?
 
     func attach(_ conversationId: String, pane: PaneID, environment: AppEnvironment) async {
+        if let previous = panes[pane], previous != conversationId,
+           !panes.contains(where: { $0.key != pane && $0.value == previous }) {
+            hide(previous)
+        }
         panes[pane] = conversationId
         visible.insert(conversationId)
         notifier = environment.notifier
@@ -54,7 +59,8 @@ final class ChatPaneSessions {
 
     func start(_ conversationId: String, with start: ChatStart, environment: AppEnvironment) async {
         await loads[conversationId]?.value
-        guard sessions[conversationId] == nil, let store = loadStore(environment) else { return }
+        guard sessions[conversationId] == nil, !switching.contains(conversationId),
+              let store = loadStore(environment) else { return }
         await loadIndex(store)
         guard sessions[conversationId] == nil else { return }
         let now = (Date().timeIntervalSince1970 * 1_000).rounded()
@@ -92,7 +98,7 @@ final class ChatPaneSessions {
         loadStore(environment)?.files
     }
 
-    private func load(_ conversationId: String, environment: AppEnvironment) async {
+    func load(_ conversationId: String, environment: AppEnvironment) async {
         guard let store = loadStore(environment) else { return }
         await loadIndex(store)
         guard sessions[conversationId] == nil,
@@ -102,7 +108,7 @@ final class ChatPaneSessions {
         await open(conversation, environment: environment)
     }
 
-    private func loadIndex(_ store: ChatStore) async {
+    func loadIndex(_ store: ChatStore) async {
         guard !indexLoaded, let loaded = try? await store.loadIndex(), !indexLoaded else { return }
         let known = Set(loaded.entries.map(\.conversation.id))
         let added = index.entries.filter { !known.contains($0.conversation.id) }
@@ -111,7 +117,7 @@ final class ChatPaneSessions {
         indexLoaded = true
     }
 
-    private func open(_ conversation: ChatConversation, environment: AppEnvironment) async {
+    func open(_ conversation: ChatConversation, environment: AppEnvironment) async {
         guard sessions[conversation.id] == nil else { return }
         let session = ChatSession(conversation: conversation, environment: Self.sessionEnvironment(environment),
                                   queued: index.queued[conversation.id] ?? [])
@@ -149,7 +155,7 @@ final class ChatPaneSessions {
         notifier?.post(title: title, body: body, agent: approval.agent.rawValue)
     }
 
-    private func save(_ conversation: ChatConversation) async {
+    func save(_ conversation: ChatConversation) async {
         guard let store else { return }
         var summary = conversation
         summary.messages = []
@@ -165,7 +171,7 @@ final class ChatPaneSessions {
         try? await store.saveIndex(snapshot)
     }
 
-    private func loadStore(_ environment: AppEnvironment) -> ChatStore? {
+    func loadStore(_ environment: AppEnvironment) -> ChatStore? {
         if let store { return store }
         guard let locations = environment.locations, let profile = environment.profileID else { return nil }
         let created = ChatStore(directory: locations.profileDirectory(profile))
