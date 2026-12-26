@@ -38,7 +38,7 @@ struct ChatThreadView: View {
             .simultaneousGesture(DragGesture(minimumDistance: 0)
                 .onChanged { _ in follow.hold() }
                 .onEnded { _ in follow.release() })
-            .onScrollTargetVisibilityChange(idType: String.self) { visible = $0 }
+            .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.01) { visible = $0 }
             .onChange(of: lastPrompt) { jump() }
             .onChange(of: snapshot.conversation.id) { jump() }
             .onChange(of: find) { reveal() }

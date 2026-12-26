@@ -17,6 +17,7 @@ struct ChatFindTests {
         user("u1", "Fix the Login page"),
         reply("a1", [.text(ChatTextBlock(text: "The login form posts twice. LOGIN works now.")),
                      .thinking(ChatThinkingBlock(text: "login login login")),
+                     .plan(ChatPlanBlock(steps: [ChatPlanStep(text: "login", status: .pending)])),
                      .tool(ChatToolBlock(id: "t1", name: "Bash", input: ["command": .string("login")], startedAt: 0))]),
         user("u2", "And the logout?"),
     ]

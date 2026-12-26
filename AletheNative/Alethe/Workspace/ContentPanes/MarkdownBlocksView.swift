@@ -47,7 +47,7 @@ private struct MarkdownBlockView: View {
             MarkdownImage(source: source, alt: alt)
         } else if case .code(_, let code) = block {
             ScrollView(.horizontal) {
-                Text(verbatim: code)
+                Text(AttributedString(code).highlighting(highlight, in: theme[.accentSoft]))
                     .font(metrics.font(.body).monospaced())
                     .foregroundStyle(theme[.textPrimary])
                     .padding(metrics.space(.m))
@@ -132,7 +132,7 @@ private struct MarkdownBlockView: View {
     }
 
     private func tableCell(_ text: AttributedString, alignment: MarkdownColumnAlignment, header: Bool) -> some View {
-        Text(text)
+        Text(text.highlighting(highlight, in: theme[.accentSoft]))
             .font(header ? metrics.font(.body).weight(.semibold) : metrics.font(.body))
             .foregroundStyle(theme[.textPrimary])
             .multilineTextAlignment(alignment == .center ? .center : alignment == .trailing ? .trailing : .leading)

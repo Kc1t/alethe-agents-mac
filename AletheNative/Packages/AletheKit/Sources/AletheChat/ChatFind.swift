@@ -47,10 +47,8 @@ public enum ChatFind {
     }
 
     private static func searchable(_ block: ChatBlock) -> [String] {
-        if case .text(let text) = block { return [text.text] }
-        if case .plan(let plan) = block { return plan.steps.map(\.text) }
-        if case .notice(let notice) = block { return [notice.notice] }
-        return []
+        guard case .text(let text) = block else { return [] }
+        return [text.text]
     }
 }
 
