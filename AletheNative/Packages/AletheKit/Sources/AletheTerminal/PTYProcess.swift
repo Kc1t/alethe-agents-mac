@@ -55,6 +55,13 @@ public final class PTYProcess: @unchecked Sendable {
 
     public var onOutput: (@Sendable (Data) -> Void)?
     public var onExit: (@Sendable (Int32) -> Void)?
+    public var outputBacklog: (@Sendable () -> Int)?
+    private lazy var throttle = PTYReadThrottle { [weak self] work in
+        self?.queue.asyncAfter(deadline: .now() + PTYReadThrottle.checkInterval.timeInterval) { [weak self] in
+            guard let self else { return }
+            withExtendedLifetime(self) { work() }
+        }
+    }
 
     public init(_ launch: PTYLaunch, spawnNow: Bool = true) throws {
         queue = DispatchQueue(label: "alethe.pty", qos: .userInteractive)
@@ -246,6 +253,7 @@ public final class PTYProcess: @unchecked Sendable {
             if count > 0 {
                 let chunk = Data(buffer[0..<count])
                 onOutput?(chunk)
+                if !exited, throttle.pauseIfBacklogged(readSource, backlog: outputBacklog) { return }
             } else if count < 0, errno == EINTR {
                 continue
             } else {
@@ -262,6 +270,7 @@ public final class PTYProcess: @unchecked Sendable {
         var status: Int32 = 0
         waitpid(pid, &status, 0)
         input.stop()
+        throttle.release()
         readSource?.cancel()
         exitSource?.cancel()
         close(masterFD)
@@ -278,6 +287,7 @@ public final class PTYProcess: @unchecked Sendable {
             }
             owner.releaseRoot()
             input.stop()
+            throttle.release()
             readSource?.cancel()
             exitSource?.cancel()
             close(masterFD)
