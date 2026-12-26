@@ -89,6 +89,10 @@ private func delegate(_ core: OrchestratorCore, in folder: URL, asking: Bool = f
     ])
 }
 
+func codexTurnDone(_ summary: String) -> CodexWorkerEvent {
+    .turnEnded(CodexTurnEnd(status: .done, outcome: "succeeded", summary: summary))
+}
+
 private struct TurnCase {
     let turn: String
     let status: JobStatus
@@ -238,5 +242,9 @@ private struct TurnCase {
         #expect(first["approvalPolicy"] == granular)
         let next = try session.startTurn("more")
         #expect(next.objectValue?["params"]?.objectValue?["approvalPolicy"] == granular)
+        #expect(session.turnRequestID == next.objectValue?["id"]?.intValue)
+        let accepted = #"{"id":\#(session.nextRequestID),"result":{}}"#
+        #expect(session.receive(line: accepted).events.isEmpty)
+        #expect(session.turnRequestID == nil)
     }
 }
