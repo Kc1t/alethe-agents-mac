@@ -32,4 +32,23 @@ import Testing
         let http = McpServer(name: "linear", transport: .http(url: "https://mcp.linear.app/mcp", headers: [:]))
         #expect(http.unsupportedFields(for: .codex).isEmpty)
     }
+
+    @Test func theHealthCheckRunsInTheProjectFolder() async throws {
+        let folders = FolderLog()
+        let checker = McpHealthChecker(resolve: { $0 }, run: { _, _, folder, _ in
+            folders.append(folder)
+            return ExternalCommandResult(status: 0, stdout: "", stderr: "")
+        })
+        let project = URL(filePath: "/tmp/alethe-project", directoryHint: .isDirectory)
+        _ = try await checker.check(.claude, in: project)
+        _ = try await checker.check(.codex)
+        #expect(folders.all == [project, nil])
+    }
+}
+
+private final class FolderLog: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [URL?] = []
+    func append(_ folder: URL?) { lock.withLock { items.append(folder) } }
+    var all: [URL?] { lock.withLock { items } }
 }

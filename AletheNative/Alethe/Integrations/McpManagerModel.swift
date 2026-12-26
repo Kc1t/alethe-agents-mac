@@ -141,10 +141,10 @@ final class McpManagerModel {
     func checkHealth(_ agent: McpAgent) {
         guard healthAvailable, !checking.contains(agent) else { return }
         checking.insert(agent)
-        let health = health
+        let health = health, folder = repository
         healthTasks[agent] = Task {
             do {
-                healthByAgent[agent] = try await health.check(agent)
+                healthByAgent[agent] = try await health.check(agent, in: folder)
                 healthErrors[agent] = nil
             } catch {
                 if let failure = error as? McpHealthError, failure != .cancelled { healthErrors[agent] = failure }

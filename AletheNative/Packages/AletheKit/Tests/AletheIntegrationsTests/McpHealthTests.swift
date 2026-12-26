@@ -85,10 +85,10 @@ import Testing
 
     @Test func runsTheResolvedCLIWithTheTimeoutAndParsesStdoutWhateverTheStatus() async throws {
         let calls = Calls()
-        let checker = McpHealthChecker(resolve: { "/opt/bin/\($0)" }) { executable, arguments, timeout throws(ExternalCommandError) in
+        let checker = McpHealthChecker(resolve: { "/opt/bin/\($0)" }, run: { executable, arguments, _, timeout in
             calls.append((executable, arguments, timeout))
             return ExternalCommandResult(status: 1, stdout: "x: node a.js - ✗ Failed to connect\n", stderr: "")
-        }
+        })
         let health = try await checker.check(.claude)
         #expect(health == [McpHealth(name: "x", status: .failed)])
         #expect(calls.all.count == 1)
@@ -99,10 +99,10 @@ import Testing
 
     @Test func configOnlyAgentsAreUnsupportedWithoutRunningAnything() async {
         let calls = Calls()
-        let checker = McpHealthChecker(resolve: { $0 }) { executable, arguments, timeout throws(ExternalCommandError) in
+        let checker = McpHealthChecker(resolve: { $0 }, run: { executable, arguments, _, timeout in
             calls.append((executable, arguments, timeout))
             return ExternalCommandResult(status: 0, stdout: "", stderr: "")
-        }
+        })
         for agent in [McpAgent.antigravity, .cursor] {
             await #expect(throws: McpHealthError.unsupportedAgent) { try await checker.check(agent) }
         }
@@ -110,9 +110,9 @@ import Testing
     }
 
     @Test func aMissingCLIIsReported() async {
-        let checker = McpHealthChecker(resolve: { _ in nil }) { _, _, _ throws(ExternalCommandError) in
+        let checker = McpHealthChecker(resolve: { _ in nil }, run: { _, _, _, _ in
             ExternalCommandResult(status: 0, stdout: "", stderr: "")
-        }
+        })
         await #expect(throws: McpHealthError.cliNotFound) { try await checker.check(.opencode) }
     }
 
@@ -123,7 +123,9 @@ import Testing
             (.launchFailed("nope"), .cliFailed),
         ]
         for (thrown, expected) in cases {
-            let checker = McpHealthChecker(resolve: { $0 }) { _, _, _ throws(ExternalCommandError) in throw thrown }
+            let checker = McpHealthChecker(resolve: { $0 }, run: { _, _, _, _ throws(ExternalCommandError) in
+                throw thrown
+            })
             await #expect(throws: expected) { try await checker.check(.codex) }
         }
     }

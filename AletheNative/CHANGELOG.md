@@ -25,6 +25,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A profile backup no longer carries what belongs to this computer: the built-in browser's saved session, installed
   tools such as 9router and the backups of agent config files stay out of the archive, as on Windows. Importing a
   backup ignores those entries and keeps this computer's own copies.
+- MCP health checks run in the open project's folder, so its project servers are checked too, and read Claude Code
+  servers whose names hold a colon (such as plugin servers) and their status from the marker, as on Windows. An SSE
+  server is no longer written to Codex's configuration, since Codex only connects over streamable HTTP.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
