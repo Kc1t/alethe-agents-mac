@@ -56,6 +56,10 @@ public struct TerminalRuntime: Hashable, Sendable {
     public var startedAt: TimeInterval
     public var lastUsed: TimeInterval
     public var memoryMB: Double
+    public var isWorking = false
+    public var waitsForAnswer = false
+    public var hasSavedSession = true
+    public var hasBusyWorkers = false
 
     public init(tab: TabID, isShell: Bool, isMounted: Bool, isFocused: Bool, lastOutput: TimeInterval,
                 startedAt: TimeInterval, lastUsed: TimeInterval, memoryMB: Double) {
@@ -85,7 +89,7 @@ public enum ResourceSupervision {
         let policy = policy.normalized
         return runtimes
             .filter { runtime in
-                guard !runtime.isMounted, !runtime.isFocused,
+                guard !runtime.isMounted, !runtime.isFocused, runtime.isShell || runtime.isResumableAndIdle,
                       now - runtime.startedAt >= TimeInterval(policy.spawnGraceSeconds) else { return false }
                 let idle = runtime.isShell ? policy.hiddenShellIdleMinutes : policy.hiddenAgentIdleMinutes
                 return now - runtime.lastOutput >= TimeInterval(idle * 60)
@@ -96,6 +100,12 @@ public enum ResourceSupervision {
                 return a.memoryMB > b.memoryMB
             }
             .map(\.tab)
+    }
+}
+
+extension TerminalRuntime {
+    var isResumableAndIdle: Bool {
+        hasSavedSession && !isWorking && !waitsForAnswer && !hasBusyWorkers
     }
 }
 

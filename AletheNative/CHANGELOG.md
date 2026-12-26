@@ -183,6 +183,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Hibernating idle terminals now keeps agents that are working, waiting for an answer, running workers or without a
+  saved conversation to resume, and the time the Mac spends asleep no longer counts as idle.
 - Opening the app no longer waits for the crash report search, the planning folder watchers or the cleanup of old
   terminal history, which now happens in every profile and keeps the history of terminals still saved there.
 - The memory measurement reads each process once per cycle, and reads commands and listening ports only while the AI

@@ -487,7 +487,7 @@ private final class GridSizeState: Sendable {
 }
 
 private final class TerminalActivity: Sendable {
-    private let state = Mutex<(last: ContinuousClock.Instant, running: Bool)>((ContinuousClock.now, true))
+    private let state = Mutex<(last: SuspendingClock.Instant, running: Bool)>((SuspendingClock.now, true))
 
     func touch() { state.withLock { $0.last = .now } }
     func finish() { state.withLock { $0.running = false } }
