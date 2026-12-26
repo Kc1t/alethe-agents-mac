@@ -24,27 +24,62 @@ struct WebTitleBarSearch: View {
         var pluginID: String?
         var command: JumpCommand?
         var tab: TabID?
+        var project: ProjectID?
     }
 
     private var hits: [Hit] {
-        let commands = JumpCommand.allCases.filter { $0.isAvailable(workspace.document) }.map {
-            Hit(id: "command:\($0.rawValue)", title: String(localized: $0.title), group: String(localized: "findJump.command"), symbol: $0.symbol, shortcut: $0 == .newProject ? "⇧⌘P" : $0 == .newGroup ? "⇧⌘G" : $0.shortcut, command: $0)
+        let all = commandHits + terminalHits + projectHits
+        let byKey = Dictionary(all.map { ($0.candidate.key, $0.hit) }, uniquingKeysWith: { first, _ in first })
+        return JumpRanking.rank(all.map(\.candidate), query: query).compactMap { byKey[$0.key] }
+    }
+
+    private struct Entry {
+        let candidate: JumpCandidate
+        let hit: Hit
+    }
+
+    private var commandHits: [Entry] {
+        let group = String(localized: "findJump.command")
+        let commands = JumpCommand.allCases.filter { $0.isAvailable(workspace.document) }.map { command in
+            let shortcut = command == .newProject ? "⇧⌘P" : command == .newGroup ? "⇧⌘G" : command.shortcut
+            let hit = Hit(id: "command:\(command.rawValue)", title: String(localized: command.title), group: group,
+                          symbol: command.symbol, shortcut: shortcut, command: command)
+            return Entry(candidate: JumpCandidate(kind: .command, key: hit.id, name: hit.title), hit: hit)
         }
-        let plugins = (environment.plugins?.contributions.commands ?? []).filter { $0.placement.contains(.findJump) }.map {
-            Hit(id: "plugin:" + $0.id, title: $0.title, group: String(localized: "findJump.command"),
-                symbol: "command", shortcut: $0.keyEquivalent.map { "⌘" + $0.uppercased() }, pluginID: $0.id)
+        let contributions = environment.plugins?.contributions.commands ?? []
+        let plugins = contributions.filter { $0.placement.contains(.findJump) }.map { plugin in
+            let hit = Hit(id: "plugin:" + plugin.id, title: plugin.title, group: group, symbol: "command",
+                          shortcut: plugin.keyEquivalent.map { "⌘" + $0.uppercased() }, pluginID: plugin.id)
+            return Entry(candidate: JumpCandidate(kind: .command, key: hit.id, name: hit.title), hit: hit)
         }
-        let terminals = workspace.document.projects.flatMap { project in
-            project.panes.filter { !project.isArchived($0) }.flatMap { pane in pane.tabs.map { tab in
-                Hit(id: tab.id.rawValue, title: tab.title ?? AgentLabels.name(for: tab.agent), group: project.name,
-                    symbol: "terminal", agent: tab.agent, directory: tab.workingDirectory ?? project.folder, tab: tab.id)
+        return commands + plugins
+    }
+
+    private var terminalHits: [Entry] {
+        workspace.document.projects.flatMap { project in
+            project.panes.filter { !project.isArchived($0) }.flatMap { pane in
+                pane.tabs.map { tab in
+                    let folder = tab.workingDirectory ?? project.folder
+                    let hit = Hit(id: tab.id.rawValue, title: tab.title ?? AgentLabels.name(for: tab.agent),
+                                  group: project.name, symbol: "terminal", agent: tab.agent, directory: folder,
+                                  tab: tab.id)
+                    return Entry(candidate: JumpCandidate(kind: .terminal, key: hit.id, name: hit.title,
+                                                          context: project.name, extra: folder,
+                                                          recency: pane.lastUsedAt ?? 0), hit: hit)
+                }
             }
-            }
         }
-        let needle = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return Array((commands + plugins + terminals).filter {
-            needle.isEmpty || [$0.title, $0.group, $0.directory ?? ""].joined(separator: " ").localizedCaseInsensitiveContains(needle)
-        }.prefix(50))
+    }
+
+    private var projectHits: [Entry] {
+        workspace.document.projects.filter { $0.hidden != true && $0.archived != true }.map { project in
+            let hit = Hit(id: "project:" + project.id.rawValue, title: project.name,
+                          group: String(localized: "findJump.project"), symbol: "folder", directory: project.folder,
+                          project: project.id)
+            let recency = project.panes.compactMap(\.lastUsedAt).max() ?? 0
+            return Entry(candidate: JumpCandidate(kind: .project, key: hit.id, name: hit.title, recency: recency),
+                         hit: hit)
+        }
     }
 
     var body: some View {
@@ -116,6 +151,9 @@ struct WebTitleBarSearch: View {
                 document.focusWebPane(pane.id)
                 document.activateTab(tab)
             }
+            environment.showingHome = false
+        } else if let project = hit.project {
+            workspace.update { $0.openWebProject(project) }
             environment.showingHome = false
         } else if let id = hit.pluginID {
             environment.performPluginCommand(id)

@@ -103,7 +103,8 @@ extension WorkspaceDocument {
         let open = Set(result.openProjectIDs)
         result.collapsedProjectIDs = snapshot.collapsedProjectIDs.filter { open.contains($0) }
         if let selected = snapshot.selectedProjectID, !open.contains(selected) { result.selectedProjectID = result.openProjectIDs.first }
-        if let focused = snapshot.focusedPaneID, pane(focused).map({ !open.contains($0.project.id) }) ?? true {
+        if let focused = snapshot.focusedPaneID,
+           pane(focused).map({ !open.contains($0.project.id) || $0.pane.isMinimized }) ?? true {
             result.focusedPaneID = nil
         }
         if let fullscreen = snapshot.fullscreenProjectID, !open.contains(fullscreen) { result.fullscreenProjectID = nil }
@@ -152,7 +153,7 @@ extension WorkspaceDocument {
             return
         }
         var snapshot = WorkspaceSnapshot(openProjectIDs: [id], selectedProjectID: id)
-        snapshot.focusedPaneID = project(id)?.panes.first?.id
+        snapshot.focusedPaneID = project(id)?.panes.first { !$0.isMinimized }?.id
         if var existing = workspace.tabs.first(where: { $0.kind == .project && $0.projectID == id }) {
             existing.snapshot = snapshot
             existing.updatedAt = Date()

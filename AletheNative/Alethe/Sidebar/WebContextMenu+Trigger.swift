@@ -155,6 +155,7 @@ struct WebMenu<Content: View, Label: View>: View {
     @ViewBuilder let content: () -> Content
     @ViewBuilder let label: () -> Label
     var trailing = false
+    var headerPinned: Bool?
     @Environment(\.metrics) private var metrics
     @State private var frame: CGRect = .zero
 
@@ -163,10 +164,20 @@ struct WebMenu<Content: View, Label: View>: View {
             Button {
                 WebMenuHost.shared.present(anchor: frame, trailing: trailing, content: AnyView(content()))
             } label: { label() }
-            .buttonStyle(.plain)
+            .webMenuButtonStyle(headerPinned)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
         } else {
             Menu(content: content, label: label)
+        }
+    }
+}
+
+private extension Button {
+    @ViewBuilder func webMenuButtonStyle(_ headerPinned: Bool?) -> some View {
+        if let headerPinned {
+            buttonStyle(AletheTerminalHeaderActionStyle(pinned: headerPinned))
+        } else {
+            buttonStyle(.plain)
         }
     }
 }

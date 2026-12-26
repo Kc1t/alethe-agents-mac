@@ -14,6 +14,7 @@ extension TauriImport {
         if raw["workerRuleSets"] != nil { preferences.workerRuleSets = portable("workerRuleSets", as: [WorkerRuleSet].self) }
         if raw["orchestratorShortcuts"] != nil { preferences.orchestratorShortcuts = portable("orchestratorShortcuts",
             as: [OrchestratorShortcut].self) }
+        if raw["themeSync"] != nil { preferences.themeSync = portable("themeSync", as: ThemeSync.self) }
         if raw["customAgents"] != nil { preferences.customAgents = portable("customAgents", as: [CustomAgentDefinition].self) }
         importBasicPreferences(file, into: &preferences, context: context, report: &report)
     }

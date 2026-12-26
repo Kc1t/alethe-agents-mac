@@ -31,6 +31,7 @@ public struct PreferencesDocument: VersionedDocument, Hashable {
     public var shellPath: String?
     public var terminalFontFamily: String?
     public var themeID: String
+    public var themeSync: ThemeSync?
     public var uiScale: Double
     public var alwaysStartUnrestricted: Bool
     public var enabledAgents: [String]?
@@ -83,6 +84,7 @@ public struct PreferencesDocument: VersionedDocument, Hashable {
     }
 
     public var resources: ResourcePolicy { resourcePolicy ?? ResourcePolicy() }
+    public var themeSyncSettings: ThemeSync { themeSync ?? ThemeSync() }
     public var router9Settings: Router9Preferences { router9 ?? Router9Preferences() }
     public var remoteSettings: RemotePreferences { remote ?? RemotePreferences() }
     public var showsDiscordPresence: Bool { discordPresence ?? false }

@@ -64,9 +64,11 @@ extension WorkspaceDocument {
         navigateWeb(to: tab, adding: true)
     }
 
-    public mutating func focusWebPane(_ id: PaneID) {
+    public mutating func focusWebPane(_ id: PaneID, at now: Date = Date()) {
         restoreGrid(holding: id)
+        restorePane(id)
         guard let (project, pane) = pane(id) else { return }
+        markPaneUsed(id, at: now)
         if !webPaneIsVisible(id) {
             updateProject(project.id) { $0.activeGridID = pane.gridID }
             openWebProject(project.id)
@@ -78,6 +80,7 @@ extension WorkspaceDocument {
 
     public mutating func openWebPane(_ id: PaneID) {
         restoreGrid(holding: id)
+        restorePane(id)
         guard let (project, _) = pane(id) else { return }
         if workspace.activeTabID != nil { syncActiveTab() }
         if let tab = workspace.tabs.first(where: { $0.webPaneID == id }) {
