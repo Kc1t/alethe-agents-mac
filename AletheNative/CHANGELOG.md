@@ -181,6 +181,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   the memory panel.
 - In the web interface, a Markdown pane's top bar matches the terminal's: the name without the path, focus, a ⋯ menu
   with refresh, copy, edit and show in Finder, and close, as on Windows.
+- In the web interface, About shows who makes Alethe with their links, a list of older Mac versions to download,
+  links to report a bug, ask for a feature or contribute, and the license, privacy notes, source code, data folder
+  and logs, as on Windows. [Mac-different] MD-039
 
 ### Agents
 - Kimi Code, Grok Build and Codewhale join the agents you can open, with their logos, as on Windows. Each one installs
