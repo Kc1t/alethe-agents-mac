@@ -3,9 +3,6 @@ import Foundation
 
 enum ChatTurnInput {
     static let fileLimit = 15 * 1_024 * 1_024
-    private static let mimeTypes = [
-        "png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "gif": "image/gif", "webp": "image/webp",
-    ]
 
     static func claudeContent(_ prompt: String, attachments: [ChatAttachment], limit: Int) -> [JSONValue] {
         var images: [JSONValue] = []
@@ -35,7 +32,7 @@ enum ChatTurnInput {
 
     static func encodedImage(_ path: String, limit: Int) -> JSONValue? {
         let url = URL(filePath: path)
-        guard let mime = mimeTypes[url.pathExtension.lowercased()] else { return nil }
+        guard let mime = ChatAttachments.imageMime(path) else { return nil }
         let size = (try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? Int ?? 0
         guard size > 0, size <= fileLimit, let data = try? Data(contentsOf: url) else { return nil }
         let encoded = data.base64EncodedString()
