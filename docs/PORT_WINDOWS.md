@@ -11,7 +11,7 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | B3 | Screen captures in CI | done |
 | B4 | Review the pending entries of the port ledger | todo |
 | T1 | Pasting large text does not freeze the terminal | done |
-| T2 | Closing a terminal ends everything it started | todo |
+| T2 | Closing a terminal ends everything it started | done |
 | T3 | A hidden terminal keeps processing | todo |
 | T4 | Discover sessions without scanning the disk every 2 s | todo |
 | T5 | Restore a terminal with long history without freezing the window | todo |

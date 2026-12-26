@@ -50,6 +50,8 @@ public final class PTYProcess: @unchecked Sendable {
         DispatchSource.makeWriteSource(fileDescriptor: descriptor, queue: queue)
     }
     private var exited = false
+    private var teardown: ProcessTreeTeardown?
+    public static let defaultGrace: Duration = .seconds(2)
 
     public var onOutput: (@Sendable (Data) -> Void)?
     public var onExit: (@Sendable (Int32) -> Void)?
@@ -218,13 +220,23 @@ public final class PTYProcess: @unchecked Sendable {
         kill(-pid, signal)
     }
 
-    public func terminate(grace: Duration = .seconds(2)) {
-        signal(SIGHUP)
-        let seconds = Double(grace.components.seconds) + Double(grace.components.attoseconds) / 1e18
-        queue.asyncAfter(deadline: .now() + seconds) { [weak self] in
-            guard let self, !self.exited else { return }
-            self.signalOnQueue(SIGKILL)
+    @discardableResult
+    public func terminate(grace: Duration = PTYProcess.defaultGrace) -> ProcessTreeTeardown? {
+        guard let started = onQueue({ beginTeardown() }) else { return nil }
+        started.killRemaining(after: grace)
+        return started
+    }
+
+    private func beginTeardown() -> ProcessTreeTeardown? {
+        guard pid > 0 else {
+            signalOnQueue(SIGHUP)
+            return nil
         }
+        guard !exited else { return teardown }
+        let started = teardown ?? ProcessTreeTeardown(root: pid)
+        teardown = started
+        started.hangUp()
+        return started
     }
 
     private func drain() {
@@ -259,7 +271,12 @@ public final class PTYProcess: @unchecked Sendable {
 
     deinit {
         if !exited, pid > 0 {
-            kill(-pid, SIGHUP)
+            let owner = teardown ?? ProcessTreeTeardown(root: pid)
+            if teardown == nil {
+                owner.hangUp()
+                owner.killRemaining(after: Self.defaultGrace)
+            }
+            owner.releaseRoot()
             input.stop()
             readSource?.cancel()
             exitSource?.cancel()

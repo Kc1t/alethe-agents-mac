@@ -22,7 +22,7 @@ extension AppEnvironment {
         await discordPresence.stop()
         await plugins?.shutdown()
         await extensions?.shutdown()
-        terminals.terminateAll()
+        await terminals.endAllForQuit()
         await orchestrator.shutdown()
         terminals.hooks.stop()
         await playwright.stop()
