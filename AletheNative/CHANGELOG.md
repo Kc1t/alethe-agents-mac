@@ -28,6 +28,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - 9router now starts with the same flags as on Windows, for Alethe's own copy and for one you installed: it skips its
   interactive menu and only listens on this computer, at the port set in Settings. Like on Windows, 9router then shows
   its own icon in the menu bar while it runs.
+- In the web interface, adding an MCP server from the catalog now shows where it comes from first, as on Windows: its
+  registry name, the published title and version and its repository, and it is added only after you tick that you
+  understand it is third-party software. In both interfaces, catalog packages are pinned to the exact published
+  version (npm and PyPI), and servers that would run through Docker or dnx are no longer offered.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
