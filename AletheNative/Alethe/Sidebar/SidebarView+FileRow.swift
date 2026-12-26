@@ -30,6 +30,8 @@ struct SidebarFileRow: View {
             return "photo"
         } else if case .video = pane.content {
             return "film"
+        } else if pane.content.isUnknown {
+            return "questionmark.square.dashed"
         } else {
             return "doc.text"
         }
@@ -44,6 +46,8 @@ struct SidebarFileRow: View {
             return Text(verbatim: URL(string: url)?.host ?? url)
         } else if case .diff(let diffPath, _) = pane.content {
             return Text(verbatim: diffPath.map { URL(filePath: $0).lastPathComponent } ?? "Diff")
+        } else if pane.content.isUnknown {
+            return Text("pane.unknown.title")
         } else {
             return Text(verbatim: URL(filePath: path).lastPathComponent)
         }

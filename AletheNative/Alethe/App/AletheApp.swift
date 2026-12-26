@@ -41,6 +41,7 @@ struct AletheApp: App {
                         NotificationCenter.default.post(name: .aletheToggleWebSidebar, object: nil)
                     }
                     .keyboardShortcut("b", modifiers: .command)
+                    .disabled(environment.blocksWebShortcuts)
                 }
             } else {
                 SidebarCommands()
@@ -86,23 +87,24 @@ private struct FileCommands: Commands {
             Button("menu.file.newProject") { environment.editorRequest = .newProject(.ungrouped) }
                 .keyboardShortcut(environment.metrics.isWebInterface ? "p" : "n",
                     modifiers: environment.metrics.isWebInterface ? [.command, .shift] : .command)
-                .disabled(environment.workspace == nil)
+                .disabled(environment.blocksWebShortcuts || environment.workspace == nil)
             Button("menu.file.newGroup") { environment.editorRequest = .newGroup(parent: nil) }
                 .keyboardShortcut(environment.metrics.isWebInterface ? "g" : "n", modifiers: [.command, .shift])
-                .disabled(environment.workspace == nil)
+                .disabled(environment.blocksWebShortcuts || environment.workspace == nil)
             Button("menu.file.newTerminal") { environment.editorRequest = .newTerminal(nil) }
                 .keyboardShortcut("t", modifiers: .command)
-                .disabled(environment.workspace?.document.projects.isEmpty ?? true)
+                .disabled(environment.blocksWebShortcuts || environment.workspace?.document.projects.isEmpty ?? true)
             Button("menu.file.newTerminalLikeLast") { newTerminalLikeLast() }
                 .keyboardShortcut("t", modifiers: [.command, .option])
-                .disabled(environment.workspace?.document.projects.isEmpty ?? true)
+                .disabled(environment.blocksWebShortcuts || environment.workspace?.document.projects.isEmpty ?? true)
             Button("menu.file.addContent") { environment.editorRequest = .addContent(nil) }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
-                .disabled(AddContentSheet.options.isEmpty || (environment.workspace?.document.projects.isEmpty ?? true))
+                .disabled(environment.blocksWebShortcuts || AddContentSheet.options.isEmpty
+                          || (environment.workspace?.document.projects.isEmpty ?? true))
             Divider()
             Button("sidebar.addProject") { actions?.chooseFolders() }
                 .keyboardShortcut("o", modifiers: .command)
-                .disabled(environment.workspace == nil)
+                .disabled(environment.blocksWebShortcuts || environment.workspace == nil)
             Button("menu.file.importTauri") { environment.editorRequest = .importTauri }
                 .disabled(environment.workspace == nil)
         }
@@ -161,31 +163,36 @@ private struct ViewCommands: Commands {
                 environment.showingHome.toggle()
             }
             .keyboardShortcut("h", modifiers: [.command, .shift])
-            .disabled(environment.workspace == nil)
+            .disabled(environment.blocksWebShortcuts || environment.workspace == nil)
             Divider()
             Button(isolated ? LocalizedStringKey("menu.view.showAllPanes") : "menu.view.showPaneAlone") {
                 environment.workspace?.update { $0.isolate(isolated ? nil : $0.workspace.focusedPaneID) }
             }
             .keyboardShortcut(.return, modifiers: [.command, .shift])
-            .disabled(environment.workspace?.document.workspace.focusedPaneID == nil && !isolated)
+            .disabled(environment.blocksWebShortcuts
+                      || environment.workspace?.document.workspace.focusedPaneID == nil && !isolated)
             Button(fullscreen ? LocalizedStringKey("menu.view.showAllProjects") : "menu.view.showProjectAlone") {
                 environment.workspace?.update { $0.setFullscreen(fullscreen ? nil : $0.workspace.selectedProjectID) }
             }
             .keyboardShortcut(.return, modifiers: [.command, .option])
-            .disabled(environment.workspace?.document.workspace.selectedProjectID == nil && !fullscreen)
+            .disabled(environment.blocksWebShortcuts
+                      || environment.workspace?.document.workspace.selectedProjectID == nil && !fullscreen)
             Button(environment.focusModePaneID == nil ? LocalizedStringKey("focusMode.enter") : "focusMode.exit") {
                 environment.focusModePaneID = environment.focusModePaneID == nil
                     ? environment.workspace?.document.workspace.focusedPaneID : nil
             }
             .keyboardShortcut("f", modifiers: [.command, .shift])
-            .disabled(environment.workspace?.document.workspace.focusedPaneID == nil && environment.focusModePaneID == nil)
+            .disabled(environment.blocksWebShortcuts
+                      || environment.workspace?.document.workspace.focusedPaneID == nil
+                      && environment.focusModePaneID == nil)
             Toggle("menu.view.expandFocused", isOn: $expandsFocusedPane)
                 .keyboardShortcut("f", modifiers: [.command, .option])
-                .disabled(!expandsFocusedPane && !environment.canExpandFocusedPane)
+                .disabled(environment.blocksWebShortcuts || !expandsFocusedPane && !environment.canExpandFocusedPane)
             Button(environment.rightSidebarVisible ? LocalizedStringKey("menu.view.hideRightSidebar") : "menu.view.showRightSidebar") {
                 environment.rightSidebarVisible.toggle()
             }
             .keyboardShortcut("0", modifiers: [.command, .option])
+            .disabled(environment.blocksWebShortcuts)
             Button("menu.view.newTodo") {
                 environment.plugins?.contributions.commands.first { $0.id == TodosPlugin.newTodoCommandID }?.perform()
             }
@@ -230,19 +237,19 @@ private struct HistoryCommands: Commands {
         CommandMenu("menu.history") {
             Button("menu.history.findJump") { environment.editorRequest = .findJump }
                 .keyboardShortcut(environment.metrics.isWebInterface ? "p" : "k", modifiers: .command)
-                .disabled(environment.workspace == nil)
+                .disabled(environment.blocksWebShortcuts || environment.workspace == nil)
             Divider()
             Button("menu.view.back") { environment.workspace?.update { $0.navigateHistory(-1) } }
                 .keyboardShortcut(environment.metrics.isWebInterface ? .leftArrow : "[",
                     modifiers: environment.metrics.isWebInterface ? .option : .command)
-                .disabled(document?.canGoBack != true)
+                .disabled(environment.blocksWebShortcuts || document?.canGoBack != true)
             Button("menu.view.forward") { environment.workspace?.update { $0.navigateHistory(1) } }
                 .keyboardShortcut(environment.metrics.isWebInterface ? .rightArrow : "]",
                     modifiers: environment.metrics.isWebInterface ? .option : .command)
-                .disabled(document?.canGoForward != true)
+                .disabled(environment.blocksWebShortcuts || document?.canGoForward != true)
             Button("menu.history.conversations") { environment.editorRequest = .conversations(nil) }
                 .keyboardShortcut("y", modifiers: .command)
-                .disabled(environment.workspace?.document.projects.isEmpty ?? true)
+                .disabled(environment.blocksWebShortcuts || environment.workspace?.document.projects.isEmpty ?? true)
             if environment.features.isOn(.mcp) {
                 Button("menu.history.skills") { environment.editorRequest = .skills }
                     .disabled(environment.workspace == nil)
@@ -260,25 +267,30 @@ private struct HistoryCommands: Commands {
             Divider()
             Button("menu.history.nextTab") { showTab(1) }
                 .keyboardShortcut(.tab, modifiers: .control)
-                .disabled(document?.workspaceTab(1) == nil)
+                .disabled(environment.blocksWebShortcuts || document?.workspaceTab(1) == nil)
             Button("menu.history.previousTab") { showTab(-1) }
                 .keyboardShortcut(.tab, modifiers: [.control, .shift])
-                .disabled(document?.workspaceTab(-1) == nil)
+                .disabled(environment.blocksWebShortcuts || document?.workspaceTab(-1) == nil)
             Divider()
-            Button("menu.history.closeTab") {
-                environment.workspace?.update { doc in
-                    if environment.metrics.isWebInterface {
-                        if let project = doc.workspace.openProjectIDs.first.flatMap(doc.project),
-                           let pane = project.visiblePanes.first { doc.closePane(pane.id) }
-                    } else { doc.workspace.activeTabID.map { doc.closeWorkspaceTab($0) } }
-                }
-            }
+            Button("menu.history.closeTab") { closeTab() }
             .keyboardShortcut(environment.metrics.isWebInterface ? KeyboardShortcut("w", modifiers: .command) : nil)
-            .disabled(document?.workspace.activeTabID == nil)
+            .disabled(!environment.metrics.isWebInterface && document?.workspace.activeTabID == nil)
             Button("menu.history.reopenTab") { environment.workspace?.update { $0.reopenClosedWorkspaceTab() } }
                 .keyboardShortcut("t", modifiers: [.command, .shift])
-                .disabled(document?.workspace.closedTabs.isEmpty ?? true)
+                .disabled(environment.blocksWebShortcuts || document?.workspace.closedTabs.isEmpty ?? true)
         }
+    }
+
+    @MainActor private func closeTab() {
+        guard !environment.metrics.isWebInterface else {
+            if let key = NSApp.keyWindow, key !== environment.workspaceWindow {
+                key.performClose(nil)
+                return
+            }
+            environment.closeFocusedWebPane()
+            return
+        }
+        environment.workspace?.update { doc in doc.workspace.activeTabID.map { doc.closeWorkspaceTab($0) } }
     }
 
     @MainActor private func showTab(_ offset: Int) {

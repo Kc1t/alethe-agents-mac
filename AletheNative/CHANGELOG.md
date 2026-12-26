@@ -25,12 +25,18 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - A profile backup no longer carries what belongs to this computer: the built-in browser's saved session, installed
   tools such as 9router and the backups of agent config files stay out of the archive, as on Windows. Importing a
   backup ignores those entries and keeps this computer's own copies.
+- 9router now starts with the same flags as on Windows, for Alethe's own copy and for one you installed: it skips its
+  interactive menu and only listens on this computer, at the port set in Settings. Like on Windows, 9router then shows
+  its own icon in the menu bar while it runs.
 
 ### Updates
 - Fixed the update check asking another repository for new versions, so an update never showed: the sidebar, What's new
   and Settings › About now look at this repository's Releases page.
 
 ### Chat
+- A project that holds a pane this version does not know, such as a chat pane saved by a newer Alethe, now opens
+  instead of being set aside as damaged. The pane stays saved exactly as it came and shows a placeholder that says it
+  needs a newer version, with a button to remove it.
 - Groundwork for the chat: a new `AletheChat` package reads and writes the Windows app's chat store as it is,
   `chats.json` (version 2) listing the conversations and each conversation's messages in `chats/<id>.json`, read
   only when it is opened. A version 1 store is split on its first load and kept as `chats.v1.json`, an unreadable
@@ -53,6 +59,28 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   See MD-033.
 - [Mac-different] Fixed Claude usage disappearing after the Claude Code token expired: the last figures stay, dimmed,
   with the reason, and they update again within a minute of Claude Code renewing the token. See MD-033.
+
+### Keyboard
+- ⌘W now closes the pane you are working in and moves focus to the pane next to it, instead of closing the first pane
+  of the first project.
+- Restarting the focused agent is now ⌘⇧R. A bare R no longer restarts it, so typing R outside a text field is safe.
+- ⌘1 to ⌘9 open the projects in the order the sidebar lists them, skipping hidden and archived ones.
+- While a dialog is open, app shortcuts no longer open another dialog over it or change the workspace behind it, and
+  ⇧Tab moves back through the fields. ⇧Tab no longer jumps between terminals; ⌃Page Up and ⌃Page Down still do.
+
+### Terminal start
+- [Mac-different] In the web interface, when a terminal can't start, its pane now says why instead of only "Process
+  ended": the agent's CLI was not found (with Choose CLI…), the terminal failed to start (with the error), or the
+  agent exited immediately (with its exit code). When the terminal had resumed a saved conversation, the pane says it
+  is kept and Restart resumes it. See MD-035.
+- An agent whose command is missing (exit code 127) right after launch no longer opens a fresh conversation; the
+  saved one is kept for when the CLI is back. This also applies to the mac interface, which shows its CLI-not-found
+  panel for it.
+
+### Saving
+- When your projects or preferences can't be saved (for example, the data folder is not writable), Alethe now tells
+  you once, with the reason and a Retry now button, keeps retrying every 2 seconds, and confirms when saving works
+  again. Before, the failure was silent and the change could be lost.
 
 ### Orchestration
 - [Mac-only] Let agents control your projects and terminals: with the new switch in Preferences › Orchestration on, a
@@ -116,6 +144,9 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Right-click no longer reaches a terminal behind an open dialog.
 
 ### Terminal
+- Pasting a large text into a program that is not reading its input no longer freezes the terminal: what the program
+  cannot take yet waits and is sent as it reads, while its output keeps showing. Each terminal also stops keeping an
+  unused 4 MB copy of its output in memory.
 - [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
   See MD-028.
 
