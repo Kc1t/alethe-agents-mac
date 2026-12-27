@@ -44,7 +44,7 @@ final class ShellProcess: Sendable {
     }
 
     private static func record(_ pid: pid_t, shell: String, label: String) -> WorkerRecord {
-        let executables = Set(["/bin/sh", shell, WorkerProcessTable.executable(of: pid)].compactMap { $0 })
+        let executables = Set(["/bin/sh", shell, WorkerProcessTable.executable(of: pid)].compactMap(\.self))
         let started = WorkerProcessTable.process(pid)?.startTime ?? ProcessStartTime(seconds: 0, microseconds: 0)
         return WorkerRecord(pid: pid, groupID: pid, executables: executables.sorted(), startTime: started, jobID: label)
     }

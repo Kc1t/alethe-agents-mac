@@ -36,11 +36,11 @@ struct ChatComposerTests {
 
     @Test func aDraftSurvivesASaveAndAnEmptyTextRemovesIt() {
         var drafts = ChatDrafts()
-        #expect(drafts.save("half a thought", for: "0:chat-a", at: 1))
-        #expect(!drafts.save("half a thought", for: "1:chat-a", at: 2))
+        #expect(drafts.save("half a thought", for: "0:chat-a", at: 1) == true)
+        #expect(drafts.save("half a thought", for: "1:chat-a", at: 2) == false)
         let reloaded = ChatDrafts(data: drafts.encoded())
         #expect(reloaded.text(for: "1:chat-a") == "half a thought")
-        #expect(drafts.save("", for: "0:chat-a", at: 3))
+        #expect(drafts.save("", for: "0:chat-a", at: 3) == true)
         #expect(drafts.kept.isEmpty)
         #expect(ChatDrafts(data: Data("not json".utf8)).entries.isEmpty)
     }
@@ -62,7 +62,7 @@ struct ChatComposerTests {
         var drafts = ChatDrafts()
         drafts.save("never sent", for: "0:chat-gone", at: 1)
         drafts.save("new chat", for: "0:draft", at: 2)
-        #expect(drafts.forget(["chat-gone"]))
+        #expect(drafts.forget(["chat-gone"]) == true)
         #expect(drafts.text(for: "0:chat-gone").isEmpty)
         #expect(drafts.text(for: "0:draft") == "new chat")
     }

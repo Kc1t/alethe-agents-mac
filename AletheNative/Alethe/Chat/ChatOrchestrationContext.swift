@@ -13,7 +13,7 @@ struct ChatOrchestrationContext {
 }
 
 extension EnvironmentValues {
-    @Entry var chatOrchestration: ChatOrchestrationContext? = nil
+    @Entry var chatOrchestration: ChatOrchestrationContext?
     @Entry var chatOrchestrationFold = ChatOrchestrationFold()
 }
 

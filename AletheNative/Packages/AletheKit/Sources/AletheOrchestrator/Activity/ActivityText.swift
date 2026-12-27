@@ -27,7 +27,7 @@ enum ActivityText {
     static func nonEmpty(_ text: String) -> String? { text.isEmpty ? nil : text }
 
     static func exitCode(of output: String) -> Int? {
-        let start = output.drop { $0.isWhitespace }
+        let start = output.drop(while: \.isWhitespace)
         guard start.hasPrefix("Exit code ") else { return nil }
         let digits = start.dropFirst("Exit code ".count).prefix { $0.isASCII && ($0.isNumber || $0 == "-") }
         return Int(digits)

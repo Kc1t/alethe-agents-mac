@@ -27,30 +27,13 @@ struct ChatPaneView: View {
         VStack(spacing: 0) {
             ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
                            paneID: paneID, projectId: project.id.rawValue, onOpen: open,
-                           onFind: snapshot == nil ? nil : toggleFind)
+                           onFind: findAction)
             Divider()
-            if let snapshot {
-                ChatFindThread(snapshot: snapshot, project: project, finding: $finding, focusRequest: findFocus)
-                    .environment(\.chatOrchestration, orchestration(snapshot))
-            } else if isSwitching {
-                ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ChatStartView(agent: $agent, fullAccess: $fullAccess)
-            }
-            if let approval = snapshot?.approvals.first {
-                approvalCard(approval, waiting: max(0, (snapshot?.approvals.count ?? 1) - 1))
-                    .padding(.horizontal, metrics.space(.m))
-                    .id(approval.requestId)
-            }
+            thread
+            pendingApproval
             terminalBanner
-            Group {
-                if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
-                ChatQueueView(conversationId: conversationId)
-                ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
-                                 isFocused: isFocused, onSend: send, onStop: interrupt,
-                                 onNewConversation: { onNewConversation(ChatIdentifier.make()) })
-            }
-            .disabled(isInTerminal || isSwitching)
+            footer
+                .disabled(isInTerminal || isSwitching)
         }
         .background(theme[.bgSunken])
         .environment(\.chatLightbox, lightbox)
@@ -61,6 +44,33 @@ struct ChatPaneView: View {
         .onDisappear { chats.hide(conversationId) }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("pane.chat")
+    }
+
+    @ViewBuilder private var thread: some View {
+        if let snapshot {
+            ChatFindThread(snapshot: snapshot, project: project, finding: $finding, focusRequest: findFocus)
+                .environment(\.chatOrchestration, orchestration(snapshot))
+        } else if isSwitching {
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ChatStartView(agent: $agent, fullAccess: $fullAccess)
+        }
+    }
+
+    @ViewBuilder private var pendingApproval: some View {
+        if let approval = snapshot?.approvals.first {
+            approvalCard(approval, waiting: max(0, (snapshot?.approvals.count ?? 1) - 1))
+                .padding(.horizontal, metrics.space(.m))
+                .id(approval.requestId)
+        }
+    }
+
+    @ViewBuilder private var footer: some View {
+        if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
+        ChatQueueView(conversationId: conversationId)
+        ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
+                         isFocused: isFocused, onSend: send, onStop: interrupt,
+                         onNewConversation: { onNewConversation(ChatIdentifier.make()) })
     }
 
     private var isInTerminal: Bool { snapshot?.conversation.openedInTerminalAt != nil }
@@ -78,6 +88,11 @@ struct ChatPaneView: View {
         if let conversation = snapshot?.conversation, isInTerminal {
             ChatTerminalBanner(conversation: conversation)
         }
+    }
+
+    private var findAction: (() -> Void)? {
+        guard snapshot != nil else { return nil }
+        return { toggleFind() }
     }
 
     private func toggleFind() {

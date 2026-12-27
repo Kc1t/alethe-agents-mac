@@ -37,7 +37,7 @@ struct ChatCatalogTests {
         var reading = ChatCatalogReading()
         #expect(reading.receive(["type": .string("system")]) == nil)
         #expect(reading.receive(Self.reply("init", [:])) == .askServers)
-        #expect(reading.initialize == [:])
+        #expect(reading.initialize?.isEmpty == true)
         #expect(reading.receive(Self.reply("mcp", Self.servers("pending"))) == .askServersAgain)
         #expect(reading.receive(Self.reply("mcp", Self.servers("connected"))) == .finished)
         #expect(reading.servers.map(\.status) == ["connected"])

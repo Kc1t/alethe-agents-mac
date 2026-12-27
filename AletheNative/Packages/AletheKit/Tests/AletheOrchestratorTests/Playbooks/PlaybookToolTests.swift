@@ -123,7 +123,8 @@ private let scoutTag: OrderedJSON = [
         for phase in phases ?? [] { #expect(phase["rules"] == nil && phase["resolved"] == nil) }
 
         let one = try await core.callTool(name: "alethe_playbooks", arguments: ["id": "scout"], planner: nil)
-        let detail = try #require(one.objectValue?["phases"]?.arrayValue?.compactMap(\.objectValue))
+        let phasesOfOne = one.objectValue?["phases"]?.arrayValue?.compactMap(\.objectValue)
+        let detail = try #require(phasesOfOne)
         #expect(detail[0]["resolved"] == nil)
         #expect(detail[1]["resolved"]?.objectValue?["agent"] == "codex")
         #expect(detail[1]["gate"] == "The scout reports agree.")

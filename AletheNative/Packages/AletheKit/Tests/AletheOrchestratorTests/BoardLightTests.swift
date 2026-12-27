@@ -61,7 +61,7 @@ private func delegate(_ core: OrchestratorCore, _ tasks: [String], in folder: UR
 private func settleAndAck(_ core: OrchestratorCore, count: Int) async throws {
     let settled = try await eventually {
         let jobs = await core.snapshot().jobs
-        return jobs.count == count && jobs.allSatisfy { $0.status.settled }
+        return jobs.count == count && jobs.allSatisfy(\.status.settled)
     }
     #expect(settled, "the workers never settled")
     let checked = await core.check(wait: false)
@@ -125,7 +125,7 @@ private func settleAndAck(_ core: OrchestratorCore, count: Int) async throws {
 
         var diffs: [String?] = []
         for id in ids { diffs.append(await core.job(id)?.diff) }
-        let kept = zip(ids, diffs).filter { $0.1 != nil }.map { $0.0 }
+        let kept = zip(ids, diffs).compactMap { id, diff in diff == nil ? nil : id }
         #expect(kept == Array(ids.suffix(32)), "kept the diffs of \(kept)")
         #expect(await core.snapshot().jobs.filter(\.hasDiff).map(\.id) == Array(ids.suffix(32)))
         #expect(await core.job(OrchestratorID.job(40))?.diff == "+one line", "a short diff is kept whole")

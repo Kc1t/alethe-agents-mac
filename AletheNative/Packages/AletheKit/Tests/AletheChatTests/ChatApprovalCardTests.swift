@@ -54,7 +54,7 @@ struct ChatApprovalCardTests {
     @Test func aSingleQuestionIsSentOnTheFirstPick() {
         let only = Self.question("Which?", multi: false)
         var answers = ChatQuestionAnswers(questions: [only])
-        #expect(answers.choose("B", in: only))
+        #expect(answers.choose("B", in: only) == true)
         #expect(answers.answers == ["Which?": ["B"]])
         var approval = Self.claude(ChatApprovals.questionTool)
         approval.questions = [only]
@@ -66,7 +66,7 @@ struct ChatApprovalCardTests {
         let first = Self.question("One", multi: true)
         let second = Self.question("Two", multi: false)
         var answers = ChatQuestionAnswers(questions: [first, second])
-        #expect(!answers.choose("A", in: first))
+        #expect(answers.choose("A", in: first) == false)
         answers.choose("B", in: first)
         answers.choose("A", in: first)
         #expect(!answers.isComplete)

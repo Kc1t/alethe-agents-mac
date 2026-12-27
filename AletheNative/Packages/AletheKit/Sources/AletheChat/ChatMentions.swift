@@ -29,7 +29,7 @@ public enum ChatMentions {
     public static func rank(_ files: [String], query: String, limit: Int = resultLimit) -> [String] {
         let needle = query.lowercased().replacing("\\", with: "/")
         guard !needle.isEmpty else { return Array(files.prefix(limit)) }
-        let scored = files.enumerated().compactMap { (index, file) -> (rank: Int, entry: Int)? in
+        let scored = files.enumerated().compactMap { index, file -> (rank: Int, entry: Int)? in
             score(file.lowercased(), needle).map { ($0, index) }
         }
         let ordered = scored.sorted { left, right in

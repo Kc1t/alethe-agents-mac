@@ -47,7 +47,7 @@ struct ChatTerminalSwitchTests {
         let codex = ChatSessionImport(agent: .codex, cwd: "/repo", projectId: nil, sessionId: "0193abcdef12")
         let untitled = ChatTerminalSwitch.conversation(codex, id: "chat-2", permissionMode: .standard, now: 5)
         #expect(untitled.title == "0193abcd")
-        #expect(untitled.model == "")
+        #expect(untitled.model.isEmpty)
         #expect(untitled.messages.isEmpty)
         let named = ChatSessionImport(agent: .claude, cwd: "/repo", projectId: nil, sessionId: "s", title: " API ")
         #expect(ChatTerminalSwitch.conversation(named, id: "chat-3", permissionMode: .plan, now: 5).title == "API")

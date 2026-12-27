@@ -14,7 +14,7 @@ struct ChatFindMarks: Equatable {
 }
 
 extension EnvironmentValues {
-    @Entry var markdownFind: ChatFindMarks? = nil
+    @Entry var markdownFind: ChatFindMarks?
     @Entry var markdownChatImages = false
     @Entry var chatFolder = ""
 }

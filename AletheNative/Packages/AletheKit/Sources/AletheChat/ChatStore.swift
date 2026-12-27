@@ -6,7 +6,7 @@ public enum ChatStoreError: Error, Equatable {
 }
 
 public actor ChatStore {
-    public let files: ChatFiles
+    nonisolated public let files: ChatFiles
     private let now: @Sendable () -> Date
 
     public init(directory: URL, now: @escaping @Sendable () -> Date = { Date() }) {

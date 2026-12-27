@@ -4,19 +4,19 @@ import SwiftUI
 
 struct ChatFindBar: View {
     @Binding var progress: ChatFindProgress
-    let count: Int
+    let matchTotal: Int
     let focusRequest: Int
     let onClose: () -> Void
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @FocusState private var focused: Bool
 
-    private var current: Int? { progress.current(count: count) }
+    private var current: Int? { progress.current(count: matchTotal) }
 
     private var label: String {
         guard !progress.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return "" }
         guard let current else { return String(localized: "chat.find.none") }
-        return String(format: String(localized: "chat.find.count"), current + 1, count)
+        return String(format: String(localized: "chat.find.count"), current + 1, matchTotal)
     }
 
     var body: some View {
@@ -68,12 +68,12 @@ struct ChatFindBar: View {
     private func button(_ symbol: String, help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol) }
             .buttonStyle(.borderless)
-            .disabled(count == 0)
+            .disabled(matchTotal == 0)
             .help(Text(help))
             .accessibilityLabel(Text(help))
     }
 
     private func step(_ delta: Int) {
-        progress.step(delta, count: count)
+        progress.step(delta, count: matchTotal)
     }
 }

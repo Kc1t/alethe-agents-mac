@@ -131,14 +131,16 @@ import Testing
     @Test func aWorkerBesideAPlannerOnAHiddenGridShowsThatGridAndKeepsTheShownGridsSizes() throws {
         var fixture = Fixture()
         let project = fixture.project
-        let grid = try #require(fixture.document.createGrid(named: "Review", in: project))
+        let newGrid = fixture.document.createGrid(named: "Review", in: project)
+        let grid = try #require(newGrid)
         fixture.document.movePane(fixture.plannerPane, toGrid: grid)
         fixture.document.activateGrid(nil, in: project)
         let mainKey = project.rawValue
         let gridKey = "\(project.rawValue):\(grid.rawValue)"
         let sizes = GridWeights(columns: [0.3, 0.7])
         fixture.document.workspace.gridWeights = [mainKey: sizes, gridKey: sizes]
-        let opened = try #require(fixture.open("job-01"))
+        let newOpened = fixture.open("job-01")
+        let opened = try #require(newOpened)
         #expect(fixture.document.pane(opened)?.pane.gridID == grid)
         #expect(fixture.document.project(project)?.shownGridID == grid)
         #expect(fixture.document.workspace.gridWeights[gridKey] == nil)
@@ -147,7 +149,8 @@ import Testing
 
     @Test func launchDropsWorkerPanesBeforeRepairAndKeepsTheUsersSplitSizes() throws {
         var fixture = Fixture()
-        let worker = try #require(fixture.open("job-01"))
+        let newWorker = fixture.open("job-01")
+        let worker = try #require(newWorker)
         let key = try #require(fixture.document.project(fixture.project)?.weightsKey(of: worker))
         let sizes = GridWeights(columns: [0.3, 0.7])
         fixture.document.workspace.gridWeights[key] = sizes

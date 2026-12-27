@@ -17,7 +17,7 @@ struct ChatConversationMovesTests {
         #expect(moved.projectId == "p1")
         #expect(moved.permissionMode == source.permissionMode)
         #expect(moved.sessionId == nil)
-        #expect(moved.model == "")
+        #expect(moved.model.isEmpty)
         #expect(moved.messages.isEmpty)
         #expect(moved.handoff?.fromId == source.id)
         #expect(moved.handoff?.fromAgent == .claude)

@@ -101,7 +101,7 @@ extension OpenRouterUsageCard {
     private func foot(_ usage: OpenRouterUsage) -> some View {
         let sources = [usage.account.map { _ in Self.sourceName(.account) },
                        usage.key?.limit.map { _ in Self.sourceName(.key) },
-                       usage.budget.map { _ in Self.sourceName(.budget) }].compactMap { $0 }
+                       usage.budget.map { _ in Self.sourceName(.budget) }].compactMap(\.self)
         return HStack(spacing: metrics.size(8)) {
             Text(verbatim: sources.isEmpty ? Self.sourceName(.key) : sources.joined(separator: " · ")).lineLimit(1)
             Spacer(minLength: 0)

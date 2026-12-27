@@ -122,7 +122,7 @@ public enum PlaybooksYAML {
             return index + 1
         }
         let digits = text[(index + 1)..<min(index + 1 + width, text.count)]
-        guard digits.count == width, digits.allSatisfy({ $0.properties.isASCIIHexDigit }),
+        guard digits.count == width, digits.allSatisfy(\.properties.isASCIIHexDigit),
               let value = UInt32(string(digits), radix: 16) else { throw fail(line, "invalid Unicode escape") }
         guard value <= 0x10FFFF, !(0xD800...0xDFFF).contains(value), let scalar = Unicode.Scalar(value) else {
             throw fail(line, "invalid Unicode code point")

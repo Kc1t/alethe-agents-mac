@@ -20,7 +20,7 @@ extension ActivityText {
         var rest = first.rest
         while let next = nextToken(rest) {
             if scriptFlags.contains(next.token.lowercased()) {
-                let script = next.rest.activityTrimmed
+                let script = String(next.rest).activityTrimmed
                 return script.isEmpty ? nil : unquote(script)
             }
             guard next.token.hasPrefix("-") || next.token.hasPrefix("/") else { return nil }
@@ -30,7 +30,7 @@ extension ActivityText {
     }
 
     private static func nextToken(_ text: Substring) -> (token: String, rest: Substring)? {
-        let text = text.drop { $0.isWhitespace }
+        let text = text.drop(while: \.isWhitespace)
         guard let quote = text.first else { return nil }
         guard quote == "\"" || quote == "'" else {
             let end = text.firstIndex { $0.isWhitespace } ?? text.endIndex

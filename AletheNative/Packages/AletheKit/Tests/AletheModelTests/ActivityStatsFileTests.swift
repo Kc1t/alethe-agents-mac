@@ -30,9 +30,9 @@ struct ActivityStatsFileTests {
     @Test func appendsReadTheFileOnceAndKeepOnlyTheRetainedDays() throws {
         let url = try folder().appending(path: "activity.json")
         var file = ActivityStatsFile(url: url)
-        #expect(file.append([sample("2025-01-01")]))
-        #expect(file.append([sample("2026-12-23")]))
-        #expect(file.append([sample("2026-12-23")]))
+        #expect(file.append([sample("2025-01-01")]) == true)
+        #expect(file.append([sample("2026-12-23")]) == true)
+        #expect(file.append([sample("2026-12-23")]) == true)
         #expect(file.current().days["2026-12-23"]?.totals.appOpenMs == 10_000)
         #expect(file.reads == 1)
         #expect(try ActivityStats.load(from: url).days.keys.sorted() == ["2026-12-23"])
@@ -41,11 +41,11 @@ struct ActivityStatsFileTests {
     @Test func aFileReplacedFromOutsideIsReadAgain() throws {
         let url = try folder().appending(path: "activity.json")
         var file = ActivityStatsFile(url: url)
-        #expect(file.append([sample("2026-12-20")]))
+        #expect(file.append([sample("2026-12-20")]) == true)
         var other = ActivityStats()
         other.record([sample("2026-12-21", 7_000), sample("2026-12-21", 7_000)])
         try other.save(to: url)
-        #expect(file.append([sample("2026-12-22")]))
+        #expect(file.append([sample("2026-12-22")]) == true)
         let stats = file.current()
         #expect(stats.days["2026-12-20"] == nil)
         #expect(stats.days["2026-12-21"]?.totals.appOpenMs == 14_000)
@@ -58,7 +58,7 @@ struct ActivityStatsFileTests {
         let blocker = root.appending(path: "blocker")
         try Data().write(to: blocker)
         var file = ActivityStatsFile(url: blocker.appending(path: "activity.json"))
-        #expect(!file.append([sample("2026-12-22")]))
+        #expect(file.append([sample("2026-12-22")]) == false)
         #expect(file.current().days.isEmpty)
     }
 }

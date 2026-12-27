@@ -6,7 +6,8 @@ import Testing
     @Test func focusingAPaneRecordsWhenItWasLastUsedInMilliseconds() throws {
         var doc = WorkspaceDocument()
         let project = doc.addProject(name: "A", folder: "/a")
-        let pane = try #require(doc.addPane(to: project, tab: PaneTab(agent: "shell")))
+        let newPane = doc.addPane(to: project, tab: PaneTab(agent: "shell"))
+        let pane = try #require(newPane)
         #expect(doc.pane(pane)?.pane.lastUsedAt == nil)
         doc.focusWebPane(pane, at: Date(timeIntervalSince1970: 1_700_000_000.25))
         #expect(doc.pane(pane)?.pane.lastUsedAt == 1_700_000_000_250)
@@ -15,7 +16,8 @@ import Testing
     @Test func usingAPaneAgainWithinThirtySecondsKeepsTheEarlierStamp() throws {
         var doc = WorkspaceDocument()
         let project = doc.addProject(name: "A", folder: "/a")
-        let pane = try #require(doc.addPane(to: project, tab: PaneTab(agent: "shell")))
+        let newPane = doc.addPane(to: project, tab: PaneTab(agent: "shell"))
+        let pane = try #require(newPane)
         doc.markPaneUsed(pane, at: Date(timeIntervalSince1970: 1_700_000_000))
         doc.markPaneUsed(pane, at: Date(timeIntervalSince1970: 1_700_000_029))
         #expect(doc.pane(pane)?.pane.lastUsedAt == 1_700_000_000_000)
@@ -26,8 +28,10 @@ import Testing
     @Test func comingBackToAPaneAfterAnotherOneStampsItAgain() throws {
         var doc = WorkspaceDocument()
         let project = doc.addProject(name: "A", folder: "/a")
-        let first = try #require(doc.addPane(to: project, tab: PaneTab(agent: "shell")))
-        let second = try #require(doc.addPane(to: project, tab: PaneTab(agent: "shell")))
+        let newFirst = doc.addPane(to: project, tab: PaneTab(agent: "shell"))
+        let first = try #require(newFirst)
+        let newSecond = doc.addPane(to: project, tab: PaneTab(agent: "shell"))
+        let second = try #require(newSecond)
         doc.markPaneUsed(first, at: Date(timeIntervalSince1970: 1_700_000_000))
         doc.markPaneUsed(second, at: Date(timeIntervalSince1970: 1_700_000_005))
         doc.markPaneUsed(first, at: Date(timeIntervalSince1970: 1_700_000_010))

@@ -27,7 +27,7 @@ struct ClaudeTool {
         "MultiEdit": { (.file, $0.path("file_path") ?? $0.name) },
         "NotebookEdit": { (.file, $0.path("notebook_path") ?? $0.name) },
         "Read": { (.tool, ActivityText.labeled($0.name, $0.path("file_path"))) },
-        "Grep": { $0.grep },
+        "Grep": \.grep,
         "Glob": { $0.labeled("pattern") },
         "WebFetch": { $0.labeled("url") },
         "WebSearch": { $0.labeled("query") },

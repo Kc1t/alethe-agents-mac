@@ -13,7 +13,8 @@ import Testing
             let project = doc.addProject(name: "A", folder: "/a")
             var made: [PaneID] = []
             for title in ["one", "two", "three"] {
-                made.append(try #require(doc.addPane(to: project, tab: PaneTab(agent: "shell", title: title))))
+                let made0 = doc.addPane(to: project, tab: PaneTab(agent: "shell", title: title))
+                made.append(try #require(made0))
             }
             self.doc = doc
             self.project = project

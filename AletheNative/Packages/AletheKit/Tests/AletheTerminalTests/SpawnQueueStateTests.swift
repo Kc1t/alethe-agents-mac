@@ -25,16 +25,16 @@ import Testing
 
     @Test func lowMemoryLetsOnlyOneStartAtATime() {
         var queue = SpawnQueueState<Int>()
-        #expect(queue.request(1, availableMB: 100))
-        #expect(!queue.request(2, availableMB: 100))
+        #expect(queue.request(1, availableMB: 100) == true)
+        #expect(queue.request(2, availableMB: 100) == false)
         #expect(queue.finish(1, availableMB: 100) == [2])
         #expect(queue.finish(2, availableMB: 100).isEmpty)
     }
 
     @Test func theSameTerminalIsNeverQueuedTwice() {
         var queue = SpawnQueueState<Int>()
-        #expect(queue.request(1, availableMB: Self.plenty))
-        #expect(!queue.request(1, availableMB: Self.plenty))
+        #expect(queue.request(1, availableMB: Self.plenty) == true)
+        #expect(queue.request(1, availableMB: Self.plenty) == false)
         #expect(queue.waiting.isEmpty)
     }
 

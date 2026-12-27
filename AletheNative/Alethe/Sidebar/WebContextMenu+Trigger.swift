@@ -172,8 +172,8 @@ struct WebMenu<Content: View, Label: View>: View {
     }
 }
 
-private extension Button {
-    @ViewBuilder func webMenuButtonStyle(_ headerPinned: Bool?) -> some View {
+extension Button {
+    @ViewBuilder fileprivate func webMenuButtonStyle(_ headerPinned: Bool?) -> some View {
         if let headerPinned {
             buttonStyle(AletheTerminalHeaderActionStyle(pinned: headerPinned))
         } else {

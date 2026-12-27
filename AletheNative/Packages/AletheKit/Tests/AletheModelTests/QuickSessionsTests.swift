@@ -9,8 +9,10 @@ import Testing
         var tab = PaneTab(agent: "claude", title: "Reviewer", workingDirectory: "/api/web", sessionID: "abc",
                           unrestricted: true, extraArguments: ["--model", "opus"])
         tab.useRouter9 = true
-        let source = try #require(doc.addPane(to: project, tab: tab))
-        let copy = try #require(doc.duplicatePane(source))
+        let added = doc.addPane(to: project, tab: tab)
+        let source = try #require(added)
+        let duplicated = doc.duplicatePane(source)
+        let copy = try #require(duplicated)
         let made = try #require(doc.pane(copy)?.pane.activeTab)
         #expect(made.agent == "claude" && made.workingDirectory == "/api/web" && made.title == "Reviewer")
         #expect(made.unrestricted && made.extraArguments == ["--model", "opus"] && made.useRouter9 == true)
@@ -24,7 +26,8 @@ import Testing
         let second = doc.addProject(name: "web", folder: "/web")
         doc.workspace.selectedProjectID = second
         #expect(doc.quickShellProject == second)
-        let shell = try #require(doc.openQuickShell(in: second))
+        let opened = doc.openQuickShell(in: second)
+        let shell = try #require(opened)
         let located = try #require(doc.pane(shell))
         #expect(located.project.id == second && located.pane.activeTab?.agent == "shell")
         #expect(located.pane.activeTab?.workingDirectory == nil)

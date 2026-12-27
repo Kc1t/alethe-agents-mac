@@ -8,7 +8,8 @@ import Testing
         let site = doc.addProject(name: "site", folder: "/p/site")
         _ = doc.addProject(name: "other", folder: "/p/other")
 
-        let opened = try #require(doc.openRemoteAgent("codex", in: site))
+        let newOpened = doc.openRemoteAgent("codex", in: site)
+        let opened = try #require(newOpened)
 
         let shared = doc.remoteSharedTerminals
         #expect(shared.map(\.tab.id) == [opened])
@@ -33,7 +34,8 @@ import Testing
         var doc = WorkspaceDocument()
         let shop = doc.addProject(name: "shop", folder: "/p/shop")
         let secret = doc.addProject(name: "secret", folder: "/p/secret")
-        let pane = try #require(doc.addPane(to: shop, tab: PaneTab(agent: "claude", workingDirectory: "/p/libs/ui")))
+        let newPane = doc.addPane(to: shop, tab: PaneTab(agent: "claude", workingDirectory: "/p/libs/ui"))
+        let pane = try #require(newPane)
         _ = doc.addPane(to: secret, tab: PaneTab(agent: "codex"))
         #expect(doc.remoteSharedProjectFolders.isEmpty)
 

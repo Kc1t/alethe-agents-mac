@@ -16,7 +16,7 @@ final class ChatLightbox {
 }
 
 extension EnvironmentValues {
-    @Entry var chatLightbox: ChatLightbox? = nil
+    @Entry var chatLightbox: ChatLightbox?
 }
 
 struct ChatImageView: View {

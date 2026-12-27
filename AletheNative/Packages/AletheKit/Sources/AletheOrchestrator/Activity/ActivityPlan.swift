@@ -24,7 +24,7 @@ enum ActivityPlan {
         let current = steps.first { $0.step == .active } ?? steps.first { $0.step == .pending } ?? last
         let text = "\(done)/\(steps.count) · \(current.text)"
         let lines = steps.map { "\($0.step == .completed ? "✓" : "•") \($0.text)" }
-        let detail = ([explanation].compactMap { $0 } + lines).joined(separator: "\n")
+        let detail = ([explanation].compactMap(\.self) + lines).joined(separator: "\n")
         buffer.upsert(ActivityLimits.planID, kind: .plan, now: now) { item in
             item.text = text
             item.detail = detail

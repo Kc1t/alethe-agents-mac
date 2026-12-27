@@ -17,7 +17,7 @@ private func settled(_ core: OrchestratorCore, count: Int) async throws -> [JobS
     let deadline = ContinuousClock.now + .seconds(20)
     while ContinuousClock.now < deadline {
         let jobs = await core.snapshot().jobs
-        if jobs.count == count, jobs.allSatisfy({ $0.status.settled }) { return jobs }
+        if jobs.count == count, jobs.allSatisfy(\.status.settled) { return jobs }
         try await Task.sleep(for: .milliseconds(10))
     }
     Issue.record("\(count) workers never settled")

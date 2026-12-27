@@ -40,7 +40,7 @@ public struct PlaybooksDraft: Sendable, Equatable {
     public static let allLow = ["ask", "run-cheapest", "block"]
     static let fallbackProfiles: OrderedJSONObject = ["base": ["name": "Base", "summary": "The tiers as written."]]
 
-    public private(set) var root: OrderedJSONObject
+    public internal(set) var root: OrderedJSONObject
 
     public init(text: String) throws(PlaybooksDraftError) {
         let scalars = Array(text.unicodeScalars)

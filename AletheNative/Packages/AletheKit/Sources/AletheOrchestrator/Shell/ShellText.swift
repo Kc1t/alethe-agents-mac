@@ -70,7 +70,7 @@ public enum ShellText {
         let parts = row.split(separator: carriageReturn, omittingEmptySubsequences: false)
         let part = parts.last { !$0.isEmpty } ?? []
         var view = String.UnicodeScalarView()
-        view.append(contentsOf: part.reversed().drop { $0.properties.isWhitespace }.reversed())
+        view.append(contentsOf: part.reversed().drop(while: \.properties.isWhitespace).reversed())
         return String(view)
     }
 }

@@ -34,7 +34,7 @@ struct ChatFindThread: View {
     var body: some View {
         VStack(spacing: 0) {
             if finding {
-                ChatFindBar(progress: $progress, count: matches.count, focusRequest: focusRequest, onClose: close)
+                ChatFindBar(progress: $progress, matchTotal: matches.count, focusRequest: focusRequest, onClose: close)
                 Divider()
             }
             ChatThreadView(snapshot: snapshot, find: marks)
