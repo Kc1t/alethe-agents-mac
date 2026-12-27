@@ -14,7 +14,6 @@ public struct WebPluginManifest: Codable, Sendable, Identifiable {
         case id, name, version, kind, apiVersion, description, capabilities
     }
 
-    /// Published plugins leave the description and the capabilities out, or send null.
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         id = try values.decode(String.self, forKey: .id)
