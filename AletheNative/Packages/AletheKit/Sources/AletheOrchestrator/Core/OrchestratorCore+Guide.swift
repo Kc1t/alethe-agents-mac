@@ -3,7 +3,7 @@ import AletheModel
 import Foundation
 
 extension OrchestratorCore {
-    public func instructions(planner: String?) -> String? {
+    public func instructions(planner: String?) async -> String? {
         PlannerInstructions.make(
             workers: Array(launchers.launchers.keys), limit: concurrencyLimit, ruleSets: workerRuleSets,
             sideChats: ChatPlannerTools.isChatPlanner(planner), shells: hasShellHost

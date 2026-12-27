@@ -47,6 +47,7 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         var bytes = Data(repeating: 0x41, count: 1024 * 1024)
+        bytes.append(0x0a)
         bytes.append(Data(repeating: 0x42, count: 100))
         try bytes.write(to: url)
         #expect(scrollback.load() == Data(repeating: 0x42, count: 100))

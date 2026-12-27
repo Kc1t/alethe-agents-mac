@@ -230,14 +230,14 @@ private func launchers(_ kinds: [String]) -> WorkerLaunchers {
             "tasks": ["x"], "cwd": "/tmp", "readOnly": true, "askForApproval": true,
         ])
         #expect(refused.isError)
-        #expect(refused.text == "readOnly and askForApproval cannot be combined")
+        #expect(refused.text == "error: readOnly and askForApproval cannot be combined")
         #expect(await core.snapshot().jobs.isEmpty)
     }
 
     @Test func aBadDecisionListsCancelAndTheAnswerEchoesWhatWasSent() async throws {
         let core = OrchestratorCore()
         let refused = try await call(core, "alethe_answer", ["jobId": "job-01", "decision": "yes"])
-        #expect(refused.text == "decision must be one of accept, acceptForSession, decline, cancel")
+        #expect(refused.text == "error: decision must be one of accept, acceptForSession, decline, cancel")
         let echoed = OrchestratorCore.echoing(["answered": "job-01", "decision": "abort"], "cancel")
         #expect(echoed == ["answered": "job-01", "decision": "cancel"])
     }

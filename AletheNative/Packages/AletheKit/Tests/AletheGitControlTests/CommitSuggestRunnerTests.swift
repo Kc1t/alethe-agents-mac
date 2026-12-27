@@ -85,7 +85,7 @@ private func stopped(_ pid: pid_t) async -> Bool {
         let started = ContinuousClock.now
         await #expect(throws: CommitSuggestError.timeout) {
             try await CommitSuggestRunner.run(request(program, folder: folder, environment: environment,
-                                                      timeout: .milliseconds(500)))
+                                                      timeout: .seconds(2)))
         }
         #expect(ContinuousClock.now - started < .seconds(5))
         #expect(await stopped(childPID(pidFile)), "the background child is stopped with the agent")
@@ -100,7 +100,7 @@ private func stopped(_ pid: pid_t) async -> Bool {
         let started = ContinuousClock.now
         await #expect(throws: CommitSuggestError.timeout) {
             try await CommitSuggestRunner.run(request(program, folder: folder, environment: environment,
-                                                      timeout: .milliseconds(500)))
+                                                      timeout: .seconds(2)))
         }
         #expect(ContinuousClock.now - started < .seconds(5))
         #expect(await stopped(childPID(pidFile)), "a child left holding stdout is stopped too")

@@ -34,7 +34,7 @@ private func gone(_ pid: pid_t, within limit: Duration) async -> Bool {
         defer { try? FileManager.default.removeItem(atPath: cwd) }
         let host = ProcessShellHost(shell: "/bin/sh", grace: .milliseconds(300))
         let core = OrchestratorCore(configuration: .init(shellHost: host))
-        let command = "nohup sleep 30 >/dev/null 2>&1 & echo $! > child.pid"
+        let command = "nohup sleep 30 >/dev/null 2>&1 & echo $! > child.pid; sleep 0.5"
         _ = try await core.openShell(command: command, name: nil, cwd: cwd, planner: nil)
         _ = try #require(await listedShell(core, "shell-01", settlingAt: .exited))
         let written = try String(contentsOfFile: cwd + "/child.pid", encoding: .utf8)

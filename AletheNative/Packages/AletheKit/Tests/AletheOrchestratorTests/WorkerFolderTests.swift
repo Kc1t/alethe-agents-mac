@@ -100,7 +100,8 @@ private func planner(_ fields: OrderedJSON) throws -> Planner {
         #expect(try planner(fields).json == fields)
         let without: OrderedJSON = ["id": "p", "label": "lead", "agent": "codex"]
         #expect(try planner(without).json == without)
-        let file = OrchestratorJobsFile(planners: [try planner(fields), try planner(without).placed(in: "/tmp/other")])
+        let second: OrderedJSON = ["id": "q", "label": "lead", "agent": "codex"]
+        let file = OrchestratorJobsFile(planners: [try planner(fields), try planner(second).placed(in: "/tmp/other")])
         let restored = try #require(OrchestratorJobsFile(json: file.json))
         #expect(restored.planners.map(\.cwd) == ["/tmp/project", "/tmp/other"])
     }

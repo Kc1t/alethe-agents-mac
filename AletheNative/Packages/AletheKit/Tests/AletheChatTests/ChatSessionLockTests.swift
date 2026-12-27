@@ -9,9 +9,9 @@ struct ChatSessionLockTests {
       printf '%s\\n' "$line" >> "$log"
       case "$line" in
         *'"type":"user"'*)
-          echo '{"type":"system","subtype":"init","session_id":"lock-1","model":"claude-opus"}'
+          echo '{"type":"system","subtype":"init","session_id":"10c4-1","model":"claude-opus"}'
           echo '{"type":"assistant","message":{"content":[{"type":"text","text":"hello"}]}}'
-          echo '{"type":"result","subtype":"success","session_id":"lock-1","duration_ms":5}'
+          echo '{"type":"result","subtype":"success","session_id":"10c4-1","duration_ms":5}'
           ;;
       esac
     done
@@ -28,7 +28,7 @@ struct ChatSessionLockTests {
         let released = await session.snapshot
         #expect(!released.isRunning)
         #expect(released.conversation.openedInTerminalAt != nil)
-        #expect(released.conversation.sessionId == "lock-1")
+        #expect(released.conversation.sessionId == "10c4-1")
         #expect(!(await session.send("second")))
         #expect(await session.snapshot.conversation.messages.count == first.conversation.messages.count)
 
@@ -37,7 +37,7 @@ struct ChatSessionLockTests {
         #expect(await session.send("second"))
         let again = await FakeChatCLI.eventually(session) { !$0.live.busy }
         #expect(again.conversation.messages.count == first.conversation.messages.count + 2)
-        #expect(cli.arguments.contains("--resume lock-1"))
+        #expect(cli.arguments.contains("--resume 10c4-1"))
         await session.stop()
     }
 

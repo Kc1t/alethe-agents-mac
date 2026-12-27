@@ -33,6 +33,7 @@ struct ChatThreadTests {
 
     @Test func stopsFollowingOnceThePersonScrollsUpAndOffersTheWayBack() {
         var view = ScrolledThread()
+        view.scroll(to: view.bottom)
         view.scroll(to: view.bottom - ChatScrollFollow.awayDistance - 100)
         let readingAt = view.top
         view.grow(300)
