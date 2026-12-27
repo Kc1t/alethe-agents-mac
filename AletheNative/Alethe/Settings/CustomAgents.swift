@@ -54,7 +54,7 @@ struct CustomAgentIcon: View {
         }.frame(width: metrics.size(size), height: metrics.size(size)).accessibilityHidden(true)
     }
     private var fallback: some View {
-        Image(systemName: "cpu").resizable().aspectRatio(contentMode: .fit).foregroundStyle(theme[token])
+        WebIcon("cpu").resizable().scaledToFit().foregroundStyle(theme[token])
     }
 }
 

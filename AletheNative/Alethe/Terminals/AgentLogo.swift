@@ -25,7 +25,7 @@ struct AgentLogo: View {
                     .aspectRatio(contentMode: .fit)
                     .foregroundStyle(templateColor ?? theme[.fgMuted])
             } else {
-                Image(systemName: metrics.isWebInterface ? "cpu" : "sparkles")
+                WebIcon(metrics.isWebInterface ? "cpu" : "sparkles")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .foregroundStyle(theme[AgentTokens.accent(for: agent)])

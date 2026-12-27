@@ -59,7 +59,7 @@ struct SidebarTerminalRow: View {
                         SidebarWebTerminalStatus(tab: statusTab.id)
                     } action: {
                         WebMenu { TabContextMenu(tab: tab, project: project, actions: actions) } label: {
-                            Label { Text("sidebar.rowMenu") } icon: { Image(systemName: "ellipsis").webProfileSized(13) }
+                            Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis").webProfileSized(13) }
                         }
                         .menuIndicator(.hidden)
                         .menuStyle(.borderlessButton)
@@ -71,7 +71,7 @@ struct SidebarTerminalRow: View {
                     Menu {
                         TabContextMenu(tab: tab, project: project, actions: actions)
                     } label: {
-                        Label { Text("sidebar.rowMenu") } icon: { Image(systemName: "ellipsis").webProfileSized(14) }
+                        Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis").webProfileSized(14) }
                     }
                 .menuIndicator(.hidden)
                 .menuStyle(.borderlessButton)
@@ -83,7 +83,7 @@ struct SidebarTerminalRow: View {
                 }
                 if pane?.isRemoteShared == true { RemoteSharedGlyph() }
                 if let branch = tab.worktreeBranch {
-                    Image(systemName: "arrow.triangle.branch").webProfileSized(14)
+                    WebIcon("arrow.triangle.branch").webProfileSized(14)
                         .font(metrics.font(.footnote))
                         .foregroundStyle(theme[.textTertiary])
                         .help(Text(verbatim: String(format: String(localized: "sidebar.worktree"), branch)))
@@ -102,7 +102,7 @@ struct SidebarTerminalRow: View {
                     .saturation(!working && (disabled || hidden) ? 0 : 1)
                     .opacity(!working && (disabled || hidden) ? 0.6 : 1)
             } else {
-                Image(systemName: disabled ? "pause.circle"
+                WebIcon(disabled ? "pause.circle"
                       : environment.terminals.hibernated.contains(tab.id) ? "moon.zzz"
                       : tab.agent == "shell" ? "terminal" : "sparkles").webProfileSized(14)
                     .foregroundStyle(theme[disabled ? .statusDisabled : AgentTokens.accent(for: tab.agent)])

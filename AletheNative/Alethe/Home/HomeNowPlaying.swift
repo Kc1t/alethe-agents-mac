@@ -66,7 +66,7 @@ struct WebHomeNowPlaying: View {
                 AsyncImage(url: url) { image in image.resizable().aspectRatio(contentMode: .fill) }
                     placeholder: { Color.clear }
             } else {
-                Image(systemName: "music.note").webProfileSized(18).foregroundStyle(theme[.textQuaternary])
+                WebIcon("music.note").webProfileSized(18).foregroundStyle(theme[.textQuaternary])
             }
         }
         .frame(width: metrics.size(30), height: metrics.size(30)).clipShape(Circle())

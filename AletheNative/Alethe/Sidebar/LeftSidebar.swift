@@ -8,11 +8,12 @@ struct LeftSidebar: View {
     @Environment(AppEnvironment.self) var environment
     @Environment(\.theme) var theme
     @Environment(\.metrics) var metrics
-    @SceneStorage("main.leftSidebarTab") private var selectedTab = "projects"
+    @Environment(\.openSettings) var openSettings
+    @SceneStorage("main.leftSidebarTab") var selectedTab = "projects"
 
-    private static let agentsSymbol = "bubble.left.and.bubble.right"
+    static let agentsSymbol = "bubble.left.and.bubble.right"
 
-    private var pluginTabs: [SidebarTabContribution] {
+    var pluginTabs: [SidebarTabContribution] {
         guard let plugins = environment.plugins else { return [] }
         return plugins.viewPlacements.arranged(plugins.contributions.sidebarTabs).left
     }
@@ -23,7 +24,7 @@ struct LeftSidebar: View {
         }
     }
 
-    private var effectiveTab: String {
+    var effectiveTab: String {
         let known = ["files", "agents"] + (metrics.isWebInterface ? ["git"] : []) + pluginTabs.map(\.id)
         return known.contains(selectedTab) ? selectedTab : "projects"
     }
@@ -37,7 +38,7 @@ struct LeftSidebar: View {
             ScrollView(.horizontal) {
                 HStack(spacing: metrics.space(.xxs)) {
                     Button { environment.toggleHome() } label: {
-                        Label { Text("leftSidebar.home") } icon: { Image(systemName: "house").webProfileSized(14) }
+                        Label { Text("leftSidebar.home") } icon: { WebIcon("house").webProfileSized(14) }
                     }
                     .buttonStyle(.plain)
                     .font(metrics.font(.caption))
@@ -60,7 +61,7 @@ struct LeftSidebar: View {
             .accessibilityLabel(Text("leftSidebar.navigation"))
 
             Button { environment.editorRequest = .findJump } label: {
-                Label { Text("leftSidebar.search") } icon: { Image(systemName: "magnifyingglass").webProfileSized(14) }
+                Label { Text("leftSidebar.search") } icon: { WebIcon("magnifyingglass").webProfileSized(14) }
                     .font(metrics.font(.body))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(metrics.space(.s))
@@ -82,47 +83,7 @@ struct LeftSidebar: View {
 
     private var webBody: some View {
         VStack(spacing: 0) {
-            ScrollView(.horizontal) {
-                HStack(spacing: metrics.size(4)) {
-                    Button { selectedTab = "projects"; environment.showingHome = true } label: {
-                        Label { Text("leftSidebar.home") } icon: { Image(systemName: "house").webProfileSized(14) }
-                    }
-                    .buttonStyle(AletheSidebarMotionTabStyle(isSelected: environment.showingHome))
-                    .help(Text("leftSidebar.home"))
-                    .accessibilityIdentifier("leftSidebar.home")
-                    webTab("projects", title: "leftSidebar.projects", symbol: "square.grid.3x3")
-                    webTab("agents", title: "agents.title", symbol: Self.agentsSymbol) { environment.showAgents() }
-                        .overlay(alignment: .topTrailing) { SidebarAgentsBadge() }
-                    webTab("files", title: "rightSidebar.files", symbol: "folder")
-                    webTab("git", title: "menu.git.control", symbol: "arrow.triangle.branch")
-                    ForEach(pluginTabs, id: \.id) { tab in
-                        webTab(tab.id, title: PluginViewRegistry.title(for: tab), symbol: tab.symbol)
-                    }
-                }
-                .padding(.horizontal, metrics.size(10))
-            }
-            .scrollIndicators(.hidden)
-            .frame(height: metrics.size(34))
-            .overlay(alignment: .bottom) { rule }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(Text("leftSidebar.navigation"))
-            Button { environment.editorRequest = .findJump } label: {
-                HStack(spacing: metrics.size(10)) {
-                    Image(systemName: "magnifyingglass").webProfileSized(15)
-                        .font(metrics.font(size: 15))
-                        .foregroundStyle(theme[.textTertiary])
-                    Text("leftSidebar.search").font(metrics.font(size: 13, weight: .medium))
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-            }
-            .buttonStyle(AletheSidebarSearchStyle())
-            .disabled(environment.workspace == nil)
-            .accessibilityIdentifier("leftSidebar.search")
-            .help(Text("leftSidebar.search"))
-            .padding(.horizontal, metrics.size(8))
-            .frame(height: metrics.size(40))
-            .overlay(alignment: .bottom) { rule }
+            if metrics.style == .clean { cleanToolbar } else { webNavigation }
             if let id = environment.inspectedPaneID, let workspace = environment.workspace,
                let (project, pane) = workspace.document.pane(id) {
                 ScrollView { TerminalInspector(workspace: workspace, pane: pane, project: project) }
@@ -149,6 +110,52 @@ struct LeftSidebar: View {
         .onAppear { if environment.showingHome { selectedTab = "projects" } }
     }
 
+    private var webNavigation: some View {
+        VStack(spacing: 0) {
+            ScrollView(.horizontal) {
+                HStack(spacing: metrics.size(4)) {
+                    Button { selectedTab = "projects"; environment.showingHome = true } label: {
+                        Label { Text("leftSidebar.home") } icon: { WebIcon("house").webProfileSized(14) }
+                    }
+                    .buttonStyle(AletheSidebarMotionTabStyle(isSelected: environment.showingHome))
+                    .help(Text("leftSidebar.home"))
+                    .accessibilityIdentifier("leftSidebar.home")
+                    webTab("projects", title: "leftSidebar.projects", symbol: "square.grid.3x3")
+                    webTab("agents", title: "agents.title", symbol: Self.agentsSymbol) { environment.showAgents() }
+                        .overlay(alignment: .topTrailing) { SidebarAgentsBadge() }
+                    webTab("files", title: "rightSidebar.files", symbol: "folder")
+                    webTab("git", title: "menu.git.control", symbol: "arrow.triangle.branch")
+                    ForEach(pluginTabs, id: \.id) { tab in
+                        webTab(tab.id, title: PluginViewRegistry.title(for: tab), symbol: tab.symbol)
+                    }
+                }
+                .padding(.horizontal, metrics.size(10))
+            }
+            .scrollIndicators(.hidden)
+            .frame(height: metrics.size(34))
+            .overlay(alignment: .bottom) { rule }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text("leftSidebar.navigation"))
+            Button { environment.editorRequest = .findJump } label: {
+                HStack(spacing: metrics.size(10)) {
+                    WebIcon("magnifyingglass").webProfileSized(15)
+                        .font(metrics.font(size: 15))
+                        .foregroundStyle(theme[.textTertiary])
+                    Text("leftSidebar.search").font(metrics.font(size: 13, weight: .medium))
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+            }
+            .buttonStyle(AletheSidebarSearchStyle())
+            .disabled(environment.workspace == nil)
+            .accessibilityIdentifier("leftSidebar.search")
+            .help(Text("leftSidebar.search"))
+            .padding(.horizontal, metrics.size(8))
+            .frame(height: metrics.size(40))
+            .overlay(alignment: .bottom) { rule }
+        }
+    }
+
     var rule: some View {
         Rectangle().fill(theme[.border]).frame(height: metrics.size(1))
     }
@@ -159,7 +166,7 @@ struct LeftSidebar: View {
             selectedTab = id
             if metrics.style == .clean { environment.showingHome = false }
             onSelect()
-        } label: { Label { Text(title) } icon: { Image(systemName: symbol).webProfileSized(14) } }
+        } label: { Label { Text(title) } icon: { WebIcon(symbol).webProfileSized(14) } }
         .buttonStyle(AletheSidebarMotionTabStyle(isSelected: effectiveTab == id && !environment.showingHome))
         .help(Text(title))
         .accessibilityIdentifier("leftSidebar.tab.\(id)")
@@ -175,7 +182,7 @@ struct LeftSidebar: View {
                 HStack(spacing: metrics.size(8)) {
                     AletheSectionLabel(Text("leftSidebar.explorer"))
                     Spacer(minLength: 0)
-                    Image(systemName: "ellipsis").webProfileSized(14)
+                    WebIcon("ellipsis").webProfileSized(14)
                         .font(metrics.font(size: 14))
                         .foregroundStyle(theme[.fgMuted])
                         .accessibilityHidden(true)
@@ -203,7 +210,7 @@ struct LeftSidebar: View {
             environment.showingHome = false
             onSelect()
         } label: {
-            Label { Text(title) } icon: { Image(systemName: symbol).webProfileSized(14) }
+            Label { Text(title) } icon: { WebIcon(symbol).webProfileSized(14) }
         }
         .buttonStyle(.plain)
         .font(metrics.font(.caption))
@@ -227,7 +234,9 @@ struct LeftSidebar: View {
                     FilesView()
                 } else {
                     ContentUnavailableView {
-                        Label { Text("leftSidebar.emptyTitle") } icon: { Image(systemName: "folder.badge.plus").webProfileSized(14) }
+                        Label { Text("leftSidebar.emptyTitle") } icon: {
+                            WebIcon("folder.badge.plus").webProfileSized(14)
+                        }
                     } description: {
                         Text("leftSidebar.emptyDescription")
                     } actions: {

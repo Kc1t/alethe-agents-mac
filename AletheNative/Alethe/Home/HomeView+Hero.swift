@@ -80,7 +80,8 @@ struct HomeHero: View {
     }
 
     private var firstName: String {
-        let profile = environment.activeProfileName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let profile = (metrics.isWebInterface ? environment.webDisplayName : environment.activeProfileName)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
         if !profile.isEmpty { return metrics.isWebInterface ? String(profile.split(separator: " ").first ?? Substring(profile)) : profile }
         return NSFullUserName().split(separator: " ").first.map(String.init) ?? NSUserName()
     }
@@ -102,7 +103,7 @@ struct HomeHero: View {
                         .background(theme[.bgSunken], in: Circle())
                         .overlay(Circle().strokeBorder(theme[.statusWaiting], lineWidth: metrics.size(1)))
                         .overlay(alignment: .top) {
-                            Image(systemName: "flame").webProfileSized(11)
+                            WebIcon("flame").webProfileSized(11)
                                 .font(metrics.font(size: 11))
                                 .foregroundStyle(theme[.statusWaiting])
                                 .frame(width: metrics.size(17), height: metrics.size(14))
@@ -120,7 +121,7 @@ struct HomeHero: View {
                 .frame(width: metrics.size(metrics.isWebInterface ? 44 : 64), height: metrics.size(metrics.isWebInterface ? 44 : 64))
                 .background(theme[.bgSunken], in: Circle())
                 .overlay(alignment: metrics.isWebInterface ? .leading : .bottomTrailing) {
-                    Label { Text(verbatim: "\(streak)") } icon: { Image(systemName: "flame.fill").webProfileSized(14) }
+                    Label { Text(verbatim: "\(streak)") } icon: { WebIcon("flame.fill").webProfileSized(14) }
                         .font(metrics.font(.caption))
                         .padding(metrics.space(.xs))
                         .background(theme[.panel], in: Capsule())

@@ -8,7 +8,7 @@ struct ProjectGridsSubmenu: View {
     let environment: AppEnvironment
     let undoManager: UndoManager?
     let isWeb: Bool
-    @AppStorage(ProjectGridTabsVisibility.key) private var hiddenGridTabs = ""
+    @AppStorage(ProjectGridTabsVisibility.key) private var shownGridTabs = ""
     @AppStorage(ProjectGridTabsVisibility.tabsKey) private var hiddenTabs = ""
 
     var body: some View {
@@ -35,10 +35,10 @@ struct ProjectGridsSubmenu: View {
                                             undoManager: undoManager)
                 }
             }
-            let hidden = ProjectGridTabsVisibility.isHidden(project.id, in: hiddenGridTabs)
-            SidebarMenuButton(hidden ? "projectGrid.web.showTabs" : "projectGrid.web.hideTabs",
-                              symbol: hidden ? "chevron.down" : "chevron.up") {
-                hiddenGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: hiddenGridTabs)
+            let shown = ProjectGridTabsVisibility.isShown(project.id, in: shownGridTabs)
+            SidebarMenuButton(shown ? "projectGrid.web.tabsOff" : "projectGrid.web.tabsOn",
+                              symbol: shown ? "chevron.up" : "chevron.down") {
+                shownGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: shownGridTabs)
             }
         }
     }

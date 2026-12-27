@@ -14,6 +14,7 @@ extension TestSeeds {
         "grid": seedGridFixture,
         "gridTabs": seedGridTabsFixture,
         "menus": seedMenusFixture,
+        "parity": seedParityFixture,
         "subtabs": seedSubtabsFixture,
         "markdown": seedMarkdownFixture,
         "media": seedMediaFixture,

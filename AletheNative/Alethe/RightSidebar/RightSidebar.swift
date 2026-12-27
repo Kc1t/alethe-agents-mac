@@ -40,10 +40,9 @@ struct RightSidebar: View {
     private var tabs: [SidebarTabContribution] {
         guard metrics.isWebInterface else { return nativeContributions }
         let native = nativeContributions
-        return native.filter { $0.viewID != PullRequestsView.tabID && $0.viewID != AgentsView.tabID && $0.viewID != McpPanel.tabID }
-            + native.filter { $0.viewID == McpPanel.tabID }
-            + [SidebarTabContribution(id: "jev", title: "Jev", symbol: "mic", side: .right, viewID: "jev")]
-            + native.filter { $0.viewID == PullRequestsView.tabID || $0.viewID == AgentsView.tabID }
+        let known = [McpPanel.tabID, PullRequestsView.tabID, AgentsView.tabID, QueueView.tabID]
+        return native.filter { !known.contains($0.viewID) }
+            + known.flatMap { id in native.filter { $0.viewID == id } }
             + [SidebarTabContribution(id: "plugins", title: "Plugins", symbol: "square.3.layers.3d", side: .right, viewID: "plugins")]
     }
 
@@ -122,7 +121,7 @@ struct RightSidebar: View {
                             environment.rightSidebarTab = tab.id
                         } label: {
                             Label { Text(PluginViewRegistry.title(for: tab)) } icon: {
-                                Image(systemName: webSymbol(tab))
+                                WebIcon(webSymbol(tab))
                                     .resizable().scaledToFit()
                                     .frame(width: metrics.size(14), height: metrics.size(14))
                             }
@@ -177,7 +176,7 @@ struct RightSidebar: View {
                     environment.editorRequest = .mcpManager(McpManagerRoute())
                 } label: {
                     Label { Text("rightSidebar.maximize") } icon: {
-                        Image(systemName: "arrow.up.left.and.arrow.down.right")
+                        WebIcon("arrow.up.left.and.arrow.down.right")
                             .resizable().scaledToFit()
                             .frame(width: metrics.size(14), height: metrics.size(14))
                     }
@@ -186,6 +185,15 @@ struct RightSidebar: View {
                 .help(Text("rightSidebar.web.mcpExpand"))
                 .accessibilityIdentifier("rightSidebar.maximize")
             }
+            theme[.border].frame(width: metrics.size(1), height: metrics.size(14))
+            Button { environment.rightSidebarVisible = false } label: {
+                Label { Text("rightSidebar.close") } icon: {
+                    WebIcon("sidebar.right", lucide: "panel-right-close").webProfileSized(14)
+                }
+            }
+            .buttonStyle(AletheAnimatedRightSidebarTabStyle())
+            .help(Text("rightSidebar.close"))
+            .accessibilityIdentifier("rightSidebar.close")
         }
         .padding(.horizontal, metrics.size(10))
         .padding(.vertical, metrics.size(4))
@@ -205,11 +213,11 @@ struct RightSidebar: View {
 
     private func webSymbol(_ tab: SidebarTabContribution) -> String {
         if case AgentsView.tabID = tab.viewID {
-            "cpu"
+            "bot"
         } else if case McpPanel.tabID = tab.viewID {
             "powerplug"
         } else if case "plugins" = tab.viewID {
-            "square.grid.2x2"
+            "blocks"
         } else if case GSDSyncView.tabID = tab.viewID {
             "sparkles"
         } else {
@@ -251,7 +259,7 @@ struct WebSidebarEmpty: View {
     @Environment(\.theme) private var theme
     var body: some View {
         VStack(spacing: metrics.size(gap ?? (boxed ? 7 : 8))) {
-            Image(systemName: symbol)
+            WebIcon(symbol)
                 .resizable().scaledToFit()
                 .frame(width: metrics.size(iconSize), height: metrics.size(iconSize))
                 .foregroundStyle(theme[boxed ? .fgFaint : .fgMuted])
@@ -284,7 +292,7 @@ struct NativeVoiceHistoryPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: metrics.size(7)) {
-                Image(systemName: "mic").resizable().scaledToFit()
+                WebIcon("mic").resizable().scaledToFit()
                     .frame(width: metrics.size(15), height: metrics.size(15))
                 Text("rightSidebar.jev").font(metrics.font(size: 14, weight: .medium)).lineLimit(1)
                 Spacer(minLength: 0)

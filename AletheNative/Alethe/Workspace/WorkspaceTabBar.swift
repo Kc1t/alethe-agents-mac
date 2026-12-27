@@ -15,11 +15,7 @@ struct WorkspaceTabBar: View {
 
     var body: some View {
         HStack(spacing: metrics.space(.xs)) {
-            if metrics.isWebInterface {
-                HStack(spacing: metrics.size(2)) { historyButtons }
-            } else {
-                historyButtons
-            }
+            if !metrics.isWebInterface { historyButtons }
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: metrics.space(.xs)) {
@@ -137,8 +133,7 @@ struct WorkspaceTabBar: View {
         .accessibilityIdentifier(id)
     }
     private func closeButton(_ tab: WorkspaceTab, name: String, isActive: Bool, isHovered: Bool) -> some View {
-        Image(systemName: "xmark")
-            .font(metrics.font(size: metrics.isWebInterface ? 11 : 8, weight: .bold))
+        closeIcon
             .frame(width: metrics.size(metrics.isWebInterface && !isActive && !isHovered ? 0 : 18), height: metrics.size(18))
             .background(theme[metrics.isWebInterface ? .bgSunken : .panelHover].opacity(closeHovered == tab.id ? 1 : 0), in: Circle())
             .contentShape(Circle())
@@ -153,6 +148,14 @@ struct WorkspaceTabBar: View {
         .help(Text("workspaceTabs.close"))
         .accessibilityLabel(Text("workspaceTabs.close"))
         .accessibilityIdentifier("workspaceTabs.close.\(name)")
+    }
+
+    @ViewBuilder private var closeIcon: some View {
+        if metrics.isWebInterface {
+            WebIcon("xmark").webProfileSized(11)
+        } else {
+            Image(systemName: "xmark").font(metrics.font(size: 8, weight: .bold))
+        }
     }
 
     private func title(of tab: WorkspaceTab, label: String?) -> String {
@@ -195,7 +198,11 @@ struct WorkspaceTabBar: View {
                 .foregroundStyle(theme[isActive || isHovered ? .fg : .fgMuted])
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if metrics.isWebInterface {
+            if metrics.isWebInterface && metrics.style == .clean {
+                if let project = tab.kind == .project ? tab.projectID : nil {
+                    WorkspaceTabGridToggle(project: project, hovering: isHovered)
+                }
+            } else if metrics.isWebInterface {
                 Text(verbatim: String(tab.shownIDs?.count ?? tab.snapshot.openProjectIDs.reduce(0) { total, id in
                     total + (tab.webPaneID == nil ? (document.projects.first(where: { $0.id == id })?.visiblePanes.count ?? 0) : 1)
                 }))
@@ -214,6 +221,10 @@ struct WorkspaceTabBar: View {
     @ViewBuilder
     private func tabMenu(_ tab: WorkspaceTab, name: String) -> some View {
         if metrics.isWebInterface {
+            if tab.kind == .project, let project = tab.projectID {
+                WorkspaceTabGridItem(project: project)
+                WebMenuDivider()
+            }
             Button("workspaceTabs.openIndividually") {
                 workspace.update { $0.activateWorkspaceTab(tab.id) }
                 environment.showingHome = false
@@ -230,15 +241,12 @@ struct WorkspaceTabBar: View {
             Button("workspaceTabs.moveLeft") { move(tab, by: -1) }
             Button("workspaceTabs.moveRight") { move(tab, by: 1) }
             WebMenuDivider()
-            Button { rename(tab, from: name) } label: { Label("workspaceTabs.rename", systemImage: "pencil") }
-            Button { workspace.update { $0.togglePinned(tab.id) } } label: {
-                Label(tab.pinned ? LocalizedStringKey("workspaceTabs.unpin") : "workspaceTabs.pin",
-                      systemImage: tab.pinned ? "pin.slash" : "pin")
+            SidebarMenuButton("workspaceTabs.web.rename", symbol: "pencil") { rename(tab, from: name) }
+            Button(tab.pinned ? LocalizedStringKey("workspaceTabs.web.unpin") : "workspaceTabs.web.pin") {
+                workspace.update { $0.togglePinned(tab.id) }
             }
             WebMenuDivider()
-            Button { workspace.update { $0.closeWorkspaceTab(tab.id) } } label: {
-                Label("workspaceTabs.close", systemImage: "xmark")
-            }
+            Button("workspaceTabs.web.remove", role: .destructive) { workspace.update { $0.closeWorkspaceTab(tab.id) } }
         } else {
             Button(tab.pinned ? LocalizedStringKey("workspaceTabs.unpin") : "workspaceTabs.pin") {
                 workspace.update { $0.togglePinned(tab.id) }

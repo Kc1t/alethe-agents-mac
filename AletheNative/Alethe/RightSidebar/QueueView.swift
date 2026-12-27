@@ -20,7 +20,7 @@ struct QueueView: View {
         VStack(spacing: 0) {
             if metrics.isWebInterface {
                 WebSidebarHeader(trailing: 8) {
-                    Image(systemName: "list.bullet.rectangle").resizable().scaledToFit()
+                    WebIcon("list.bullet.rectangle").resizable().scaledToFit()
                         .frame(width: metrics.size(15), height: metrics.size(15))
                     Text("queue.title")
                     Spacer(minLength: 0)

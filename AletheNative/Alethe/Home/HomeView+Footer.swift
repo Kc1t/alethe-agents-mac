@@ -22,7 +22,7 @@ struct HomeFooter: View {
             }
             Link(destination: Self.repository.appending(path: "releases")) { Label { Text(
                 "home.releases")
-            } icon: { Image(systemName: "shippingbox").webProfileSized(14) }
+            } icon: { WebIcon("shippingbox").webProfileSized(14) }
             }
             Spacer(minLength: 0)
             if !metrics.isWebInterface {

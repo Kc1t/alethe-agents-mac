@@ -103,8 +103,9 @@ final class PaneView: NSView {
         layer?.backgroundColor = context.theme.nsColor(.bgSunken).cgColor
         if web && focusEnabled && focused && context.environment.focusModePaneID != paneID {
             if focusInset.superlayer == nil { layer?.addSublayer(focusInset) }
-            focusInset.borderColor
-                = context.theme.nsColor(focusToken).withAlphaComponent((context.metrics.style == .clean ? 1 : 0.7) * focusOpacity).cgColor
+            let inset = context.theme.nsColor(focusToken)
+            let insetOpacity = context.metrics.style == .clean ? inset.alphaComponent : 0.7
+            focusInset.borderColor = inset.withAlphaComponent(insetOpacity * focusOpacity).cgColor
             focusInset.borderWidth = context.metrics.size(1)
             focusInset.zPosition = 10
         } else { focusInset.removeFromSuperlayer() }

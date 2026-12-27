@@ -17,7 +17,7 @@ struct PageOfferBar: View {
 
     var body: some View {
         HStack(spacing: metrics.space(.s)) {
-            Image(systemName: "globe").webProfileSized(14)
+            WebIcon("globe").webProfileSized(14)
                 .foregroundStyle(theme[.accent])
             Text(verbatim: format("pageOffer.ready", address))
                 .font(metrics.font(.footnote))
@@ -32,7 +32,7 @@ struct PageOfferBar: View {
             Button("pageOffer.openInBrowser", action: onOpenInBrowser)
                 .accessibilityIdentifier("pageOffer.openInBrowser")
             Button(action: onDismiss) {
-                Image(systemName: "xmark").webProfileSized(14).font(metrics.font(.caption).weight(.semibold))
+                WebIcon("xmark").webProfileSized(14).font(metrics.font(.caption).weight(.semibold))
             }
             .buttonStyle(.borderless)
             .foregroundStyle(theme[.textTertiary])

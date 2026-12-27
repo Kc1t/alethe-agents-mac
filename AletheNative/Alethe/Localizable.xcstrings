@@ -667,7 +667,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Priorizar o Alethe"
+            "value" : "Priorizar a Alethe"
           }
         },
         "zh-Hans" : {
@@ -782,7 +782,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mantém páginas ocultas carregadas, mas ainda as libera se o Alethe detectar pressão de memória."
+            "value" : "Mantém páginas ocultas carregadas, mas ainda as libera se a Alethe detectar pressão de memória."
           }
         },
         "zh-Hans" : {
@@ -851,7 +851,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe abre este pane em uma webview nativa anônima. Cookies, logins, cache, preenchimento automático e dados dos sites não são mantidos depois que o pane é fechado."
+            "value" : "A Alethe abre este pane em uma webview nativa anônima. Cookies, logins, cache, preenchimento automático e dados dos sites não são mantidos depois que o pane é fechado."
           }
         },
         "zh-Hans" : {
@@ -1788,7 +1788,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar à visualização atual"
+            "value" : "Adicionar à tela atual"
           }
         },
         "zh-Hans" : {
@@ -2777,7 +2777,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não foi instalado com um gerenciador de pacotes, então o Alethe não pode removê-lo; veja a página de instalação."
+            "value" : "Não foi instalado com um gerenciador de pacotes, então a Alethe não pode removê-lo; veja a página de instalação."
           }
         },
         "zh-Hans" : {
@@ -3375,7 +3375,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ não foi escrito pelo Alethe."
+            "value" : "%@ não foi escrito pela Alethe."
           }
         },
         "zh-Hans" : {
@@ -3513,7 +3513,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ já existe e não foi escrito pelo Alethe. Um backup fica no seu perfil."
+            "value" : "%@ já existe e não foi escrito pela Alethe. Um backup fica no seu perfil."
           }
         },
         "zh-Hans" : {
@@ -3628,7 +3628,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ não foi escrito pelo Alethe. Um backup fica no seu perfil."
+            "value" : "%@ não foi escrito pela Alethe. Um backup fica no seu perfil."
           }
         },
         "zh-Hans" : {
@@ -3651,7 +3651,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover um agente que o Alethe não escreveu?"
+            "value" : "Remover um agente que a Alethe não escreveu?"
           }
         },
         "zh-Hans" : {
@@ -3881,7 +3881,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escrito pelo Alethe"
+            "value" : "Escrito pela Alethe"
           }
         },
         "zh-Hans" : {
@@ -3904,7 +3904,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu arquivo (não escrito pelo Alethe)"
+            "value" : "Seu arquivo (não escrito pela Alethe)"
           }
         },
         "zh-Hans" : {
@@ -3950,7 +3950,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Subagentes do Claude Code para este projeto ou para todos os seus projetos. Arquivos que o Alethe escreveu são removidos sem perguntar; os seus nunca são substituídos ou removidos sem o seu consentimento."
+            "value" : "Subagentes do Claude Code para este projeto ou para todos os seus projetos. Arquivos que a Alethe escreveu são removidos sem perguntar; os seus nunca são substituídos ou removidos sem o seu consentimento."
           }
         },
         "zh-Hans" : {
@@ -5882,7 +5882,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe fechou inesperadamente"
+            "value" : "A Alethe fechou inesperadamente"
           }
         },
         "zh-Hans" : {
@@ -6043,7 +6043,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avisos e erros registrados desde que o Alethe abriu. Segredos são removidos dos arquivos de log e das exportações."
+            "value" : "Avisos e erros registrados desde que a Alethe abriu. Segredos são removidos dos arquivos de log e das exportações."
           }
         },
         "zh-Hans" : {
@@ -6089,7 +6089,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O acesso ao microfone está desligado para o Alethe."
+            "value" : "O acesso ao microfone está desligado para a Alethe."
           }
         },
         "zh-Hans" : {
@@ -7285,7 +7285,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Configurações salvas do Alethe encontradas para “%@”."
+            "value" : "Configurações salvas da Alethe encontradas para “%@”."
           }
         },
         "zh-Hans" : {
@@ -7722,7 +7722,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extensões de outros apps rodam em um processo próprio, isolado. O Alethe pede permissão antes de conceder qualquer capacidade."
+            "value" : "Extensões de outros apps rodam em um processo próprio, isolado. A Alethe pede permissão antes de conceder qualquer capacidade."
           }
         },
         "zh-Hans" : {
@@ -7837,7 +7837,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O processo dela terminou ou travou. O Alethe e seus terminais não foram afetados."
+            "value" : "O processo dela terminou ou travou. A Alethe e seus terminais não foram afetados."
           }
         },
         "zh-Hans" : {
@@ -8458,7 +8458,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dá ao Claude Code um conjunto de ferramentas do Alethe para repassar trabalho a workers Codex que rodam em paralelo. O Alethe é dono do sandbox, do limite de concorrência e dos workers, e consegue corrigir ou cancelar um deles no meio da execução."
+            "value" : "Dá ao Claude Code um conjunto de ferramentas da Alethe para repassar trabalho a workers Codex que rodam em paralelo. A Alethe é dono do sandbox, do limite de concorrência e dos workers, e consegue corrigir ou cancelar um deles no meio da execução."
           }
         },
         "zh-Hans" : {
@@ -8504,7 +8504,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aponta o servidor MCP do Playwright para um navegador: um compartilhado que o Alethe inicia, ou um dedicado só dele."
+            "value" : "Aponta o servidor MCP do Playwright para um navegador: um compartilhado que a Alethe inicia, ou um dedicado só dele."
           }
         },
         "zh-Hans" : {
@@ -9838,7 +9838,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Gist não foi gravado pelo Alethe; nada foi alterado."
+            "value" : "O Gist não foi gravado pela Alethe; nada foi alterado."
           }
         },
         "zh-Hans" : {
@@ -9861,7 +9861,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Gist foi gravado por um Alethe mais novo; nada foi alterado."
+            "value" : "O Gist foi gravado por uma Alethe mais nova; nada foi alterado."
           }
         },
         "zh-Hans" : {
@@ -10183,7 +10183,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso substitui o workspace, os ajustes e as estatísticas de tempo de “%@”. Um backup de segurança é feito antes, e o Alethe reinicia."
+            "value" : "Isso substitui o workspace, os ajustes e as estatísticas de tempo de “%@”. Um backup de segurança é feito antes, e a Alethe reinicia."
           }
         },
         "zh-Hans" : {
@@ -15122,7 +15122,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para onde foi seu tempo, com o Alethe aberto"
+            "value" : "Para onde foi seu tempo, com a Alethe aberto"
           }
         },
         "zh-Hans" : {
@@ -15375,7 +15375,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estes dados usam um formato mais novo (versão %1$lld) do que este Alethe já consegue ler."
+            "value" : "Estes dados usam um formato mais novo (versão %1$lld) do que esta Alethe já consegue ler."
           }
         },
         "zh-Hans" : {
@@ -15398,7 +15398,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estes dados são de um Alethe muito antigo. Abra uma vez num Alethe (Tauri) atual para atualizá-los e importe de novo."
+            "value" : "Estes dados são de uma Alethe muito antiga. Abra uma vez numa Alethe (Tauri) atual para atualizá-los e importe de novo."
           }
         },
         "zh-Hans" : {
@@ -15467,7 +15467,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dado da versão Tauri do Alethe foi encontrado neste Mac."
+            "value" : "Nenhum dado da versão Tauri da Alethe foi encontrado neste Mac."
           }
         },
         "zh-Hans" : {
@@ -15490,7 +15490,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tudo deste perfil já está no Alethe."
+            "value" : "Tudo deste perfil já está na Alethe."
           }
         },
         "zh-Hans" : {
@@ -16157,7 +16157,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importar do Alethe (Tauri)"
+            "value" : "Importar da Alethe (Tauri)"
           }
         },
         "zh-Hans" : {
@@ -16180,7 +16180,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha um agente e abra a pasta de um projeto: o Alethe o inicia lá."
+            "value" : "Escolha um agente e abra a pasta de um projeto: a Alethe o inicia lá."
           }
         },
         "zh-Hans" : {
@@ -17399,7 +17399,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ainda não há backups deste arquivo. Um é feito antes de cada alteração que o Alethe grava."
+            "value" : "Ainda não há backups deste arquivo. Um é feito antes de cada alteração que a Alethe grava."
           }
         },
         "zh-Hans" : {
@@ -17951,7 +17951,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O arquivo mudou fora do Alethe. Atualize e tente de novo."
+            "value" : "O arquivo mudou fora da Alethe. Atualize e tente de novo."
           }
         },
         "zh-Hans" : {
@@ -19078,7 +19078,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe encontrou configurações MCP dos seus agentes. O gerenciador MCP mostra todos os servidores lado a lado, copia um para os agentes que não o têm e guarda um backup antes de cada alteração."
+            "value" : "A Alethe encontrou configurações MCP dos seus agentes. O gerenciador MCP mostra todos os servidores lado a lado, copia um para os agentes que não o têm e guarda um backup antes de cada alteração."
           }
         },
         "zh-Hans" : {
@@ -21470,7 +21470,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importar do Alethe (Tauri)…"
+            "value" : "Importar da Alethe (Tauri)…"
           }
         },
         "zh-Hans" : {
@@ -24281,28 +24281,6 @@
         }
       }
     },
-    "newTerminal.web.advancedHint" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "permissions, runtime, folder path"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "permissões, runtime, caminho da pasta"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "权限，运行时，文件夹路径"
-          }
-        }
-      }
-    },
     "newTerminal.web.terminalSide" : {
       "localizations" : {
         "en" : {
@@ -24321,50 +24299,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "标签和拆分"
-          }
-        }
-      }
-    },
-    "newTerminal.web.orchestrationSide" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "planner and agent canvas"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "planner e canvas de agentes"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "规划器和代理画布"
-          }
-        }
-      }
-    },
-    "newTerminal.web.orchestrationDetail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One planner commanding several agents."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um planner comandando vários agentes."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一个计划者指挥几个代理。"
           }
         }
       }
@@ -25345,7 +25279,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os arquivos do app anterior são apenas lidos. Você também pode importar depois em Arquivo › Importar do Alethe (Tauri)…"
+            "value" : "Os arquivos do app anterior são apenas lidos. Você também pode importar depois em Arquivo › Importar da Alethe (Tauri)…"
           }
         },
         "zh-Hans" : {
@@ -25414,7 +25348,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Traga seu workspace do Alethe (Tauri)"
+            "value" : "Traga seu workspace da Alethe (Tauri)"
           }
         },
         "zh-Hans" : {
@@ -32075,7 +32009,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O arquivo não é um arquivo de configurações de projeto do Alethe."
+            "value" : "O arquivo não é um arquivo de configurações de projeto da Alethe."
           }
         },
         "zh-Hans" : {
@@ -33087,7 +33021,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld agentes e %lld shells estão rodando e vão parar. As conversas salvas são retomadas na próxima vez que você abrir o Alethe."
+            "value" : "%lld agentes e %lld shells estão rodando e vão parar. As conversas salvas são retomadas na próxima vez que você abrir a Alethe."
           }
         },
         "zh-Hans" : {
@@ -33110,7 +33044,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encerrar o Alethe?"
+            "value" : "Encerrar a Alethe?"
           }
         },
         "zh-Hans" : {
@@ -33133,7 +33067,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nenhum dispositivo conectou por um bom tempo, então o Alethe fechou o listener automaticamente."
+            "value" : "Nenhum dispositivo conectou por um bom tempo, então a Alethe fechou o listener automaticamente."
           }
         },
         "zh-Hans" : {
@@ -33219,7 +33153,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe não conseguiu abrir o listener — confira o modo de alcance selecionado e tente de novo."
+            "value" : "A Alethe não conseguiu abrir o listener — confira o modo de alcance selecionado e tente de novo."
           }
         },
         "zh-Hans" : {
@@ -33472,7 +33406,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escaneie este QR code com um celular na mesma rede para abrir o Alethe Remote."
+            "value" : "Escaneie este QR code com um celular na mesma rede para abrir a Alethe Remote."
           }
         },
         "zh-Hans" : {
@@ -34208,7 +34142,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe nunca encerra um terminal sozinho; o indicador de memória fica vermelho quando o Mac fica sem memória."
+            "value" : "A Alethe nunca encerra um terminal sozinho; o indicador de memória fica vermelho quando o Mac fica sem memória."
           }
         },
         "zh-Hans" : {
@@ -34714,7 +34648,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iniciar junto com o Alethe"
+            "value" : "Iniciar junto com a Alethe"
           }
         },
         "zh-Hans" : {
@@ -34737,7 +34671,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia o 9router quando o Alethe abre, se estiver instalado e a porta livre."
+            "value" : "Inicia o 9router quando a Alethe abre, se estiver instalado e a porta livre."
           }
         },
         "zh-Hans" : {
@@ -34944,7 +34878,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Node.js não encontrado, então a cópia instalada pelo Alethe não pode rodar."
+            "value" : "Node.js não encontrado, então a cópia instalada pela Alethe não pode rodar."
           }
         },
         "zh-Hans" : {
@@ -35082,7 +35016,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instalado numa pasta privada gerenciada pelo Alethe, numa versão fixa. Seus pacotes npm globais não são tocados. Este comando roda no seu shell de login:"
+            "value" : "Instalado numa pasta privada gerenciada pela Alethe, numa versão fixa. Seus pacotes npm globais não são tocados. Este comando roda no seu shell de login:"
           }
         },
         "zh-Hans" : {
@@ -35220,7 +35154,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pronto · %@, na pasta de perfil do Alethe"
+            "value" : "Pronto · %@, na pasta de perfil da Alethe"
           }
         },
         "zh-Hans" : {
@@ -35243,7 +35177,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cópia instalada pelo Alethe sumiu, então a sua instalação é usada."
+            "value" : "A cópia instalada pela Alethe sumiu, então a sua instalação é usada."
           }
         },
         "zh-Hans" : {
@@ -35266,7 +35200,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sua instalação sumiu, então a cópia instalada pelo Alethe é usada."
+            "value" : "A sua instalação sumiu, então a cópia instalada pela Alethe é usada."
           }
         },
         "zh-Hans" : {
@@ -35335,7 +35269,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A versão instalada é diferente da que o Alethe fixa. Use Atualizar para ir pra versão fixada."
+            "value" : "A versão instalada é diferente da que a Alethe fixa. Use Atualizar para ir pra versão fixada."
           }
         },
         "zh-Hans" : {
@@ -35565,7 +35499,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 9router tem vulnerabilidades públicas conhecidas. O Alethe nunca instala nem atualiza sozinho, só roteia por loopback e nunca liga o compartilhamento remoto dele. Leia os avisos antes de rotear credenciais de verdade."
+            "value" : "O 9router tem vulnerabilidades públicas conhecidas. A Alethe nunca instala nem atualiza sozinho, só roteia por loopback e nunca liga o compartilhamento remoto dele. Leia os avisos antes de rotear credenciais de verdade."
           }
         },
         "zh-Hans" : {
@@ -35611,7 +35545,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada instalado ainda. O Alethe pode instalar uma cópia privada com versão fixa pra você, ou usar um 9router que você já tenha no PATH."
+            "value" : "Nada instalado ainda. A Alethe pode instalar uma cópia privada com versão fixa pra você, ou usar um 9router que você já tenha no PATH."
           }
         },
         "zh-Hans" : {
@@ -35680,7 +35614,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Instalado pelo Alethe"
+            "value" : "Instalado pela Alethe"
           }
         },
         "zh-Hans" : {
@@ -35841,7 +35775,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover a cópia do Alethe"
+            "value" : "Remover a cópia da Alethe"
           }
         },
         "zh-Hans" : {
@@ -35864,7 +35798,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O proxy é parado e o pacote é removido da pasta do Alethe. Este comando roda no seu shell de login:"
+            "value" : "O proxy é parado e o pacote é removido da pasta da Alethe. Este comando roda no seu shell de login:"
           }
         },
         "zh-Hans" : {
@@ -36462,7 +36396,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aplicado após reiniciar o Alethe."
+            "value" : "Aplicado após reiniciar a Alethe."
           }
         },
         "zh-Hans" : {
@@ -36922,7 +36856,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe grava um pequeno script lá. Não é preciso senha de administrador."
+            "value" : "A Alethe grava um pequeno script lá. Não é preciso senha de administrador."
           }
         },
         "zh-Hans" : {
@@ -37037,7 +36971,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este comando alethe não foi criado pelo Alethe. A substituição não pode ser desfeita."
+            "value" : "Este comando alethe não foi criado pela Alethe. A substituição não pode ser desfeita."
           }
         },
         "zh-Hans" : {
@@ -37106,7 +37040,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ já existe e não foi criado pelo Alethe."
+            "value" : "%@ já existe e não foi criado pela Alethe."
           }
         },
         "zh-Hans" : {
@@ -37152,7 +37086,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desatualizado em %@: abre outra cópia do Alethe ou é de uma versão anterior. Reinstale."
+            "value" : "Desatualizado em %@: abre outra cópia da Alethe ou é de uma versão anterior. Reinstale."
           }
         },
         "zh-Hans" : {
@@ -37244,7 +37178,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os terminais não poderão mais abrir pastas no Alethe com alethe. Você pode instalá-lo de novo a qualquer momento."
+            "value" : "Os terminais não poderão mais abrir pastas na Alethe com alethe. Você pode instalá-lo de novo a qualquer momento."
           }
         },
         "zh-Hans" : {
@@ -37313,7 +37247,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar todos os dados do Alethe…"
+            "value" : "Apagar todos os dados da Alethe…"
           }
         },
         "zh-Hans" : {
@@ -37336,7 +37270,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apagar todos os dados do Alethe?"
+            "value" : "Apagar todos os dados da Alethe?"
           }
         },
         "zh-Hans" : {
@@ -37405,7 +37339,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos os perfis, projetos, ajustes e históricos são removidos. Um backup de segurança de tudo é salvo antes e o Alethe reabre."
+            "value" : "Todos os perfis, projetos, ajustes e históricos são removidos. Um backup de segurança de tudo é salvo antes e a Alethe reabre."
           }
         },
         "zh-Hans" : {
@@ -37497,7 +37431,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O backup foi feito por um Alethe mais novo. Atualize o app para importá-lo."
+            "value" : "O backup foi feito por uma Alethe mais nova. Atualize o app para importá-lo."
           }
         },
         "zh-Hans" : {
@@ -37520,7 +37454,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O arquivo não é um backup de perfil do Alethe. Nada foi alterado."
+            "value" : "O arquivo não é um backup de perfil da Alethe. Nada foi alterado."
           }
         },
         "zh-Hans" : {
@@ -37566,7 +37500,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este é um backup do Alethe (Tauri). Use Arquivo › Importar do Alethe (Tauri)… para os projetos dele."
+            "value" : "Este é um backup da Alethe (Tauri). Use Arquivo › Importar da Alethe (Tauri)… para os projetos dele."
           }
         },
         "zh-Hans" : {
@@ -37911,7 +37845,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tudo em “%@” é substituído. Um backup de segurança é salvo antes e o Alethe reabre."
+            "value" : "Tudo em “%@” é substituído. Um backup de segurança é salvo antes e a Alethe reabre."
           }
         },
         "zh-Hans" : {
@@ -38049,7 +37983,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tudo em “%@” é removido. Um backup de segurança é salvo antes e o Alethe reabre."
+            "value" : "Tudo em “%@” é removido. Um backup de segurança é salvo antes e a Alethe reabre."
           }
         },
         "zh-Hans" : {
@@ -38141,7 +38075,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra que você está usando o Alethe sem expor nomes de projetos."
+            "value" : "Mostra que você está usando a Alethe sem expor nomes de projetos."
           }
         },
         "zh-Hans" : {
@@ -38187,7 +38121,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha quais módulos opcionais ficam visíveis no Alethe."
+            "value" : "Escolha quais módulos opcionais ficam visíveis na Alethe."
           }
         },
         "zh-Hans" : {
@@ -38302,7 +38236,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo com o Alethe aberto e agentes trabalhando, guardado neste Mac para a Home."
+            "value" : "Tempo com a Alethe aberto e agentes trabalhando, guardado neste Mac para a Home."
           }
         },
         "zh-Hans" : {
@@ -38486,7 +38420,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Só para terminais que você não está olhando; notificações do macOS quando o Alethe está em segundo plano."
+            "value" : "Só para terminais que você não está olhando; notificações do macOS quando a Alethe está em segundo plano."
           }
         },
         "zh-Hans" : {
@@ -39935,7 +39869,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os agentes se conectam ao navegador que o Alethe inicia aqui, em uma janela própria, e compartilham as abas dele. Enquanto ele não estiver rodando, o Playwright abre um navegador próprio."
+            "value" : "Os agentes se conectam ao navegador que a Alethe inicia aqui, em uma janela própria, e compartilham as abas dele. Enquanto ele não estiver rodando, o Playwright abre um navegador próprio."
           }
         },
         "zh-Hans" : {
@@ -40303,7 +40237,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plugins embutidos estendem o Alethe pela API pública de plugins. Um plugin desativado não contribui com nada até ser ativado de novo."
+            "value" : "Plugins embutidos estendem a Alethe pela API pública de plugins. Um plugin desativado não contribui com nada até ser ativado de novo."
           }
         },
         "zh-Hans" : {
@@ -40579,7 +40513,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada perfil tem seus próprios projetos, terminais, ajustes e histórico. Trocar de perfil reabre o Alethe."
+            "value" : "Cada perfil tem seus próprios projetos, terminais, ajustes e histórico. Trocar de perfil reabre a Alethe."
           }
         },
         "zh-Hans" : {
@@ -40809,7 +40743,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe salva tudo e reabre nesse perfil. Os terminais em execução param."
+            "value" : "A Alethe salva tudo e reabre nesse perfil. Os terminais em execução param."
           }
         },
         "zh-Hans" : {
@@ -41108,7 +41042,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe vai escutar no endereço de rede local deste Mac, e os dispositivos pareados vão ver os terminais que você compartilhar. O tráfego na rede local não é criptografado — só ligue isto numa rede em que você confia."
+            "value" : "A Alethe vai escutar no endereço de rede local deste Mac, e os dispositivos pareados vão ver os terminais que você compartilhar. O tráfego na rede local não é criptografado — só ligue isto numa rede em que você confia."
           }
         },
         "zh-Hans" : {
@@ -41131,7 +41065,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe vai escutar no endereço Tailscale deste Mac, alcançável por qualquer dispositivo da sua tailnet, e os dispositivos pareados vão ver os terminais que você compartilhar. Se o Tailscale não estiver rodando, o controle remoto não liga."
+            "value" : "A Alethe vai escutar no endereço Tailscale deste Mac, alcançável por qualquer dispositivo da sua tailnet, e os dispositivos pareados vão ver os terminais que você compartilhar. Se o Tailscale não estiver rodando, o controle remoto não liga."
           }
         },
         "zh-Hans" : {
@@ -42074,7 +42008,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O controle remoto começa desligado sempre que o Alethe abre. A exceção é quando você deixa computadores vinculados controlarem este Alethe e há pelo menos um vinculado."
+            "value" : "O controle remoto começa desligado sempre que a Alethe abre. A exceção é quando você deixa computadores vinculados controlarem esta Alethe e há pelo menos um vinculado."
           }
         },
         "zh-Hans" : {
@@ -43313,7 +43247,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isso remove este grupo, seus subgrupos e todos os seus projetos do Alethe. Os arquivos no disco são mantidos."
+            "value" : "Isso remove este grupo, seus subgrupos e todos os seus projetos da Alethe. Os arquivos no disco são mantidos."
           }
         },
         "zh-Hans" : {
@@ -43882,7 +43816,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remover do Alethe"
+            "value" : "Remover da Alethe"
           }
         },
         "zh-Hans" : {
@@ -44225,7 +44159,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe procura na pasta de skills de cada agente e no armazenamento compartilhado (~/.agents/skills)."
+            "value" : "A Alethe procura na pasta de skills de cada agente e no armazenamento compartilhado (~/.agents/skills)."
           }
         },
         "zh-Hans" : {
@@ -44271,7 +44205,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta skill vem com o agente e não pode ser removida pelo Alethe."
+            "value" : "Esta skill vem com o agente e não pode ser removida pela Alethe."
           }
         },
         "zh-Hans" : {
@@ -44892,7 +44826,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Volte ao Alethe para ver o que aconteceu."
+            "value" : "Volte à Alethe para ver o que aconteceu."
           }
         },
         "zh-Hans" : {
@@ -44938,7 +44872,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você pode fechar esta aba e voltar ao Alethe."
+            "value" : "Você pode fechar esta aba e voltar à Alethe."
           }
         },
         "zh-Hans" : {
@@ -47882,7 +47816,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importar do Alethe (Tauri)"
+            "value" : "Importar da Alethe (Tauri)"
           }
         },
         "zh-Hans" : {
@@ -48365,7 +48299,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sem login, ou o Alethe não teve permissão para ler o login."
+            "value" : "Sem login, ou a Alethe não teve permissão para ler o login."
           }
         },
         "zh-Hans" : {
@@ -49101,7 +49035,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe foi atualizado para %1$@ (antes %2$@). Vamos orquestrar seus terminais de hoje?"
+            "value" : "A Alethe foi atualizada para %1$@ (antes %2$@). Vamos orquestrar seus terminais de hoje?"
           }
         },
         "zh-Hans" : {
@@ -50745,7 +50679,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A mesma interface do Alethe no Windows e no Linux."
+            "value" : "A mesma interface da Alethe no Windows e no Linux."
           }
         },
         "zh-Hans" : {
@@ -51396,7 +51330,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caminho:"
+            "value" : "Pasta:"
           }
         },
         "zh-Hans" : {
@@ -52254,7 +52188,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostrar projeto"
+            "value" : "Desocultar projeto"
           }
         },
         "zh-Hans" : {
@@ -52606,7 +52540,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe lê os servidores MCP que cada agente já tem e copia um para os outros, então uma ferramenta configurada no Claude também funciona no Codex."
+            "value" : "A Alethe lê os servidores MCP que cada agente já tem e copia um para os outros, então uma ferramenta configurada no Claude também funciona no Codex."
           }
         },
         "zh-Hans" : {
@@ -54036,7 +53970,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar à visualização atual"
+            "value" : "Adicionar à tela atual"
           }
         },
         "zh-Hans" : {
@@ -54089,29 +54023,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右移"
-          }
-        }
-      }
-    },
-    "workspaceTabs.rename" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rename tab"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Renomear aba"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "重命名标签"
           }
         }
       }
@@ -54481,7 +54392,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe procurou “%@”. Verifique se ele está instalado e no PATH e reinicie este terminal, ou escolha o CLI."
+            "value" : "A Alethe procurou “%@”. Verifique se ele está instalado e no PATH e reinicie este terminal, ou escolha o CLI."
           }
         },
         "zh-Hans" : {
@@ -55282,13 +55193,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Roles and limits for delegated workers."
+            "value" : "Strategy, agents, limits, routing and shortcuts for delegated work."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Papéis e limites dos workers delegados."
+            "value" : "Estratégia, agentes, limites, roteamento e atalhos do trabalho delegado."
           }
         },
         "zh-Hans" : {
@@ -55518,7 +55429,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gerencie seu perfil local, idioma e contas do Alethe."
+            "value" : "Gerencie seu perfil local, idioma e contas da Alethe."
           }
         },
         "zh-Hans" : {
@@ -55610,7 +55521,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A build do Alethe instalada no momento."
+            "value" : "A build da Alethe instalada no momento."
           }
         },
         "zh-Hans" : {
@@ -55765,13 +55676,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Real-time metrics, event traces, and structured logs."
+            "value" : "Task queue, metrics, event traces and the audit log."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Métricas em tempo real, rastros de eventos e logs estruturados."
+            "value" : "Fila de tarefas, métricas, rastros de eventos e auditoria."
           }
         },
         "zh-Hans" : {
@@ -55817,7 +55728,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecte serviços externos e controle o que o Alethe compartilha."
+            "value" : "Conecte serviços externos e controle o que a Alethe compartilha."
           }
         },
         "zh-Hans" : {
@@ -55909,7 +55820,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha quais módulos opcionais ficam visíveis no Alethe."
+            "value" : "Escolha quais módulos opcionais ficam visíveis na Alethe."
           }
         },
         "zh-Hans" : {
@@ -55955,7 +55866,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verifique e instale novas versões do Alethe."
+            "value" : "Verifique e instale novas versões da Alethe."
           }
         },
         "zh-Hans" : {
@@ -56001,7 +55912,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe é desenhado, construído e mantido por um desenvolvedor."
+            "value" : "A Alethe é desenhada, construída e mantida por um desenvolvedor."
           }
         },
         "zh-Hans" : {
@@ -56047,7 +55958,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Constrói o Alethe em público. Acompanhe para ver as novas versões e vídeos sobre agentes de código."
+            "value" : "Constrói a Alethe em público. Acompanhe para ver as novas versões e vídeos sobre agentes de código."
           }
         },
         "zh-Hans" : {
@@ -56300,7 +56211,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe é open source sob AGPL-3.0. Relate o que quebrou, sugira o que falta ou envie uma mudança."
+            "value" : "A Alethe é open source sob AGPL-3.0. Relate o que quebrou, sugira o que falta ou envie uma mudança."
           }
         },
         "zh-Hans" : {
@@ -56438,7 +56349,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Licença, privacidade, código-fonte e onde o Alethe guarda seus arquivos."
+            "value" : "Licença, privacidade, código-fonte e onde a Alethe guarda seus arquivos."
           }
         },
         "zh-Hans" : {
@@ -56507,7 +56418,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Como o Alethe trata seus dados"
+            "value" : "Como a Alethe trata seus dados"
           }
         },
         "zh-Hans" : {
@@ -56616,13 +56527,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutorials"
+            "value" : "Videos"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutoriais"
+            "value" : "Vídeos"
           }
         },
         "zh-Hans" : {
@@ -56645,7 +56556,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veja como orquestrar agentes com o Alethe, aqui mesmo nos Ajustes."
+            "value" : "Veja como orquestrar agentes com a Alethe, aqui mesmo nas Preferências."
           }
         },
         "zh-Hans" : {
@@ -56852,7 +56763,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um dia real de desenvolvimento com o Alethe no fluxo de trabalho do dia a dia."
+            "value" : "Um dia real de desenvolvimento com a Alethe no fluxo de trabalho do dia a dia."
           }
         },
         "zh-Hans" : {
@@ -57082,7 +56993,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe escolhe o shell sozinho (PowerShell 7 quando disponível, senão o Windows PowerShell; $SHELL nos demais sistemas). Aponte outro binário para sobrescrever — vale para abas Shell, não para abas de agente."
+            "value" : "A Alethe escolhe o shell sozinho (PowerShell 7 quando disponível, senão o Windows PowerShell; $SHELL nos demais sistemas). Aponte outro binário para sobrescrever — vale para abas Shell, não para abas de agente."
           }
         },
         "zh-Hans" : {
@@ -57352,13 +57263,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multi-Agent & Telemetry"
+            "value" : "Telemetry"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Multiagente e Telemetria"
+            "value" : "Telemetria"
           }
         },
         "zh-Hans" : {
@@ -57565,7 +57476,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha a paleta usada em toda a interface do Alethe."
+            "value" : "Escolha a paleta usada em toda a interface da Alethe."
           }
         },
         "zh-Hans" : {
@@ -57634,7 +57545,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha um tema para cada modo. O Alethe troca quando o sistema trocar."
+            "value" : "Escolha um tema para cada modo. A Alethe troca quando o sistema trocar."
           }
         },
         "zh-Hans" : {
@@ -57933,7 +57844,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tudo o que o Alethe carregou. Desligar um plugin remove na hora o que ele adiciona."
+            "value" : "Tudo o que a Alethe carregou. Desligar um plugin remove na hora o que ele adiciona."
           }
         },
         "zh-Hans" : {
@@ -58232,7 +58143,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha de quais provedores o Alethe lê o seu uso. Ligar um deles usa as credenciais da CLI já instalada neste computador e contata esse provedor. Enquanto estiver desligado, o Alethe nunca lê essas credenciais nem contata o provedor."
+            "value" : "Escolha de quais provedores a Alethe lê o seu uso. Ligar um deles usa as credenciais da CLI já instalada neste computador e contata esse provedor. Enquanto estiver desligado, a Alethe nunca lê essas credenciais nem contata o provedor."
           }
         },
         "zh-Hans" : {
@@ -58416,7 +58327,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deixe o desktop aparecer através de toda a janela do Alethe."
+            "value" : "Deixe o desktop aparecer através de toda a janela da Alethe."
           }
         },
         "zh-Hans" : {
@@ -59325,7 +59236,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe pode mostrar quanto de cada plano você já usou. Tudo fica desligado, e nada é lido, até você ligar. Você pode mudar isso depois em Ajustes › Integrações."
+            "value" : "A Alethe pode mostrar quanto de cada plano você já usou. Tudo fica desligado, e nada é lido, até você ligar. Você pode mudar isso depois em Ajustes › Integrações."
           }
         },
         "zh-Hans" : {
@@ -59417,7 +59328,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pra alcançar o Alethe fora do seu Wi-Fi, instale o Tailscale neste PC e no celular, depois mude o Alcance pra Tailscale abaixo — veja docs/REMOTE_CONTROL_TAILSCALE.md pro guia completo."
+            "value" : "Pra alcançar a Alethe fora do seu Wi-Fi, instale o Tailscale neste PC e no celular, depois mude o Alcance pra Tailscale abaixo — veja docs/REMOTE_CONTROL_TAILSCALE.md pro guia completo."
           }
         },
         "zh-Hans" : {
@@ -60493,28 +60404,6 @@
         }
       }
     },
-    "menu.openSpawnLog" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open spawn log"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir log de inicialização"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开启动日志"
-          }
-        }
-      }
-    },
     "sidebar.web.archiveGroup" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -60538,50 +60427,6 @@
         }
       }
     },
-    "sidebar.web.collapseGroup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collapse group"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recolher grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "折叠群组"
-          }
-        }
-      }
-    },
-    "sidebar.web.expandGroup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expand group"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expandir grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "展开群组"
-          }
-        }
-      }
-    },
     "sidebar.web.makeRoot" : {
       "localizations" : {
         "en" : {
@@ -60600,28 +60445,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "创建根组"
-          }
-        }
-      }
-    },
-    "sidebar.web.moveGroup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move to another group"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mover para outro grupo"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "移动到其他群组"
           }
         }
       }
@@ -61166,7 +60989,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Controle se o Alethe aceita conexões remotas na rede local."
+            "value" : "Controle se a Alethe aceita conexões remotas na rede local."
           }
         },
         "zh-Hans" : {
@@ -61350,7 +61173,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra que você está usando o Alethe sem expor nomes de projetos."
+            "value" : "Mostra que você está usando a Alethe sem expor nomes de projetos."
           }
         },
         "zh-Hans" : {
@@ -61764,7 +61587,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resetar para Todo padrão do Alethe"
+            "value" : "Resetar para Todo padrão da Alethe"
           }
         },
         "zh-Hans" : {
@@ -62017,7 +61840,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 9router foi removido da pasta do Alethe."
+            "value" : "O 9router foi removido da pasta da Alethe."
           }
         },
         "zh-Hans" : {
@@ -63581,7 +63404,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS tem %1$@ disponíveis de %2$@. O Alethe não fechará abas automaticamente."
+            "value" : "O macOS tem %1$@ disponíveis de %2$@. A Alethe não fechará abas automaticamente."
           }
         },
         "zh-Hans" : {
@@ -63673,7 +63496,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS tem apenas %1$@ disponíveis de %2$@. O Alethe avisará, mas qualquer encerramento de sessão continuará sendo sua decisão."
+            "value" : "O macOS tem apenas %1$@ disponíveis de %2$@. A Alethe avisará, mas qualquer encerramento de sessão continuará sendo sua decisão."
           }
         },
         "zh-Hans" : {
@@ -64600,121 +64423,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 个终端 · 共 %2$@"
-          }
-        }
-      }
-    },
-    "sidebar.web.group.openIn" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open in"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir em"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "打开方式"
-          }
-        }
-      }
-    },
-    "sidebar.web.group.layout" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Layout and grids"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Layout e grids"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "布局与网格"
-          }
-        }
-      }
-    },
-    "sidebar.web.group.git" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Git and worktrees"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Git e worktrees"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Git 与工作树"
-          }
-        }
-      }
-    },
-    "sidebar.web.group.content" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Content and history"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conteúdo e histórico"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "内容与历史"
-          }
-        }
-      }
-    },
-    "sidebar.web.group.settings" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Project settings"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configurações do projeto"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "项目设置"
           }
         }
       }
@@ -66699,7 +66407,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Com qual papel uma chamada delegada roda quando o planner deixa a escolha para o Alethe."
+            "value" : "Com qual papel uma chamada delegada roda quando o planner deixa a escolha para a Alethe."
           }
         },
         "zh-Hans" : {
@@ -66721,7 +66429,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O planner classifica cada tarefa delegada por tipo e esforço; o Alethe percorre as regras em ordem e a primeira regra ativa que combina escolhe o papel. Um papel ou modelo nomeado na chamada sempre vence."
+            "value" : "O planner classifica cada tarefa delegada por tipo e esforço; a Alethe percorre as regras em ordem e a primeira regra ativa que combina escolhe o papel. Um papel ou modelo nomeado na chamada sempre vence."
           }
         },
         "zh-Hans" : {
@@ -66809,7 +66517,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MCP do Alethe quando disponível"
+            "value" : "MCP da Alethe quando disponível"
           }
         },
         "zh-Hans" : {
@@ -66897,7 +66605,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe exporta estas escolhas para o arquivo local de política da skill incluída. O runner lê esse arquivo diretamente e não precisa de MCP. Uma instrução explícita no prompt atual sempre vence."
+            "value" : "A Alethe exporta estas escolhas para o arquivo local de política da skill incluída. O runner lê esse arquivo diretamente e não precisa de MCP. Uma instrução explícita no prompt atual sempre vence."
           }
         },
         "zh-Hans" : {
@@ -68393,7 +68101,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você não tem atalhos. Restaure os padrões para trazer os do Alethe de volta."
+            "value" : "Você não tem atalhos. Restaure os padrões para trazer os da Alethe de volta."
           }
         },
         "zh-Hans" : {
@@ -68459,7 +68167,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que o Alethe diz aos agentes para quem delega trabalho. O conjunto geral vale para toda tarefa; o agente líder escolhe o conjunto que combina com o trabalho. As convenções do próprio repositório sempre prevalecem sobre estas."
+            "value" : "O que a Alethe diz aos agentes para quem delega trabalho. O conjunto geral vale para toda tarefa; o agente líder escolhe o conjunto que combina com o trabalho. As convenções do próprio repositório sempre prevalecem sobre estas."
           }
         },
         "zh-Hans" : {
@@ -68635,7 +68343,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restaurar os conjuntos do Alethe"
+            "value" : "Restaurar os conjuntos da Alethe"
           }
         },
         "zh-Hans" : {
@@ -70606,7 +70314,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vem com o Alethe"
+            "value" : "Vem com a Alethe"
           }
         },
         "zh-Hans" : {
@@ -72898,50 +72606,6 @@
         }
       }
     },
-    "projectGrid.web.hideTabs" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide grid tabs"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esconder abas dos grids"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "隐藏网格标签"
-          }
-        }
-      }
-    },
-    "projectGrid.web.showTabs" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show grid tabs"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar abas dos grids"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "显示网格标签"
-          }
-        }
-      }
-    },
     "projectGrid.web.archive" : {
       "localizations" : {
         "en" : {
@@ -74110,7 +73774,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os modelos seguem o perfil %1$@. O Alethe passa o trabalho para o outro provedor aos %2$ld%% da janela, para aos %3$ld%% e, quando todos estiverem no limite, vai %4$@."
+            "value" : "Os modelos seguem o perfil %1$@. A Alethe passa o trabalho para o outro provedor aos %2$ld%% da janela, para aos %3$ld%% e, quando todos estiverem no limite, vai %4$@."
           }
         }
       }
@@ -74746,7 +74410,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abra Computadores no Alethe do outro computador, na mesma rede."
+            "value" : "Abra Computadores na Alethe do outro computador, na mesma rede."
           }
         },
         "zh-Hans" : {
@@ -75505,7 +75169,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe de lá ainda não sabe vincular computadores. Atualize ele."
+            "value" : "A Alethe de lá ainda não sabe vincular computadores. Atualize ele."
           }
         },
         "zh-Hans" : {
@@ -77000,7 +76664,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe fechou enquanto estes agentes trabalhavam. Retomar envia a mensagem abaixo para cada um, um de cada vez: o Alethe abre o agente, espera a conversa carregar e envia. Leva alguns segundos por agente."
+            "value" : "A Alethe fechou enquanto estes agentes trabalhavam. Retomar envia a mensagem abaixo para cada um, um de cada vez: a Alethe abre o agente, espera a conversa carregar e envia. Leva alguns segundos por agente."
           }
         },
         "zh-Hans" : {
@@ -77069,7 +76733,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Alethe fechou de repente enquanto você trabalhava. Continue a tarefa de onde parou."
+            "value" : "A Alethe fechou de repente enquanto você trabalhava. Continue a tarefa de onde parou."
           }
         },
         "zh-Hans" : {
@@ -81359,7 +81023,1163 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O orquestrador não o lista mais, normalmente porque ele foi liberado ou o Alethe reiniciou."
+            "value" : "O orquestrador não o lista mais, normalmente porque ele foi liberado ou a Alethe reiniciou."
+          }
+        }
+      }
+    },
+    "sidebar.menu.newAgent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Agent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo agente"
+          }
+        }
+      }
+    },
+    "sidebar.menu.preferences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferências"
+          }
+        }
+      }
+    },
+    "sidebar.menu.newProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo projeto"
+          }
+        }
+      }
+    },
+    "sidebar.menu.newGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New group"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo grupo"
+          }
+        }
+      }
+    },
+    "sidebar.menu.editNameColor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit (name and color)…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar (nome e cor)…"
+          }
+        }
+      }
+    },
+    "sidebar.menu.exportConfig" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export project config…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportar configuração…"
+          }
+        }
+      }
+    },
+    "sidebar.menu.importConfig" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import project config…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar configuração…"
+          }
+        }
+      }
+    },
+    "sidebar.menu.quickRename" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick rename"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renomear rápido"
+          }
+        }
+      }
+    },
+    "sidebar.menu.rename" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renomear"
+          }
+        }
+      }
+    },
+    "sidebar.menu.newTerminalHere" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New terminal here"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo terminal aqui"
+          }
+        }
+      }
+    },
+    "sidebar.menu.designLayout" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Design layout…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desenhar layout…"
+          }
+        }
+      }
+    },
+    "sidebar.menu.startGraphify" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Graphify in this project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar Graphify neste projeto"
+          }
+        }
+      }
+    },
+    "sidebar.menu.removeFromGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from group (move to Ungrouped)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirar do grupo (vai pra Solto)"
+          }
+        }
+      }
+    },
+    "sidebar.menu.moveToGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to group…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover pra grupo…"
+          }
+        }
+      }
+    },
+    "sidebar.menu.reactivateProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactivate project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reativar projeto"
+          }
+        }
+      }
+    },
+    "sidebar.menu.disableProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desabilitar projeto"
+          }
+        }
+      }
+    },
+    "sidebar.menu.deleteProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar projeto"
+          }
+        }
+      }
+    },
+    "sidebar.menu.confirmDeleteProject" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete project \"%1$@\" and its %2$ld terminal(s)?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar projeto \"%1$@\" e seus %2$ld terminal(is)?"
+          }
+        }
+      }
+    },
+    "sidebar.menu.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More options"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais opções"
+          }
+        }
+      }
+    },
+    "sidebar.menu.createSubgroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create subgroup here"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar subgrupo aqui"
+          }
+        }
+      }
+    },
+    "sidebar.menu.moveToOtherGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to another group…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover pra outro grupo…"
+          }
+        }
+      }
+    },
+    "sidebar.menu.expand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expandir"
+          }
+        }
+      }
+    },
+    "sidebar.menu.collapse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recolher"
+          }
+        }
+      }
+    },
+    "sidebar.menu.reactivateGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactivate group"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reativar grupo"
+          }
+        }
+      }
+    },
+    "sidebar.menu.suspendGroup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspend group (frees RAM)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspender grupo (libera RAM)"
+          }
+        }
+      }
+    },
+    "sidebar.menu.deleteGroupKeepProjects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete group (move projects to Ungrouped)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar grupo (mover projetos pra Solto)"
+          }
+        }
+      }
+    },
+    "sidebar.menu.deleteGroupAndProjects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete group + projects"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar grupo + projetos"
+          }
+        }
+      }
+    },
+    "sidebar.menu.reveal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reveal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revelar"
+          }
+        }
+      }
+    },
+    "sidebar.menu.hideFromSplit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close split and stop PTY"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar split e parar PTY"
+          }
+        }
+      }
+    },
+    "sidebar.menu.showInSplit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in split"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar no split"
+          }
+        }
+      }
+    },
+    "projectGrid.web.tabsOn" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on grid tabs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligar subgrids"
+          }
+        }
+      }
+    },
+    "projectGrid.web.tabsOff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off grid tabs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desligar subgrids"
+          }
+        }
+      }
+    },
+    "pane.web.openInFinder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Finder"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir no Finder"
+          }
+        }
+      }
+    },
+    "workspaceTabs.web.rename" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename tab"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renomear tab"
+          }
+        }
+      }
+    },
+    "workspaceTabs.web.pin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin tab"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixar tab"
+          }
+        }
+      }
+    },
+    "workspaceTabs.web.unpin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpin tab"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desafixar tab"
+          }
+        }
+      }
+    },
+    "workspaceTabs.web.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from topbar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover da topbar"
+          }
+        }
+      }
+    },
+    "settings.web.category.aiMemory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Memory"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memória de IA"
+          }
+        }
+      }
+    },
+    "settings.web.category.aiMemoryDesc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the memory service status."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique o status do serviço de memória."
+          }
+        }
+      }
+    },
+    "settings.web.category.playbooksDesc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced: edit each strategy as a step-by-step flow."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avançado: edite cada estratégia como um fluxo passo a passo."
+          }
+        }
+      }
+    },
+    "settings.web.category.tutorials" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutorials"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutoriais"
+          }
+        }
+      }
+    },
+    "settings.web.category.tutorialsDesc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos that show Alethe in real work"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeos que mostram a Alethe em uso real"
+          }
+        }
+      }
+    },
+    "settings.web.aiMemory.disabled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI Memory is disabled. Enable the feature to let agents use it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Memória de IA está desativada. Ative o recurso para que os agentes possam usá-la."
+          }
+        }
+      }
+    },
+    "settings.web.aiMemory.enable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable in Features"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar em Recursos"
+          }
+        }
+      }
+    },
+    "settings.web.aiMemory.service" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Service"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serviço"
+          }
+        }
+      }
+    },
+    "settings.web.aiMemory.serviceDesc" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See whether the local memory service is installed and running."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja se o serviço local de memória está instalado e rodando."
+          }
+        }
+      }
+    },
+    "newTerminal.web.chat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat"
+          }
+        }
+      }
+    },
+    "newTerminal.web.chatSide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conversation in a pane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conversa em painel"
+          }
+        }
+      }
+    },
+    "newTerminal.web.chatDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talk to Claude or Codex in a grid pane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converse com Claude ou Codex num painel do grid."
+          }
+        }
+      }
+    },
+    "newTerminal.web.openChat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open chat"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir chat"
+          }
+        }
+      }
+    },
+    "newTerminal.web.orchestrate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orchestrate"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orquestrar"
+          }
+        }
+      }
+    },
+    "newTerminal.web.orchestrateDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lets this agent hand work to workers running in parallel."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixa este agente repassar trabalho para workers rodando em paralelo."
+          }
+        }
+      }
+    },
+    "newTerminal.web.orchestrateYes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sim"
+          }
+        }
+      }
+    },
+    "newTerminal.web.orchestrateNo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não"
+          }
+        }
+      }
+    },
+    "newTerminal.web.orchestrationStyle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estilo"
+          }
+        }
+      }
+    },
+    "newTerminal.web.styleMinimal" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimalista"
+          }
+        }
+      }
+    },
+    "newTerminal.web.styleMinimalSide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workers inside the session"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workers dentro da sessão"
+          }
+        }
+      }
+    },
+    "newTerminal.web.styleMinimalDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workers show up in the conversation itself, with no extra pane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os workers aparecem na própria conversa, sem painel a mais."
+          }
+        }
+      }
+    },
+    "newTerminal.web.styleBoard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With board"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com painel"
+          }
+        }
+      }
+    },
+    "newTerminal.web.styleBoardSide" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "planner beside an agent canvas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "planner ao lado do canvas de agentes"
+          }
+        }
+      }
+    },
+    "newTerminal.web.styleBoardDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens an agent canvas beside the planner to follow each worker."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre um canvas de agentes ao lado do planner para acompanhar cada worker."
+          }
+        }
+      }
+    },
+    "newTerminal.web.advancedOff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "off"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "desligado"
+          }
+        }
+      }
+    },
+    "titlebar.menu.audit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audit Center"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Central de Auditoria"
+          }
+        }
+      }
+    },
+    "titlebar.menu.flat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flat mode (no containers)"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo flat (sem containers)"
+          }
+        }
+      }
+    },
+    "titlebar.menu.spawnLog" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open spawn.log"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir spawn.log"
+          }
+        }
+      }
+    },
+    "titlebar.menu.logs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open logs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir logs"
+          }
+        }
+      }
+    },
+    "titlebar.menu.reset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset app data…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resetar app data…"
+          }
+        }
+      }
+    },
+    "titlebar.menu.erase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erase all data (fresh install)…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar todos os dados (instalação nova)…"
           }
         }
       }

@@ -10,60 +10,13 @@ struct WebSettingsView: View {
     @State private var query = ""
     @State private var searchTarget = ""
     @AppStorage("sidebar.web.avatarImages") private var avatars = "{}"
-    @State private var selection = Category.account
-    @State private var hovering: Category?
+    @State var selection = WebSettingsCategory.account
+    @State private var hovering: WebSettingsCategory?
     @State private var profileHovering = false
     @State private var closeHovering = false
 
-    private enum Category: String, Hashable { case account, organization, appearance, remote, features, plugins,
-        terminal, integrations, orchestration, multiagent, about }
-    private struct Destination: Identifiable {
-        let id: Category
-        let title: LocalizedStringKey
-        let detail: LocalizedStringKey
-        let symbol: String
-        let search: String
-    }
-
-    private var destinations: [Destination] {
-        [
-            .init(id: .account, title: "settings.web.reference.prefs.categoryAccount",
-                detail: "settings.web.reference.prefs.categoryAccountDesc",
-                  symbol: "person", search: String(localized: "settings.web.reference.prefs.categoryAccount")),
-            .init(id: .organization, title: "settings.web.reference.prefs.categoryOrganization",
-                detail: "settings.web.reference.prefs.categoryOrganizationDesc",
-                  symbol: "archivebox", search: String(localized: "settings.web.reference.prefs.categoryOrganization")),
-            .init(id: .appearance, title: "settings.web.reference.prefs.categoryAppearance",
-                detail: "settings.web.reference.prefs.categoryAppearanceDesc",
-                  symbol: "paintpalette", search: String(localized: "settings.web.reference.prefs.categoryAppearance")),
-            .init(id: .remote, title: "settings.web.reference.prefs.categoryRemoteControl",
-                detail: "settings.web.reference.prefs.categoryRemoteControlDesc",
-                  symbol: "checkmark.shield", search: String(localized: "settings.web.reference.prefs.categoryRemoteControl")),
-            .init(id: .features, title: "settings.web.reference.prefs.features", detail: "settings.web.reference.prefs.featuresDesc",
-                  symbol: "square.grid.2x2", search: String(localized: "settings.web.reference.prefs.features")),
-            .init(id: .plugins, title: "settings.web.reference.prefs.categoryPlugins",
-                detail: "settings.web.reference.prefs.categoryPluginsDesc",
-                  symbol: "puzzlepiece.extension", search: String(localized: "settings.web.reference.prefs.categoryPlugins")),
-            .init(id: .terminal, title: "settings.web.reference.prefs.categoryTerminal",
-                detail: "settings.web.reference.prefs.categoryTerminalDesc",
-                  symbol: "terminal", search: String(localized: "settings.web.reference.prefs.categoryTerminal")),
-            .init(id: .integrations, title: "settings.web.reference.prefs.categoryIntegrations",
-                detail: "settings.web.reference.prefs.categoryIntegrationsDesc",
-                  symbol: "powerplug", search: String(localized: "settings.web.reference.prefs.categoryIntegrations")),
-            .init(id: .orchestration, title: "settings.web.reference.prefs.categoryOrchestration",
-                detail: "settings.web.reference.prefs.categoryOrchestrationDesc",
-                  symbol: "point.3.connected.trianglepath.dotted",
-                      search: String(localized: "settings.web.reference.prefs.categoryOrchestration")),
-            .init(id: .multiagent, title: "settings.web.reference.prefs.categoryMultiagent",
-                detail: "settings.web.reference.prefs.categoryMultiagentDesc",
-                  symbol: "waveform.path.ecg", search: String(localized: "settings.web.reference.prefs.categoryMultiagent")),
-            .init(id: .about, title: "settings.web.reference.prefs.categoryAbout", detail: "settings.web.reference.prefs.categoryAboutDesc",
-                  symbol: "info.circle", search: String(localized: "settings.web.reference.prefs.categoryAbout")),
-        ]
-    }
-
     private var title: LocalizedStringKey {
-        destinations.first { $0.id == selection }?.title ?? "settings.web.reference.prefs.categoryAccount"
+        WebSettingsDestination.all.first { $0.id == selection }?.title ?? "settings.web.reference.prefs.categoryAccount"
     }
 
     private func selectRequestedTab() {
@@ -98,7 +51,7 @@ struct WebSettingsView: View {
                     HStack(alignment: .top, spacing: metrics.size(20)) {
                         VStack(alignment: .leading, spacing: metrics.size(5)) {
                             Text(title).font(metrics.font(size: 18, weight: 650))
-                            if let destination = destinations.first(where: { $0.id == selection }) {
+                            if let destination = WebSettingsDestination.all.first(where: { $0.id == selection }) {
                                 Text(destination.detail)
                                     .font(metrics.font(size: 11))
                                     .foregroundStyle(theme[.fgMuted])
@@ -107,7 +60,7 @@ struct WebSettingsView: View {
                         }
                         Spacer(minLength: 0)
                         Button { dismiss() } label: {
-                            Image(systemName: "xmark").webProfileSized(18)
+                            WebIcon("xmark").webProfileSized(18)
                                 .font(metrics.font(size: 18))
                                 .frame(width: metrics.size(32), height: metrics.size(32))
                         }
@@ -160,7 +113,7 @@ struct WebSettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 profileButton(narrow: narrow)
                 HStack(spacing: metrics.size(8)) {
-                    Image(systemName: "magnifyingglass").webProfileSized(15).font(metrics.font(size: 15))
+                    WebIcon("magnifyingglass").webProfileSized(15).font(metrics.font(size: 15))
                     TextField("settings.web.search", text: $query)
                         .textFieldStyle(.plain)
                         .font(metrics.font(size: 12))
@@ -209,7 +162,7 @@ struct WebSettingsView: View {
                         .foregroundStyle(theme[.fgMuted])
                 }
                 Spacer(minLength: 0)
-                if !narrow { Image(systemName: "chevron.right").webProfileSized(14).font(metrics.font(size: 14)) }
+                if !narrow { WebIcon("chevron.right").webProfileSized(14).font(metrics.font(size: 14)) }
             }
             .padding(metrics.size(8))
         }
@@ -219,28 +172,22 @@ struct WebSettingsView: View {
     }
 
     private var destinationButtons: some View {
-        ForEach(destinations) { destination in
+        ForEach(WebSettingsDestination.all) { destination in
             Button {
                 selection = destination.id
                 query = ""
                 searchTarget = ""
             } label: {
                 HStack(spacing: metrics.size(10)) {
-                    Image(systemName: destination.symbol).webProfileSized(16)
+                    WebIcon(destination.symbol, lucide: destination.lucide).webProfileSized(16)
                         .font(metrics.font(size: 16))
                         .frame(width: metrics.size(16))
-                    VStack(alignment: .leading, spacing: metrics.size(2)) {
-                        Text(destination.title).font(metrics.font(size: 12, weight: .semibold))
-                        Text(destination.detail)
-                            .font(metrics.font(size: 9))
-                            .foregroundStyle(theme[destination.id == selection ? .fgMuted : .fgFaint])
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(destination.title).font(metrics.font(size: 12, weight: .semibold)).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, metrics.size(10))
-                .padding(.vertical, metrics.size(8))
-                .frame(minHeight: metrics.size(48))
+                .padding(.vertical, metrics.size(6))
+                .frame(minHeight: metrics.size(32))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -263,7 +210,7 @@ struct WebSettingsView: View {
                 if results.isEmpty { Text("settings.search.empty").foregroundStyle(theme[.fgMuted]) }
                 ForEach(results) { result in
                     Button {
-                        guard let category = Category(rawValue: result.category) else { return }
+                        guard let category = WebSettingsCategory(rawValue: result.category) else { return }
                         searchTarget = result.target
                         let storageKey = (environment.profileID?.rawValue ?? "default") + ":" + result.target
                         let stored = UserDefaults.standard.string(forKey: "settings.web.collapsedSections") ?? "{}"
@@ -287,32 +234,6 @@ struct WebSettingsView: View {
                     }.buttonStyle(.plain)
                 }
             }.padding(metrics.size(24))
-        }
-    }
-
-    @ViewBuilder private var page: some View {
-        if case .account = selection {
-            WebAccountSettings()
-        } else if case .organization = selection {
-            WebOrganizationSettings()
-        } else if case .appearance = selection {
-            AppearanceSettings()
-        } else if case .remote = selection {
-            RemoteSettings()
-        } else if case .features = selection {
-            FeatureSettings()
-        } else if case .plugins = selection {
-            PluginSettings()
-        } else if case .terminal = selection {
-            WebTerminalSettings()
-        } else if case .integrations = selection {
-            IntegrationsSettings()
-        } else if case .orchestration = selection {
-            OrchestrationSettings()
-        } else if case .multiagent = selection {
-            MultiagentSettings()
-        } else if case .about = selection {
-            WebAboutSettings()
         }
     }
 }

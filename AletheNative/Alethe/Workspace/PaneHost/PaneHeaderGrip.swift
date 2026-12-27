@@ -10,8 +10,7 @@ struct PaneHeaderGrip: View {
 
     var body: some View {
         if visible {
-            Image(systemName: "circle.grid.2x3.fill")
-                .font(metrics.font(size: 11))
+            WebIcon("circle.grid.2x3.fill").webProfileSized(12)
                 .foregroundStyle(theme[.fgMuted]).opacity(0.7)
                 .frame(width: metrics.size(14), height: metrics.size(pinned ? 22 : 20))
                 .contentShape(Rectangle())

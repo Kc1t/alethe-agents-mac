@@ -29,7 +29,7 @@ struct HomeWebNotifications: View {
             VStack(spacing: 0) {
                 if environment.notifier.log.entries.isEmpty {
                     VStack(spacing: metrics.size(10)) {
-                        Image(systemName: "checkmark.circle").webProfileSized(18).font(metrics.font(size: 18))
+                        WebIcon("checkmark.circle").webProfileSized(18).font(metrics.font(size: 18))
                             .foregroundStyle(theme[.statusWorking])
                             .frame(width: metrics.size(56), height: metrics.size(56))
                             .background(theme[.statusWorking].opacity(0.14), in: RoundedRectangle(cornerRadius: metrics.size(18)))
@@ -48,7 +48,7 @@ struct HomeWebNotifications: View {
                                 if let agent = entry.agent {
                                     AgentLogo(agent: agent, size: 14)
                                 } else {
-                                    Image(systemName: "bell").webProfileSized(14).font(metrics.font(size: 14))
+                                    WebIcon("bell").webProfileSized(14).font(metrics.font(size: 14))
                                 }
                             }
                                 .foregroundStyle(theme[entry.agent.map { AgentTokens.accent(for: $0) } ?? .textSecondary])

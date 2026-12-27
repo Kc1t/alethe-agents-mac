@@ -29,7 +29,7 @@ struct PullRequestsView: View {
         VStack(spacing: 0) {
             if metrics.isWebInterface {
                 HStack(spacing: metrics.size(7)) {
-                    Image(systemName: "arrow.triangle.pull").resizable().scaledToFit()
+                    WebIcon("arrow.triangle.pull").resizable().scaledToFit()
                         .frame(width: metrics.size(16), height: metrics.size(16))
                     Text("rightSidebar.pr.title").font(metrics.font(size: 14, weight: .medium)).lineLimit(1)
                     Text("rightSidebar.prScopeAll").lineLimit(1).font(metrics.font(size: 11)).foregroundStyle(theme[.fgMuted])
@@ -38,7 +38,7 @@ struct PullRequestsView: View {
                         reload += 1
                     } label: {
                         Label { Text("pullRequests.refresh") } icon: {
-                            Image(systemName: "arrow.clockwise").resizable().scaledToFit()
+                            WebIcon("arrow.clockwise").resizable().scaledToFit()
                                 .frame(width: metrics.size(13), height: metrics.size(13))
                                 .modifier(AletheSidebarSpinner(active: phase == .loading, kind: .pullRequests))
                         }
@@ -119,7 +119,7 @@ struct PullRequestsView: View {
         } else if case .loading = phase, prs.isEmpty || metrics.isWebInterface {
             if metrics.isWebInterface {
                 HStack(spacing: metrics.size(8)) {
-                    Image(systemName: "progress.indicator")
+                    WebIcon("progress.indicator")
                         .resizable().scaledToFit()
                         .frame(width: metrics.size(16), height: metrics.size(16))
                         .modifier(AletheSidebarSpinner(active: true, kind: .pullRequests))

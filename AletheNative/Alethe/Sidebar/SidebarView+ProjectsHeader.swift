@@ -20,7 +20,8 @@ struct SidebarProjectsHeader: View {
             Spacer(minLength: metrics.space(.s))
             Button { environment.editorRequest = .newGroup(parent: nil) } label: {
                 Label { Text("menu.file.newGroup") } icon: {
-                    Image(systemName: metrics.isWebInterface ? "folder.badge.plus" : "rectangle.stack.badge.plus").webProfileSized(14)
+                    WebIcon(metrics.isWebInterface ? "folder.badge.plus" : "rectangle.stack.badge.plus")
+                        .webProfileSized(14)
                 }
                     .modifier(SidebarSymbolAppearance(size: 14))
             }
@@ -29,7 +30,7 @@ struct SidebarProjectsHeader: View {
             .accessibilityIdentifier("sidebar.newGroup")
             if !metrics.isWebInterface {
                 Button { actions.chooseFolders() } label: {
-                    Label { Text("sidebar.addProject") } icon: { Image(systemName: "folder.badge.plus").webProfileSized(14) }
+                    Label { Text("sidebar.addProject") } icon: { WebIcon("folder.badge.plus").webProfileSized(14) }
                 }
                 .buttonStyle(AletheIconButtonStyle(side: 20))
                 .help(Text("sidebar.addProject"))
@@ -41,7 +42,8 @@ struct SidebarProjectsHeader: View {
                     SidebarMenuButton("sidebar.addProject", symbol: "folder.badge.plus") { actions.chooseFolders() }
                         .accessibilityIdentifier("sidebar.addProject")
                 } label: {
-                    Label { Text("menu.file.newProject") } icon: { Image(systemName: "plus").webProfileSized(14) }.labelStyle(.iconOnly)
+                    Label { Text("menu.file.newProject") } icon: { WebIcon("plus").webProfileSized(14) }
+                        .labelStyle(.iconOnly)
                 } primaryAction: {
                     environment.editorRequest = .newProject(.ungrouped)
                 }
@@ -54,7 +56,7 @@ struct SidebarProjectsHeader: View {
                 .accessibilityIdentifier("sidebar.newProject")
             } else {
                 Button { environment.editorRequest = .newProject(.ungrouped) } label: {
-                    Label { Text("menu.file.newProject") } icon: { Image(systemName: "plus").webProfileSized(14) }
+                    Label { Text("menu.file.newProject") } icon: { WebIcon("plus").webProfileSized(14) }
                 }
                 .buttonStyle(AletheIconButtonStyle(side: 20))
                 .help(Text("menu.file.newProject"))

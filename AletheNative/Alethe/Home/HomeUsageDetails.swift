@@ -50,7 +50,7 @@ struct UsageFreshness: View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             HStack(spacing: metrics.size(6)) {
                 if let reason = staleReason {
-                    Image(systemName: "exclamationmark.triangle").webProfileSized(10)
+                    WebIcon("exclamationmark.triangle").webProfileSized(10)
                         .foregroundStyle(theme[.statusWaiting])
                     Text(verbatim: reason).lineLimit(1).truncationMode(.tail).help(Text(verbatim: reason))
                 }

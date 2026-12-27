@@ -23,7 +23,7 @@ struct UsageStrip: View {
                 Spacer()
                 Button {
                     Task { await environment.usage.refresh(UsageMonitor.providers) }
-                } label: { Image(systemName: "arrow.clockwise").webProfileSized(14) }
+                } label: { WebIcon("arrow.clockwise").webProfileSized(14) }
                     .buttonStyle(.borderless)
                     .help(Text("home.refresh"))
                     .accessibilityLabel(Text("home.refresh"))

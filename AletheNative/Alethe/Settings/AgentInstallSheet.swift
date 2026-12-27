@@ -256,13 +256,13 @@ struct AgentInstallSheet: View {
     private var result: some View {
         if case .succeeded = installer.status {
             Label { Text(String(format: String(localized: mode.success), agent.displayName)) } icon: {
-                Image(systemName: "checkmark.circle.fill").webProfileSized(14)
+                WebIcon("checkmark.circle.fill").webProfileSized(14)
             }
                 .foregroundStyle(theme[.statusActive])
                 .accessibilityIdentifier("agentInstall.succeeded")
         } else if case .failed = installer.status {
             Label { Text(String(format: String(localized: "agentInstall.failed"), agent.displayName)) } icon: {
-                Image(systemName: "exclamationmark.triangle.fill").webProfileSized(14)
+                WebIcon("exclamationmark.triangle.fill").webProfileSized(14)
             }
                 .foregroundStyle(theme[.statusStopped])
                 .accessibilityIdentifier("agentInstall.failed")

@@ -10,7 +10,7 @@ struct HomeWebBadge: View {
     @Environment(\.metrics) private var metrics
 
     var body: some View {
-        Image(systemName: symbol).webProfileSized(15).font(metrics.font(size: 15))
+        WebIcon(symbol).webProfileSized(15).font(metrics.font(size: 15))
             .foregroundStyle(theme[token])
             .frame(width: metrics.size(26), height: metrics.size(26))
             .background(theme[token].opacity(0.14), in: RoundedRectangle(cornerRadius: metrics.size(7)))

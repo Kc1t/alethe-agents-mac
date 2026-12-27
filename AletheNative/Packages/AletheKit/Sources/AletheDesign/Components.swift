@@ -116,15 +116,14 @@ private struct AletheIconButtonBody: View {
 
     var body: some View {
         let radius = metrics.radius(.sm)
+        let outlined = isOn && metrics.style != .clean
         configuration.label
             .labelStyle(.iconOnly)
             .font(metrics.font(size: 13))
             .foregroundStyle(theme[hovering || isOn ? .fg : .fgMuted])
             .frame(width: metrics.size(side), height: metrics.size(side))
             .background(fill, in: RoundedRectangle(cornerRadius: radius))
-            .overlay {
-                if isOn { RoundedRectangle(cornerRadius: radius).strokeBorder(theme[.borderStrong]) }
-            }
+            .overlay { if outlined { RoundedRectangle(cornerRadius: radius).strokeBorder(theme[.borderStrong]) } }
             .contentShape(RoundedRectangle(cornerRadius: radius))
             .opacity(isEnabled ? 1 : 0.28)
             .pressFeedback(configuration.isPressed, metrics: metrics)
@@ -132,7 +131,7 @@ private struct AletheIconButtonBody: View {
     }
 
     private var fill: Color {
-        if isOn { return theme[.bgSunken] }
+        if isOn { return theme[metrics.style == .clean ? .panelHover : .bgSunken] }
         return hovering ? theme[.panelHover] : .clear
     }
 }

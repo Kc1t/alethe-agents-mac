@@ -30,14 +30,13 @@ struct SidebarWebProfile: View {
                     Text(verbatim: environment.webDisplayName)
                         .font(metrics.font(size: metrics.style == .clean ? 11 : 13, weight: .semibold))
                         .foregroundStyle(theme[.fg])
-                    Text(verbatim: String(format: String(localized: "leftSidebar.localAccount"),
-                                         environment.webDisplayName))
+                    Text("profile.web.localAccount")
                         .font(metrics.font(size: metrics.style == .clean ? 10 : 11))
                         .foregroundStyle(theme[.fgFaint])
                 }
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "gearshape").webProfileSized(13)
+                WebIcon("gearshape").webProfileSized(13)
                     .font(metrics.font(size: 13))
                     .foregroundStyle(theme[hovering ? .fg : .fgFaint])
                     .fixedSize()
@@ -62,7 +61,7 @@ struct SidebarWebProfile: View {
         .animation(metrics.isWebInterface ? Motion.SidebarEffect.profile.animation(
             reduceMotion: metrics.reducesMotion, clean: metrics.style == .clean) : nil, value: hovering)
         .overlay(alignment: .top) {
-            Rectangle().fill(theme[.border]).frame(height: metrics.size(1))
+            Rectangle().fill(theme[.border]).frame(height: metrics.style == .clean ? 0 : metrics.size(1))
         }
         .help(Text(verbatim: String(format: String(localized: "profiles.menu.help"), environment.webDisplayName)))
         .accessibilityIdentifier("leftSidebar.profile")

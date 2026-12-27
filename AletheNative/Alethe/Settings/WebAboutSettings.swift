@@ -31,7 +31,6 @@ struct WebAboutSettings: View {
             AboutOlderVersionsSection(installed: Self.installed)
             AboutContributeSection()
             AboutInfoSection()
-            TutorialsSection()
         }
     }
 

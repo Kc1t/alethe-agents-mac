@@ -89,7 +89,7 @@ struct RecentProjects: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.right").webProfileSized(14).foregroundStyle(theme[.textTertiary])
+                WebIcon("arrow.right").webProfileSized(14).foregroundStyle(theme[.textTertiary])
                     .offset(x: hoveredProject == project.id && !metrics.reducesMotion && (!metrics.isWebInterface ||
                         metrics.style != .clean) ? metrics.size(2) : 0)
                     .animation(Motion.animation(Motion.quick, reduceMotion: metrics.reducesMotion), value: hoveredProject)

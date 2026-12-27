@@ -61,7 +61,7 @@ struct ThemeGrid: View {
                     if let badge, badge.themeID == option.id {
                         Text(badge.label).font(metrics.font(size: 10)).foregroundStyle(theme[.fgMuted])
                     }
-                    if selected { Image(systemName: "checkmark").webProfileSized(15).font(metrics.font(size: 15)) }
+                    if selected { WebIcon("checkmark").webProfileSized(15).font(metrics.font(size: 15)) }
                 }
                 if let summary = option.localizedSummary {
                     summary.font(metrics.font(size: 10))

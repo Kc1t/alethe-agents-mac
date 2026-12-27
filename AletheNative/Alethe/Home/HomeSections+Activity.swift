@@ -23,7 +23,7 @@ struct ActivityGraph: View {
                     Text(String(format: String(localized: "home.activity.total"), days.reduce(0) { $0 + $1.count }))
                     Label { Text(String(format: String(localized: "home.activity.streak"),
                         ActivityDays.streak(days)))
-                    } icon: { Image(systemName: "flame").webProfileSized(14) }
+                    } icon: { WebIcon("flame").webProfileSized(14) }
                         .accessibilityIdentifier("home.activity.streak")
                 }
                 if let delta {
@@ -35,7 +35,7 @@ struct ActivityGraph: View {
                 }
                 Spacer()
                 if loading { ProgressView().controlSize(.small) }
-                Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise").webProfileSized(14) }
+                Button { Task { await load() } } label: { WebIcon("arrow.clockwise").webProfileSized(14) }
                     .buttonStyle(.borderless)
                     .help(Text("home.refresh"))
                     .accessibilityLabel(Text("home.refresh"))

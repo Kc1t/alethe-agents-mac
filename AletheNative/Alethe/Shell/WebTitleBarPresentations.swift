@@ -4,6 +4,7 @@ import AppKit
 import SwiftUI
 
 extension Notification.Name {
+    static let aletheOpenTitleBarNews = Notification.Name("alethe.openTitleBarNews")
     static let aletheCloseTitleBarNews = Notification.Name("alethe.closeTitleBarNews")
 }
 
@@ -21,26 +22,26 @@ struct WebWindowMenu: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            row("leftSidebar.preferences", "gearshape") { openSettings() }
+            row("sidebar.menu.preferences", "gearshape") { openSettings() }
             if environment.features.isOn(.browser), let project = environment.workspace?.document.workspace.selectedProjectID {
                 row("menu.addBrowser", "globe") { environment.editorRequest = .addBrowser(project) }
                     .accessibilityIdentifier("chrome.mainMenu.addBrowser")
             }
-            row("titlebar.remote", "network") { environment.editorRequest = .remotePairing }
-            row("diagnostics.title", "shield.lefthalf.filled") { environment.editorRequest = .diagnostics }
+            row("titlebar.remote", "antenna.radiowaves.left.and.right") { environment.editorRequest = .remotePairing }
+            row("titlebar.menu.audit", "exclamationmark.shield") { environment.editorRequest = .diagnostics }
             #if DEBUG
-            separator
             row("themePicker.title", "sun.max") { environment.editorRequest = .themePicker }
                 .accessibilityIdentifier("chrome.mainMenu.pickTheme")
-            row("menu.redoOnboarding", "arrow.clockwise") { environment.editorRequest = .onboarding }
+            row("menu.redoOnboarding", "arrow.triangle.2.circlepath") { environment.editorRequest = .onboarding }
                 .accessibilityIdentifier("chrome.mainMenu.redoOnboarding")
             #endif
-            row(environment.workspace?.document.workspace.flat == true ? "menu.groupByProject" : "menu.view.flat", "square.stack.3d.up") {
+            row(environment.workspace?.document.workspace.flat == true ? "menu.groupByProject"
+                : "titlebar.menu.flat", "square.stack.3d.up") {
                 environment.workspace?.update { $0.workspace.flat.toggle() }
             }
             separator
-            row("settings.data.openFolder", "folder") { environment.openDataFolder() }
-            row("menu.openSpawnLog", "doc.text") {
+            row("settings.data.openFolder", "folder.fill") { environment.openDataFolder() }
+            row("titlebar.menu.spawnLog", "doc.text") {
                 guard let directory = environment.diagnostics.logsDirectory else { return }
                 let file = directory.appending(path: Diagnostics.spawnLogName)
                 if FileManager.default.fileExists(atPath: file.path) {
@@ -49,25 +50,26 @@ struct WebWindowMenu: View {
                     NSWorkspace.shared.open(directory)
                 }
             }
-            row("menu.help.openLogsFolder", "doc.text") { environment.diagnostics.openLogsFolder() }
-            row("menu.help.exportLogs", "square.and.arrow.up") { environment.diagnostics.exportLogs() }
+            row("titlebar.menu.logs", "scroll") { environment.diagnostics.openLogsFolder() }
+            row("menu.help.exportLogs", "doc.zipper") { environment.diagnostics.exportLogs() }
             separator
-            row("settings.data.export", "square.and.arrow.down") { environment.editorRequest = .dataManagement(.exportBackup) }
-            row("settings.data.import", "square.and.arrow.up") { environment.editorRequest = .dataManagement(.importBackup) }
+            row("settings.data.export", "square.and.arrow.down") {
+                environment.editorRequest = .dataManagement(.exportBackup)
+            }
+            row("settings.data.import", "square.and.arrow.up") {
+                environment.editorRequest = .dataManagement(.importBackup)
+            }
             separator
-            row("settings.data.reset", "trash", role: .destructive) { environment.editorRequest = .dataManagement(.reset) }
-            row("settings.data.erase", "trash", role: .destructive) { environment.editorRequest = .dataManagement(.erase) }
-            separator
-            row("menu.file.newProject", "folder.badge.plus") { environment.editorRequest = .newProject(.ungrouped) }
-            row("menu.file.newGroup", "square.3.layers.3d") { environment.editorRequest = .newGroup(parent: nil) }
-            row("menu.file.newTerminal", "terminal") { environment.editorRequest = .newTerminal(nil) }
-            separator
-            row("menu.view.showHome", "house") { environment.showingHome = true }
-            row("findJump.command", "magnifyingglass") { environment.editorRequest = .findJump }
+            row("titlebar.menu.reset", "trash", role: .destructive) {
+                environment.editorRequest = .dataManagement(.reset)
+            }
+            row("titlebar.menu.erase", "trash", role: .destructive) {
+                environment.editorRequest = .dataManagement(.erase)
+            }
         }
         .buttonStyle(AletheTitleBarMenuRowStyle())
         .padding(metrics.size(4))
-        .frame(width: metrics.size(220))
+        .frame(width: metrics.size(248))
         .modifier(AletheTitleBarSurface())
         .onExitCommand(perform: close)
     }
@@ -80,7 +82,7 @@ struct WebWindowMenu: View {
     private func row(_ title: LocalizedStringKey, _ symbol: String, role: ButtonRole? = nil, action: @escaping () -> Void) -> some View {
         Button(role: role) { close(); action() } label: {
             HStack(spacing: metrics.size(8)) {
-                Image(systemName: symbol).resizable().scaledToFit()
+                WebIcon(symbol).resizable().scaledToFit()
                     .frame(width: metrics.size(14), height: metrics.size(14))
                 Text(title)
             }

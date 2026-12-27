@@ -6,12 +6,18 @@ struct SidebarProjectPanes: View {
     let project: Project
     let actions: SidebarActions
     @AppStorage("sidebar.web.collapsedGrids") private var collapsedGrids = ""
+    @AppStorage(ProjectGridTabsVisibility.key) private var shownGridTabs = ""
+    @Environment(\.metrics) private var metrics
 
     var body: some View {
         if project.openGrids.isEmpty {
             rows(project.panes(in: nil))
         } else {
-            section(nil, name: String(localized: "projectGrid.main"))
+            if metrics.style == .clean && !ProjectGridTabsVisibility.isShown(project.id, in: shownGridTabs) {
+                rows(project.panes(in: nil))
+            } else {
+                section(nil, name: String(localized: "projectGrid.main"))
+            }
             ForEach(project.openGrids) { grid in section(grid.id, name: grid.name) }
         }
         if !project.archivedGrids.isEmpty { SidebarArchivedGrids(project: project, actions: actions) }
@@ -23,7 +29,7 @@ struct SidebarProjectPanes: View {
         let expanded = !collapsedKeys.contains(key)
         SidebarGridHeader(project: project, grid: grid, name: name, count: panes.count, isExpanded: expanded,
                           actions: actions) { toggle(key) }
-        if expanded { rows(panes) }
+        if expanded { rows(panes).padding(.leading, metrics.size(metrics.style == .clean ? 12 : 0)) }
     }
 
     private func rows(_ panes: [Pane]) -> some View {
@@ -66,13 +72,63 @@ private struct SidebarGridHeader: View {
     @Environment(\.sidebarDropGeometry) private var dropGeometry
     @State private var hovering = false
     @State private var dropToken = UUID()
-    @AppStorage(ProjectGridTabsVisibility.key) private var hiddenGridTabs = ""
+    @AppStorage(ProjectGridTabsVisibility.key) private var shownGridTabs = ""
 
     private var isShown: Bool {
         project.shownGridID == grid && actions.workspace.document.workspace.openProjectIDs.contains(project.id)
     }
 
-    var body: some View {
+    private var clean: Bool { metrics.style == .clean }
+
+    @ViewBuilder var body: some View {
+        if clean { row(cleanHeader).padding(.leading, metrics.size(8)) } else { row(header) }
+    }
+
+    private var cleanHeader: some View {
+        HStack(spacing: 0) {
+            Button(action: onToggle) {
+                WebIcon("chevron.down").webProfileSized(12)
+                    .rotationEffect(.degrees(isExpanded ? 0 : -90))
+                    .frame(width: metrics.size(22), height: metrics.size(24))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(isExpanded ? "sidebar.grid.collapse" : "sidebar.grid.expand"))
+            .accessibilityIdentifier("sidebar.grid.toggle.\(identifier)")
+            Button(action: show) {
+                HStack(spacing: metrics.size(6)) {
+                    WebIcon(isExpanded ? "folder.fill" : "folder").webProfileSized(12)
+                    Text(verbatim: name).font(metrics.font(size: 12)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(verbatim: String(count)).font(metrics.font(size: 10)).foregroundStyle(theme[.fgMuted])
+                }
+                .padding(.horizontal, metrics.size(4))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("sidebar.grid.\(identifier)")
+            .accessibilityAddTraits(isShown ? .isSelected : [])
+            Button(action: newTerminal) {
+                WebIcon("plus").webProfileSized(12)
+                    .frame(width: metrics.size(22), height: metrics.size(24)).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Text("projectGrid.web.newTerminalHere"))
+            .accessibilityLabel(Text("projectGrid.web.newTerminalHere"))
+            WebMenu { menu } label: {
+                WebIcon("ellipsis").webProfileSized(12)
+                    .frame(width: metrics.size(22), height: metrics.size(24)).contentShape(Rectangle())
+            }
+            .help(Text("sidebar.rowMenu"))
+            .accessibilityLabel(Text("sidebar.rowMenu"))
+        }
+        .foregroundStyle(theme[isShown ? .fg : .fgMuted])
+        .frame(height: metrics.size(28))
+        .background(theme[isShown ? .bgSunken : .bgElevated].opacity(isShown || hovering ? 1 : 0),
+                    in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
+    }
+
+    private var header: some View {
         HStack(spacing: metrics.size(9)) {
             Button(action: onToggle) {
                 Image(systemName: "chevron.right")
@@ -108,6 +164,10 @@ private struct SidebarGridHeader: View {
         .foregroundStyle(theme[isShown ? .fgMuted : .fgFaint])
         .padding(.leading, -metrics.size(12))
         .modifier(SidebarWebRow(kind: .terminal))
+    }
+
+    private func row(_ content: some View) -> some View {
+        content
         .background {
             SidebarDropProbe(token: dropToken, target: .gridHeader(project.id, grid), geometry: dropGeometry,
                              unit: metrics.size(1))
@@ -119,13 +179,13 @@ private struct SidebarGridHeader: View {
 
     private var identifier: String { grid?.rawValue ?? "main" }
 
-    private var tabsHidden: Bool { ProjectGridTabsVisibility.isHidden(project.id, in: hiddenGridTabs) }
+    private var tabsShown: Bool { ProjectGridTabsVisibility.isShown(project.id, in: shownGridTabs) }
 
     @ViewBuilder private var menu: some View {
         SidebarMenuButton("projectGrid.web.newTerminalHere", symbol: "plus", action: newTerminal)
-        SidebarMenuButton(tabsHidden ? "projectGrid.web.showTabs" : "projectGrid.web.hideTabs",
-                          symbol: tabsHidden ? "chevron.down" : "chevron.up") {
-            hiddenGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: hiddenGridTabs)
+        SidebarMenuButton(tabsShown ? "projectGrid.web.tabsOff" : "projectGrid.web.tabsOn",
+                          symbol: tabsShown ? "chevron.up" : "chevron.down") {
+            shownGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: shownGridTabs)
         }
         if let grid {
             WebMenuDivider()

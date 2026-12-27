@@ -25,7 +25,7 @@ struct PaneFocusBorderSection: View {
                     .frame(width: metrics.size(56), height: metrics.size(40))
                     .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
                 Button { opacity = 1 } label: {
-                    Image(systemName: "arrow.counterclockwise").webProfileSized(15)
+                    WebIcon("arrow.counterclockwise").webProfileSized(15)
                 }
                 .buttonStyle(SettingsZoomButtonStyle())
                 .disabled(!enabled || opacity == 1)

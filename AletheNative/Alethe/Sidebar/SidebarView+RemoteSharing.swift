@@ -22,7 +22,7 @@ struct RemoteSharedGlyph: View {
     @Environment(\.metrics) private var metrics
 
     var body: some View {
-        Image(systemName: "iphone.radiowaves.left.and.right").webProfileSized(14)
+        WebIcon("iphone.radiowaves.left.and.right").webProfileSized(14)
             .font(metrics.font(.caption))
             .foregroundStyle(theme[.accent])
             .help(Text("remote.shared"))

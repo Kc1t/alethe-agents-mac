@@ -90,7 +90,7 @@ struct AddContentSheet: View {
                 ForEach(Self.options(for: environment.features)) { option in
                     Button { add(option) } label: {
                         HStack(alignment: .top, spacing: metrics.size(12)) {
-                            Image(systemName: option.symbol).webProfileSized(20).foregroundStyle(theme[.accent])
+                            WebIcon(option.symbol).webProfileSized(20).foregroundStyle(theme[.accent])
                             VStack(alignment: .leading, spacing: metrics.size(4)) {
                                 Text(option.title).font(metrics.font(size: 13, weight: .semibold))
                                 Text(option.detail).font(metrics.font(size: 11)).foregroundStyle(theme[.fgMuted])
@@ -204,7 +204,7 @@ struct AddBrowserSheet: View {
         } content: {
             VStack(alignment: .leading, spacing: metrics.size(14)) {
                 HStack(alignment: .top, spacing: metrics.size(10)) {
-                    Image(systemName: "checkmark.shield").webProfileSized(18).foregroundStyle(theme[.statusActive])
+                    WebIcon("checkmark.shield").webProfileSized(18).foregroundStyle(theme[.statusActive])
                     VStack(alignment: .leading, spacing: metrics.size(3)) {
                         Text("browser.privateTitle").font(metrics.font(size: 12, weight: .semibold))
                         Text("browser.privateDescription").font(metrics.font(size: 11)).foregroundStyle(theme[.fgMuted])

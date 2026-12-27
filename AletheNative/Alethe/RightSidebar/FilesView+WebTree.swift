@@ -31,9 +31,9 @@ extension FileTreeList {
                 .help(project.folder)
                 Button { rootExpanded.toggle() } label: {
                     HStack(spacing: metrics.size(6)) {
-                        Image(systemName: rootExpanded ? "chevron.down" : "chevron.right").resizable().scaledToFit()
+                        WebIcon(rootExpanded ? "chevron.down" : "chevron.right").resizable().scaledToFit()
                             .frame(width: metrics.size(13), height: metrics.size(13)).foregroundStyle(theme[.fgFaint])
-                        Image(systemName: "folder").resizable().scaledToFit()
+                        WebIcon("folder").resizable().scaledToFit()
                             .frame(width: metrics.size(14), height: metrics.size(14)).foregroundStyle(theme[.fgMuted])
                         Text(verbatim: tree.root.lastPathComponent.uppercased()).font(metrics.font(size: 11, weight: .bold)).lineLimit(1)
                         Spacer(minLength: 0)
@@ -94,10 +94,10 @@ extension FileTreeList {
         let node = row.node
         return HStack(spacing: metrics.size(6)) {
             if node.isDirectory {
-                Image(systemName: row.isExpanded ? "chevron.down" : "chevron.right").resizable().scaledToFit()
+                WebIcon(row.isExpanded ? "chevron.down" : "chevron.right").resizable().scaledToFit()
                     .frame(width: metrics.size(13), height: metrics.size(13)).foregroundStyle(theme[.fgFaint])
             }
-            Image(systemName: node.iconName).resizable().scaledToFit()
+            WebIcon(node.iconName).resizable().scaledToFit()
                 .frame(width: metrics.size(node.isDirectory ? 14 : 13), height: metrics.size(node.isDirectory ? 14 : 13))
                 .foregroundStyle(theme[.fgMuted])
             if renaming == node.url {

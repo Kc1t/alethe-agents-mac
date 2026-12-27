@@ -2,11 +2,13 @@ import AletheModel
 import Foundation
 
 enum ProjectGridTabsVisibility {
-    static let key = "workspace.web.hiddenGridTabs"
+    static let key = "workspace.web.shownGridTabs"
+    static let everyProject = "all"
     static let tabsKey = "workspace.web.hiddenGridTabItems"
 
-    static func isHidden(_ project: ProjectID, in stored: String) -> Bool {
-        ids(stored).contains(project.rawValue)
+    static func isShown(_ project: ProjectID, in stored: String) -> Bool {
+        let shown = ids(stored)
+        return shown.contains(project.rawValue) || shown.contains(everyProject)
     }
 
     static func toggled(_ project: ProjectID, in stored: String) -> String {

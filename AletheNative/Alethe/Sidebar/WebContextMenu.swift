@@ -130,7 +130,7 @@ private struct WebMenuItemView: View {
             .font(metrics.font(size: 13))
             .foregroundStyle(danger ? theme[.statusOffline] : theme[.fg])
             .lineLimit(1)
-            .frame(maxWidth: .infinity, minHeight: clean ? metrics.size(30) : nil, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: clean ? metrics.size(20) : nil, alignment: .leading)
             .padding(.horizontal, metrics.size(clean ? 9 : 10))
             .padding(.vertical, metrics.size(clean ? 5 : 6))
             .background(
@@ -240,23 +240,24 @@ struct WebSubmenu<Content: View>: View {
 
     private func row(_ session: WebMenuSession) -> some View {
         let highlighted = isEnabled && (session.highlighted == id || isOpen)
+        let clean = metrics.style == .clean
         return HStack(spacing: metrics.size(8)) {
             if let symbol {
-                Image(systemName: symbol).webProfileSized(14)
+                WebIcon(symbol).webProfileSized(14)
                     .frame(width: metrics.size(15), height: metrics.size(15))
                     .foregroundStyle(theme[.fgMuted])
             }
             title.lineLimit(1)
             Spacer(minLength: metrics.size(12))
-            Image(systemName: "chevron.right").webProfileSized(11)
+            WebIcon("chevron.right").webProfileSized(11)
                 .foregroundStyle(theme[.fgMuted])
         }
         .font(metrics.font(size: 13))
         .foregroundStyle(theme[.fg])
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, metrics.size(10))
-        .padding(.vertical, metrics.size(6))
-        .background(RoundedRectangle(cornerRadius: metrics.radius(.sm))
+        .frame(maxWidth: .infinity, minHeight: clean ? metrics.size(20) : nil, alignment: .leading)
+        .padding(.horizontal, metrics.size(clean ? 9 : 10))
+        .padding(.vertical, metrics.size(clean ? 5 : 6))
+        .background(RoundedRectangle(cornerRadius: clean ? metrics.size(4) : metrics.radius(.sm))
             .fill(highlighted ? theme[.panelHover] : .clear))
         .contentShape(Rectangle())
         .opacity(isEnabled ? 1 : 0.5)

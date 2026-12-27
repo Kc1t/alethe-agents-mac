@@ -26,7 +26,9 @@ struct SidebarView: View {
     @ViewBuilder private func content(_ workspace: WorkspaceModel) -> some View {
         if metrics.isWebInterface {
             VStack(spacing: 0) {
-                SidebarProjectsHeader(actions: SidebarActions(workspace: workspace, undoManager: undoManager))
+                if metrics.style != .clean {
+                    SidebarProjectsHeader(actions: SidebarActions(workspace: workspace, undoManager: undoManager))
+                }
                 if workspace.document.projects.isEmpty && workspace.document.groups.isEmpty {
                     GeometryReader { geometry in
                         ScrollView {
@@ -39,15 +41,7 @@ struct SidebarView: View {
                         !SidebarActions(workspace: workspace, undoManager: undoManager).addProjects(folders: urls).isEmpty
                     }
                     .webContextMenu {
-                        SidebarMenuButton("menu.file.newProject", symbol: "plus") {
-                            environment.editorRequest = .newProject(.ungrouped)
-                        }
-                        SidebarMenuButton("sidebar.addProject", symbol: "folder.badge.plus") {
-                            SidebarActions(workspace: workspace, undoManager: undoManager).chooseFolders()
-                        }
-                        SidebarMenuButton("menu.file.newGroup", symbol: "folder.badge.plus") {
-                            environment.editorRequest = .newGroup(parent: nil)
-                        }
+                        creationItems(SidebarActions(workspace: workspace, undoManager: undoManager))
                     }
                 } else { projectList(workspace) }
                 if workspace.document.groups.contains(where: { groupArchived($0.id) }) || workspace.document.projects.contains(where: {
@@ -55,7 +49,7 @@ struct SidebarView: View {
                     || $0.archived == true
                 }) {
                     WebMenu { visibilityControls(workspace) } label: {
-                        Label { Text("sidebar.web.projectVisibility") } icon: { Image(systemName: "eye").webProfileSized(14) }
+                        Label { Text("sidebar.web.projectVisibility") } icon: { WebIcon("eye").webProfileSized(14) }
                             .font(metrics.font(size: 11))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(metrics.size(8))
@@ -66,6 +60,20 @@ struct SidebarView: View {
                 }
             }
         } else { projectList(workspace) }
+    }
+
+    @ViewBuilder private func creationItems(_ actions: SidebarActions) -> some View {
+        let web = metrics.isWebInterface
+        SidebarMenuButton(web ? "sidebar.menu.newProject" : "menu.file.newProject", symbol: "plus") {
+            environment.editorRequest = .newProject(.ungrouped)
+        }
+        if !web {
+            SidebarMenuButton("sidebar.addProject", symbol: "folder.badge.plus") { actions.chooseFolders() }
+        }
+        SidebarMenuButton(web ? "sidebar.menu.newGroup" : "menu.file.newGroup",
+                          symbol: web ? "plus" : "folder.badge.plus") {
+            environment.editorRequest = .newGroup(parent: nil)
+        }
     }
 
     private func projectList(_ workspace: WorkspaceModel) -> some View {
@@ -85,12 +93,8 @@ struct SidebarView: View {
         .accessibilityIdentifier("sidebar.list")
         .modifier(SidebarNativeFolderDrop(actions: actions))
         .webContextMenu {
-            SidebarMenuButton("menu.file.newProject", symbol: "plus") { environment.editorRequest = .newProject(.ungrouped) }
-            SidebarMenuButton("sidebar.addProject", symbol: "folder.badge.plus") { actions.chooseFolders() }
-            SidebarMenuButton("menu.file.newGroup", symbol: "folder.badge.plus") { environment.editorRequest = .newGroup(parent: nil) }
-            if metrics.isWebInterface {
-                visibilityControls(workspace)
-            }
+            creationItems(actions)
+            if metrics.isWebInterface { visibilityControls(workspace) }
         }
     }
 
@@ -112,8 +116,9 @@ struct SidebarView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.leading, metrics.size(8) + 8)
-            .padding(.trailing, metrics.size(8) + 9)
+            .padding(.leading, metrics.size(8) + (metrics.style == .clean ? 0 : 8))
+            .padding(.trailing, metrics.size(8) + (metrics.style == .clean ? 0 : 9))
+            .padding(.top, metrics.size(metrics.style == .clean ? 4 : 0))
             .background(theme[.bg])
         }
     }
@@ -125,7 +130,7 @@ struct SidebarView: View {
             Section {
                 if doc.projects.isEmpty && doc.groups.isEmpty {
                     VStack(alignment: .leading, spacing: metrics.space(.s)) {
-                        Label { Text("sidebar.empty.title") } icon: { Image(systemName: "folder").webProfileSized(14) }
+                        Label { Text("sidebar.empty.title") } icon: { WebIcon("folder").webProfileSized(14) }
                             .font(metrics.font(.headline))
                         Text("sidebar.empty.detail")
                             .font(metrics.font(.caption))
@@ -186,7 +191,7 @@ struct SidebarView: View {
                 ForEach(archived) { project in
                     Button {
                         workspace.update { $0.updateProject(project.id) { $0.archived = false } }
-                    } label: { Label { Text(verbatim: project.name) } icon: { Image(systemName: "arrow.uturn.backward")
+                    } label: { Label { Text(verbatim: project.name) } icon: { WebIcon("arrow.uturn.backward")
                         .webProfileSized(14)
                     }
                     }

@@ -208,7 +208,7 @@ struct WebHomeUsageCard: View {
 
     private func resetChip(_ date: Date?) -> some View {
         HStack(spacing: metrics.size(5)) {
-            Image(systemName: "clock").webProfileSized(11).opacity(0.55)
+            WebIcon("clock").webProfileSized(11).opacity(0.55)
             Text(verbatim: resetText(date)).font(metrics.monoFont(size: 10.5, weight: .medium))
         }
         .foregroundStyle(theme[.fg]).padding(.horizontal, metrics.size(8)).padding(.vertical, metrics.size(4))
@@ -246,7 +246,7 @@ struct HomeBottomRefreshButton: View {
     var body: some View {
         Button { Task { await refresh() } } label: {
             TimelineView(.animation(minimumInterval: 1 / 30, paused: !refreshing || metrics.reducesMotion)) { context in
-                Image(systemName: "arrow.clockwise").webProfileSized(12)
+                WebIcon("arrow.clockwise").webProfileSized(12)
                     .rotationEffect(.degrees(refreshing && !metrics.reducesMotion
                         ? context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 0.8) / 0.8 * 360 : 0))
             }

@@ -167,7 +167,7 @@ struct DisabledPaneOverlay: View {
 
     private var nativeBody: some View {
         VStack(spacing: metrics.space(.m)) {
-            Image(systemName: "pause.circle").webProfileSized(14)
+            WebIcon("pause.circle").webProfileSized(14)
                 .font(metrics.font(.title1))
                 .foregroundStyle(theme[.statusDisabled])
             Text("pane.disabled.title")

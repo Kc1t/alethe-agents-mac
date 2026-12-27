@@ -63,7 +63,7 @@ extension McpPanelContent {
                     if group.bundled {
                         Group {
                             if metrics.isWebInterface {
-                                Image(systemName: "lock").resizable().scaledToFit()
+                                WebIcon("lock").resizable().scaledToFit()
                                     .frame(width: metrics.size(11), height: metrics.size(11))
                             } else { Image(systemName: "lock.fill") }
                         }
@@ -108,7 +108,7 @@ extension McpPanelContent {
                         section == .servers ? McpManagerRoute(add: true) : McpManagerRoute(tab: .skills))
                 } label: {
                     HStack(spacing: metrics.size(6)) {
-                        Image(systemName: "plus").resizable().scaledToFit()
+                        WebIcon("plus").resizable().scaledToFit()
                             .frame(width: metrics.size(13), height: metrics.size(13))
                         Text((section == .servers ? "rightSidebar.mcp.addMore" : "mcp.manageSkills") as LocalizedStringKey)
                     }

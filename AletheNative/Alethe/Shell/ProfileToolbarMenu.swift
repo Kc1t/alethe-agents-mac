@@ -16,7 +16,7 @@ struct ProfileToolbarMenu: View {
             if metrics.isWebInterface, !sidebar {
                 Button { showsWebMenu.toggle() } label: {
                     HStack(spacing: metrics.size(6)) {
-                        Image(systemName: "person.2").resizable().scaledToFit()
+                        WebIcon("person.2").resizable().scaledToFit()
                             .frame(width: metrics.size(12), height: metrics.size(12))
                         Text(verbatim: environment.activeProfileName).lineLimit(1)
                     }
@@ -48,7 +48,7 @@ struct ProfileToolbarMenu: View {
                         Text(verbatim: environment.profileName(entry)).lineLimit(1)
                         Spacer(minLength: 0)
                         if entry.id == environment.profileID {
-                            Image(systemName: "checkmark").resizable().scaledToFit()
+                            WebIcon("checkmark").resizable().scaledToFit()
                                 .frame(width: metrics.size(14), height: metrics.size(14))
                         }
                     }
@@ -136,7 +136,7 @@ struct ProfileToolbarMenu: View {
                         .lineLimit(metrics.isWebInterface ? 1 : nil)
                 } icon: {
                     if metrics.isWebInterface {
-                        Image(systemName: "person.2")
+                        WebIcon("person.2")
                             .resizable().scaledToFit()
                             .frame(width: metrics.size(12), height: metrics.size(12))
                     } else {

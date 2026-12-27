@@ -44,7 +44,7 @@ struct AppIconGrid: View {
                     if let image = AppIcon.image(for: option) {
                         Image(nsImage: image).resizable().interpolation(.high).webProfileSized(56)
                     } else {
-                        Image(systemName: "app").webProfileSized(56)
+                        WebIcon("app").webProfileSized(56)
                     }
                 }
                 .frame(width: metrics.size(56), height: metrics.size(56))

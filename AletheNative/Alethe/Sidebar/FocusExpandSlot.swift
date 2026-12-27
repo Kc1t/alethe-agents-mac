@@ -38,7 +38,7 @@ struct FocusExpandSlot: View {
     private var button: some View {
         Button { expandsFocusedPane.toggle() } label: {
             Label { Text("leftSidebar.focusExpand") } icon: {
-                Image(systemName: PaneExpandAction.symbol).webProfileSized(14)
+                WebIcon(PaneExpandAction.symbol).webProfileSized(14)
             }
         }
         .help(Text(hint))

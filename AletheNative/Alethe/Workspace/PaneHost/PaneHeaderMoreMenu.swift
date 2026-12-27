@@ -19,7 +19,7 @@ struct PaneHeaderMoreMenu: View {
 
     var body: some View {
         WebMenu(content: { items }, label: {
-            Label("pane.web.moreActions", systemImage: "ellipsis")
+            Label { Text("pane.web.moreActions") } icon: { WebIcon("ellipsis").webProfileSized(12) }
         }, trailing: true, headerPinned: pinned)
         .fixedSize()
         .help(Text("pane.web.moreActions"))
@@ -29,19 +29,21 @@ struct PaneHeaderMoreMenu: View {
 
     @ViewBuilder private var items: some View {
         if !isShell {
-            Button("pane.web.recentChats") { environment.editorRequest = .conversations(location?.project.id) }
+            SidebarMenuButton("pane.web.recentChats", symbol: "clock") {
+                environment.editorRequest = .conversations(location?.project.id)
+            }
         }
+        ChatSwitchMenuItem(tab: tab, symbol: "arrow.2.squarepath")
         if let onHandoff {
-            Button("pane.web.handoff", action: onHandoff)
+            SidebarMenuButton("pane.web.handoff", symbol: "arrow.left.arrow.right", action: onHandoff)
         }
-        ChatSwitchMenuItem(tab: tab)
-        Button("pane.web.openInVscode") {
+        SidebarMenuButton("pane.web.openInVscode", symbol: "chevron.left.forwardslash.chevron.right") {
             if let project = location?.project {
                 OpenInActions.vsCode(tab.workingDirectory ?? project.folder, launchers: environment.launchers)
             }
         }
         if environment.terminals.states[tab.id] != nil {
-            Button("pane.web.restart") {
+            SidebarMenuButton("pane.web.restart", symbol: "arrow.triangle.2.circlepath") {
                 if let project = location?.project {
                     environment.terminals.restart(tab, in: project, environment: environment)
                 }
@@ -49,10 +51,11 @@ struct PaneHeaderMoreMenu: View {
             .disabled(location?.pane.isDisabled == true)
         }
         WebMenuDivider()
-        Button(pinned ? LocalizedStringKey("pane.web.unpinTopbar") : "pane.web.pinTopbar", action: onToggleTopbar)
+        SidebarMenuButton(pinned ? "pane.web.unpinTopbar" : "pane.web.pinTopbar", symbol: pinned ? "pin.slash" : "pin",
+                          action: onToggleTopbar)
         if canHideLane {
-            Button(isLaneVisible ? LocalizedStringKey("pane.web.hideTabsLane") : "pane.web.showTabsLane",
-                   action: onToggleLane)
+            SidebarMenuButton(isLaneVisible ? "pane.web.hideTabsLane" : "pane.web.showTabsLane",
+                              symbol: "sidebar.left", action: onToggleLane)
         }
     }
 }

@@ -153,13 +153,13 @@ struct PaneHeader: View {
     private var isShowingAgents: Bool { environment.workspace?.document.isShowingAgents == true }
 
     private var webGrip: some View {
-        PaneHeaderGrip(visible: headerHovering && !renaming, pinned: topbarPinned,
+        PaneHeaderGrip(visible: (headerHovering || topbarPinned) && !renaming, pinned: topbarPinned,
                        onDrag: onDrag)
     }
 
     private func webAction(_ symbol: String, _ label: LocalizedStringKey, active: Bool = false,
                            action: @escaping () -> Void) -> some View {
-        Button(action: action) { Label(label, systemImage: symbol) }
+        Button(action: action) { Label { Text(label) } icon: { WebIcon(symbol).webProfileSized(12) } }
             .buttonStyle(AletheTerminalHeaderActionStyle(pinned: topbarPinned, active: active, danger: symbol == "trash"))
             .help(Text(label)).accessibilityLabel(Text(label))
             .accessibilityAddTraits(active ? .isSelected : [])

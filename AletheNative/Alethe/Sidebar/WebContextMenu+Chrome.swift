@@ -41,9 +41,9 @@ struct WebMenuCheckRow: View {
 
     var body: some View {
         HStack(spacing: metrics.size(12)) {
-            Label { title } icon: { Image(systemName: symbol).webProfileSized(14) }
+            Label { title } icon: { WebIcon(symbol).webProfileSized(14) }
             Spacer(minLength: 0)
-            if selected { Image(systemName: "checkmark").webProfileSized(11) }
+            if selected { WebIcon("checkmark").webProfileSized(11) }
         }
     }
 }

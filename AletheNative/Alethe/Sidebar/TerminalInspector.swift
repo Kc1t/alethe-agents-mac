@@ -34,7 +34,9 @@ struct TerminalInspector: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: metrics.size(8)) {
                 Group {
-                    if let tab { AgentLogo(agent: tab.agent, size: 16) } else { Image(systemName: "terminal").webProfileSized(15) }
+                    if let tab {
+                        AgentLogo(agent: tab.agent, size: 16)
+                    } else { WebIcon("terminal").webProfileSized(15) }
                 }
                 .frame(width: metrics.size(24), height: metrics.size(24))
                 .background(theme[.bg])
@@ -46,7 +48,7 @@ struct TerminalInspector: View {
                     Text(verbatim: name).font(metrics.font(size: 12, weight: .semibold)).lineLimit(1)
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Circle().fill(theme[status]).frame(width: metrics.size(8), height: metrics.size(8))
-                Button { environment.inspectedPaneID = nil } label: { Image(systemName: "xmark").webProfileSized(12) }
+                Button { environment.inspectedPaneID = nil } label: { WebIcon("xmark").webProfileSized(12) }
                     .buttonStyle(.plain).accessibilityLabel(Text("editor.cancel"))
             }
             if !path.isEmpty {
@@ -146,7 +148,7 @@ struct TerminalInspector: View {
                         perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
             HStack(spacing: metrics.size(6)) {
-                Image(systemName: symbol).webProfileSized(14)
+                WebIcon(symbol).webProfileSized(14)
                 Text(label).lineLimit(1)
             }
             .padding(.horizontal, metrics.size(8)).frame(maxWidth: .infinity, alignment: .leading).frame(height: metrics.size(28))

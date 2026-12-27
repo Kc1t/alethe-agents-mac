@@ -14,6 +14,7 @@ struct WebContextMenuLayer: ViewModifier {
 private struct WebContextMenuLayerBody: View {
     private let host = WebMenuHost.shared
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.openSettings) private var openSettings
     @State private var origin: CGPoint = .zero
 
     var body: some View {
@@ -37,7 +38,11 @@ private struct WebContextMenuLayerBody: View {
         .background(WebMenuMonitor())
         .allowsHitTesting(host.presentation != nil)
         #if DEBUG
-        .task { if WebMenuSelfTest.enabled { await WebMenuSelfTest.run(environment) } }
+        .task {
+            if WebMenuSelfTest.enabled { await WebMenuSelfTest.run(environment) }
+            if ScreenTour.enabled { await ScreenTour.run(environment) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .aletheTourSettings)) { _ in openSettings() }
         #endif
     }
 }

@@ -88,9 +88,10 @@ enum WebMenuSelfTest {
         await open(CGPoint(x: frames[index].minX + 20, y: frames[index].midY), window)
         snapshot(window, snapshotName)
         let entries = WebMenuHost.shared.session?.entries ?? []
-        check(entries.count == 7, "the tab menu has its 7 items")
-        guard entries.count == 7 else { return }
-        entries[5].trigger()
+        let expected = workspace.document.workspace.tabs[index].kind == .project ? 8 : 7
+        check(entries.count == expected, "the tab menu has its \(expected) items")
+        guard entries.count == expected else { return }
+        entries[expected - 2].trigger()
         try? await Task.sleep(for: .milliseconds(250))
     }
 

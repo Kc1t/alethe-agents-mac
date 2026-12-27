@@ -65,7 +65,7 @@ struct HomeActions: View {
     private func row(_ title: LocalizedStringKey, icon: String, keys: String?, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: metrics.space(.m)) {
-                Image(systemName: icon).webProfileSized(14).frame(width: metrics.size(18)).foregroundStyle(theme[.textSecondary])
+                WebIcon(icon).webProfileSized(14).frame(width: metrics.size(18)).foregroundStyle(theme[.textSecondary])
                 if metrics.isWebInterface { Text(webTitle(id)).font(metrics.font(size: 12)) } else { Text(title) }
                 Spacer()
                 if let keys, !metrics.isWebInterface { Text(verbatim: keys).font(metrics.font(.footnote))

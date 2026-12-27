@@ -26,6 +26,7 @@ struct SidebarListAppearance: ViewModifier {
 struct SidebarDisclosure<Content: View, Label: View>: View {
     let isGroup: Bool
     let firstRootGroup: Bool
+    let collapsible: Bool
     let item: SidebarItem
     private let expansion: Binding<Bool>?
     let content: Content
@@ -37,10 +38,12 @@ struct SidebarDisclosure<Content: View, Label: View>: View {
     @Environment(\.sidebarGroupDepth) private var depth
     @Environment(\.sidebarFirstRootGroup) private var inheritedFirstRootGroup
 
-    init(isGroup: Bool, item: SidebarItem, firstRootGroup: Bool = false, isExpanded: Binding<Bool>? = nil,
+    init(isGroup: Bool, item: SidebarItem, firstRootGroup: Bool = false, collapsible: Bool = true,
+         isExpanded: Binding<Bool>? = nil,
          @ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) {
         self.isGroup = isGroup
         self.firstRootGroup = firstRootGroup
+        self.collapsible = collapsible
         self.item = item
         expansion = isExpanded
         self.content = content()
@@ -51,7 +54,7 @@ struct SidebarDisclosure<Content: View, Label: View>: View {
 
     @ViewBuilder var body: some View {
         if metrics.isWebInterface {
-            webDisclosure
+            Group { if metrics.style == .clean { cleanDisclosure } else { webDisclosure } }
                 .animation(Motion.SidebarEffect.collapse.animation(reduceMotion: metrics.reducesMotion),
                            value: binding.wrappedValue)
         } else {
@@ -66,6 +69,25 @@ struct SidebarDisclosure<Content: View, Label: View>: View {
         }
     }
 
+    private var showsToggle: Bool { isGroup || collapsible }
+
+    private var cleanDisclosure: some View {
+        Group {
+            label
+                .tag(item)
+                .onTapGesture { if isGroup { toggle() } }
+                .environment(\.sidebarRowToggle, showsToggle
+                    ? SidebarRowToggle(collapsed: !binding.wrappedValue, perform: toggle) : nil)
+            if binding.wrappedValue {
+                content.environment(\.sidebarGroupDepth, depth + (isGroup ? 1 : 0))
+                    .environment(\.sidebarRowToggle, nil)
+                    .padding(.leading, metrics.size(isGroup ? 14 : 0))
+                    .transition(metrics.reducesMotion ? .identity : .opacity.animation(
+                        Motion.SidebarEffect.collapseOpacity.animation(reduceMotion: false)))
+            }
+        }
+    }
+
     private var webDisclosure: some View {
         Group {
             label
@@ -73,7 +95,7 @@ struct SidebarDisclosure<Content: View, Label: View>: View {
                 .onTapGesture { if isGroup { toggle() } }
                 .overlay(alignment: .bottomTrailing) {
                     Button { toggle() } label: {
-                        Image(systemName: "chevron.down").webProfileSized(isGroup ? 14 : (metrics.style == .clean ? 13 : 15))
+                        WebIcon("chevron.down").webProfileSized(isGroup ? 14 : (metrics.style == .clean ? 13 : 15))
                             .rotationEffect(.degrees(binding.wrappedValue ? 0 : -90))
                             .animation(Motion.SidebarEffect.chevron.animation(reduceMotion: metrics.reducesMotion),
                                        value: binding.wrappedValue)
@@ -114,7 +136,17 @@ struct SidebarLabelStyle: LabelStyle {
     @Environment(\.metrics) private var metrics
 
     @ViewBuilder func makeBody(configuration: Configuration) -> some View {
-        if metrics.isWebInterface {
+        if metrics.isWebInterface && metrics.style == .clean {
+            HStack(spacing: metrics.size(9)) {
+                if isGroup || iconSize == 16 {
+                    SidebarRowLead { configuration.icon }
+                } else {
+                    configuration.icon.fixedSize().frame(minWidth: metrics.size(15))
+                }
+                configuration.title
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else if metrics.isWebInterface {
             HStack(spacing: metrics.size(isGroup ? 8 : 9)) {
                 if !isGroup {
                     configuration.icon
@@ -144,14 +176,24 @@ struct SidebarWebRow: ViewModifier {
     @Environment(\.sidebarWebDrag) private var drag
     @State private var hovering = false
 
+    private var clean: Bool { metrics.style == .clean }
+
+    private var topGap: CGFloat {
+        if clean { return kind == .terminal ? 0 : 6 }
+        if kind == .group { return first || (metrics.style == .normal && inheritedFirstRootGroup) ? 12 : 22 }
+        return kind == .project ? 6 : 0
+    }
+
     @ViewBuilder func body(content: Content) -> some View {
         if metrics.isWebInterface {
             content
+                .environment(\.sidebarRowHovering, hovering && drag?.isDragging != true)
                 .padding(.leading, metrics.size(kind == .terminal ? 26 : 10))
-                .padding(.trailing, metrics.size(kind == .group ? 32 : kind == .project ? 37 : 8))
-                .frame(height: metrics.size(kind == .group ? 24 : 28))
+                .padding(.trailing, metrics.size(clean ? 8 : kind == .group ? 32 : kind == .project ? 37 : 8))
+                .frame(height: metrics.size(kind == .group && !clean ? 24 : 28))
                 .background(theme[.panelHover].opacity(hovering && !focused && drag?.isDragging != true ? 1 : 0),
-                            in: RoundedRectangle(cornerRadius: kind == .group ? metrics.size(6) : metrics.radius(.md)))
+                            in: RoundedRectangle(cornerRadius: kind == .group && !clean
+                            ? metrics.size(6) : metrics.radius(.md)))
                 .contentShape(Rectangle())
                 .onHover { hovering = $0 }
                 .background {
@@ -165,12 +207,10 @@ struct SidebarWebRow: ViewModifier {
                     }
                 }
                 .accessibilityAddTraits(picked ? .isSelected : [])
-                .padding(.top,
-                    metrics.size(kind == .group ? ((first || (metrics.style == .normal && inheritedFirstRootGroup))
-                        ? 12 : 22) : kind == .project ? 6 : 0))
-                .padding(.bottom, metrics.size(kind == .group ? 2 : 0))
+                .padding(.top, metrics.size(topGap))
+                .padding(.bottom, metrics.size(kind == .group && !clean ? 2 : 0))
                 .overlay(alignment: .leading) {
-                    ForEach(0..<depth, id: \.self) { level in
+                    ForEach(0..<(clean ? 0 : depth), id: \.self) { level in
                         Rectangle().fill(theme[.border].opacity(0.55))
                             .frame(width: metrics.size(1))
                             .offset(x: -metrics.size((metrics.style == .clean ? 8
@@ -204,7 +244,7 @@ struct SidebarWebGroupEmpty: View {
             .padding(.vertical, metrics.size(metrics.style == .clean ? 4 : 7))
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .leading) {
-                ForEach(0..<depth, id: \.self) { level in
+                ForEach(0..<(metrics.style == .clean ? 0 : depth), id: \.self) { level in
                     Rectangle().fill(theme[.border].opacity(0.55))
                         .frame(width: metrics.size(1))
                         .offset(x: -metrics.size((metrics.style == .clean ? 8 : 7) + CGFloat(level) * (metrics.style == .clean ? 11 : 10)))

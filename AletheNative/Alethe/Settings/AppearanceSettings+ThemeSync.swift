@@ -49,7 +49,7 @@ struct WebThemeSyncPicker: View {
         let active = editing == slot
         return Button { editing = slot } label: {
             HStack(spacing: metrics.size(8)) {
-                Image(systemName: slot == .dark ? "moon" : "sun.max").webProfileSized(15)
+                WebIcon(slot == .dark ? "moon" : "sun.max").webProfileSized(15)
                 VStack(alignment: .leading, spacing: metrics.size(1)) {
                     Text(label(for: slot)).font(metrics.font(size: 10)).foregroundStyle(theme[.fgMuted])
                     themeName(sync[slot]).font(metrics.font(size: 12, weight: .semibold))

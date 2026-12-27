@@ -212,6 +212,11 @@ private struct ViewCommands: Commands {
             .keyboardShortcut("e", modifiers: environment.metrics.isWebInterface ? .command : [.command, .option])
         }
         CommandGroup(after: .help) {
+            if environment.metrics.isWebInterface {
+                Button("chrome.whatsNew") {
+                    NotificationCenter.default.post(name: .aletheOpenTitleBarNews, object: nil)
+                }
+            }
             Button("menu.help.showSetup") {
                 environment.preferences?.update { $0.setupHidden = nil }
                 environment.showingHome = true

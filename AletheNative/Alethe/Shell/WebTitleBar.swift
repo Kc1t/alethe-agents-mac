@@ -23,7 +23,7 @@ struct WebTitleBar: View {
                 WebWindowControls()
                     .padding(.trailing, metrics.size(2))
                 Button { showsMenu.toggle() } label: {
-                    Image(systemName: "line.3.horizontal")
+                    WebIcon("line.3.horizontal")
                         .resizable().scaledToFit()
                         .frame(width: metrics.size(14), height: metrics.size(14))
                 }
@@ -31,10 +31,12 @@ struct WebTitleBar: View {
                 .help(Text("chrome.mainMenu"))
                 .accessibilityLabel(Text("chrome.mainMenu"))
                 .accessibilityIdentifier("chrome.mainMenu")
-                .webTitleBarPopover(isPresented: $showsMenu, width: 220, trailing: false) {
+                .webTitleBarPopover(isPresented: $showsMenu, width: 248, trailing: false) {
                     WebWindowMenu { showsMenu = false }
                 }
-                icon("sidebar.left", label: "chrome.toggleSidebar", id: "chrome.toggleSidebar", isOn: sidebarVisible, side: 28) {
+                icon("sidebar.left", lucide: sidebarVisible ? "panel-left-close" : "panel-left-open",
+                     label: "chrome.toggleSidebar", id: "chrome.toggleSidebar",
+                     side: 28) {
                     sidebarVisible.toggle()
                 }
                 .help(Text(sidebarVisible ? "titlebar.sidebar.close" : "titlebar.sidebar.open"))
@@ -43,10 +45,6 @@ struct WebTitleBar: View {
                 }
                 .help(Text("chrome.homeShortcut"))
                 .disabled(environment.workspace == nil)
-                if threeAreas {
-                    icon("newspaper", label: "chrome.whatsNew", id: "chrome.whatsNew", size: 13) { showsNews.toggle() }
-                        .webTitleBarNewsBadge()
-                }
                 if threeAreas { Spacer(minLength: 0) }
             }
             .padding(.trailing, metrics.size(8))
@@ -67,10 +65,6 @@ struct WebTitleBar: View {
                         NotificationsButton()
                             .buttonStyle(AletheIconButtonStyle(side: 26))
                             .fixedSize()
-                        if !threeAreas {
-                            icon("newspaper", label: "chrome.whatsNew", id: "chrome.whatsNew", size: 13) { showsNews.toggle() }
-                                .webTitleBarNewsBadge()
-                        }
                         if shown(.sync) {
                             SyncToolbarItem()
                                 .labelStyle(.iconOnly)
@@ -93,7 +87,7 @@ struct WebTitleBar: View {
                         if shown(.memory) { WebTitleBarMemoryPill() }
                         if shown(.router9) { Router9ToolbarItem() }
                         Button { NotificationCenter.default.post(name: .aletheCustomizeTitleBar, object: nil) } label: {
-                            Image(systemName: "pencil").resizable().scaledToFit()
+                            WebIcon("pencil").resizable().scaledToFit()
                                 .frame(width: metrics.size(12), height: metrics.size(12))
                         }
                         .buttonStyle(AletheIconButtonStyle(side: 24))
@@ -116,8 +110,8 @@ struct WebTitleBar: View {
             .defaultScrollAnchor(.trailing)
             .frame(maxWidth: accessoryWidth > 0 ? accessoryWidth : nil)
             .layoutPriority(1)
-            icon("sidebar.right", label: "menu.view.showRightSidebar", id: "chrome.toggleRightSidebar",
-                isOn: environment.rightSidebarVisible) {
+            icon("sidebar.right", lucide: environment.rightSidebarVisible ? "panel-right-close" : "panel-right-open",
+                 label: "menu.view.showRightSidebar", id: "chrome.toggleRightSidebar") {
                 environment.rightSidebarVisible.toggle()
             }
             .help(Text(environment.rightSidebarVisible ? "titlebar.right.close" : "titlebar.right.open"))
@@ -137,16 +131,18 @@ struct WebTitleBar: View {
         .accessibilityIdentifier("chrome.titleBar")
         .preference(key: WebTitleBarNewsKey.self, value: showsNews)
         .onReceive(NotificationCenter.default.publisher(for: .aletheCloseTitleBarNews)) { _ in showsNews = false }
+        .onReceive(NotificationCenter.default.publisher(for: .aletheOpenTitleBarNews)) { _ in showsNews = true }
     }
 
     private func shown(_ item: ToolbarItemKind) -> Bool {
         (environment.preferences?.document ?? PreferencesDocument()).showsToolbarItem(item)
     }
 
-    private func icon(_ symbol: String, label: LocalizedStringKey, id: String, isOn: Bool = false, size: CGFloat = 14, side: CGFloat = 28,
+    private func icon(_ symbol: String, lucide: String? = nil, label: LocalizedStringKey, id: String,
+                      isOn: Bool = false, size: CGFloat = 14, side: CGFloat = 28,
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            WebIcon(symbol, lucide: lucide)
                 .resizable().scaledToFit()
                 .frame(width: metrics.size(size), height: metrics.size(size))
         }

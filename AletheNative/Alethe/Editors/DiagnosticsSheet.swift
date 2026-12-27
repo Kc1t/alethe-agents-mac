@@ -41,11 +41,11 @@ struct DiagnosticsSheet: View {
     private var webBody: some View {
         VStack(spacing: 0) {
             HStack(spacing: metrics.size(8)) {
-                Image(systemName: "exclamationmark.shield").webProfileSized(16)
+                WebIcon("exclamationmark.shield").webProfileSized(16)
                     .foregroundStyle(theme[.statusStopped])
                 Text("diagnostics.title").font(metrics.font(size: 14, weight: .semibold))
                 Spacer(minLength: 0)
-                Button(action: dismiss) { Image(systemName: "xmark").webProfileSized(14) }
+                Button(action: dismiss) { WebIcon("xmark").webProfileSized(14) }
                     .accessibilityLabel(Text("settings.web.close"))
             }
             .padding(.horizontal, metrics.size(16)).padding(.vertical, metrics.size(12))
@@ -68,7 +68,7 @@ struct DiagnosticsSheet: View {
                     Label(copied ? "diagnostics.copied" : "diagnostics.copy", systemImage: "doc.on.doc")
                 }.accessibilityIdentifier("diagnostics.copy")
                 Button("diagnostics.exportJSON") { diagnostics.exportReport() }
-                Button { diagnostics.clearRecent() } label: { Image(systemName: "trash").webProfileSized(12) }
+                Button { diagnostics.clearRecent() } label: { WebIcon("trash").webProfileSized(12) }
                     .accessibilityLabel(Text("diagnostics.clear"))
             }
             .font(metrics.font(size: 11))

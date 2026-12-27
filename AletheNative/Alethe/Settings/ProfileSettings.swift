@@ -184,17 +184,19 @@ private struct ProfileRow: View {
             }
             HStack(spacing: metrics.space(.xs)) {
                 Button(action: onRename) {
-                    Label { Text("settings.profiles.rename") } icon: { Image(systemName: "pencil").webProfileSized(14) }
+                    Label { Text("settings.profiles.rename") } icon: { WebIcon("pencil").webProfileSized(14) }
                 }
                 .help(Text("settings.profiles.rename"))
                 .accessibilityIdentifier("settings.profiles.rename.\(name)")
                 Button(action: onDuplicate) {
-                    Label { Text("settings.profiles.duplicate") } icon: { Image(systemName: "plus.square.on.square").webProfileSized(14) }
+                    Label { Text("settings.profiles.duplicate") } icon: {
+                        WebIcon("plus.square.on.square").webProfileSized(14)
+                    }
                 }
                 .help(Text("settings.profiles.duplicate"))
                 .accessibilityIdentifier("settings.profiles.duplicate.\(name)")
                 Button(action: onDelete) {
-                    Label { Text("settings.profiles.delete") } icon: { Image(systemName: "trash").webProfileSized(14) }
+                    Label { Text("settings.profiles.delete") } icon: { WebIcon("trash").webProfileSized(14) }
                 }
                 .help(Text(isRunning ? "settings.profiles.delete.running" : "settings.profiles.delete"))
                 .disabled(isRunning)

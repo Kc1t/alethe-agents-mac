@@ -9,6 +9,20 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+### Interface parity with Windows
+- The clean style now has the Windows sidebar: one row of tools on top, New agent below it, groups and projects with
+  their icon on the left that turns into a chevron on hover, and no section header, guide lines or footer dividers.
+- The interface uses the same icon set as Windows (Lucide) instead of the system symbols.
+- The group, project, terminal, tab, grid and terminal header menus have the Windows items, order and wording. Actions
+  that only the Mac has moved to More options in the project menu, and the terminal inspector stays in the terminal
+  menu. `[Mac-only]` See MD-049.
+- New session opens as a Terminal or a Chat, with an Orchestrate switch and its Minimal or With board style, and
+  remembers the last choice.
+- Preferences has its own pages for AI Memory, Playbooks, Telemetry and Tutorials, in the Windows order.
+- Grid tabs start turned off, as on Windows; turn them on from the project tab.
+- The title bar, the main menu, the right sidebar tabs and the local account row match Windows.
+- Portuguese texts treat Alethe as feminine everywhere.
+
 ### Distribution
 - First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README
   opens with the install steps.

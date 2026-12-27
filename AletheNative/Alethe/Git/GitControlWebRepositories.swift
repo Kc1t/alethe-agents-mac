@@ -79,7 +79,7 @@ struct GitRepositoryPicker: View {
 
     private func row(_ repository: DiscoveredRepository) -> some View {
         HStack(spacing: metrics.size(10)) {
-            Image(systemName: "folder").webProfileSized(14)
+            WebIcon("folder").webProfileSized(14)
             VStack(alignment: .leading, spacing: metrics.size(1)) {
                 Text(verbatim: repository.name)
                 if !repository.relative.isEmpty {
@@ -88,7 +88,7 @@ struct GitRepositoryPicker: View {
             }
             Spacer(minLength: metrics.size(8))
             if let count = model.changeCounts[repository.root.path], count > 0 { GitCountBadge(count: count) }
-            Image(systemName: "checkmark").webProfileSized(11)
+            WebIcon("checkmark").webProfileSized(11)
                 .opacity(repository.root.path == model.root?.path ? 1 : 0)
         }
     }

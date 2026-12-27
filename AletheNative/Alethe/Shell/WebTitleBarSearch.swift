@@ -111,7 +111,7 @@ struct WebTitleBarSearch: View {
                                         if let agent = hit.agent, agent != "shell" {
                                             AgentLogo(agent: agent, size: 14)
                                         } else {
-                                            Image(systemName: hit.symbol).resizable().scaledToFit()
+                                            WebIcon(hit.symbol).resizable().scaledToFit()
                                                 .frame(width: metrics.size(14), height: metrics.size(14))
                                         }
                                         Text(verbatim: hit.title).font(metrics.font(size: 13, weight: .medium)).lineLimit(1)

@@ -68,7 +68,7 @@ struct McpPanelContent: View {
             Group {
                 if metrics.isWebInterface {
                     HStack(spacing: metrics.size(7)) {
-                        Image(systemName: "magnifyingglass").resizable().scaledToFit()
+                        WebIcon("magnifyingglass").resizable().scaledToFit()
                             .frame(width: metrics.size(13), height: metrics.size(13)).foregroundStyle(theme[.fgFaint])
                         TextField(
                             text: $query, prompt: Text((section == .servers ? "mcp.search" : "mcp.searchSkills") as LocalizedStringKey)

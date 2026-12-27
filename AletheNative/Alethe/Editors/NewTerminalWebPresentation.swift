@@ -35,7 +35,7 @@ struct NewTerminalRowSelect<Selection: Hashable, Icon: View>: View {
                         .foregroundStyle(theme[.fgFaint]).lineLimit(1)
                         .frame(maxWidth: metrics.size(210), alignment: .trailing)
                 }
-                Image(systemName: "chevron.down").font(metrics.font(size: 13))
+                WebIcon("chevron.down").webProfileSized(13)
                     .foregroundStyle(theme[.fgFaint])
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
@@ -109,7 +109,7 @@ struct NewTerminalRowSelect<Selection: Hashable, Icon: View>: View {
                                     }
                                 }.frame(maxWidth: .infinity, alignment: .leading)
                                 if value == selection {
-                                    Image(systemName: "checkmark").font(metrics.font(size: 13))
+                                    WebIcon("checkmark").webProfileSized(13)
                                         .foregroundStyle(theme[.accent])
                                 }
                             }

@@ -36,7 +36,7 @@ struct AgentsView: View {
             VStack(spacing: metrics.isWebInterface ? 0 : metrics.space(.s)) {
                 if metrics.isWebInterface {
                     WebSidebarHeader(trailing: 8) {
-                        Image(systemName: "cpu").resizable().scaledToFit()
+                        WebIcon("cpu").resizable().scaledToFit()
                             .frame(width: metrics.size(15), height: metrics.size(15))
                         Text("rightSidebar.agents").lineLimit(1)
                         Text((planner == nil ? "rightSidebar.agents.scopeAll" : "rightSidebar.agents.scopeFocused") as LocalizedStringKey)

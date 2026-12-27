@@ -109,7 +109,6 @@ struct OrchestrationSettings: View {
             } header: { label("orchestrationRoles") } footer: { label("orchestrationRolesDesc") }
             WorkspaceControlSection(settings: binding(\.self))
             OrchestrationRoutingSection(settings: binding(\.self))
-            PlaybooksSettingsSection()
         }
         .accessibilityIdentifier("settings.orchestration")
         .task { if metrics.isWebInterface { codexModels = await environment.orchestrator.codexModelChoices() } }

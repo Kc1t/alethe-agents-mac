@@ -94,10 +94,11 @@ struct FeatureRow: View {
 
 private struct FeatureOptions: View {
     let feature: Feature
+    @Environment(\.metrics) private var metrics
 
     var body: some View {
         if case .aiMemory = feature {
-            AiMemoryOptions()
+            if !metrics.isWebInterface { AiMemoryOptions() }
         } else if case .graphify = feature {
             GraphifyOptions()
         } else if case .playwright = feature {
@@ -183,7 +184,7 @@ private struct GSDSyncOptions: View {
             Button {
                 models.append(ModelEntry(name: ""))
             } label: {
-                Label { Text("features.gsdSync.addModel") } icon: { Image(systemName: "plus").webProfileSized(14) }
+                Label { Text("features.gsdSync.addModel") } icon: { WebIcon("plus").webProfileSized(14) }
             }
             .accessibilityIdentifier("settings.gsdSync.add")
         } label: {
@@ -212,7 +213,7 @@ private struct GSDSyncOptions: View {
                     models.removeAll { $0.id == model.id }
                     store()
                 } label: {
-                    Image(systemName: "minus.circle").webProfileSized(14)
+                    WebIcon("minus.circle").webProfileSized(14)
                 }
                 .buttonStyle(.borderless)
                 .help(Text("features.gsdSync.removeModel"))

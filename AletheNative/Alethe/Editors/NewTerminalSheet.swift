@@ -17,11 +17,13 @@ struct NewTerminalSheet: View {
     @Environment(\.theme) var theme
     @Environment(\.metrics) var metrics
 
-    enum SessionMode: Hashable { case terminal, orchestration }
+    enum SessionMode: String, Hashable { case terminal, chat, orchestration }
 
     static let plannerAgents: [AgentKind] = [.claude, .codex]
 
     @State var mode: SessionMode = .terminal
+    @State var orchestrate = false
+    @State var withBoard = false
     @State var agent: AgentKind = .claude
     @State var projectID: ProjectID?
     @State var folder = ""
@@ -43,8 +45,11 @@ struct NewTerminalSheet: View {
     var descriptor: AgentDescriptor? { registry.descriptor(for: agent) }
     private var plannerAgents: [AgentKind] { agents.filter(Self.plannerAgents.contains) }
     var canOrchestrate: Bool { targetPane == nil && !plannerAgents.isEmpty }
-    var orchestrating: Bool { canOrchestrate && mode == .orchestration }
-    var modeAgents: [AgentKind] { orchestrating ? plannerAgents : agents }
+    var canChat: Bool { metrics.isWebInterface && targetPane == nil && !plannerAgents.isEmpty }
+    var chatting: Bool { canChat && mode == .chat }
+    var orchestrating: Bool { canOrchestrate && (metrics.isWebInterface ? orchestrate : mode == .orchestration) }
+    var opensBoard: Bool { orchestrating && (withBoard || !metrics.isWebInterface) }
+    var modeAgents: [AgentKind] { orchestrating || chatting ? plannerAgents : agents }
     var router9: Router9Controller { environment.router9 }
     var routingAvailable: Bool {
         Router9.routingAvailable(router9.preferences, hasAPIKey: router9.hasAPIKey, hasInstall: router9.hasInstall,
@@ -56,13 +61,15 @@ struct NewTerminalSheet: View {
     @State private var webContentHeight: CGFloat = 440
     @State private var advanced = false
     @State var createMore = false
-    @FocusState private var pathFocused: Bool
+    @FocusState var pathFocused: Bool
 
     var body: some View {
         Group {
             if metrics.isWebInterface { webBody } else { nativeBody }
         }
     }
+
+    private var cornerRadius: CGFloat { metrics.size(metrics.style == .clean ? 6 : 20) }
 
     private var webBody: some View {
         VStack(spacing: 0) {
@@ -71,7 +78,7 @@ struct NewTerminalSheet: View {
                     .font(metrics.font(size: 17, weight: .semibold))
                 Spacer()
                 Button(action: close) {
-                    Image(systemName: "xmark").font(metrics.font(size: 14))
+                    WebIcon("xmark").webProfileSized(14)
                         .frame(width: metrics.size(26), height: metrics.size(26))
                 }
                 .buttonStyle(AletheWorkspaceActionStyle())
@@ -85,42 +92,16 @@ struct NewTerminalSheet: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: metrics.size(14)) {
+                    if canChat {
+                        NewTerminalModeField(mode: $mode).zIndex(5)
+                    }
                     if canOrchestrate {
-                        webField("newTerminal.mode") {
-                            NewTerminalRowSelect(selection: $mode, options: [.terminal, .orchestration],
-                                title: {
-                                    String(localized: $0 == .terminal
-                                        ? "newTerminal.mode.terminal"
-                                        : "newTerminal.mode.orchestration")
-                                },
-                                detail: {
-                                    String(localized: $0 == .terminal
-                                        ? "newTerminal.mode.terminal.detail"
-                                        : "newTerminal.web.orchestrationDetail")
-                                },
-                                side: {
-                                    String(localized: $0 == .terminal
-                                        ? "newTerminal.web.terminalSide"
-                                        : "newTerminal.web.orchestrationSide")
-                                },
-                                autofocus: true) { value in
-                                Image(systemName: value == .terminal ? "terminal" : "point.3.connected.trianglepath.dotted")
-                                    .font(metrics.font(size: 15))
-                            }
-                            .accessibilityIdentifier("newTerminal.mode")
-                        }.zIndex(4)
+                        NewTerminalOrchestrationField(on: $orchestrate, board: $withBoard).zIndex(4)
                     }
                     webField(orchestrating ? "newTerminal.planner" : "newTerminal.agent") {
                         NewTerminalRowSelect(selection: $agent, options: modeAgents,
-                            title: { AgentLabels.name(for: $0.rawValue) }, autofocus: !canOrchestrate) { kind in
-                            if registry.descriptor(for: kind)?.isShell == true {
-                                Image(systemName: "terminal").font(metrics.font(size: 17))
-                            } else {
-                                AgentLogo(agent: kind.rawValue, size: 17)
-                                    .frame(width: metrics.size(17), height: metrics.size(17))
-                                    .clipped()
-                            }
-                        }
+                            title: { AgentLabels.name(for: $0.rawValue) }, autofocus: !canChat,
+                            icon: agentIcon)
                         .accessibilityIdentifier("newTerminal.agent")
                     }.zIndex(3)
                     VStack(alignment: .leading, spacing: metrics.size(7)) {
@@ -137,11 +118,11 @@ struct NewTerminalSheet: View {
                                 let parts = path.split(separator: "/")
                                 return parts.count > 2 ? "…/" + parts.suffix(2).joined(separator: "/") : path
                             }) { _ in
-                            Image(systemName: "folder").font(metrics.font(size: 15))
+                            WebIcon("folder").webProfileSized(15)
                         }
                         .accessibilityIdentifier("newTerminal.folder")
                     }.zIndex(2)
-                    if orchestrating {
+                    if orchestrating && !chatting {
                         webField("newTerminal.goal") {
                             TextEditor(text: $prompt)
                                 .font(metrics.font(size: 13))
@@ -155,10 +136,10 @@ struct NewTerminalSheet: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Button { advanced.toggle() } label: {
                             HStack(spacing: metrics.size(6)) {
-                                Image(systemName: advanced ? "chevron.down" : "chevron.right")
-                                    .font(metrics.font(size: 9))
+                                WebIcon(advanced ? "chevron.down" : "chevron.right").webProfileSized(9)
                                 Text("newTerminal.web.advanced").font(metrics.font(size: 12))
-                                Text("newTerminal.web.advancedHint").font(metrics.font(size: 11))
+                                Text(unrestricted ? "newTerminal.unrestricted" : "newTerminal.web.advancedOff")
+                                    .font(metrics.font(size: 11))
                                     .foregroundStyle(theme[.fgFaint])
                             }
                         }.buttonStyle(.plain)
@@ -186,7 +167,7 @@ struct NewTerminalSheet: View {
             .frame(maxHeight: explicitModalHeight ? .infinity : nil)
             Rectangle().fill(theme[.border]).frame(height: metrics.size(1))
             HStack(spacing: metrics.size(10)) {
-                if !orchestrating && targetPane == nil {
+                if !opensBoard && targetPane == nil {
                     Button { createMore.toggle() } label: {
                         HStack(spacing: metrics.size(9)) {
                             Capsule().fill(theme[createMore ? .panelHover : .bgSunken])
@@ -211,6 +192,8 @@ struct NewTerminalSheet: View {
                             Text("newSubTab.add")
                         } else if orchestrating {
                             Text("newTerminal.createOrchestration")
+                        } else if chatting {
+                            Text("newTerminal.web.openChat")
                         } else {
                             Text(verbatim: String(format: String(localized: "newTerminal.web.openAgent"),
                                                   AgentLabels.name(for: agent.rawValue)))
@@ -232,169 +215,31 @@ struct NewTerminalSheet: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(theme[.fg])
-        .background(theme[.bgElevated], in: RoundedRectangle(cornerRadius: metrics.size(20)))
-        .overlay(RoundedRectangle(cornerRadius: metrics.size(20))
+        .background(theme[.bgElevated], in: RoundedRectangle(cornerRadius: cornerRadius))
+        .overlay(RoundedRectangle(cornerRadius: cornerRadius)
             .strokeBorder(theme[.borderStrong], lineWidth: metrics.size(1)))
         .newTerminalDropdownLayer()
         .onAppear(perform: loadInitial)
         .task { if router9.preferences.enabled { await router9.watch() } }
         .onChange(of: agent) { _, _ in unrestricted = startsUnrestricted; model = "" }
-        .onChange(of: mode) { _, _ in
-            if !modeAgents.contains(agent) { agent = modeAgents.first ?? agent }
+        .onChange(of: mode) { _, _ in keepAllowedAgent() }
+        .onChange(of: orchestrate) { _, _ in keepAllowedAgent() }
+    }
+
+    @ViewBuilder private func agentIcon(_ kind: AgentKind) -> some View {
+        if registry.descriptor(for: kind)?.isShell == true {
+            WebIcon("terminal").webProfileSized(17)
+        } else {
+            AgentLogo(agent: kind.rawValue, size: 17)
+                .frame(width: metrics.size(17), height: metrics.size(17))
+                .clipped()
         }
     }
 
-    private func webField<Content: View>(_ key: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    func webField<Content: View>(_ key: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: metrics.size(7)) {
             Text(key).font(metrics.font(size: 12)).foregroundStyle(theme[.fgMuted])
             content()
         }
-    }
-
-    private var webAdvanced: some View {
-        VStack(alignment: .leading, spacing: metrics.size(10)) {
-            if targetPane == nil {
-                WebDropdown(selection: $projectID, options: workspace.document.projects.map { Optional($0.id) }) { id in
-                    Text(verbatim: workspace.document.projects.first { Optional($0.id) == id }?.name ?? "")
-                }.accessibilityLabel(Text("newTerminal.project"))
-                .onChange(of: projectID) { _, _ in
-                    folder = project?.folder ?? ""
-                    gridChoice = NewTerminalGridChoice(project?.shownGridID)
-                    loadWorktreeDefaults()
-                }
-                if let project {
-                    NewTerminalGridRow(
-                        project: project,
-                        choice: $gridChoice
-                    ) {
-                        if problem == nil { create() }
-                    }
-                }
-            }
-            if ModelDiscovery.modelFlag(for: agent) != nil {
-                LabeledContent("newTerminal.model") {
-                    HStack {
-                        WebModelDropdown(selection: $model, models: models, provider: AgentLabels.name(for: agent.rawValue),
-                            loading: modelsLoading, includesDefault: true)
-                            .accessibilityLabel(Text("newTerminal.model.choices"))
-                            .accessibilityIdentifier("newTerminal.model.choices")
-                    }.accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("newTerminal.model")
-                }
-                .task(id: agent) { await discoverModels() }
-            }
-
-            if descriptor?.unrestrictedFlag != nil {
-                webPermission("newTerminal.unrestricted", detail: String(localized: "newTerminal.web.permissionDetail"),
-                              symbol: "bolt", value: $unrestricted)
-                .accessibilityIdentifier("newTerminal.unrestricted")
-            }
-
-            if routingAvailable { router9Rows }
-
-            if descriptor?.isShell == false {
-                Toggle(isOn: $ownWorktree) {
-                    Text("newTerminal.worktree")
-                    Text("newTerminal.worktree.detail").font(metrics.font(.footnote))
-                }
-                .accessibilityIdentifier("newTerminal.worktree")
-                if ownWorktree {
-                    WebDropdown(selection: $worktreeMode, options: [.gitWorktree, .localCopy]) {
-                        Text($0 == .gitWorktree ? "newTerminal.worktree.mode.gitWorktree" : "newTerminal.worktree.mode.localCopy")
-                    }.accessibilityLabel(Text("newTerminal.worktree.mode"))
-                        .accessibilityIdentifier("newTerminal.worktreeMode")
-                }
-                if let worktreeError {
-                    VStack(alignment: .leading, spacing: metrics.space(.xs)) {
-                        Text("newTerminal.worktree.failed")
-                        Text(verbatim: worktreeError).font(metrics.font(.footnote).monospaced())
-                    }
-                    .foregroundStyle(theme[.statusStopped])
-                    .accessibilityIdentifier("newTerminal.worktreeError")
-                }
-            }
-
-            if descriptor?.isShell == false && !orchestrating {
-                LabeledContent(orchestrating ? LocalizedStringKey("newTerminal.goal") : "newTerminal.prompt") {
-                    TextEditor(text: $prompt)
-                        .font(metrics.font(.body))
-                        .frame(minHeight: metrics.size(70))
-                        .scrollContentBackground(.hidden)
-                        .padding(metrics.space(.xs))
-                        .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
-                        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.sm)).strokeBorder(theme[.border]))
-                        .accessibilityIdentifier("newTerminal.prompt")
-                }
-            }
-
-            webField("newTerminal.web.folderPath") {
-                TextField(text: $folder) { Text("newTerminal.folder") }
-                    .textFieldStyle(.plain)
-                    .font(metrics.monoFont(size: 11, weight: .regular))
-                    .focused($pathFocused)
-                    .padding(.horizontal, metrics.size(10))
-                    .frame(height: metrics.size(32))
-                    .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.size(8)))
-                    .overlay(RoundedRectangle(cornerRadius: metrics.size(8))
-                        .strokeBorder(theme[pathFocused ? .accent : .border], lineWidth: metrics.size(1)))
-                    .accessibilityIdentifier("newTerminal.folder.path")
-            }
-        }
-        .font(metrics.font(size: 12))
-    }
-
-    private var folderChoices: [String] {
-        var seen = Set<String>()
-        return ([folder] + workspace.document.projects.map(\.folder)).filter {
-            !$0.isEmpty && seen.insert($0).inserted
-        }
-    }
-
-    private func webPermission(_ title: LocalizedStringKey, detail: String, symbol: String,
-                               value: Binding<Bool>) -> some View {
-        Button { value.wrappedValue.toggle() } label: {
-            HStack(spacing: metrics.size(11)) {
-                Image(systemName: symbol).font(metrics.font(size: 16))
-                    .frame(width: metrics.size(26), height: metrics.size(26))
-                    .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.size(8)))
-                VStack(alignment: .leading, spacing: metrics.size(3)) {
-                    Text(title).font(metrics.font(size: 12, weight: .semibold))
-                    Text(verbatim: detail).font(metrics.font(size: 10)).foregroundStyle(theme[.fgMuted])
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                Text(value.wrappedValue ? "newTerminal.web.on" : "newTerminal.web.off")
-                    .textCase(.uppercase)
-                    .font(metrics.font(size: 9, weight: .bold))
-                    .padding(.horizontal, metrics.size(7)).padding(.vertical, metrics.size(3))
-                    .background(theme[.panel], in: Capsule())
-            }
-            .padding(.horizontal, metrics.size(12)).padding(.vertical, metrics.size(9))
-            .frame(minHeight: metrics.size(52))
-            .background(theme[value.wrappedValue ? .statusWaitingSoft : .bgElevated],
-                        in: RoundedRectangle(cornerRadius: metrics.size(12)))
-            .overlay(RoundedRectangle(cornerRadius: metrics.size(12))
-                .strokeBorder(theme[value.wrappedValue ? .statusWaiting : .border], lineWidth: metrics.size(1)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityValue(Text(value.wrappedValue ? "newTerminal.web.on" : "newTerminal.web.off"))
-    }
-
-    @ViewBuilder var router9Rows: some View {
-        Toggle(isOn: $useRouter9) {
-            Text("newTerminal.router9")
-            Text("newTerminal.router9.detail").font(metrics.font(.footnote))
-        }
-        .accessibilityIdentifier("newTerminal.router9")
-        if useRouter9, !router9.isRunning {
-            Button(router9.busy ? LocalizedStringKey("newTerminal.router9.starting") : "newTerminal.router9.stopped") {
-                Task { await router9.startRouter() }
-            }
-            .disabled(router9.busy)
-            .accessibilityIdentifier("newTerminal.router9.start")
-        }
-        Toggle(isOn: Binding(get: { router9.preferences.defaultForNewAgents },
-                             set: { value in router9.update { $0.defaultForNewAgents = value } })) {
-            Text("router9.defaultForNewAgents")
-        }
-        .accessibilityIdentifier("newTerminal.router9.always")
     }
 }

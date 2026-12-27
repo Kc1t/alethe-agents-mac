@@ -26,7 +26,7 @@ struct PaneExpandAction: View {
     var body: some View {
         if environment.canExpandFocusedPane, !expandsFocusedPane || isFocused {
             let label: LocalizedStringKey = isExpanded ? "pane.web.stopExpanding" : "pane.web.expandInGrid"
-            Button(action: toggle) { Label(label, systemImage: Self.symbol) }
+            Button(action: toggle) { Label { Text(label) } icon: { WebIcon(Self.symbol).webProfileSized(12) } }
                 .buttonStyle(AletheTerminalHeaderActionStyle(pinned: pinned, active: isExpanded))
                 .help(Text(label))
                 .accessibilityLabel(Text(label))

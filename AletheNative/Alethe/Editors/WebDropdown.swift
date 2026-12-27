@@ -82,7 +82,7 @@ struct WebDropdown<Value: Hashable, Label: View>: View {
                     }.lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if appearance.showsChevron {
-                    Image(systemName: "chevron.down").resizable().scaledToFit()
+                    WebIcon("chevron.down").resizable().scaledToFit()
                         .frame(width: metrics.size(appearance.raw ? 10 : 14), height: metrics.size(appearance.raw ? 6 : 14))
                         .foregroundStyle(theme[.fgFaint])
                         .rotationEffect(.degrees(open && !appearance.raw ? 180 : 0))

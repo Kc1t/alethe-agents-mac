@@ -18,7 +18,7 @@ struct SidebarUpdateChip: View {
                     if metrics.isWebInterface { environment.editorRequest = .updateAvailable(release) } else { openURL(release.page) }
                 } label: {
                     HStack(spacing: metrics.size(7)) {
-                        Image(systemName: "arrow.up.circle").webProfileSized(13)
+                        WebIcon("arrow.up.circle").webProfileSized(13)
                             .font(metrics.font(size: 13))
                             .foregroundStyle(theme[.statusWorking])
                         Text("sidebar.web.updateAvailable")

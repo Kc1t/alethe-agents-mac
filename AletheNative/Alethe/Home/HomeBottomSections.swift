@@ -28,7 +28,7 @@ struct WebHomeOverview: View {
                 }
                 if recent.isEmpty {
                     VStack(spacing: metrics.size(14)) {
-                        Image(systemName: "folder.badge.plus").webProfileSized(22)
+                        WebIcon("folder.badge.plus").webProfileSized(22)
                             .foregroundStyle(theme[.accent])
                             .frame(width: metrics.size(56), height: metrics.size(56))
                             .background(theme[.accentSoft], in: RoundedRectangle(cornerRadius: metrics.size(18)))
@@ -130,7 +130,7 @@ private struct WebHomeProjectCard: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "arrow.right").webProfileSized(12)
+                WebIcon("arrow.right").webProfileSized(12)
                     .foregroundStyle(theme[hovered ? .fgMuted : .textQuaternary])
                     .offset(x: hovered && !metrics.reducesMotion && metrics.style != .clean ? metrics.size(2) : 0)
             }
@@ -191,7 +191,7 @@ private struct WebHomeActionCard: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: metrics.size(12)) {
-                Image(systemName: symbol).webProfileSized(14).foregroundStyle(theme[.fgFaint])
+                WebIcon(symbol).webProfileSized(14).foregroundStyle(theme[.fgFaint])
                 Text(title).font(metrics.font(size: 12)).lineLimit(1)
                 Spacer(minLength: 0)
                 if width > metrics.size(214) {

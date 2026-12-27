@@ -18,7 +18,7 @@ struct WebTitleBarAnalytics<Content: View>: View {
                 Text(title).font(metrics.font(size: 15, weight: .semibold))
                 Spacer()
                 Button(action: close) {
-                    Image(systemName: "xmark").resizable().scaledToFit()
+                    WebIcon("xmark").resizable().scaledToFit()
                         .frame(width: metrics.size(16), height: metrics.size(16))
                 }
                 .buttonStyle(AletheIconButtonStyle(side: 26))
@@ -55,7 +55,7 @@ struct WebTitleBarUsage: View {
                     Text("titlebar.usage.description").font(metrics.font(size: 12)).foregroundStyle(theme[.fgMuted])
                     Spacer()
                     Button { editing.toggle() } label: {
-                        Image(systemName: "slider.horizontal.3").resizable().scaledToFit()
+                        WebIcon("slider.horizontal.3").resizable().scaledToFit()
                             .frame(width: metrics.size(15), height: metrics.size(15))
                     }
                     .buttonStyle(AletheIconButtonStyle(side: 26, isOn: editing))
@@ -120,7 +120,7 @@ struct WebTitleBarUsage: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Button { Task { await environment.usage.refresh([provider]) } } label: {
-                    Image(systemName: "arrow.clockwise").resizable().scaledToFit()
+                    WebIcon("arrow.clockwise").resizable().scaledToFit()
                         .frame(width: metrics.size(12), height: metrics.size(12))
                 }.buttonStyle(AletheIconButtonStyle(side: 24)).help(Text("cost.refresh"))
             }

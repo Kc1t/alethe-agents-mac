@@ -52,7 +52,7 @@ struct TimeAnalytics: View {
                 Spacer()
                 Button {
                     Task { await refresh() }
-                } label: { Image(systemName: "arrow.clockwise").webProfileSized(14) }
+                } label: { WebIcon("arrow.clockwise").webProfileSized(14) }
                     .buttonStyle(.borderless)
                     .help(Text("home.refresh"))
                     .accessibilityLabel(Text("home.refresh"))

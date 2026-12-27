@@ -61,7 +61,7 @@ struct ProfileMenuWebButton: View {
     var body: some View {
         Button(role: role, action: action) {
             Label { Text(title) } icon: {
-                Image(systemName: symbol).webProfileSized(13)
+                WebIcon(symbol).webProfileSized(13)
             }
         }
         .accessibilityIdentifier("profile.menu.\(symbol)")

@@ -9,6 +9,12 @@ extension LeftSidebar {
         return project
     }
 
+    private func modeLabel(_ mode: PaneLayoutMode) -> some View {
+        Label { Text(mode.title) } icon: {
+            WebIcon(mode.symbol, lucide: mode == .spotlight ? "panels-top-left" : nil).webProfileSized(14)
+        }
+    }
+
     var webFooter: some View {
         VStack(spacing: 0) {
             if let project = arrangedProject {
@@ -28,7 +34,7 @@ extension LeftSidebar {
                             Button {
                                 environment.workspace?.update { $0.setLayoutMode(mode, for: project.id) }
                             } label: {
-                                Label { Text(mode.title) } icon: { Image(systemName: mode.symbol).webProfileSized(14) }
+                                modeLabel(mode)
                             }
                             .buttonStyle(AletheSidebarSizeLayoutStyle(isSelected: project.layout == mode))
                             .help(Text(mode.title))
@@ -48,7 +54,7 @@ extension LeftSidebar {
                 .padding(.top, metrics.size(metrics.style == .clean ? 4 : 8))
                 .padding(.bottom, metrics.size(metrics.style == .clean ? 4 : 10))
                 .frame(minHeight: metrics.style == .clean ? metrics.size(40) : nil)
-                .overlay(alignment: .top) { rule }
+                .overlay(alignment: .top) { if metrics.style != .clean { rule } }
             }
             SidebarNowPlaying()
             SidebarUpdateChip()
@@ -67,7 +73,7 @@ extension LeftSidebar {
                         Button {
                             environment.workspace?.update { $0.setLayoutMode(mode, for: project.id) }
                         } label: {
-                            Label { Text(mode.title) } icon: { Image(systemName: mode.symbol).webProfileSized(14) }
+                            modeLabel(mode)
                         }
                         .buttonStyle(AletheIconButtonStyle(side: 24, isOn: project.layout == mode))
                         .help(Text(mode.title))

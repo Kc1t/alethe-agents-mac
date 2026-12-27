@@ -29,7 +29,7 @@ struct OpenRouterUsageCard: View {
 
     private var header: some View {
         HStack(spacing: metrics.size(9)) {
-            Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").webProfileSized(14)
+            WebIcon("point.topleft.down.to.point.bottomright.curvepath").webProfileSized(14)
                 .foregroundStyle(theme[.accent])
                 .frame(width: metrics.size(26), height: metrics.size(26))
                 .background(theme[.accent].opacity(0.14), in: RoundedRectangle(cornerRadius: metrics.size(7)))
@@ -42,7 +42,7 @@ struct OpenRouterUsageCard: View {
             }
             Spacer(minLength: 0)
             Button { Task { await environment.usage.refreshOpenRouter() } } label: {
-                Image(systemName: "arrow.clockwise").resizable().scaledToFit()
+                WebIcon("arrow.clockwise").resizable().scaledToFit()
                     .frame(width: metrics.size(12), height: metrics.size(12))
             }
             .buttonStyle(AletheIconButtonStyle(side: 24)).help(Text("cost.refresh"))

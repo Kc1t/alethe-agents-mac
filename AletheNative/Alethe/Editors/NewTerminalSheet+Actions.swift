@@ -34,6 +34,7 @@ extension NewTerminalSheet {
         if let targetPane, let found = workspace.document.pane(targetPane) {
             folder = found.pane.activeTab?.workingDirectory ?? found.project.folder
         }
+        restoreChoices()
         unrestricted = startsUnrestricted
         useRouter9 = router9.preferences.defaultForNewAgents
         loadWorktreeDefaults()
@@ -69,6 +70,11 @@ extension NewTerminalSheet {
     func create() {
         guard let project else { return }
         worktreeError = nil
+        rememberChoices()
+        if chatting {
+            addChat(in: project, folder: expanded(folder))
+            return
+        }
         guard descriptor?.isShell == false, ownWorktree else {
             add(in: project, worktree: nil)
             return
@@ -114,26 +120,7 @@ extension NewTerminalSheet {
                 $0.addTab(tab, to: targetPane)
             }
         } else {
-            let grid = gridChoice
-            let orchestration = orchestrating
-            let web = metrics.isWebInterface
-            if orchestration, environment.features.isOn(.orchestrator) == false {
-                environment.preferences?.update { $0.features.set(.orchestrator, on: true) }
-            }
-            let actionName = orchestration ? String(localized: "undo.newOrchestration") : String(localized: "undo.newTerminal")
-            workspace.update(undoManager: undoManager, actionName: actionName) {
-                $0.showGrid(for: grid, in: project.id)
-                let planner = $0.addPane(to: project.id, tab: tab)
-                if orchestration, let planner {
-                    let board = $0.addPane(to: project.id, content: .orchestrator)
-                    if web, let board {
-                        $0.updateProject(project.id) {
-                            $0.groupPanes([planner, board], kind: "orchestration", plannerId: planner)
-                        }
-                    }
-                    $0.workspace.focusedPaneID = planner
-                }
-            }
+            addPane(tab, in: project)
             environment.preferences?.update {
                 $0.lastTerminalCreation = TerminalCreation(agent: tab.agent, folder: worktree == nil ? tab.workingDirectory : nil,
                                                            unrestricted: tab.unrestricted, extraArguments: tab.extraArguments,
@@ -142,9 +129,33 @@ extension NewTerminalSheet {
         }
         environment.preferences?.update { $0.lastAgent = agent.rawValue }
         if metrics.isWebInterface {
-            if !createMore || orchestrating || targetPane != nil { close() }
+            if !createMore || opensBoard || targetPane != nil { close() }
         } else {
             dismiss()
+        }
+    }
+
+    private func addPane(_ tab: PaneTab, in project: Project) {
+        let grid = gridChoice
+        let orchestration = orchestrating
+        let web = metrics.isWebInterface
+        let board = opensBoard
+        if orchestration, !environment.features.isOn(.orchestrator) {
+            environment.preferences?.update { $0.features.set(.orchestrator, on: true) }
+        }
+        let actionName = String(localized: orchestration ? "undo.newOrchestration" : "undo.newTerminal")
+        workspace.update(undoManager: undoManager, actionName: actionName) {
+            $0.showGrid(for: grid, in: project.id)
+            let planner = $0.addPane(to: project.id, tab: tab)
+            if board, let planner {
+                let canvas = $0.addPane(to: project.id, content: .orchestrator)
+                if web, let canvas {
+                    $0.updateProject(project.id) {
+                        $0.groupPanes([planner, canvas], kind: "orchestration", plannerId: planner)
+                    }
+                }
+                $0.workspace.focusedPaneID = planner
+            }
         }
     }
 }

@@ -101,6 +101,10 @@ struct SettingsSearchEntry: Identifiable {
         .init(category: "integrations", target: "", label: "settings.web.reference.prefs.dictation",
             detail: "settings.web.reference.prefs.dictationDesc",
                 keywords: "dictation voice mic microphone ditado voz microfone speech parakeet stt"),
+        .init(category: "aiMemory", target: "aiMemory.0", label: "settings.web.category.aiMemory",
+            detail: "settings.web.category.aiMemoryDesc", keywords: "ai-memory memoria memória server servidor"),
+        .init(category: "playbooks", target: "playbooks.0", label: "settings.playbooks.title",
+            detail: "settings.web.category.playbooksDesc", keywords: "playbook strategy estratégia fluxo steps passos"),
         .init(category: "about", target: "about.0", label: "settings.web.reference.prefs.aboutVersionTitle",
             detail: "settings.web.reference.prefs.aboutVersionDesc", keywords: "version versão about sobre build info app"),
         .init(category: "about", target: "about.2", label: "settings.web.reference.prefs.aboutUpdatesTitle",
@@ -117,7 +121,7 @@ struct SettingsSearchEntry: Identifiable {
         .init(category: "about", target: "about.5", label: "settings.web.reference.prefs.aboutInfoTitle",
             detail: "settings.web.reference.prefs.aboutInfoDesc",
                 keywords: "license licença privacy logs data folder"),
-        .init(category: "about", target: "about.6", label: "tutorials.videosTitle",
+        .init(category: "tutorials", target: "tutorials.0", label: "tutorials.videosTitle",
             detail: "tutorials.videosDesc", keywords: "tutorials tutoriais video vídeo youtube"),
     ]
 }

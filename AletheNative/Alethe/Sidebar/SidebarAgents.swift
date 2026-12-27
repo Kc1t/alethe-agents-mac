@@ -35,7 +35,7 @@ struct SidebarAgents: View {
             Spacer(minLength: 0)
             if canClear {
                 Button { environment.forgetEndedAgents() } label: {
-                    Label { Text("agents.clear") } icon: { Image(systemName: "checkmark.circle").webProfileSized(14) }
+                    Label { Text("agents.clear") } icon: { WebIcon("checkmark.circle").webProfileSized(14) }
                 }
                 .buttonStyle(AletheIconButtonStyle(side: 20))
                 .help(Text("agents.clear"))
@@ -128,7 +128,7 @@ private struct SidebarAgentRow: View {
         if let tab = agent.tab {
             AgentLogo(agent: tab.agent, size: 15)
         } else {
-            Image(systemName: "desktopcomputer").webProfileSized(14).foregroundStyle(theme[.fgMuted])
+            WebIcon("desktopcomputer").webProfileSized(14).foregroundStyle(theme[.fgMuted])
         }
     }
 

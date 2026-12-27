@@ -101,7 +101,7 @@ struct TodosWebPanel: View {
     private var header: some View {
         VStack(spacing: 0) {
             HStack(spacing: metrics.size(7)) {
-                Image(systemName: "checklist").resizable().scaledToFit()
+                WebIcon("checklist").resizable().scaledToFit()
                     .frame(width: metrics.size(17), height: metrics.size(17))
                 Text("rightSidebar.todo.title").font(metrics.font(size: metrics.style == .clean ? 13 : 14, weight: .medium))
                 Spacer(minLength: 0)
@@ -229,7 +229,7 @@ private struct TodoWebSection<Content: View>: View {
             HStack(spacing: metrics.size(2)) {
                 Button { collapsed.toggle() } label: {
                     HStack(spacing: metrics.size(7)) {
-                        Image(systemName: "chevron.down").resizable().scaledToFit()
+                        WebIcon("chevron.down").resizable().scaledToFit()
                             .frame(width: metrics.size(13), height: metrics.size(13))
                             .rotationEffect(.degrees(collapsed ? -90 : 0))
                             .animation(Motion.sidebarChevron(reduceMotion: metrics.reducesMotion), value: collapsed)
@@ -281,7 +281,7 @@ private struct TodoWebRow: View {
                 .frame(width: metrics.size(13), height: metrics.size(24)).opacity(hovering || focused ? 1 : 0)
                 .accessibilityHidden(true)
             Button { store.toggle(todo.id) } label: {
-                Image(systemName: "checkmark").resizable().scaledToFit()
+                WebIcon("checkmark").resizable().scaledToFit()
                     .frame(width: metrics.size(12), height: metrics.size(12)).opacity(todo.done ? 1 : 0)
                     .foregroundStyle(theme[.bg]).frame(width: metrics.size(17), height: metrics.size(17))
                     .background(theme[.statusWorking].opacity(todo.done ? 1 : 0), in: RoundedRectangle(cornerRadius: metrics.size(5)))
@@ -375,7 +375,7 @@ private struct TodoWebProjectPicker: View {
         WebDropdown(selection: Binding(get: { selected }, set: choose), options: [""] + projects.map { $0.id.rawValue },
             menuStyle: .todo, trigger: { value, state in
                 AnyView(HStack(spacing: metrics.size(compact ? 4 : 5)) {
-                    Image(systemName: "folder").resizable().scaledToFit()
+                    WebIcon("folder").resizable().scaledToFit()
                         .frame(width: metrics.size(compact ? 11 : 13), height: metrics.size(compact ? 11 : 13))
                         .foregroundStyle(theme[.fgFaint])
                     Group {

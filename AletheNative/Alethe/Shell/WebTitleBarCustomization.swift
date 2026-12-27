@@ -56,7 +56,7 @@ private struct WebTitleBarCustomizationRow: View {
                     } else if case .usageAntigravity = item {
                         AgentLogo(agent: "antigravity", size: 18)
                     } else {
-                        Image(systemName: symbol).resizable().scaledToFit()
+                        WebIcon(symbol).resizable().scaledToFit()
                         .frame(width: metrics.size(18), height: metrics.size(18)).foregroundStyle(theme[.fgMuted])
                     }
                 }.frame(width: metrics.size(22))
@@ -67,7 +67,7 @@ private struct WebTitleBarCustomizationRow: View {
                     .overlay(RoundedRectangle(cornerRadius: metrics.radius(.sm)).strokeBorder(theme[enabled ? .accent :
                         .borderStrong], lineWidth: metrics.size(1)))
                     .overlay {
-                        Image(systemName: "checkmark").resizable().scaledToFit()
+                        WebIcon("checkmark").resizable().scaledToFit()
                             .frame(width: metrics.size(14), height: metrics.size(14))
                             .foregroundStyle(theme[.bg]).opacity(enabled ? 1 : 0)
                     }

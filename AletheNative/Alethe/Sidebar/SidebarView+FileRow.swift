@@ -86,7 +86,7 @@ struct SidebarFileRow: View {
                 }
                 SidebarMenuButton("terminal.close", symbol: "xmark") { actions.workspace.update { $0.closePane(pane.id) } }
             } label: {
-                Label { Text("sidebar.rowMenu") } icon: { Image(systemName: "ellipsis").webProfileSized(14) }
+                Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis").webProfileSized(14) }
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)

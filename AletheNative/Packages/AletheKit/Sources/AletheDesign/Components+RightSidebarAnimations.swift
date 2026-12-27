@@ -105,6 +105,8 @@ private struct AnimatedRightSidebarTabBody: View {
     @Environment(\.isEnabled) private var enabled
     @State private var hovering = false
 
+    private var clean: Bool { metrics.style == .clean }
+
     var body: some View {
         configuration.label
             .labelStyle(.iconOnly)
@@ -112,15 +114,15 @@ private struct AnimatedRightSidebarTabBody: View {
             .foregroundStyle(theme[selected || hovering ? .fg : .fgMuted])
             .frame(width: metrics.size(width), height: metrics.size(height))
             .background(
-                theme[selected ? .panel : .panelHover].opacity(selected || hovering ? 1 : 0),
+                theme[selected && !clean ? .panel : .panelHover].opacity(selected || hovering ? 1 : 0),
                 in: RoundedRectangle(cornerRadius: metrics.radius(.sm))
             )
             .overlay {
                 RoundedRectangle(cornerRadius: metrics.radius(.sm))
-                    .strokeBorder(theme[.borderStrong].opacity(selected ? 1 : 0), lineWidth: metrics.size(1))
+                    .strokeBorder(theme[.borderStrong].opacity(selected && !clean ? 1 : 0), lineWidth: metrics.size(1))
             }
             .shadow(
-                color: theme[.bgSunken].opacity(selected ? 0.25 : 0),
+                color: theme[.bgSunken].opacity(selected && !clean ? 0.25 : 0),
                 radius: metrics.size(2), y: metrics.size(1)
             )
             .contentShape(Rectangle())

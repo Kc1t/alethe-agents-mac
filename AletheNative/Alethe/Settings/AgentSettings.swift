@@ -225,7 +225,7 @@ struct AgentSettingsRow: View {
                     }
                     Button("agentInstall.uninstallEllipsis") { sheet = .uninstall }
                 } label: {
-                    Image(systemName: "ellipsis.circle").webProfileSized(14)
+                    WebIcon("ellipsis.circle").webProfileSized(14)
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()

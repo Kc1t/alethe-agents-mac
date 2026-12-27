@@ -138,7 +138,7 @@ struct WebOrganizationSettings: View {
                             archivedGroups = SidebarProjectVisibility.settingGroup(archivedGroups, group: group.id,
                                 profile: environment.profileID, enabled: false)
                         } label: { Label("settings.organization.restoreGroup", systemImage: "archivebox") }
-                        Button { deleting = group } label: { Image(systemName: "trash").webProfileSized(14) }
+                        Button { deleting = group } label: { WebIcon("trash").webProfileSized(14) }
                             .foregroundStyle(theme[.statusStopped])
                             .accessibilityLabel(Text("settings.organization.deleteGroup"))
                     }.settingsRowSurface(.option)
@@ -275,7 +275,7 @@ private struct SpawnConcurrencyField: View {
     }
 
     private func step(_ symbol: String, _ label: LocalizedStringKey, _ off: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).webProfileSized(15) }
+        Button(action: action) { WebIcon(symbol).webProfileSized(15) }
             .buttonStyle(SettingsZoomButtonStyle()).disabled(off).accessibilityLabel(Text(label))
     }
 

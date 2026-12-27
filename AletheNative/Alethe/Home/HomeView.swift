@@ -31,12 +31,12 @@ struct HomeView: View {
                             Button { environment.editorRequest = .newTerminal(nil) } label: {
                                 Label { Text(metrics.isWebInterface ? "home.web.newTerminal" :
                                     "home.action.newTerminal")
-                                } icon: { Image(systemName: "terminal").webProfileSized(14) }
+                                } icon: { WebIcon("terminal").webProfileSized(14) }
                             }
                             Button { environment.editorRequest = .newProject(.ungrouped) } label: {
                                 Label { Text(metrics.isWebInterface ? "home.web.newProject" :
                                     "home.action.newProject")
-                                } icon: { Image(systemName: "folder.badge.plus").webProfileSized(14) }
+                                } icon: { WebIcon("folder.badge.plus").webProfileSized(14) }
                             }
                         }
                         .buttonStyle(HomeHeroActionStyle())
@@ -64,12 +64,12 @@ struct HomeView: View {
                             Button { environment.editorRequest = .newTerminal(nil) } label: {
                                 Label { Text(metrics.isWebInterface ? "home.web.newTerminal" :
                                     "home.action.newTerminal")
-                                } icon: { Image(systemName: "terminal").webProfileSized(14) }
+                                } icon: { WebIcon("terminal").webProfileSized(14) }
                             }
                             Button { environment.editorRequest = .newProject(.ungrouped) } label: {
                                 Label { Text(metrics.isWebInterface ? "home.web.newProject" :
                                     "home.action.newProject")
-                                } icon: { Image(systemName: "folder.badge.plus").webProfileSized(14) }
+                                } icon: { WebIcon("folder.badge.plus").webProfileSized(14) }
                             }
                         }
                         .buttonStyle(.link)

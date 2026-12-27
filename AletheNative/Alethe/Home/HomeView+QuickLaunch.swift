@@ -153,7 +153,7 @@ struct QuickLaunch: View {
                         Text("home.web.agent").foregroundStyle(theme[.fgMuted]).fixedSize()
                         Text(verbatim: webAgentName(value)).lineLimit(1)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.down").webProfileSized(10).font(metrics.font(size: 10))
+                        WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
                     }.modifier(HomeChoiceTrigger(open: state.open, agent: true)))
                 }) { kind in
                     HStack(spacing: metrics.size(9)) {
@@ -181,7 +181,7 @@ struct QuickLaunch: View {
         Button(action: chooseFolder) {
             if metrics.isWebInterface {
             HStack(spacing: metrics.size(5)) {
-                Image(systemName: "folder").webProfileSized(13).font(metrics.font(size: 13))
+                WebIcon("folder").webProfileSized(13).font(metrics.font(size: 13))
                 if metrics.isWebInterface { Text("home.web.path").foregroundStyle(theme[.fgMuted]).fixedSize() }
                 if let folder = workingDirectory ?? project?.folder {
                     Text(verbatim: compactWebPath(folder))
@@ -189,7 +189,7 @@ struct QuickLaunch: View {
                 } else { Text("home.quick.project") }
                 if metrics.isWebInterface {
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").webProfileSized(10).font(metrics.font(size: 10))
+                    WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
                 }
             }
             } else {
@@ -198,7 +198,7 @@ struct QuickLaunch: View {
                         Text(verbatim: (folder as NSString).abbreviatingWithTildeInPath)
                             .lineLimit(1).truncationMode(.middle)
                     } else { Text("home.quick.project") }
-                } icon: { Image(systemName: "folder").webProfileSized(14) }
+                } icon: { WebIcon("folder").webProfileSized(14) }
             }
         }
         .modifier(QuickProjectStyle())
@@ -217,7 +217,7 @@ struct QuickLaunch: View {
                             Text("home.web.mode").foregroundStyle(theme[.fgMuted]).fixedSize()
                             Text(value ? "home.quick.unrestricted" : "home.quick.normal").lineLimit(1)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.down").webProfileSized(10).font(metrics.font(size: 10))
+                            WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
                         }.modifier(HomeChoiceTrigger(open: state.open)))
                     }) { value in
                         HStack(spacing: metrics.size(8)) {
@@ -241,7 +241,7 @@ struct QuickLaunch: View {
     @ViewBuilder private var sendControl: some View {
         if metrics.isWebInterface {
             Button(action: send) {
-                Image(systemName: "paperplane").webProfileSized(14)
+                WebIcon("paperplane").webProfileSized(14)
             }
             .buttonStyle(HomeQuickSendStyle())
             .keyboardShortcut(.return, modifiers: .command)
@@ -250,7 +250,7 @@ struct QuickLaunch: View {
             .accessibilityLabel(Text("home.quick.send"))
             .accessibilityIdentifier("home.quick.send")
         } else {
-        Button(action: send) { Label { Text("home.quick.send") } icon: { Image(systemName: "paperplane").webProfileSized(14) }
+        Button(action: send) { Label { Text("home.quick.send") } icon: { WebIcon("paperplane").webProfileSized(14) }
             .labelStyle(.iconOnly)
             .frame(width: metrics.size(38), height: metrics.size(30))
             .background(theme[.accent], in: RoundedRectangle(cornerRadius: metrics.radius(metrics.isWebInterface ? .md : .sm)))

@@ -71,7 +71,7 @@ struct WebHomeSetup: View {
     private func webRow(_ step: SetupStep, done: Bool) -> some View {
         Button { start(step) } label: {
             HStack(alignment: .top, spacing: metrics.size(11)) {
-                Image(systemName: done ? "checkmark" : icon(step)).webProfileSized(done ? 10 : 14)
+                WebIcon(done ? "checkmark" : icon(step)).webProfileSized(done ? 10 : 14)
                     .font(metrics.font(size: done ? 10 : 14))
                     .foregroundStyle(theme[done ? .bg : .fgMuted])
                     .frame(width: metrics.size(20), height: metrics.size(20))
@@ -89,7 +89,7 @@ struct WebHomeSetup: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "arrow.right").webProfileSized(13)
+                WebIcon("arrow.right").webProfileSized(13)
                     .font(metrics.font(size: 13)).foregroundStyle(theme[.fgMuted])
                     .padding(.top, metrics.size(3))
             }

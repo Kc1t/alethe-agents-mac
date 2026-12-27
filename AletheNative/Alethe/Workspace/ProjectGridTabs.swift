@@ -10,7 +10,7 @@ struct ProjectGridTabs: View {
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
     @Environment(\.undoManager) private var undoManager
-    @AppStorage(ProjectGridTabsVisibility.key) private var hiddenGridTabs = ""
+    @AppStorage(ProjectGridTabsVisibility.key) private var shownGridTabs = ""
 
     @AppStorage(ProjectGridTabsVisibility.tabsKey) private var hiddenTabs = ""
     @GestureState private var dragging = false
@@ -208,7 +208,7 @@ struct ProjectGridTabs: View {
             SidebarMenuButton("projectGrid.web.showHiddenTabs", symbol: "eye", action: showHiddenTabs)
         }
         WebMenuDivider()
-        SidebarMenuButton("projectGrid.web.hideTabs", symbol: "chevron.up", action: hide)
+        SidebarMenuButton("projectGrid.web.tabsOff", symbol: "chevron.up", action: hide)
     }
 
     private var optionsMenu: some View {
@@ -249,7 +249,7 @@ struct ProjectGridTabs: View {
     }
 
     private func hide() {
-        hiddenGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: hiddenGridTabs)
+        shownGridTabs = ProjectGridTabsVisibility.toggled(project.id, in: shownGridTabs)
     }
 
     private func createGrid() {

@@ -132,7 +132,7 @@ struct AppearanceSettings: View {
                                 Label {
                                     Text("menu.view.zoomOut")
                                 } icon: {
-                                    Image(systemName: "minus").webProfileSized(12).frame(width: metrics.size(12), height: metrics.size(12))
+                                    WebIcon("minus").webProfileSized(12)
                                 }
                             }
                             .disabled(uiScale <= PreferencesDocument.uiScaleRange.lowerBound)
@@ -143,7 +143,7 @@ struct AppearanceSettings: View {
                                 Label {
                                     Text("menu.view.zoomIn")
                                 } icon: {
-                                    Image(systemName: "plus").webProfileSized(12).frame(width: metrics.size(12), height: metrics.size(12))
+                                    WebIcon("plus").webProfileSized(12)
                                 }
                             }
                             .disabled(uiScale >= PreferencesDocument.uiScaleRange.upperBound)
@@ -239,7 +239,7 @@ struct AppearanceSettings: View {
             Section {
                 HStack(spacing: metrics.size(8)) {
                     Button { environment.preferences?.update { $0.zoom(by: -1) } } label: {
-                        Image(systemName: "minus").webProfileSized(15)
+                        WebIcon("minus").webProfileSized(15)
                     }
                     .disabled(uiScale <= PreferencesDocument.uiScaleRange.lowerBound)
                     .accessibilityLabel(Text("menu.view.zoomOut"))
@@ -254,13 +254,13 @@ struct AppearanceSettings: View {
                         .id(uiScale)
                         .accessibilityIdentifier("settings.zoom.value")
                     Button { environment.preferences?.update { $0.zoom(by: 1) } } label: {
-                        Image(systemName: "plus").webProfileSized(15)
+                        WebIcon("plus").webProfileSized(15)
                     }
                     .disabled(uiScale >= PreferencesDocument.uiScaleRange.upperBound)
                     .accessibilityLabel(Text("menu.view.zoomIn"))
                     .accessibilityIdentifier("settings.zoom.in")
                     Button { environment.preferences?.update { $0.uiScale = 1 } } label: {
-                        Image(systemName: "arrow.counterclockwise").webProfileSized(15)
+                        WebIcon("arrow.counterclockwise").webProfileSized(15)
                     }
                     .disabled(uiScale == 1)
                     .accessibilityLabel(Text("menu.view.actualSize"))
@@ -310,7 +310,7 @@ struct AppearanceSettings: View {
                         .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md))
                             .strokeBorder(theme[.border], lineWidth: metrics.size(1)))
                     Button { environment.preferences?.update { $0.windowOpacity = 1 } } label: {
-                        Image(systemName: "arrow.counterclockwise").webProfileSized(15)
+                        WebIcon("arrow.counterclockwise").webProfileSized(15)
                     }
                     .buttonStyle(SettingsZoomButtonStyle())
                     .disabled((environment.preferences?.document.windowOpacity ?? 1) == 1)

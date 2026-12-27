@@ -62,17 +62,19 @@ private struct AletheTitleBarPillBody: View {
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var hovering = false
+    private var clean: Bool { metrics.style == .clean }
 
     var body: some View {
         configuration.label
-            .font(metrics.monoFont(size: 11, weight: .semibold))
+            .font(metrics.monoFont(size: 11, weight: clean ? .medium : .semibold))
             .foregroundStyle(theme[hovering ? .fg : .fgMuted])
             .padding(.horizontal, metrics.size(iconOnly ? 0 : 8))
             .frame(minWidth: metrics.size(iconOnly ? 26 : 0), minHeight: metrics.size(22))
-            .background(theme[hovering || configuration.isPressed ? .panelHover : .bgSunken],
-                        in: RoundedRectangle(cornerRadius: metrics.size(8)))
-            .overlay(RoundedRectangle(cornerRadius: metrics.size(8))
-                .strokeBorder(theme[.borderStrong].opacity(hovering ? 1 : 0), lineWidth: metrics.size(1)))
+            .background(theme[hovering || configuration.isPressed ? .panelHover : .bgSunken]
+                            .opacity(clean && !hovering && !configuration.isPressed ? 0 : 1),
+                        in: RoundedRectangle(cornerRadius: metrics.size(clean ? 4 : 8)))
+            .overlay(RoundedRectangle(cornerRadius: metrics.size(clean ? 4 : 8))
+                .strokeBorder(theme[.borderStrong].opacity(hovering && !clean ? 1 : 0), lineWidth: metrics.size(1)))
             .onHover { hovering = $0 }
     }
 }
@@ -100,6 +102,7 @@ private struct RightSidebarTabBody: View {
     @Environment(\.metrics) private var metrics
     @Environment(\.isEnabled) private var enabled
     @State private var hovering = false
+    private var clean: Bool { metrics.style == .clean }
 
     var body: some View {
         configuration.label
@@ -108,17 +111,17 @@ private struct RightSidebarTabBody: View {
             .foregroundStyle(theme[selected || hovering ? .fg : .fgMuted])
             .frame(width: metrics.size(width), height: metrics.size(height))
             .background(
-                theme[selected ? .panel : .panelHover].opacity(selected || hovering ? 1 : 0),
+                theme[selected && !clean ? .panel : .panelHover].opacity(selected || hovering ? 1 : 0),
                 in: RoundedRectangle(cornerRadius: metrics.radius(.sm))
             )
             .overlay {
-                if selected {
+                if selected && !clean {
                     RoundedRectangle(cornerRadius: metrics.radius(.sm))
                         .strokeBorder(theme[.borderStrong], lineWidth: metrics.size(1))
                 }
             }
             .shadow(
-                color: theme[.bgSunken].opacity(selected ? 0.25 : 0),
+                color: theme[.bgSunken].opacity(selected && !clean ? 0.25 : 0),
                 radius: metrics.size(2), y: metrics.size(1)
             )
             .contentShape(Rectangle())

@@ -22,7 +22,8 @@ struct ProjectRow: View {
             if !metrics.isWebInterface && tabs.isEmpty && merges.sessions.isEmpty && planning.isEmpty {
                 ProjectRowLabel(project: project, actions: actions)
             } else {
-                SidebarDisclosure(isGroup: false, item: .project(project.id), isExpanded: metrics.isWebInterface ? Binding(
+                SidebarDisclosure(isGroup: false, item: .project(project.id),
+                                  collapsible: !project.panes.isEmpty, isExpanded: metrics.isWebInterface ? Binding(
                     get: { !SidebarProjectVisibility.contains(collapsedProjects, project: project.id, profile: environment.profileID) },
                     set: { collapsedProjects = SidebarProjectVisibility.setting(collapsedProjects, project: project.id,
                         profile: environment.profileID, enabled: !$0)
@@ -65,6 +66,14 @@ private struct ProjectRowLabel: View {
     @State private var dropTarget = false
     @State private var dropInside = false
 
+    private var clean: Bool { metrics.isWebInterface && metrics.style == .clean }
+
+    private func expandIfClean() {
+        guard clean else { return }
+        collapsedProjects = SidebarProjectVisibility.setting(collapsedProjects, project: project.id,
+            profile: environment.profileID, enabled: false)
+    }
+
     var body: some View {
         let doc = actions.workspace.document
         let dimmed = doc.isProjectDisabled(project.id) || doc.isSuspended(project.id)
@@ -78,7 +87,8 @@ private struct ProjectRowLabel: View {
                 Text(verbatim: project.name)
                     .font(metrics.font(size: 12.5,
                         weight: selected && (!metrics.isWebInterface || metrics.style == .normal) ? .medium : .regular))
-                    .foregroundStyle(theme[dimmed ? .textTertiary : .textPrimary])
+                    .foregroundStyle(theme[dimmed ? .textTertiary
+                        : clean && project.panes.isEmpty ? .fgMuted : .textPrimary])
                     .lineLimit(metrics.isWebInterface ? 1 : nil)
                     .frame(maxWidth: metrics.isWebInterface ? .infinity : nil, alignment: .leading)
                 if working && !metrics.isWebInterface {
@@ -86,7 +96,7 @@ private struct ProjectRowLabel: View {
                         .accessibilityLabel(Text("agentStatus.working"))
                 }
                 if !project.panes.isEmpty && project.panes.allSatisfy(\.isDisabled) {
-                    Image(systemName: metrics.isWebInterface ? "pause" : "pause.circle")
+                    WebIcon(metrics.isWebInterface ? "pause" : "pause.circle")
                         .webProfileSized(metrics.isWebInterface ? 11 : 14)
                         .modifier(SidebarSymbolAppearance(size: 11))
                         .foregroundStyle(theme[metrics.isWebInterface ? .fgFaint : .statusDisabled])
@@ -94,14 +104,14 @@ private struct ProjectRowLabel: View {
                 }
                 if !metrics.isWebInterface { Spacer(minLength: metrics.space(.xxs)) }
                 Button { environment.editorRequest = .newTerminal(project.id) } label: {
-                    Label { Text("terminal.new") } icon: { Image(systemName: "plus")
+                    Label { Text("terminal.new") } icon: { WebIcon("plus")
                         .webProfileSized(metrics.isWebInterface ? (metrics.style == .clean ? 12 : 15) : 14)
                     }
                         .modifier(SidebarSymbolAppearance(size: metrics.style == .clean ? 12 : 15))
                 }
                 .buttonStyle(AletheIconButtonStyle(side: 20))
                 .help(Text("terminal.new"))
-                .opacity(hovering || (metrics.isWebInterface && project.panes.isEmpty) ? 1 : 0)
+                .opacity(hovering || (metrics.isWebInterface && !clean && project.panes.isEmpty) ? 1 : 0)
                 if metrics.isWebInterface {
                     SidebarRowEndSlot(active: hiddenWork, hovering: hovering) {
                         if hiddenWork {
@@ -110,7 +120,7 @@ private struct ProjectRowLabel: View {
                         }
                     } action: {
                         WebMenu { ProjectContextMenu(project: project, actions: actions) } label: {
-                            Label { Text("sidebar.rowMenu") } icon: { Image(systemName: "ellipsis")
+                            Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis")
                                 .webProfileSized(metrics.style == .clean ? 13 : 14)
                             }
                         }
@@ -122,7 +132,7 @@ private struct ProjectRowLabel: View {
                     }
                 } else {
                     Menu { ProjectContextMenu(project: project, actions: actions) } label: {
-                        Label { Text("sidebar.rowMenu") } icon: { Image(systemName: "ellipsis").webProfileSized(14) }
+                        Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis").webProfileSized(14) }
                     }
                     .menuIndicator(.hidden)
                     .menuStyle(.borderlessButton)
@@ -143,9 +153,8 @@ private struct ProjectRowLabel: View {
         } icon: {
             if metrics.isWebInterface {
                 SidebarCoverImage(source: project.iconUrl ?? "", side: metrics.style == .normal ? 16 : 15) {
-                    Image(systemName: "folder").webProfileSized(metrics.style == .clean ? 15 : 16)
-                        .font(metrics.font(size: metrics.style == .clean ? 15 : 16))
-                        .foregroundStyle(theme[project.color.token])
+                    WebIcon("folder").webProfileSized(metrics.style == .clean ? 13 : 16)
+                        .foregroundStyle(theme[clean ? .fgMuted : project.color.token])
                 }
                 .saturation(dimmed ? 0 : 1)
                 .opacity(dimmed ? 0.6 : 1)
@@ -157,10 +166,12 @@ private struct ProjectRowLabel: View {
         .modifier(SidebarLabelAppearance(isGroup: false, iconSize: 16))
         .modifier(SidebarWebRow(kind: .project))
         .modifier(SidebarWebClick(single: {
+            expandIfClean()
             actions.workspace.update { $0.openWebProject(project.id) }
             environment.showingHome = false
         }))
         .modifier(SidebarRowKeys {
+            expandIfClean()
             actions.workspace.update { $0.openWebProject(project.id) }
             environment.showingHome = false
         })
