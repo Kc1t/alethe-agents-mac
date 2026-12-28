@@ -9,6 +9,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Interface parity with Windows
 - The clean style now has the Windows sidebar: one row of tools on top, New agent below it, groups and projects with
   their icon on the left that turns into a chevron on hover, and no section header, guide lines or footer dividers.
@@ -26,10 +28,6 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   of the ASCII picture, and a What's new section at the end shows the notes of the installed version. The squares stop
   with Reduce Motion, off screen and while Alethe is in the background.
 - What's new opens with the notes that come with the app, so it also works offline.
-
-### Distribution
-- First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README
-  opens with the install steps.
 
 ### Development
 - Pull requests into `port/windows` and `main` that touch the Mac app now run the string, divergence and lint gates,
@@ -419,11 +417,24 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Pasting a large text into a program that is not reading its input no longer freezes the terminal: what the program
   cannot take yet waits and is sent as it reads, while its output keeps showing. Each terminal also stops keeping an
   unused 4 MB copy of its output in memory.
-- [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
-  See MD-028.
-
 - A Claude terminal no longer takes over the conversation of a Claude running outside Alethe in the same folder, which
   made it reopen the wrong conversation later. It now follows only the conversation its own Claude reports.
+
+### Grid
+- [Mac-only] Manage grids lists each grid with its terminal count and whether it is shown, working or has a hidden
+  tab. Right-click a row, or use its ⋯ button, to open, rename, hide, archive, restore or delete it; double-click opens
+  it. The project's right-click Grids submenu now has the same actions for each grid and lists archived grids to
+  restore. See MD-031.
+
+## [0.1.0] - 2026-12-14
+
+### Distribution
+- First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README
+  opens with the install steps.
+
+### Terminal
+- [Mac-different] Typing with the link popup open closes it and every key, including space, reaches the terminal.
+  See MD-028.
 
 ### Sidebar
 - Fixed the projects sidebar jumping while scrolling: rows now keep their exact height instead of being estimated.
@@ -433,10 +444,6 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   plugin; catalog plugins that do not run on macOS are hidden until asked for. See MD-030.
 
 ### Grid
-- [Mac-only] Manage grids lists each grid with its terminal count and whether it is shown, working or has a hidden
-  tab. Right-click a row, or use its ⋯ button, to open, rename, hide, archive, restore or delete it; double-click opens
-  it. The project's right-click Grids submenu now has the same actions for each grid and lists archived grids to
-  restore. See MD-031.
 - [Mac-only] Archive a grid from its tab or sidebar menu and restore it later with its terminals, layout and sessions.
   Grid tabs also show when a project only has Main, and double-clicking a tab renames it. See MD-029.
 - [Mac-only] Drag a grid tab to reorder it, hide a tab from its right-click menu, and use the options button shown at
