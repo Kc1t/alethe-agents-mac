@@ -6,7 +6,7 @@ struct WebTitleBarNews: View {
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
-    @State private var releases: [SidebarNativeRelease]?
+    @State private var releases: [SidebarNativeRelease] = []
     @State private var update: SidebarNativeRelease?
 
     private var version: String { update?.displayVersion ?? SidebarNativeRelease.installedVersion }
@@ -18,15 +18,16 @@ struct WebTitleBarNews: View {
                 hero
                 if let update, !update.notes.isEmpty {
                     ReleaseNotesBox(text: update.notes, maxHeight: 240).padding(.top, metrics.size(14))
-                } else if let releases, !releases.isEmpty {
+                } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: metrics.size(18)) {
-                            ForEach(releases, id: \.version) { release in
+                            bundledNotes
+                            ForEach(older, id: \.version) { release in
                                 VStack(alignment: .leading, spacing: metrics.size(8)) {
                                     Text(verbatim: String(format: String(localized: "whatsNew.web.releaseHeading"),
                                                           release.displayVersion, dateText(release)))
                                         .font(metrics.font(size: 12, weight: .semibold)).tracking(metrics.size(0.24))
-                                    ReleaseNotesList(text: release.notes)
+                                    ReleaseNotesList(items: ReleaseNotesList.items(in: release.notes))
                                 }
                             }
                         }
@@ -35,11 +36,6 @@ struct WebTitleBarNews: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(maxHeight: metrics.size(360))
                     .padding(.top, metrics.size(4))
-                } else if releases == nil {
-                    ProgressView().controlSize(.small).frame(maxWidth: .infinity).padding(.top, metrics.size(14))
-                } else {
-                    Text("chrome.news.chrome").font(metrics.font(size: 12)).foregroundStyle(theme[.fgMuted])
-                        .padding(.top, metrics.size(14))
                 }
             }
         } footer: {
@@ -61,6 +57,19 @@ struct WebTitleBarNews: View {
             update = await pending
         }
         .accessibilityIdentifier("chrome.whatsNew.modal")
+    }
+
+    private var older: [SidebarNativeRelease] {
+        releases.filter { $0.displayVersion != SidebarNativeRelease.installedVersion }
+    }
+
+    private var bundledNotes: some View {
+        let release = BundledRelease.current
+        return VStack(alignment: .leading, spacing: metrics.size(8)) {
+            Text(verbatim: "v\(release.version)")
+                .font(metrics.font(size: 12, weight: .semibold)).tracking(metrics.size(0.24))
+            ReleaseNotesList(items: release.notes.map { Text($0) })
+        }
     }
 
     private var hero: some View {
@@ -145,17 +154,18 @@ private struct ReleaseNotesBox: View {
 }
 
 private struct ReleaseNotesList: View {
-    let text: String
+    let items: [Text]
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
 
-    private var items: [String] {
+    static func items(in text: String) -> [Text] {
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         let bullets = lines.compactMap { line -> String? in
             for marker in ["- ", "* ", "• "] where line.hasPrefix(marker) { return String(line.dropFirst(marker.count)) }
             return nil
         }
-        return bullets.isEmpty ? lines.filter { !$0.isEmpty && !$0.hasPrefix("#") } : bullets
+        let shown = bullets.isEmpty ? lines.filter { !$0.isEmpty && !$0.hasPrefix("#") } : bullets
+        return shown.map { Text(verbatim: $0) }
     }
 
     var body: some View {
@@ -163,7 +173,7 @@ private struct ReleaseNotesList: View {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .firstTextBaseline, spacing: metrics.size(8)) {
                     Text(verbatim: "•")
-                    Text(verbatim: item).fixedSize(horizontal: false, vertical: true)
+                    item.fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

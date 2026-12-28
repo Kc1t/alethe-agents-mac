@@ -48,7 +48,7 @@ struct QuickLaunch: View {
                 AletheStatusDot(.statusOffline, side: 7)
                 AletheStatusDot(.statusWaiting, side: 7)
                 AletheStatusDot(.statusWorking, side: 7)
-                Text("home.quick.title")
+                (metrics.isWebInterface ? Text(verbatim: "alethe@workspace:~") : Text("home.quick.title"))
                     .font(metrics.monoFont(size: 9))
                     .foregroundStyle(theme[metrics.isWebInterface ? .fg : .textTertiary])
                     .padding(.leading, metrics.size(metrics.isWebInterface ? 4 : 0))
@@ -92,7 +92,7 @@ struct QuickLaunch: View {
         }
         .padding(metrics.size(7))
         .frame(maxWidth: metrics.size(620))
-        .background(theme[.bg].opacity(metrics.isWebInterface ? 0.76 : 1), in: RoundedRectangle(cornerRadius: metrics.radius(.lg)))
+        .background(theme[.bg], in: RoundedRectangle(cornerRadius: metrics.radius(.lg)))
         .overlay(RoundedRectangle(cornerRadius: metrics.radius(.lg)).strokeBorder(theme[.border], lineWidth: metrics.size(1)))
         .shadow(color: metrics.isWebInterface
                 ? (metrics.style == .clean ? .clear : theme[.bg].opacity(0.48)) : theme.shadow(.lg).color.color,
@@ -215,14 +215,14 @@ struct QuickLaunch: View {
                         AnyView(HStack(spacing: metrics.size(5)) {
                             AletheStatusDot(.accent, side: 5)
                             Text("home.web.mode").foregroundStyle(theme[.fgMuted]).fixedSize()
-                            Text(value ? "home.quick.unrestricted" : "home.quick.normal").lineLimit(1)
+                            Text(value ? "home.web.unrestricted" : "home.quick.normal").lineLimit(1)
                             Spacer(minLength: 0)
                             WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
                         }.modifier(HomeChoiceTrigger(open: state.open)))
                     }) { value in
                         HStack(spacing: metrics.size(8)) {
                             AletheStatusDot(.accent, side: 5)
-                            Text(value ? "home.quick.unrestricted" : "home.quick.normal")
+                            Text(value ? "home.web.unrestricted" : "home.quick.normal")
                         }
                     }.frame(width: compactToolbar ? nil : metrics.size(132))
                 } else {

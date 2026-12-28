@@ -15122,7 +15122,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para onde foi seu tempo, com a Alethe aberto"
+            "value" : "Para onde foi seu tempo, com a Alethe aberta"
           }
         },
         "zh-Hans" : {
@@ -38236,7 +38236,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tempo com a Alethe aberto e agentes trabalhando, guardado neste Mac para a Home."
+            "value" : "Tempo com a Alethe aberta e agentes trabalhando, guardado neste Mac para a Home."
           }
         },
         "zh-Hans" : {
@@ -50825,28 +50825,6 @@
         }
       }
     },
-    "chrome.news.chrome" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Alethe interface now places workspace tabs and status controls in a compact title bar with resizable sidebars."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A interface Alethe agora reúne abas e controles de status em uma barra de título compacta com barras laterais redimensionáveis."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alethe 界面现在将工作区标签页和状态控件放在紧凑的标题栏中，侧边栏可调整大小。"
-          }
-        }
-      }
-    },
     "chrome.resizeLeftSidebar" : {
       "localizations" : {
         "en" : {
@@ -51374,7 +51352,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uso e atividade"
+            "value" : "Uso & atividade"
           }
         },
         "zh-Hans" : {
@@ -51550,7 +51528,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você está em dia"
+            "value" : "Tudo em dia"
           }
         },
         "zh-Hans" : {
@@ -82180,6 +82158,227 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar todos os dados (instalação nova)…"
+          }
+        }
+      }
+    },
+    "home.whatsNew" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s new"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades"
+          }
+        }
+      }
+    },
+    "home.whatsNew.all" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All releases"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas as versões"
+          }
+        }
+      }
+    },
+    "home.whatsNew.more" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld more in this release"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld nesta versão"
+          }
+        }
+      }
+    },
+    "home.web.unrestricted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOLO"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOLO"
+          }
+        }
+      }
+    },
+    "home.web.caughtUpDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No new notifications right now."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma notificação nova agora."
+          }
+        }
+      }
+    },
+    "whatsNew.current.home" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home has a new look: agent squares that light up around the prompt, and the news of each version."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Home está de cara nova: quadradinhos dos agentes que acendem em volta do prompt e as novidades de cada versão."
+          }
+        }
+      }
+    },
+    "whatsNew.current.sidebar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The clean sidebar is now the same as on Windows, with the tools on top and New agent right below."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A barra lateral limpa agora é igual à do Windows, com as ferramentas no topo e Novo agente logo abaixo."
+          }
+        }
+      }
+    },
+    "whatsNew.current.chat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talk with Claude or Codex in a chat inside the grid, with files, images and permission requests."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converse com o Claude ou o Codex em um chat dentro da grade, com arquivos, imagens e pedidos de permissão."
+          }
+        }
+      }
+    },
+    "whatsNew.current.session" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New session opens as a terminal or a chat, with orchestration in one switch."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova sessão abre como terminal ou chat, com a orquestração em uma chave."
+          }
+        }
+      }
+    },
+    "whatsNew.current.menus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The menus of groups, projects, terminals and tabs have the Windows items, in the same order."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os menus de grupos, projetos, terminais e abas têm os itens do Windows, na mesma ordem."
+          }
+        }
+      }
+    },
+    "whatsNew.current.preferences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences has pages for AI Memory, Playbooks, Telemetry and Tutorials."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As Preferências têm páginas de Memória de IA, Playbooks, Telemetria e Tutoriais."
+          }
+        }
+      }
+    },
+    "whatsNew.current.handoff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handing a conversation to another agent can send only your own messages."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao passar uma conversa para outro agente, você pode enviar só as suas mensagens."
+          }
+        }
+      }
+    },
+    "whatsNew.current.mcp" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A catalog MCP server shows where it comes from before you add it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um servidor MCP do catálogo mostra de onde vem antes de você adicioná-lo."
           }
         }
       }

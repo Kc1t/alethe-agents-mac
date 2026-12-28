@@ -104,12 +104,12 @@ private struct WebHomeProjectCard: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: metrics.size(9)) {
-                SidebarCoverImage(source: project.iconUrl ?? "", side: 34) {
+                SidebarCoverImage(source: project.iconUrl ?? "", side: 28) {
                     Text(verbatim: project.name.trimmingCharacters(in: .whitespacesAndNewlines).first.map { String($0)
                         .uppercased()
                     } ?? "·")
-                        .font(metrics.font(size: 15, weight: .semibold)).foregroundStyle(theme[.accentOn])
-                        .frame(width: metrics.size(34), height: metrics.size(34))
+                        .font(metrics.font(size: 10, weight: .semibold)).foregroundStyle(theme[.accentOn])
+                        .frame(width: metrics.size(28), height: metrics.size(28))
                         .background(theme[project.color.token], in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
                 }
                 .overlay(RoundedRectangle(cornerRadius: metrics.radius(.sm))
@@ -167,7 +167,7 @@ struct HomeBottomCardStyle: ButtonStyle {
     }
 }
 
-private struct HomeSectionActionStyle: ButtonStyle {
+struct HomeSectionActionStyle: ButtonStyle {
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
     @State private var hovered = false

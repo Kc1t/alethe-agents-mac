@@ -22,6 +22,10 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - Grid tabs start turned off, as on Windows; turn them on from the project tab.
 - The title bar, the main menu, the right sidebar tabs and the local account row match Windows.
 - Portuguese texts treat Alethe as feminine everywhere.
+- Home has the new Windows look: squares with the agent logos light up beside the prompt and around the pointer, in place
+  of the ASCII picture, and a What's new section at the end shows the notes of the installed version. The squares stop
+  with Reduce Motion, off screen and while Alethe is in the background.
+- What's new opens with the notes that come with the app, so it also works offline.
 
 ### Distribution
 - First public DMG on this repository's Releases page, for Apple Silicon and Intel. It is not notarized; the README

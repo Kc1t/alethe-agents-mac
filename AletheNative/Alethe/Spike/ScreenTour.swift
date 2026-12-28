@@ -14,8 +14,7 @@ enum ScreenTour {
         await shoot(window, "01-workspace")
         await menus(window)
         await dialogs(environment, window)
-        environment.showingHome = true
-        await shoot(window, "09-home")
+        await home(environment, window)
         await settings()
         exit(0)
     }
@@ -55,6 +54,34 @@ enum ScreenTour {
             environment.editorRequest = nil
             try? await Task.sleep(for: .milliseconds(500))
         }
+    }
+
+    private static func home(_ environment: AppEnvironment, _ window: NSWindow) async {
+        environment.showingHome = true
+        try? await Task.sleep(for: .seconds(2))
+        await shoot(window, "09-home")
+        window.setContentSize(NSSize(width: 1700, height: 950))
+        try? await Task.sleep(for: .seconds(2))
+        await shoot(window, "09-home-wide")
+        window.setContentSize(NSSize(width: 1281, height: 799))
+        try? await Task.sleep(for: .seconds(1))
+        if let scroll = scrollViews(window.contentView).max(by: { area($0) < area($1) }),
+           let document = scroll.documentView {
+            let bottom = max(0, document.bounds.height - scroll.contentView.bounds.height)
+            scroll.contentView.scroll(to: NSPoint(x: 0, y: document.isFlipped ? bottom : 0))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            await shoot(window, "09-home-bottom")
+        }
+        NotificationCenter.default.post(name: .aletheOpenTitleBarNews, object: nil)
+        try? await Task.sleep(for: .seconds(2))
+        await shoot(window, "09-home-news")
+    }
+
+    private static func area(_ view: NSView) -> CGFloat { view.bounds.width * view.bounds.height }
+
+    private static func scrollViews(_ view: NSView?) -> [NSScrollView] {
+        guard let view else { return [] }
+        return ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
     }
 
     private static func settings() async {

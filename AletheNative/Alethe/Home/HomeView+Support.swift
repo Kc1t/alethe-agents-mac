@@ -23,7 +23,8 @@ struct HomeWebNotifications: View {
                     environment.notifier.log.entries.count)
                 Spacer()
                 if !environment.notifier.log.entries.isEmpty {
-                    Button("notifications.clear") { environment.notifier.clear() }.buttonStyle(.plain)
+                    Button("notifications.clear") { environment.notifier.clear() }
+                        .buttonStyle(HomeSectionActionStyle())
                 }
             }
             VStack(spacing: 0) {
@@ -34,7 +35,7 @@ struct HomeWebNotifications: View {
                             .frame(width: metrics.size(56), height: metrics.size(56))
                             .background(theme[.statusWorking].opacity(0.14), in: RoundedRectangle(cornerRadius: metrics.size(18)))
                         Text("home.web.caughtUp").font(metrics.font(size: 14, weight: .semibold))
-                        Text("home.notifications.emptyDetail").font(metrics.font(size: 12))
+                        Text("home.web.caughtUpDetail").font(metrics.font(size: 12))
                             .foregroundStyle(theme[.textTertiary])
                     }
                     .padding(metrics.size(20)).frame(maxWidth: .infinity, minHeight: metrics.size(148))

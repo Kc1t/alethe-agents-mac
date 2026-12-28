@@ -11,6 +11,7 @@ struct HomeView: View {
     @Environment(\.metrics) var metrics
     @State private var appeared = false
     @State private var activityDays: [ActivityDays.Day] = []
+    @State private var stage = HomeStage()
 
     var body: some View {
         GeometryReader { geometry in
@@ -41,6 +42,9 @@ struct HomeView: View {
                         }
                         .buttonStyle(HomeHeroActionStyle())
                     }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(HomeStage.space)) } action: {
+                        stage.place(content: $0, scale: metrics.scale)
+                    }
                     .padding(.horizontal, geometry.size.width - 2 * min(metrics.size(28), max(metrics.size(16),
                         geometry.size.width * 0.03)) <= metrics.size(620) ? 0 : metrics.size(18))
                     .padding(.top, metrics.size(28))
@@ -50,6 +54,9 @@ struct HomeView: View {
                         geometry.size.width * 0.03)) <= metrics.size(900)
                            ? metrics.size(430)
                            : min(metrics.size(610), max(metrics.size(430), geometry.size.height * 0.56)))
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(HomeStage.space)).maxY } action: {
+                        stage.place(floor: $0, scale: metrics.scale)
+                    }
                     .entrance(appeared, step: 0, reduced: metrics.reducesMotion || (metrics.isWebInterface &&
                         metrics.style == .clean), rise: metrics.size(8))
                     WebHomeSetup(workspace: workspace)
@@ -102,7 +109,10 @@ struct HomeView: View {
                         ActivityGraph(days: $activityDays)
                     }
                     TimeAnalytics()
-                    if metrics.isWebInterface { HomeWebNotifications() } else {
+                    if metrics.isWebInterface {
+                        HomeWebNotifications()
+                        HomeWhatsNew()
+                    } else {
                         NotificationList(isHome: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .aletheCard()
@@ -120,12 +130,18 @@ struct HomeView: View {
             .frame(maxWidth: .infinity)
             .background(alignment: .top) {
                 if metrics.isWebInterface {
-                    HomeBackdrop()
+                    HomeBackdrop(stage: stage)
                         .frame(height: geometry.size.width - 2 * min(metrics.size(28), max(metrics.size(16),
                             geometry.size.width * 0.03)) <= metrics.size(900)
                                ? metrics.size(620)
                                : min(metrics.size(780), max(metrics.size(560), geometry.size.height * 0.72)))
                 }
+            }
+            .coordinateSpace(.named(HomeStage.space))
+            .onContinuousHover(coordinateSpace: .local) { phase in
+                if case .active(let location) = phase {
+                    stage.point(location, scale: metrics.scale)
+                } else { stage.point(nil, scale: metrics.scale) }
             }
         }
         .background(theme[.bg])
