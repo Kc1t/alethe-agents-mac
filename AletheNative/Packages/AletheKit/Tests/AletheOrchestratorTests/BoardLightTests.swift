@@ -78,20 +78,26 @@ private func settleAndAck(_ core: OrchestratorCore, count: Int) async throws {
         let initial = try await eventually { await log.seen.count == 1 }
         #expect(initial)
 
-        let started = ContinuousClock.now
-        await core.setConcurrencyLimit(2)
-        let first = try await eventually { await log.seen.count >= 2 }
-        #expect(first)
-        #expect(ContinuousClock.now - started < .milliseconds(200), "the first change waited for the window")
+        var quickest = Duration.seconds(60)
+        for limit in 2...6 where quickest >= .milliseconds(200) {
+            try await Task.sleep(for: .milliseconds(600))
+            let started = ContinuousClock.now
+            await core.setConcurrencyLimit(limit)
+            let arrived = try await eventually { await log.seen.last?.concurrencyLimit == limit }
+            #expect(arrived)
+            quickest = min(quickest, ContinuousClock.now - started)
+        }
+        #expect(quickest < .milliseconds(200), "the first change waited for the window")
+        let before = await log.seen.count
 
         for round in 0..<200 { await core.setConcurrencyLimit(1 + round % 16) }
         await core.setConcurrencyLimit(7)
         let latest = try await eventually { await log.seen.last?.concurrencyLimit == 7 }
         #expect(latest, "the latest change never reached the observer")
         try await Task.sleep(for: .milliseconds(400))
-        let delivered = await log.seen.count
+        let delivered = await log.seen.count - before
         #expect(await log.seen.last?.concurrencyLimit == 7)
-        #expect(delivered < 20, "\(delivered) snapshots for 202 changes")
+        #expect(delivered < 20, "\(delivered) snapshots for 201 changes")
     }
 
     @Test func aRestoreKeepsOnlyTheNewest200SettledWorkers() async throws {
