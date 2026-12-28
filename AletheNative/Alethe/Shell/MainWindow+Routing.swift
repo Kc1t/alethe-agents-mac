@@ -64,7 +64,7 @@ extension MainWindow {
 
     private func remainingModalWidth(_ request: EditorRequest) -> CGFloat {
         if case .welcome = request {
-            480
+            520
         } else if case .crashNotice = request {
             560
         } else if case .themePicker = request {

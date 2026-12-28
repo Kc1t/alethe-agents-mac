@@ -28,6 +28,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   of the ASCII picture, and a What's new section at the end shows the notes of the installed version. The squares stop
   with Reduce Motion, off screen and while Alethe is in the background.
 - What's new opens with the notes that come with the app, so it also works offline.
+- The welcome back dialog has the Windows layout, with your photo and name, and Start only closes it: it no longer
+  leaves Home.
 
 ### Development
 - Pull requests into `port/windows` and `main` that touch the Mac app now run the string, divergence and lint gates,
@@ -223,11 +225,6 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 - In the web interface, ⌃⇧` (the key left of 1) opens a shell in the active project's folder, and ⌘⇧D (or ⌃⇧D)
   duplicates the focused terminal with the same agent, folder and options in a fresh session, as on Windows.
   [Mac-different] MD-037
-
-### Responsiveness
-- In the web interface, the title bar says when the interface froze for more than 0.4 s, for 15 seconds after it
-  recovers, and whether a terminal printing a flood of output was the likely cause, as on Windows. Clicking it opens
-  the memory panel.
 
 ### Panes and About
 - In the web interface, a Markdown pane's top bar matches the terminal's: the name without the path, focus, a ⋯ menu

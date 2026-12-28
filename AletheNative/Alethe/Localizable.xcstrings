@@ -1200,75 +1200,6 @@
         }
       }
     },
-    "titlebar.stall.pill" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Froze %@ s"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Travou %@ s"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "卡顿 %@ 秒"
-          }
-        }
-      }
-    },
-    "titlebar.stall.flooding" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The interface stopped answering for %1$@ s while %2$@ was printing %3$@ per second. Click to see memory use."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A interface parou de responder por %1$@ s enquanto %2$@ imprimia %3$@ por segundo. Clique para ver o uso de memória."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$@ 每秒输出 %3$@ 时，界面有 %1$@ 秒没有响应。点按以查看内存使用情况。"
-          }
-        }
-      }
-    },
-    "titlebar.stall.machine" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The interface stopped answering for %@ s and no terminal was printing much, so the Mac is likely busy with something else. Click to see memory use."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A interface parou de responder por %@ s e nenhum terminal imprimia muito, então o Mac provavelmente está ocupado com outra coisa. Clique para ver o uso de memória."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "界面有 %@ 秒没有响应，且没有终端在大量输出，因此这台 Mac 可能正忙于其他任务。点按以查看内存使用情况。"
-          }
-        }
-      }
-    },
     "titlebar.sidebar.close" : {
       "localizations" : {
         "en" : {
@@ -48920,7 +48851,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dia %1$lld no %2$@"
+            "value" : "Dia %1$lld na %2$@"
           }
         },
         "zh-Hans" : {

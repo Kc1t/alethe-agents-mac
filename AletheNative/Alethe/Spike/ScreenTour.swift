@@ -11,6 +11,10 @@ enum ScreenTour {
         guard let window = NSApp.windows.first(where: { $0.isVisible && $0.frame.width > 700 }) else { return }
         window.setContentSize(NSSize(width: 1281, height: 799))
         try? await Task.sleep(for: .seconds(1))
+        if UserDefaults.standard.bool(forKey: "debug.tourWelcome") {
+            await welcome(environment, window)
+            exit(0)
+        }
         await shoot(window, "01-workspace")
         await menus(window)
         await dialogs(environment, window)
@@ -53,6 +57,22 @@ enum ScreenTour {
             await shoot(window, "08-dialog-\(name)")
             environment.editorRequest = nil
             try? await Task.sleep(for: .milliseconds(500))
+        }
+    }
+
+    private static func welcome(_ environment: AppEnvironment, _ window: NSWindow) async {
+        let height = window.contentView?.bounds.height ?? 0
+        for home in [true, false] {
+            let name = home ? "home" : "workspace"
+            environment.showingHome = home
+            try? await Task.sleep(for: .seconds(1))
+            environment.editorRequest = .welcome(WelcomeBack(day: 73, updatedFrom: "0.1.0"))
+            await shoot(window, "11-welcome-\(name)")
+            for point in points("debug.tourClicks") {
+                await click(CGPoint(x: point.x, y: height - point.y), window)
+            }
+            await shoot(window, "11-welcome-\(name)-started")
+            environment.editorRequest = nil
         }
     }
 
