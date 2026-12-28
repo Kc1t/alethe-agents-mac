@@ -28,6 +28,11 @@ private func groupGone(_ pid: pid_t) -> Bool {
     Darwin.kill(-pid, 0) != 0 && errno == ESRCH
 }
 
+private func groupEnds(_ pid: pid_t) async throws -> Bool {
+    for _ in 0..<100 where !groupGone(pid) { try await Task.sleep(for: .milliseconds(50)) }
+    return groupGone(pid)
+}
+
 @Suite(.timeLimit(.minutes(1))) struct WorkerProcessTests {
     @Test func linesAreJSONValuesAndEOFEndsTheStream() async throws {
         let worker = try WorkerProcess.spawn(
@@ -68,12 +73,7 @@ private func groupGone(_ pid: pid_t) -> Bool {
         #expect(ContinuousClock.now - started >= .milliseconds(400), "SIGKILL only after the grace period")
         #expect(await worker.exitStatus != nil, "the leader was reaped")
         #expect(gone(worker.pid), "no zombie is left")
-        var groupDeadline = 100
-        while !groupGone(worker.pid), groupDeadline > 0 {
-            try await Task.sleep(for: .milliseconds(50))
-            groupDeadline -= 1
-        }
-        #expect(groupGone(worker.pid), "its background child went with it")
+        #expect(try await groupEnds(worker.pid), "its background child went with it")
         #expect(await iterator.next() == nil, "stdout ends with the process")
     }
 
@@ -93,7 +93,7 @@ private func groupGone(_ pid: pid_t) -> Bool {
         task.cancel()
         await task.value
         #expect(gone(worker.pid))
-        #expect(groupGone(worker.pid))
+        #expect(try await groupEnds(worker.pid))
     }
 
     @Test func aFullPipeDoesNotBlockAnotherWorker() async throws {
