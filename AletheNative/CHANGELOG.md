@@ -362,6 +362,8 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
   itself adds. Hooks from a project or from your own configuration still ask.
 
 ### Source control
+- An agent that hangs while suggesting a commit message no longer holds up other work in Alethe, which could freeze on
+  Macs with few cores.
 - In the web interface, Git Control also finds the repositories inside the project folder, up to three folders deep
   (skipping hidden and dependency folders such as node_modules, at most 40), as on Windows. A repository menu in the
   header switches between them and shows how many changes each one has, checked every 30 seconds. A diff opened from

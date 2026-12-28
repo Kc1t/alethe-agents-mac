@@ -74,7 +74,7 @@ final class CommitSuggestProcess: @unchecked Sendable {
 
     private func startReading() {
         let handle = output
-        Task.detached { [self] in
+        Thread.detachNewThread { [self] in
             store(String(bytes: handle.readDataToEndOfFile(), encoding: .utf8) ?? "")
         }
     }

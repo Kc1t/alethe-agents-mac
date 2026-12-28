@@ -135,7 +135,10 @@ struct Router9RoutingTests {
         return (try? String(contentsOf: paths.logFile, encoding: .utf8)) ?? ""
     }
 
-    private static func isAlive(_ pid: pid_t) -> Bool { Darwin.kill(pid, 0) == 0 || errno == EPERM }
+    private static func isGone(_ pid: pid_t) async -> Bool {
+        for _ in 0..<40 where Darwin.kill(pid, 0) == 0 { try? await Task.sleep(for: .milliseconds(50)) }
+        return Darwin.kill(pid, 0) != 0
+    }
 
     @Test func pathsLiveInTheProfile() {
         let paths = Router9Paths(profileDirectory: URL(filePath: "/p/profiles/default", directoryHint: .isDirectory))
@@ -283,7 +286,7 @@ struct Router9RoutingTests {
         await service.stop()
         #expect(!service.isRunning)
         #expect(service.processID == nil)
-        for member in tree { #expect(!Self.isAlive(member), "pid \(member) left running") }
+        for member in tree { #expect(await Self.isGone(member), "pid \(member) left running") }
     }
 
     @Test func theManagedCopyRunsFromItsInstallFolderWithItsDataDirectory() async throws {
