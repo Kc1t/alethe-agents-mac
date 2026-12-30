@@ -30,21 +30,34 @@ final class TerminalLinkHighlightView: NSView {
 }
 
 extension TerminalPaneView {
-    public func webLink(at point: CGPoint) -> (link: DetectedTerminalLink, rects: [CGRect])? {
-        guard Self.inputMetrics()?.isWebInterface == true,
-              let text = viewportText(), gridSize.columns > 0, gridSize.rows > 0 else { return nil }
+    struct Cell {
+        let row: Int
+        let column: Int
+        let size: CGSize
+    }
+
+    func cell(at point: CGPoint) -> Cell? {
+        guard gridSize.columns > 0, gridSize.rows > 0 else { return nil }
         let local = terminalView.convert(point, from: nil)
         guard terminalView.bounds.contains(local) else { return nil }
+        let scale = window?.backingScaleFactor ?? 1
+        let width = linkHover.grid.map { CGFloat($0.cellWidthPixels) / scale }
+            ?? terminalView.bounds.width / CGFloat(gridSize.columns)
+        let height = linkHover.grid.map { CGFloat($0.cellHeightPixels) / scale }
+            ?? terminalView.bounds.height / CGFloat(gridSize.rows)
+        guard width > 0, height > 0 else { return nil }
+        let topY = terminalView.isFlipped ? local.y : terminalView.bounds.height - local.y
+        return Cell(row: Int(topY / height), column: Int(local.x / width), size: CGSize(width: width, height: height))
+    }
+
+    public func webLink(at point: CGPoint) -> (link: DetectedTerminalLink, rects: [CGRect])? {
+        guard Self.inputMetrics()?.isWebInterface == true,
+              let text = viewportText(), let cell = cell(at: point) else { return nil }
         let columns = Int(gridSize.columns)
         let rows = text.components(separatedBy: "\n")
-        let scale = window?.backingScaleFactor ?? 1
-        let cellWidth = linkHover.grid.map { CGFloat($0.cellWidthPixels) / scale }
-            ?? terminalView.bounds.width / CGFloat(columns)
-        let cellHeight = linkHover.grid.map { CGFloat($0.cellHeightPixels) / scale }
-            ?? terminalView.bounds.height / CGFloat(gridSize.rows)
-        guard cellWidth > 0, cellHeight > 0 else { return nil }
-        let topY = terminalView.isFlipped ? local.y : terminalView.bounds.height - local.y
-        let row = Int(topY / cellHeight)
+        let cellWidth = cell.size.width
+        let cellHeight = cell.size.height
+        let row = cell.row
         guard rows.indices.contains(row) else { return nil }
         let buffer = rows.enumerated().map { index, text in
             TerminalLinks.Row(text, isWrapped: index > 0 && Self.cellWidth(of: rows[index - 1]) == columns)
@@ -52,7 +65,7 @@ extension TerminalPaneView {
         guard let line = TerminalLinks.logicalLine(buffer, lineNumber: row + 1) else { return nil }
         let start = line.startLine - 1
         let logical = line.text
-        let hitCell = (row - start) * columns + Int(local.x / cellWidth)
+        let hitCell = (row - start) * columns + cell.column
         for link in TerminalLinks.detect(logical) {
             let string = logical as NSString
             let before = string.substring(to: link.index)
@@ -75,7 +88,7 @@ extension TerminalPaneView {
         return nil
     }
 
-    private static func cellWidth(of text: String) -> Int {
+    nonisolated static func cellWidth(of text: String) -> Int {
         text.reduce(0) { width, character in
             let scalar = character.unicodeScalars.first?.value ?? 0
             let wide = character.unicodeScalars.contains { $0.properties.isEmojiPresentation }

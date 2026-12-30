@@ -14,6 +14,7 @@ struct SidebarFileRow: View {
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
     @State private var hovering = false
+    @State private var menuOpen = false
 
     private var path: String { pane.content.filePath ?? "" }
 
@@ -63,6 +64,7 @@ struct SidebarFileRow: View {
     }
 
     var body: some View {
+        let hovering = hovering || menuOpen
         HStack(spacing: metrics.size(9)) {
             AletheSidebarItemIcon(symbol: symbol)
                 .foregroundStyle(theme[.fgMuted])
@@ -115,9 +117,11 @@ struct SidebarFileRow: View {
             }
         }
         .modifier(SidebarWebRow(kind: .terminal,
-            focused: actions.workspace.document.workspace.focusedPaneID == pane.id, project: project.id))
+            focused: actions.workspace.document.workspace.focusedPaneID == pane.id, project: project.id,
+            menuOpen: menuOpen))
         .modifier(SidebarWebDragSource(payload: SidebarDrag.payload(pane.id), name: pane.content.filePath ?? project.name))
-        .onHover { hovering = $0 }
+        .onHover { self.hovering = $0 }
+        .webMenuOwner($menuOpen)
         .help(Text(verbatim: path))
         .accessibilityIdentifier("sidebar.file.\(pane.id.rawValue)")
     }

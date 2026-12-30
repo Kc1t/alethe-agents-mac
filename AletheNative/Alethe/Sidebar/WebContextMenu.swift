@@ -75,9 +75,15 @@ final class WebMenuHost {
         var content: AnyView
         var usesDefaultChrome = true
         var capturesKeyboard = true
+        var isOpen: Binding<Bool>?
     }
 
-    var presentation: Presentation?
+    var presentation: Presentation? {
+        didSet {
+            guard oldValue?.id != presentation?.id else { return }
+            oldValue?.isOpen?.wrappedValue = false
+        }
+    }
     @ObservationIgnored var session: WebMenuSession?
     @ObservationIgnored var layerOrigin: CGPoint = .zero
     @ObservationIgnored weak var layerView: NSView?
@@ -91,6 +97,11 @@ final class WebMenuHost {
     func present(anchor rect: CGRect, trailing: Bool, content: AnyView) {
         let local = rect.offsetBy(dx: -layerOrigin.x, dy: -layerOrigin.y)
         presentation = Presentation(placement: .anchor(local, trailing: trailing), content: content)
+    }
+
+    func own(_ isOpen: Binding<Bool>?) {
+        presentation?.isOpen = isOpen
+        isOpen?.wrappedValue = true
     }
 
     func dismiss() {

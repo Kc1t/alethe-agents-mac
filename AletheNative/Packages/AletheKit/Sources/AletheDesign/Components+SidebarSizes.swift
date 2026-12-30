@@ -48,31 +48,8 @@ public struct AletheSidebarSizeSpinner: View {
     private var isPaused: Bool { metrics.reducesMotion || scenePhase == .background }
 
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24, paused: isPaused)) { context in
-            Canvas { canvas, _ in
-                let ring = [1, 2, 3, 9, 14, 19, 23, 22, 21, 15, 10, 5]
-                for index in 0..<25 {
-                    let row = index / 5
-                    let column = index % 5
-                    if (row == 0 || row == 4) && (column == 0 || column == 4) { continue }
-                    var alpha = index == 12 ? 0.4 : 0.08
-                    var expansion = 1.0
-                    if let order = ring.firstIndex(of: index) {
-                        let phase = (context.date.timeIntervalSinceReferenceDate + Double(order) * 0.05 / 1.2)
-                            .truncatingRemainder(dividingBy: 1.5) / 1.5
-                        let step = Int(phase * 12) % 4
-                        alpha = isPaused ? 0.4 : step == 0 ? 0.95 : step == 1 || step == 2 ? 0.4 : 0.08
-                        expansion = !isPaused && step == 0 ? 1.12 : 1
-                    }
-                    let dot = metrics.size(2 * side / 14) * expansion
-                    let centerX = metrics.size((1 + CGFloat(column) * 3) * side / 14)
-                    let centerY = metrics.size((1 + CGFloat(row) * 3) * side / 14)
-                    let rect = CGRect(x: centerX - dot / 2, y: centerY - dot / 2, width: dot, height: dot)
-                    canvas.fill(Path(ellipseIn: rect), with: .color(theme[.statusWorking].opacity(alpha)))
-                }
-            }
-            .frame(width: metrics.size(side), height: metrics.size(side))
-            .shadow(color: theme[.statusWorking], radius: metrics.size(2))
-        }
+        SpinnerLayerView(look: SpinnerLook(pattern: .web, color: theme.nsColor(.statusWorking),
+                                           side: metrics.size(side), glow: metrics.size(2), isStill: isPaused))
+            .contentShape(Rectangle())
     }
 }

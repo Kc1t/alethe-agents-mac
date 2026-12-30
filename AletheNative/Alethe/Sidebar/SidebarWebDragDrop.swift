@@ -227,7 +227,7 @@ struct SidebarWebDragSource: ViewModifier {
                 .background(SidebarRowViewProbe(box: rowView))
                 .simultaneousGesture(DragGesture(minimumDistance: metrics.size(8), coordinateSpace: .global)
                     .onChanged { value in
-                        guard !started, let drag else { return }
+                        guard !started, let drag, !SidebarNaming.shared.ownsClick() else { return }
                         started = true
                         drag.begin(item, raw: payload, label: name, translation: value.translation,
                                    row: rowView.view, theme: theme, metrics: metrics)

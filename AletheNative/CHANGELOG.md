@@ -9,6 +9,23 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+### Terminal
+- Right-click an image that an agent shows in the terminal to open it full screen in Alethe or in the browser. See more
+  also opens it in the grid, copies it or saves it. In Claude Code sessions Alethe shows the full-size image of the
+  conversation in place of the small one the terminal gets. `[Mac-only]` See MD-051.
+
+### Sidebar
+- The menu of a terminal is short: rename, open alone, full screen and minimize first, then Open in, Process and More,
+  which opens below. No icon repeats. `[Mac-different]` See MD-052.
+- Rename happens in the row itself, for terminals, projects and groups. Return saves, Esc cancels, and a click elsewhere
+  saves too. `[Mac-different]` See MD-052.
+- The row stays highlighted, and its menu button stays visible, while its menu is open.
+
+### Fixed
+- After you rename something or close any other dialog, the keyboard goes back to the terminal you were typing in. Before,
+  nothing you typed reached it until you clicked on it.
+- The working spinner no longer redraws the whole window on every frame, so Alethe stays responsive while agents work.
+
 ### Interface parity with Windows
 - The loading screen is simpler: the squares from Home fill the window and light up in a green wave from the middle
   outwards, some of them turn into agent logos, and the screen fades into the app. The card with the name, the text and

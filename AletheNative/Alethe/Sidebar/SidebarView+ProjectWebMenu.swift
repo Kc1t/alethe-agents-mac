@@ -6,7 +6,6 @@ struct ProjectWebMenu: View {
     let project: Project
     let actions: SidebarActions
     @Environment(AppEnvironment.self) private var environment
-    @Environment(\.metrics) private var metrics
 
     var body: some View {
         Button("projectGrid.web.create") {
@@ -29,7 +28,9 @@ struct ProjectWebMenu: View {
             WebProjectTransfer.importProject(nextTo: project.id, workspace: actions.workspace,
                                              undoManager: actions.undoManager)
         }
-        SidebarMenuButton("sidebar.menu.quickRename", symbol: "pencil", action: rename)
+        SidebarMenuButton("sidebar.menu.quickRename", symbol: "pencil") {
+            SidebarNaming.shared.begin(.project(project.id))
+        }
         SidebarMenuButton("sidebar.menu.newTerminalHere", symbol: "plus") {
             environment.editorRequest = .newTerminal(project.id)
         }
@@ -89,15 +90,6 @@ struct ProjectWebMenu: View {
     private func show(_ change: @escaping (inout WorkspaceDocument) -> Void) {
         actions.workspace.update { change(&$0) }
         environment.showingHome = false
-    }
-
-    private func rename() {
-        SidebarRenamePrompt.name(initial: project.name, width: metrics.size(280), height: metrics.size(24)) { name in
-            actions.workspace.update(undoManager: actions.undoManager,
-                                     actionName: String(localized: "sidebar.rename")) {
-                $0.updateProject(project.id) { $0.name = name }
-            }
-        }
     }
 
     private func delete() {

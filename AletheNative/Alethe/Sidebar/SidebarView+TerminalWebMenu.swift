@@ -8,72 +8,90 @@ struct TerminalWebMenu: View {
     let actions: SidebarActions
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.metrics) private var metrics
+    @State private var showsMore = false
 
     var body: some View {
         if let pane = actions.workspace.document.paneHolding(tab.id)?.pane {
-            session(pane)
+            frequent(pane)
             WebMenuDivider()
-            Button("sidebar.web.openIndividually") { show { $0.openWebPane(pane.id) } }
-            Button("pane.web.addToCurrent") { show { $0.addWebProject(project.id); $0.focusWebPane(pane.id) } }
-            WebMenuDivider()
-            state(pane)
+            WebSubmenu("terminalMenu.openIn", symbol: "arrow.up.right.square") { openIn }
+            WebSubmenu("terminalMenu.process", symbol: "terminal") { process(pane) }
+            WebMenuDisclosure("terminalMenu.more", symbol: "ellipsis", isOpen: $showsMore)
+            if showsMore {
+                VStack(alignment: .leading, spacing: 0) { more(pane) }.padding(.leading, metrics.size(16))
+            }
             WebMenuDivider()
             SidebarMenuButton("pane.web.deleteTerminal", symbol: "trash", role: .destructive) { delete(pane) }
         }
     }
 
-    @ViewBuilder private func session(_ pane: Pane) -> some View {
-        let folder = tab.workingDirectory ?? project.folder
-        if !project.openGrids.isEmpty {
-            WebSubmenu("pane.moveToGrid") {
-                Button("projectGrid.main") { move(pane.id, to: nil) }
-                ForEach(project.openGrids) { grid in
-                    Button { move(pane.id, to: grid.id) } label: { Text(verbatim: grid.name) }
-                }
-            }
-        }
-        SidebarMenuButton("sidebar.menu.reveal", symbol: "rectangle.topthird.inset.filled") { reveal(pane.id) }
-        ChatSwitchMenuItem(tab: tab, symbol: "arrow.2.squarepath")
-        if environment.terminals.states[tab.id] != nil && !pane.isDisabled {
-            SidebarMenuButton("pane.web.restart", symbol: "power") {
-                environment.terminals.restart(tab, in: project, environment: environment)
-            }
-        }
-        SidebarMenuButton("pane.web.openInFinder", symbol: "folder.fill") { OpenInActions.revealInFinder(folder) }
-        SidebarMenuButton("pane.web.openInVscode", symbol: "folder.fill") {
-            OpenInActions.vsCode(folder, launchers: environment.launchers)
-        }
-        SidebarMenuButton("pane.web.focusMode", symbol: "rectangle.topthird.inset.filled") {
+    @ViewBuilder private func frequent(_ pane: Pane) -> some View {
+        SidebarMenuButton("sidebar.menu.rename", symbol: "pencil") { SidebarNaming.shared.begin(.tab(tab.id)) }
+        SidebarMenuButton("terminalMenu.openAlone", symbol: "macwindow") { show { $0.openWebPane(pane.id) } }
+        SidebarMenuButton("terminalMenu.fullScreen", symbol: "arrow.up.left.and.arrow.down.right") {
             reveal(pane.id)
             environment.focusModePaneID = pane.id
         }
-        if pane.tabs.count <= 1 {
-            Button(pane.isLaneVisible ? LocalizedStringKey("pane.web.hideTabsLane") : "pane.web.showTabsLane") {
-                actions.setLaneVisible(!pane.isLaneVisible, for: pane.id)
-            }
-        }
-        SidebarMenuButton("terminalInspector.open", symbol: "info.circle") { environment.inspectedPaneID = pane.id }
-    }
-
-    @ViewBuilder private func state(_ pane: Pane) -> some View {
-        SidebarMenuButton("sidebar.menu.rename", symbol: "pencil", action: rename)
-        SidebarMenuButton(pane.isMinimized ? "sidebar.menu.showInSplit" : "sidebar.menu.hideFromSplit",
-                          symbol: "rectangle.split.2x2") { toggleSplit(pane) }
-        if pane.content.isTerminal && !pane.isMinimized {
-            SidebarMenuButton("pane.web.minimize", symbol: "minus") {
+        if pane.isMinimized {
+            SidebarMenuButton("terminalMenu.restore", symbol: "eye") { reveal(pane.id) }
+        } else if pane.content.isTerminal {
+            SidebarMenuButton("terminalMenu.minimize", symbol: "minus") {
                 actions.workspace.update { $0.minimizePane(pane.id) }
             }
         }
-        SidebarMenuButton(pane.isRemoteShared ? "pane.web.hideFromRemote" : "pane.web.shareWithRemote",
+    }
+
+    @ViewBuilder private var openIn: some View {
+        let folder = tab.workingDirectory ?? project.folder
+        SidebarMenuButton("terminalMenu.finder", symbol: "folder.fill") { OpenInActions.revealInFinder(folder) }
+        SidebarMenuButton("theme.vscode", symbol: "chevron.left.forwardslash.chevron.right") {
+            OpenInActions.vsCode(folder, launchers: environment.launchers)
+        }
+        ChatSwitchMenuItem(tab: tab, symbol: "bubble.left.and.bubble.right", title: "addContent.chat")
+    }
+
+    @ViewBuilder private func process(_ pane: Pane) -> some View {
+        if environment.terminals.states[tab.id] != nil && !pane.isDisabled {
+            SidebarMenuButton("pane.web.restart", symbol: "arrow.clockwise") {
+                environment.terminals.restart(tab, in: project, environment: environment)
+            }
+        }
+        SidebarMenuButton(pane.isDisabled ? "terminalMenu.resume" : "terminalMenu.pause",
+                          symbol: pane.isDisabled ? "play" : "pause") {
+            actions.setTabDisabled(tab.id, !pane.isDisabled)
+        }
+        SidebarMenuButton("terminalMenu.endProcess", symbol: "stop") {
+            environment.terminals.view(for: tab.id)?.terminate()
+        }
+        .disabled(environment.terminals.view(for: tab.id) == nil)
+    }
+
+    @ViewBuilder private func more(_ pane: Pane) -> some View {
+        if !project.openGrids.isEmpty {
+            WebSubmenu("pane.moveToGrid", symbol: "square.grid.2x2") { grids(pane) }
+        }
+        SidebarMenuButton("terminalMenu.addToCurrent", symbol: "plus") {
+            show { $0.addWebProject(project.id); $0.focusWebPane(pane.id) }
+        }
+        if pane.tabs.count <= 1 {
+            SidebarMenuButton(pane.isLaneVisible ? "terminalMenu.hideTabs" : "terminalMenu.showTabs",
+                              symbol: "rectangle.split.1x2") {
+                actions.setLaneVisible(!pane.isLaneVisible, for: pane.id)
+            }
+        }
+        SidebarMenuButton(pane.isRemoteShared ? "terminalMenu.hideFromPhone" : "terminalMenu.showOnPhone",
                           symbol: pane.isRemoteShared ? "iphone.radiowaves.left.and.right" : "iphone") {
             environment.remoteControl.setShared(pane.id, !pane.isRemoteShared)
         }
         .accessibilityIdentifier("remote.share")
-        SidebarMenuButton(pane.isDisabled ? "pane.web.reactivate" : "pane.web.disable", symbol: "power") {
-            actions.setTabDisabled(tab.id, !pane.isDisabled)
-        }
-        SidebarMenuButton("pane.web.killTerminal", symbol: "power") {
-            environment.terminals.view(for: tab.id)?.terminate()
+        SidebarMenuButton("terminalMenu.details", symbol: "info.circle") { environment.inspectedPaneID = pane.id }
+    }
+
+    @ViewBuilder private func grids(_ pane: Pane) -> some View {
+        Button("projectGrid.main") { move(pane.id, to: nil) }.disabled(pane.gridID == nil)
+        ForEach(project.openGrids) { grid in
+            Button { move(pane.id, to: grid.id) } label: { Text(verbatim: grid.name) }
+                .disabled(pane.gridID == grid.id)
         }
     }
 
@@ -86,23 +104,6 @@ struct TerminalWebMenu: View {
         show { $0.focusWebPane(pane) }
         environment.terminals.markRead(tab.id)
         Task { environment.terminals.view(for: tab.id)?.focus() }
-    }
-
-    private func toggleSplit(_ pane: Pane) {
-        if pane.isMinimized {
-            show { $0.restorePane(pane.id); $0.focusWebPane(pane.id) }
-        } else {
-            actions.workspace.update { $0.minimizePane(pane.id) }
-            for entry in pane.tabs { environment.terminals.suspend(entry.id) }
-        }
-    }
-
-    private func rename() {
-        SidebarRenamePrompt.name(initial: environment.terminals.displayName(of: tab),
-            width: metrics.size(280), height: metrics.size(24)) { name in
-            let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
-            actions.workspace.update { $0.updateTab(tab.id) { $0.title = title } }
-        }
     }
 
     private func delete(_ pane: Pane) {

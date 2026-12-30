@@ -14,6 +14,7 @@ struct SidebarTerminalRow: View {
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var hovering = false
+    @State private var menuOpen = false
 
     private var agentTypes: [String] {
         let tabs = actions.workspace.document.paneHolding(tab.id)?.pane.tabs ?? [tab]
@@ -23,6 +24,7 @@ struct SidebarTerminalRow: View {
     }
 
     var body: some View {
+        let hovering = hovering || menuOpen
         let pane = actions.workspace.document.paneHolding(tab.id)?.pane
         let disabled = pane?.isDisabled == true
         let working = pane?.tabs.contains { environment.terminals.activity[$0.id] == .working } == true
@@ -33,12 +35,14 @@ struct SidebarTerminalRow: View {
             ?? pane?.tabs.first { environment.terminals.unread.contains($0.id) } ?? tab
         Label {
             HStack(spacing: metrics.isWebInterface ? metrics.size(9) : metrics.space(.xs)) {
-                Text(verbatim: environment.terminals.displayName(of: tab))
-                    .font(metrics.font(size: 12.5))
-                    .foregroundStyle(theme[metrics.isWebInterface ? (working ? .fg : disabled ? .textQuaternary
-                        : hidden ? .textTertiary : .fg) : (disabled ? .textTertiary : .fgMuted)])
-                    .lineLimit(1)
-                    .frame(maxWidth: metrics.isWebInterface ? .infinity : nil, alignment: .leading)
+                SidebarRowName(item: .tab(tab.id), name: environment.terminals.displayName(of: tab), apply: rename) {
+                    Text(verbatim: environment.terminals.displayName(of: tab))
+                        .font(metrics.font(size: 12.5))
+                        .foregroundStyle(theme[metrics.isWebInterface ? (working ? .fg : disabled ? .textQuaternary
+                            : hidden ? .textTertiary : .fg) : (disabled ? .textTertiary : .fgMuted)])
+                        .lineLimit(1)
+                        .frame(maxWidth: metrics.isWebInterface ? .infinity : nil, alignment: .leading)
+                }
                 if !metrics.isWebInterface { AgentStatusGlyph(tab: tab.id) }
                 if let pane, pane.tabs.count > 1, metrics.isWebInterface || pane.tabs.first?.id == tab.id {
                     if metrics.isWebInterface {
@@ -113,8 +117,8 @@ struct SidebarTerminalRow: View {
         .modifier(SidebarLabelAppearance(isGroup: false))
         .modifier(SidebarWebRow(kind: .terminal,
             focused: actions.workspace.document.workspace.focusedPaneID == pane?.id, project: project.id,
-            picked: pane.map { SidebarPickModel.shared.pick.contains($0.id) } ?? false))
-        .onHover { hovering = $0 }
+            picked: pane.map { SidebarPickModel.shared.pick.contains($0.id) } ?? false, menuOpen: menuOpen))
+        .onHover { self.hovering = $0 }
         .tag(SidebarItem.tab(tab.id))
         .modifier(SidebarWebClick(single: { clickWebPane() },
                                   double: { selectWebPane(individually: true) }))
@@ -123,8 +127,11 @@ struct SidebarTerminalRow: View {
                                         name: environment.terminals.displayName(of: tab)))
         .modifier(SidebarWebHelp(text: environment.terminals.displayName(of: tab)))
         .webContextMenu { SidebarTerminalMenu(tab: tab, project: project, actions: actions) }
+        .webMenuOwner($menuOpen)
         .accessibilityIdentifier("sidebar.tab.\(tab.agent)")
     }
+
+    private func rename(_ name: String) { actions.workspace.update { $0.updateTab(tab.id) { $0.title = name } } }
 
     private func clickWebPane() {
         if SidebarPickModel.commandHeld, let pane = actions.workspace.document.paneHolding(tab.id)?.pane {

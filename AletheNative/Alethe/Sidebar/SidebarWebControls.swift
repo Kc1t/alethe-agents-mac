@@ -155,7 +155,7 @@ struct SidebarWebGroupOpen: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
         if metrics.isWebInterface && metrics.style != .clean {
             content
-                .highPriorityGesture(TapGesture(count: 2).onEnded { open() })
+                .highPriorityGesture(TapGesture(count: 2).onEnded { if !SidebarNaming.shared.ownsClick() { open() } })
                 .help(Text("sidebar.openOnlyGroup"))
         } else { content }
     }
@@ -163,16 +163,20 @@ struct SidebarWebGroupOpen: ViewModifier {
 
 struct SidebarWebClick: ViewModifier {
     let single: () -> Void
-    var double: (() -> Void)? = nil
+    var double: (() -> Void)?
     @Environment(\.metrics) private var metrics
 
     @ViewBuilder func body(content: Content) -> some View {
         if metrics.isWebInterface {
             if let double {
-                content.onTapGesture(count: 2, perform: double)
-                    .onTapGesture(perform: single)
-            } else { content.onTapGesture(perform: single) }
+                content.onTapGesture(count: 2) { run(double) }
+                    .onTapGesture { run(single) }
+            } else { content.onTapGesture { run(single) } }
         } else { content }
+    }
+
+    private func run(_ action: () -> Void) {
+        if !SidebarNaming.shared.ownsClick() { action() }
     }
 }
 

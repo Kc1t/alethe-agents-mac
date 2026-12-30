@@ -4,6 +4,7 @@ import SwiftUI
 
 final class WebMenuTriggerView: NSView {
     var content: (() -> AnyView)?
+    var isOpen: Binding<Bool>?
     var aboveModal = false
     nonisolated(unsafe) static let registry = NSHashTable<WebMenuTriggerView>.weakObjects()
 
@@ -29,6 +30,7 @@ private struct WebMenuTrigger: NSViewRepresentable {
     func makeNSView(context: Context) -> WebMenuTriggerView { WebMenuTriggerView() }
     func updateNSView(_ view: WebMenuTriggerView, context: Context) {
         view.content = content
+        view.isOpen = context.environment.webMenuIsOpen
         view.aboveModal = context.environment.webMenuAboveModal
     }
 }
@@ -87,17 +89,21 @@ struct WebMenuMonitor: NSViewRepresentable {
             } else if event.type == .leftMouseDown && event.modifierFlags.contains(.control) {
                 return rightClick(event, view: view, window: window, host: host)
             } else {
+                SidebarNaming.shared.finish(before: event)
                 return false
             }
         }
 
         private func rightClick(_ event: NSEvent, view: NSView, window: NSWindow, host: WebMenuHost) -> Bool {
+            SidebarNaming.shared.finish(before: event)
             host.dismiss()
-            guard let content = WebMenuTriggerView.target(at: event.locationInWindow, in: window,
-                                                          aboveModal: host.isCovered)?.content else { return false }
+            guard let trigger = WebMenuTriggerView.target(at: event.locationInWindow, in: window,
+                                                          aboveModal: host.isCovered),
+                  let content = trigger.content else { return false }
             let point = view.convert(event.locationInWindow, from: nil)
             host.present(at: CGPoint(x: point.x, y: view.isFlipped ? point.y : view.bounds.height - point.y),
                          content: content())
+            host.own(trigger.isOpen)
             return true
         }
 
@@ -157,12 +163,14 @@ struct WebMenu<Content: View, Label: View>: View {
     var trailing = false
     var headerPinned: Bool?
     @Environment(\.metrics) private var metrics
+    @Environment(\.webMenuIsOpen) private var isOpen
     @State private var frame: CGRect = .zero
 
     var body: some View {
         if metrics.isWebInterface {
             Button {
                 WebMenuHost.shared.present(anchor: frame, trailing: trailing, content: AnyView(content()))
+                WebMenuHost.shared.own(isOpen)
             } label: { label() }
             .webMenuButtonStyle(headerPinned)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }

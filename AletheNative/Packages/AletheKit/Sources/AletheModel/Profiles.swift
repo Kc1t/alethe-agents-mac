@@ -170,6 +170,10 @@ public struct DataLocations: Sendable, Hashable {
         profileDirectory(id).appending(path: "scrollback", directoryHint: .isDirectory)
     }
 
+    public func terminalImages(_ id: ProfileID) -> URL {
+        profileDirectory(id).appending(path: "terminal-images", directoryHint: .isDirectory)
+    }
+
     static func safeComponent(_ raw: String) -> String {
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_-"))
         let cleaned = String(raw.unicodeScalars.map { allowed.contains($0) ? Character($0) : "_" })

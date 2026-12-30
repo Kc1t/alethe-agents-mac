@@ -63,10 +63,17 @@ private struct ProjectRowLabel: View {
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var hovering = false
+    @State private var menuOpen = false
     @State private var dropTarget = false
     @State private var dropInside = false
 
     private var clean: Bool { metrics.isWebInterface && metrics.style == .clean }
+
+    private func rename(_ name: String) {
+        actions.workspace.update(undoManager: actions.undoManager, actionName: String(localized: "sidebar.rename")) {
+            $0.updateProject(project.id) { $0.name = name }
+        }
+    }
 
     private func expandIfClean() {
         guard clean else { return }
@@ -75,6 +82,7 @@ private struct ProjectRowLabel: View {
     }
 
     var body: some View {
+        let hovering = hovering || menuOpen
         let doc = actions.workspace.document
         let dimmed = doc.isProjectDisabled(project.id) || doc.isSuspended(project.id)
         let selected = doc.workspace.selectedProjectID == project.id
@@ -84,13 +92,16 @@ private struct ProjectRowLabel: View {
             .flatMap(\.tabs).contains { environment.terminals.activity[$0.id] == .working }
         return Label {
             HStack(spacing: metrics.isWebInterface ? metrics.size(9) : metrics.space(.xs)) {
-                Text(verbatim: project.name)
-                    .font(metrics.font(size: 12.5,
-                        weight: selected && (!metrics.isWebInterface || metrics.style == .normal) ? .medium : .regular))
-                    .foregroundStyle(theme[dimmed ? .textTertiary
-                        : clean && project.panes.isEmpty ? .fgMuted : .textPrimary])
-                    .lineLimit(metrics.isWebInterface ? 1 : nil)
-                    .frame(maxWidth: metrics.isWebInterface ? .infinity : nil, alignment: .leading)
+                SidebarRowName(item: .project(project.id), name: project.name, apply: rename) {
+                    Text(verbatim: project.name)
+                        .font(metrics.font(size: 12.5,
+                            weight: selected && (!metrics.isWebInterface || metrics.style == .normal)
+                                ? .medium : .regular))
+                        .foregroundStyle(theme[dimmed ? .textTertiary
+                            : clean && project.panes.isEmpty ? .fgMuted : .textPrimary])
+                        .lineLimit(metrics.isWebInterface ? 1 : nil)
+                        .frame(maxWidth: metrics.isWebInterface ? .infinity : nil, alignment: .leading)
+                }
                 if working && !metrics.isWebInterface {
                     AletheActivitySpinner()
                         .accessibilityLabel(Text("agentStatus.working"))
@@ -164,7 +175,7 @@ private struct ProjectRowLabel: View {
             }
         }
         .modifier(SidebarLabelAppearance(isGroup: false, iconSize: 16))
-        .modifier(SidebarWebRow(kind: .project))
+        .modifier(SidebarWebRow(kind: .project, menuOpen: menuOpen))
         .modifier(SidebarWebClick(single: {
             expandIfClean()
             actions.workspace.update { $0.openWebProject(project.id) }
@@ -175,13 +186,14 @@ private struct ProjectRowLabel: View {
             actions.workspace.update { $0.openWebProject(project.id) }
             environment.showingHome = false
         })
-        .onHover { hovering = $0 }
+        .onHover { self.hovering = $0 }
         .tag(SidebarItem.project(project.id))
         .help(Text(verbatim: [project.description, project.folder].compactMap(\.self).joined(separator: "\n\n")))
         .modifier(SidebarProjectRowDrop(project: project.id, actions: actions,
                                         targeted: $dropTarget, inside: $dropInside))
         .modifier(SidebarWebDragSource(payload: SidebarDrag.payload(project.id), name: project.name))
         .webContextMenu { ProjectContextMenu(project: project, actions: actions) }
+        .webMenuOwner($menuOpen)
         .accessibilityIdentifier("sidebar.project.\(project.name)")
     }
 }

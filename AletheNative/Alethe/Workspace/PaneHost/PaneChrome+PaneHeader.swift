@@ -47,6 +47,8 @@ struct PaneHeader: View {
         renaming = false
     }
 
+    private func focusTerminal() { Task { environment.terminals.view(for: tab.id)?.focus() } }
+
     var body: some View {
         Group {
             if metrics.isWebInterface { webHeader } else { nativeHeader }
@@ -64,8 +66,8 @@ struct PaneHeader: View {
                             TextField("", text: $renameDraft)
                                 .textFieldStyle(.plain)
                                 .focused($renameFocused)
-                                .onSubmit { commitWebRename() }
-                                .onExitCommand { renaming = false }
+                                .onSubmit { commitWebRename(); focusTerminal() }
+                                .onExitCommand { renaming = false; focusTerminal() }
                                 .onChange(of: renameFocused) { _, focused in
                                     if !focused && renaming { commitWebRename() }
                                 }

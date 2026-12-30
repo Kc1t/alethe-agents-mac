@@ -28,6 +28,7 @@ final class AppEnvironment {
     var plugins: PluginHost?
     var extensions: ExtensionManager?
     var editorRequest: EditorRequest?
+    var terminalImages: TerminalImageGallery?
     var focusModePaneID: PaneID?
     var inspectedPaneID: PaneID?
     var showingHome = false

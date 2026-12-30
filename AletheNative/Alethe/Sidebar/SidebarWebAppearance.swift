@@ -75,7 +75,7 @@ struct SidebarDisclosure<Content: View, Label: View>: View {
         Group {
             label
                 .tag(item)
-                .onTapGesture { if isGroup { toggle() } }
+                .onTapGesture { if isGroup, !SidebarNaming.shared.ownsClick() { toggle() } }
                 .environment(\.sidebarRowToggle, showsToggle
                     ? SidebarRowToggle(collapsed: !binding.wrappedValue, perform: toggle) : nil)
             if binding.wrappedValue {
@@ -92,7 +92,7 @@ struct SidebarDisclosure<Content: View, Label: View>: View {
         Group {
             label
                 .tag(item)
-                .onTapGesture { if isGroup { toggle() } }
+                .onTapGesture { if isGroup, !SidebarNaming.shared.ownsClick() { toggle() } }
                 .overlay(alignment: .bottomTrailing) {
                     Button { toggle() } label: {
                         WebIcon("chevron.down").webProfileSized(isGroup ? 14 : (metrics.style == .clean ? 13 : 15))
@@ -169,6 +169,7 @@ struct SidebarWebRow: ViewModifier {
     var focused = false
     var project: ProjectID?
     var picked = false
+    var menuOpen = false
     @Environment(\.metrics) private var metrics
     @Environment(\.theme) private var theme
     @Environment(\.sidebarGroupDepth) private var depth
@@ -177,6 +178,7 @@ struct SidebarWebRow: ViewModifier {
     @State private var hovering = false
 
     private var clean: Bool { metrics.style == .clean }
+    private var isLit: Bool { (hovering || menuOpen) && drag?.isDragging != true }
 
     private var topGap: CGFloat {
         if clean { return kind == .terminal ? 0 : 6 }
@@ -187,11 +189,11 @@ struct SidebarWebRow: ViewModifier {
     @ViewBuilder func body(content: Content) -> some View {
         if metrics.isWebInterface {
             content
-                .environment(\.sidebarRowHovering, hovering && drag?.isDragging != true)
+                .environment(\.sidebarRowHovering, isLit)
                 .padding(.leading, metrics.size(kind == .terminal ? 26 : 10))
                 .padding(.trailing, metrics.size(clean ? 8 : kind == .group ? 32 : kind == .project ? 37 : 8))
                 .frame(height: metrics.size(kind == .group && !clean ? 24 : 28))
-                .background(theme[.panelHover].opacity(hovering && !focused && drag?.isDragging != true ? 1 : 0),
+                .background(theme[.panelHover].opacity(isLit && !focused ? 1 : 0),
                             in: RoundedRectangle(cornerRadius: kind == .group && !clean
                             ? metrics.size(6) : metrics.radius(.md)))
                 .contentShape(Rectangle())

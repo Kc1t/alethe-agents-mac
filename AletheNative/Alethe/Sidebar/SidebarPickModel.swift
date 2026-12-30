@@ -54,14 +54,14 @@ struct SidebarRowKeys: ViewModifier {
                 .focused($focused)
                 .focusEffectDisabled()
                 .overlay {
-                    if focused {
+                    if focused, SidebarNaming.shared.item == nil {
                         RoundedRectangle(cornerRadius: metrics.radius(.md))
                             .strokeBorder(theme[.accent], lineWidth: metrics.size(2))
                             .allowsHitTesting(false)
                     }
                 }
                 .onKeyPress(keys: [.return, .space], phases: .down) { press in
-                    guard press.modifiers.isEmpty else { return .ignored }
+                    guard press.modifiers.isEmpty, SidebarNaming.shared.item == nil else { return .ignored }
                     activate()
                     return .handled
                 }

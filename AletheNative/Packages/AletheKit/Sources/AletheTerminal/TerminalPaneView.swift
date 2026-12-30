@@ -22,9 +22,11 @@ public final class TerminalPaneView: NSView {
 
     public var onPromptHistoryChange: (([String]) -> Void)?
     public var onOpenLink: ((String) -> Void)?
+    public var onImageMenu: ((CGPoint) -> Void)?
     public internal(set) var hoveredLink: String?
     let linkHighlight = TerminalLinkHighlightView()
     let linkHover = LinkHoverState()
+    let screenExport = ScreenExport()
     public var onLocalServer: ((URL) -> Void)? {
         get { servers.onFound }
         set { servers.onFound = newValue }
@@ -233,9 +235,7 @@ public final class TerminalPaneView: NSView {
     }
 
     public func copyOrPaste() {
-        if !copySelection() {
-            pasteClipboard()
-        }
+        if !copySelection() { pasteClipboard() }
     }
 
     private var dropHighlight = NSColor.controlAccentColor
@@ -390,11 +390,11 @@ extension TerminalPaneView: TerminalSurfaceOpenURLDelegate, TerminalSurfacePwdDe
     }
 
     public func terminalDidRequestOpenURL(_ url: String, kind: TerminalOpenURLKind) {
+        guard !screenExport.takes(url) else { return }
+        let target = URL(string: url)
         if let onOpenLink {
             onOpenLink(url)
-        } else if let target = URL(string: url) {
-            NSWorkspace.shared.open(target)
-        }
+        } else if let target { NSWorkspace.shared.open(target) }
     }
 
     public func terminalDidChangeWorkingDirectory(_ path: String) {

@@ -89,12 +89,16 @@ private struct GroupRowLabel: View {
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @State private var hovering = false
+    @State private var menuOpen = false
     @State private var dropTarget = false
 
     private var clean: Bool { metrics.isWebInterface && metrics.style == .clean }
 
+    private func rename(_ name: String) { actions.workspace.update { $0.updateGroup(group.id) { $0.name = name } } }
+
     var body: some View {
         let doc = actions.workspace.document
+        let hovering = hovering || menuOpen
     Label {
         HStack(spacing: metrics.isWebInterface ? metrics.size(8) : metrics.space(.s)) {
             if metrics.isWebInterface, !clean, let icon = group.iconUrl, !icon.isEmpty {
@@ -105,13 +109,15 @@ private struct GroupRowLabel: View {
                 .saturation(group.suspended == true ? 0 : 1)
                 .opacity(group.suspended == true ? 0.6 : 1)
             }
-            Text(verbatim: group.name)
-                .font(metrics.font(size: clean ? 12.5 : 11, weight: clean ? .semibold : .regular))
-                .tracking(clean ? 0 : metrics.size(11) * 0.04)
-                .foregroundStyle(theme[group.suspended == true ? .textQuaternary
-                    : clean ? (hovering ? .fg : .fgMuted) : .fgFaint])
-                .lineLimit(1)
-                .layoutPriority(1)
+            SidebarRowName(item: .group(group.id), name: group.name, apply: rename) {
+                Text(verbatim: group.name)
+                    .font(metrics.font(size: clean ? 12.5 : 11, weight: clean ? .semibold : .regular))
+                    .tracking(clean ? 0 : metrics.size(11) * 0.04)
+                    .foregroundStyle(theme[group.suspended == true ? .textQuaternary
+                        : clean ? (hovering ? .fg : .fgMuted) : .fgFaint])
+                    .lineLimit(1)
+            }
+            .layoutPriority(1)
             if group.suspended == true {
                 WebIcon(metrics.isWebInterface ? "pause" : "pause.circle.fill")
                     .webProfileSized(metrics.isWebInterface ? 10 : 14)
@@ -163,11 +169,13 @@ private struct GroupRowLabel: View {
     })
     .modifier(SidebarRowKeys { actions.setCollapsed(group.id, !group.isCollapsed) })
     .modifier(SidebarWebRow(kind: .group,
-        first: doc.childGroups(of: metrics.style == .clean ? group.parentID : nil).first?.id == group.id))
+        first: doc.childGroups(of: metrics.style == .clean ? group.parentID : nil).first?.id == group.id,
+        menuOpen: menuOpen))
     .modifier(SidebarGroupRowDrop(target: group.id, actions: actions, targeted: $dropTarget))
     .modifier(SidebarWebDragSource(payload: SidebarDrag.payload(group.id), name: group.name))
-    .onHover { hovering = $0 }
+    .onHover { self.hovering = $0 }
     .webContextMenu { GroupContextMenu(group: group, actions: actions) }
+    .webMenuOwner($menuOpen)
     .accessibilityIdentifier("sidebar.group.\(group.name)")
     }
 }

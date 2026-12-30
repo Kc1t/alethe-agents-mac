@@ -5,6 +5,7 @@ import SwiftUI
 struct ChatSwitchMenuItem: View {
     let tab: PaneTab
     var symbol: String?
+    var title: LocalizedStringKey = "chat.switchToChat"
     @Environment(AppEnvironment.self) private var environment
 
     private var location: (project: Project, pane: Pane)? {
@@ -20,7 +21,7 @@ struct ChatSwitchMenuItem: View {
     @ViewBuilder private func item(_ pane: Pane, project: Project) -> some View {
         if let session = ChatTerminalActions.chatSession(of: tab, in: pane, project: project,
                                                          environment: environment) {
-            button("chat.switchToChat") {
+            button(title) {
                 ChatTerminalActions.switchToChat(session, tab: tab.id, pane: pane.id, environment: environment)
             }
             .accessibilityIdentifier("chat.switchToChat")

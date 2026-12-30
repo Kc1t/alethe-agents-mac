@@ -97,7 +97,7 @@ enum ImagePasteMonitor {
 
     private static func handleRightClick(_ event: NSEvent, metrics: Metrics?) -> Bool {
         let web = metrics?.isWebInterface == true
-        guard web else { return false }
+        guard web else { return handleNativeRightClick(event) }
         if event.type == .rightMouseDown {
             guard !isCovered(), !WebMenuHost.shared.isCovered, let window = event.window,
                   let terminal = terminal(at: event.locationInWindow, in: window) else { return false }
@@ -109,9 +109,25 @@ enum ImagePasteMonitor {
         rightClickTerminal = nil
         if event.modifierFlags.contains(.shift), let metrics {
             TerminalInputMenu(terminal: terminal, metrics: metrics).show(with: event)
+        } else if let showMenu = terminal.onImageMenu, terminal.isImage(at: event.locationInWindow) {
+            showMenu(event.locationInWindow)
         } else {
             terminal.copyOrPaste()
         }
+        return true
+    }
+}
+
+extension ImagePasteMonitor {
+    private static func handleNativeRightClick(_ event: NSEvent) -> Bool {
+        if event.type == .rightMouseUp {
+            defer { rightClickTerminal = nil }
+            return rightClickTerminal != nil
+        }
+        guard !isCovered(), let window = event.window, let terminal = terminal(at: event.locationInWindow, in: window),
+              let showMenu = terminal.onImageMenu, terminal.isImage(at: event.locationInWindow) else { return false }
+        rightClickTerminal = terminal
+        showMenu(event.locationInWindow)
         return true
     }
 }

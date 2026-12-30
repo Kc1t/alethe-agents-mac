@@ -69,8 +69,8 @@ struct MainWindow: View {
         .frame(minWidth: metrics.isWebInterface ? metrics.size(800 / metrics.scale) : 800,
                minHeight: metrics.isWebInterface ? metrics.size(500 / metrics.scale) : 500)
         .blur(radius: covered ? metrics.size(10) : 0)
-        .allowsHitTesting(!covered)
-        .accessibilityHidden(covered)
+        .allowsHitTesting(!covered && environment.terminalImages == nil)
+        .accessibilityHidden(covered || environment.terminalImages != nil)
         .sheet(item: systemEditorRequest) { request in
             if let workspace = environment.workspace { editor(for: request, workspace: workspace) }
         }
@@ -98,11 +98,12 @@ struct MainWindow: View {
                 }
             }
         }
+        .overlay { TerminalImageViewerLayer() }
         .overlay { if metrics.isWebInterface { InAppToastHost() } }
         .overlay(alignment: .bottomTrailing) { ComputersRequestNotice() }
         .gitWebModalLayer()
         .webDialogLayer()
-        .modifier(WebChoiceActionLayer(covered: covered))
+        .modifier(WebChoiceActionLayer(covered: covered || environment.terminalImages != nil))
     }
 
     private func closeTitleBarNews() {

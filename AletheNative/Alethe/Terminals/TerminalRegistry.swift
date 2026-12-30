@@ -339,9 +339,9 @@ final class TerminalRegistry {
     }
     private func wire(_ view: TerminalPaneView, tab: PaneTab, project: Project, environment: AppEnvironment) {
         view.onOpenLink = { [weak environment, weak view] link in
-            guard let environment, let view else { return }
-            environment.openTerminalLink(link, from: view, tab: tab, project: project)
+            if let view { environment?.openTerminalLink(link, from: view, tab: tab, project: project) }
         }
+        view.onImageMenu = environment.imageMenu(for: view, tab: tab, project: project)
         view.onLocalServer = { [weak self] url in self?.pageOffers[tab.id] = url }
         view.onPromptHistoryChange = { [weak environment] entries in
             environment?.promptHistory?.update { $0.histories[tab.id.rawValue] = entries }

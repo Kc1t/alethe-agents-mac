@@ -34,6 +34,13 @@ public final class ScrollbackFile: @unchecked Sendable {
         return queue.sync { readTail(limit: limit) }
     }
 
+    public func contents() -> Data {
+        queue.sync {
+            writePending()
+            return (try? Data(contentsOf: url)) ?? Data()
+        }
+    }
+
     private func readTail(limit: Int) -> Data {
         guard let reader = try? FileHandle(forReadingFrom: url) else { return Data() }
         defer { try? reader.close() }

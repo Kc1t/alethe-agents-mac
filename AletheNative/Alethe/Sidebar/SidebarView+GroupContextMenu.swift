@@ -18,7 +18,7 @@ struct GroupContextMenu: View {
         Button("sidebar.web.addToCurrent") { open(adding: true) }
         WebMenuDivider()
         Button("sidebar.menu.editNameColor") { environment.editorRequest = .editGroup(group.id) }
-        Button("sidebar.menu.quickRename", action: rename)
+        Button("sidebar.menu.quickRename") { SidebarNaming.shared.begin(.group(group.id)) }
         Button("sidebar.menu.createSubgroup") { environment.editorRequest = .newGroup(parent: group.id) }
         Button("sidebar.menu.designLayout") { environment.editorRequest = .layoutDesigner(.group(group.id)) }
         if group.parentID != nil {
@@ -86,11 +86,5 @@ struct GroupContextMenu: View {
     private func open(adding: Bool) {
         actions.openGroup(group.id, adding: adding, web: metrics.isWebInterface)
         if metrics.isWebInterface { environment.showingHome = false }
-    }
-
-    private func rename() {
-        SidebarRenamePrompt.name(initial: group.name, width: metrics.size(280), height: metrics.size(24)) { name in
-            actions.workspace.update { $0.updateGroup(group.id) { $0.name = name } }
-        }
     }
 }

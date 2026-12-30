@@ -71,6 +71,7 @@ private struct SidebarGridHeader: View {
     @Environment(\.theme) private var theme
     @Environment(\.sidebarDropGeometry) private var dropGeometry
     @State private var hovering = false
+    @State private var menuOpen = false
     @State private var dropToken = UUID()
     @AppStorage(ProjectGridTabsVisibility.key) private var shownGridTabs = ""
 
@@ -124,7 +125,7 @@ private struct SidebarGridHeader: View {
         }
         .foregroundStyle(theme[isShown ? .fg : .fgMuted])
         .frame(height: metrics.size(28))
-        .background(theme[isShown ? .bgSunken : .bgElevated].opacity(isShown || hovering ? 1 : 0),
+        .background(theme[isShown ? .bgSunken : .bgElevated].opacity(isShown || hovering || menuOpen ? 1 : 0),
                     in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
     }
 
@@ -163,7 +164,7 @@ private struct SidebarGridHeader: View {
         .font(metrics.font(size: 10.5, weight: .medium))
         .foregroundStyle(theme[isShown ? .fgMuted : .fgFaint])
         .padding(.leading, -metrics.size(12))
-        .modifier(SidebarWebRow(kind: .terminal))
+        .modifier(SidebarWebRow(kind: .terminal, menuOpen: menuOpen))
     }
 
     private func row(_ content: some View) -> some View {
@@ -174,6 +175,7 @@ private struct SidebarGridHeader: View {
         }
         .onHover { hovering = $0 }
         .webContextMenu { menu }
+        .webMenuOwner($menuOpen)
         .animation(Motion.animation(Motion.quick, reduceMotion: metrics.reducesMotion), value: isExpanded)
     }
 
