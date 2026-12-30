@@ -6,8 +6,13 @@ extension OrchestratorCore {
     public func instructions(planner: String?) async -> String? {
         PlannerInstructions.make(
             workers: Array(launchers.launchers.keys), limit: concurrencyLimit, ruleSets: workerRuleSets,
-            sideChats: ChatPlannerTools.isChatPlanner(planner), shells: hasShellHost
+            sideChats: ChatPlannerTools.isChatPlanner(planner), shells: hasShellHost,
+            chosen: choseToOrchestrate(planner)
         )
+    }
+
+    public func choseToOrchestrate(_ planner: String?) -> Bool {
+        planners.first { $0.id == planner }?.orchestrate ?? false
     }
 
     func guideTool(name: String, arguments: OrderedJSONObject) throws(OrchestratorToolError) -> OrderedJSON {

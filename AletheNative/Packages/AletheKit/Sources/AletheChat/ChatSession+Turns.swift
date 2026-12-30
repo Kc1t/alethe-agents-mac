@@ -102,9 +102,13 @@ extension ChatSession {
             return
         }
         let threadId = try await codexThread()
-        let input = ChatTurnInput.codexInput(prompt, attachments: attachments)
+        let input = ChatTurnInput.codexInput(prompt, attachments: attachments, skills: await skills(for: prompt))
         try write(CodexChatThread.turn(codex.takeRequest(), threadId: threadId, input: input,
                                        conversation: state.conversation))
+    }
+
+    func skills(for prompt: String) async -> [ChatSkill] {
+        prompt.contains("$") ? await environment.skills() : []
     }
 
     private func sendInterrupt() throws {

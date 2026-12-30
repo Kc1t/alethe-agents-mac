@@ -20,6 +20,11 @@ public enum ChatOptions {
     public static let modes: [ChatPermissionMode] = [.standard, .acceptEdits, .plan, .bypassPermissions]
     private static let claudePrefix = "Claude "
 
+    public static func mode(after current: ChatPermissionMode) -> ChatPermissionMode {
+        let index = modes.firstIndex(of: current) ?? 1
+        return modes[(index + 1) % modes.count]
+    }
+
     public static func claudeModels(_ models: [ChatCatalogModel]) -> [ChatMenuOption] {
         models.map { model in
             let name = model.displayName.hasPrefix(claudePrefix)

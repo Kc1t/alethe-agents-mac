@@ -58,15 +58,30 @@ enum ChatTerminalActions {
         }
     }
 
-    static func openInTerminal(_ conversation: ChatConversation, environment: AppEnvironment) {
+    static func openInTerminal(_ conversation: ChatConversation, typing input: String? = nil,
+                               environment: AppEnvironment) {
         guard ChatTerminalSwitch.canOpenInTerminal(conversation, busy: false),
               let projectId = conversation.projectId, let sessionId = conversation.sessionId else { return }
         let session = environment.contentPanes.chats.session(conversation.id)
         Task {
             guard await session?.release() ?? true else { return }
             let tab = PaneTab(agent: conversation.agent.rawValue, title: ChatTerminalSwitch.terminalTitle(conversation),
-                              workingDirectory: conversation.cwd, sessionID: sessionId)
+                              workingDirectory: conversation.cwd, sessionID: sessionId, initialPrompt: input)
             environment.workspace?.update { $0.addPane(to: ProjectID(rawValue: projectId), tab: tab) }
+            environment.showingHome = false
+        }
+    }
+
+    static func continueInChat(_ session: ChatSessionImport, project: Project, environment: AppEnvironment) {
+        let chats = environment.contentPanes.chats
+        guard chats.loadStore(environment) != nil else { return }
+        let pending = ChatIdentifier.make()
+        let held = isHeld(session.sessionId, environment: environment)
+        let importing = chats.beginSwitch(session, as: pending, reclaiming: held ? .keepLocked : .reclaim,
+                                          environment: environment)
+        Task {
+            guard let id = await importing.value else { return }
+            ChatOrchestrationActions.show(.chat(conversationId: id), in: project, environment: environment)
             environment.showingHome = false
         }
     }

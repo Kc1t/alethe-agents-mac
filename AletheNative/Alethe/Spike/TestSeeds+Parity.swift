@@ -15,7 +15,18 @@ extension TestSeeds {
         }
         doc.addPane(to: orbit, tab: PaneTab(agent: "shell", title: "main"))
         doc.addPane(to: acme, tab: PaneTab(agent: "claude", title: "main"))
-        for project in [acme, orbit, payments] {
+        if name == "parityChatWide" {
+            let wide = doc.addProject(name: "Conversa", folder: "/private/tmp", color: .blue)
+            doc.addPane(to: wide, content: .chat(conversationId: "parity-chat"))
+            doc.openWebProject(wide)
+            return
+        }
+        if name == "parityChat" {
+            for chat in ["parity-chat", "parity-empty"] {
+                doc.addPane(to: orbit, content: .chat(conversationId: chat))
+            }
+        }
+        for project in name == "parityChat" ? [acme, payments, orbit] : [acme, orbit, payments] {
             doc.close(project)
             doc.openWebProject(project)
         }
@@ -25,10 +36,13 @@ extension TestSeeds {
         let root = URL(filePath: UserDefaults.standard.string(forKey: "AletheDataRoot") ?? "/private/tmp")
         let quiet = root.appending(path: "quiet-agent")
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        try? Data("#!/bin/sh\nexec sleep 600\n".utf8).write(to: quiet)
+        let scripted = FileManager.default.fileExists(atPath: quiet.path)
+        if !scripted { try? Data("#!/bin/sh\nexec sleep 600\n".utf8).write(to: quiet) }
         try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: quiet.path)
         preferences.cliPaths = ["claude": quiet.path, "codex": quiet.path]
         preferences.features.set(.orchestrator, on: true)
+        let scale = UserDefaults.standard.double(forKey: "AletheUITestScale")
+        if scale > 0 { preferences.uiScale = scale }
         preferences.displayName = "Kc"
     }
 }

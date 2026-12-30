@@ -6,6 +6,7 @@ public struct ChatControlReply: Hashable, Sendable {
 
     public var response: JSONObject?
     public var failure: String?
+    public var failureCode: String?
     public var notRunning = false
 }
 
@@ -43,7 +44,8 @@ extension ChatSession {
         }
         guard let reply else { return process == nil ? .notRunning : ChatControlReply(failure: "") }
         guard reply["subtype"]?.stringValue == "success" else {
-            return ChatControlReply(failure: reply["error"]?.stringValue ?? "")
+            return ChatControlReply(failure: reply["error"]?.stringValue ?? "",
+                                    failureCode: reply["error_code"]?.stringValue)
         }
         return ChatControlReply(response: reply["response"]?.objectValue ?? [:])
     }

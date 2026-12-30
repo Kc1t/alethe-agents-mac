@@ -59,10 +59,20 @@ import Testing
         #expect(published.isEmpty)
     }
 
+    @Test func acceptsReleasesAfterTheMoveToTheOrganization() throws {
+        let published = try releases(entry("v0.2.1"), entry("v0.3.0", repository: "aletheagents/alethe-agents-mac"))
+        let update = try #require(NativeReleaseFeed.update(from: "0.2.1", in: published))
+        #expect(update.tag == "v0.3.0")
+        #expect(update.installer.absoluteString
+                == "https://github.com/aletheagents/alethe-agents-mac/releases/download/v0.3.0/Alethe-macOS-universal.dmg")
+    }
+
     @Test func refusesReleasesOfOtherRepositories() throws {
         #expect(try releases(entry("v1.7.10", repository: "Kc1t/alethe-agents"),
                              entry("v9.0.0", repository: "HayatoG/alethe-agents"),
-                             entry("v9.0.1", repository: "Kc1t/alethe-agents-mac-copy")).isEmpty)
+                             entry("v9.0.1", repository: "Kc1t/alethe-agents-mac-copy"),
+                             entry("v9.0.3", repository: "aletheagents/alethe-agents"),
+                             entry("v9.0.4", repository: "aletheagents/alethe-agents-mac-copy")).isEmpty)
         var mixed = entry("v9.0.2")
         mixed["assets"] = [["name": Self.dmg, "browser_download_url": "https://example.com/\(Self.dmg)"]]
         #expect(try releases(mixed).isEmpty)

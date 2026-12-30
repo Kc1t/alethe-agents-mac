@@ -8,6 +8,7 @@ struct ChatSlashCommand: Identifiable {
     var detail: String
     var hint: String?
     var options: [ChatMenuOption] = []
+    var insert: String?
     var run: (@MainActor (String) -> Void)?
 
     var id: String { name }
@@ -55,61 +56,38 @@ struct ChatSlashList {
 
 struct ChatSlashMenu: View {
     let list: ChatSlashList
-    var selected = 0
+    let selected: Int
+    let onSelect: (Int) -> Void
     let onPick: (ChatSlashChoice) -> Void
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let command = list.command {
-                if list.options.isEmpty { empty("chat.slash.noOption") }
-                ForEach(Array(list.options.enumerated()), id: \.element.id) { index, option in
-                    row(title: option.label, detail: option.detail, marked: index == selected) {
-                        onPick(.option(command, option))
-                    }
-                }
-            } else {
-                if list.commands.isEmpty { empty("chat.slash.empty") }
-                ForEach(Array(list.commands.enumerated()), id: \.element.id) { index, command in
-                    row(title: "/" + command.name + (command.hint.map { " " + $0 } ?? ""), detail: command.detail,
-                        marked: index == selected) {
-                        onPick(.command(command))
-                    }
-                }
+        let choices = list.choices
+        ChatPopupList(count: choices.count, selected: selected) {
+            if choices.isEmpty {
+                Text(list.command == nil ? LocalizedStringKey("chat.slash.empty") : "chat.slash.noOption")
+                    .font(metrics.font(size: 12))
+                    .foregroundStyle(theme[.fgFaint])
+                    .padding(metrics.size(6))
+            }
+            ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
+                row(choice, marked: index == selected, onHover: { onSelect(index) }).id(index)
             }
         }
-        .padding(.vertical, metrics.space(.xs))
-        .background(theme[.bgElevated], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
-        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).strokeBorder(theme[.border]))
         .accessibilityIdentifier("chat.slash")
     }
 
-    private func empty(_ key: LocalizedStringKey) -> some View {
-        Text(key)
-            .font(metrics.font(.caption))
-            .foregroundStyle(theme[.textTertiary])
-            .padding(.horizontal, metrics.space(.m))
-            .padding(.vertical, metrics.space(.xs))
-    }
-
-    private func row(title: String, detail: String, marked: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: metrics.space(.m)) {
-                Text(verbatim: title)
-                    .font(metrics.font(.footnote).weight(.medium))
-                    .foregroundStyle(theme[.textPrimary])
-                Text(verbatim: detail)
-                    .font(metrics.font(.caption))
-                    .foregroundStyle(theme[.textTertiary])
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+    @ViewBuilder
+    private func row(_ choice: ChatSlashChoice, marked: Bool, onHover: @escaping () -> Void) -> some View {
+        if case .option(_, let option) = choice {
+            ChatPopupRow(title: option.label, detail: option.detail, marked: marked, onHover: onHover) {
+                onPick(choice)
             }
-            .padding(.horizontal, metrics.space(.m))
-            .padding(.vertical, metrics.space(.xs))
-            .background(theme[.panelHover].opacity(marked ? 1 : 0))
-            .contentShape(Rectangle())
+        } else if case .command(let command) = choice {
+            ChatPopupRow(title: (command.insert == nil ? "/" : "$") + command.name, hint: command.hint ?? "",
+                         detail: command.detail, marked: marked,
+                         onHover: onHover) { onPick(choice) }
         }
-        .buttonStyle(.plain)
     }
 }

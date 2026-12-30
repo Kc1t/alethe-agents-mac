@@ -37,16 +37,20 @@ struct ChatOrchestrationCard: View {
         let run = ChatOrchestrationRun(tool: tool, conversation: context.conversation,
                                        snapshot: environment.orchestrator.snapshot)
         card(run, workers: workers(run.jobs))
-            .padding(metrics.space(.m))
-            .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
-            .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).stroke(theme[.borderSubtle]))
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("chat.orchestration")
     }
 
     private func card(_ run: ChatOrchestrationRun, workers: [ChatWorkerItem]) -> some View {
-        VStack(alignment: .leading, spacing: metrics.space(.s)) {
+        VStack(alignment: .leading, spacing: 0) {
             header(workers, hasJobs: !run.jobs.isEmpty)
+            details(run, workers: workers)
+        }
+    }
+
+    @ViewBuilder private func details(_ run: ChatOrchestrationRun, workers: [ChatWorkerItem]) -> some View {
+        VStack(alignment: .leading, spacing: metrics.space(.s)) {
             if failed, let result = tool.result {
                 Text(verbatim: ChatOrchestration.firstLine(result, max: Self.errorLength))
                     .font(metrics.font(.caption))
@@ -65,41 +69,61 @@ struct ChatOrchestrationCard: View {
                 }
             }
         }
+        .padding(.horizontal, metrics.size(12))
+        .padding(.bottom, metrics.size(run.jobs.isEmpty && workers.isEmpty && !failed ? 0 : 8))
     }
 
     private func header(_ workers: [ChatWorkerItem], hasJobs: Bool) -> some View {
-        HStack(spacing: metrics.space(.s)) {
+        HStack(spacing: metrics.size(9)) {
             if busy(workers), !failed {
-                ProgressView().controlSize(.mini)
+                AletheActivitySpinner(.fgMuted)
             } else {
-                Image(systemName: "point.3.connected.trianglepath.dotted").foregroundStyle(theme[.textSecondary])
+                WebIcon("point.3.connected.trianglepath.dotted", lucide: "network").webProfileSized(14)
+                    .foregroundStyle(theme[.fgMuted])
             }
-            Text("chat.orchestration.title").foregroundStyle(theme[.textPrimary])
+            Text("chat.orchestration.title")
+                .font(metrics.font(size: 12, weight: .medium))
+                .foregroundStyle(theme[.fg])
+                .fixedSize()
             if !failed {
                 ForEach(Array(Set(workers.map(\.agent))).sorted(), id: \.self) { AgentLogo(agent: $0, size: 14) }
             }
             if let label = tool.input["label"]?.stringValue, !label.isEmpty {
-                Text(verbatim: label).foregroundStyle(theme[.textTertiary]).lineLimit(1)
+                Text(verbatim: label).font(metrics.monoFont(size: 11.5)).foregroundStyle(theme[.fgFaint]).lineLimit(1)
             }
             Spacer(minLength: metrics.space(.s))
-            Text(verbatim: status(workers)).foregroundStyle(theme[.textSecondary])
+            Text(verbatim: status(workers)).foregroundStyle(theme[.fgFaint]).fixedSize()
             if checks > 0 {
                 Text(verbatim: String(format: String(localized: "chat.orchestration.checks"), checks))
-                    .foregroundStyle(theme[.textTertiary])
+                    .foregroundStyle(theme[.fgFaint])
+                    .fixedSize()
             }
-            if !workers.isEmpty, !failed {
-                Toggle(isOn: $diagram) { Label("chat.orchestration.diagram", systemImage: "flowchart") }
-                    .toggleStyle(.button)
-                    .controlSize(.small)
-            }
-            if hasJobs {
-                Button(action: context.showBoard) { Image(systemName: "sidebar.right") }
-                    .buttonStyle(.borderless)
-                    .help(Text("chat.orchestration.open"))
-                    .accessibilityLabel(Text("chat.orchestration.open"))
-            }
+            buttons(hasWorkers: !workers.isEmpty, hasJobs: hasJobs)
         }
-        .font(metrics.font(.caption))
+        .font(metrics.monoFont(size: 10.5))
+        .padding(.horizontal, metrics.size(12))
+        .frame(height: metrics.size(34))
+    }
+
+    @ViewBuilder private func buttons(hasWorkers: Bool, hasJobs: Bool) -> some View {
+        if hasWorkers, !failed {
+            Button { diagram.toggle() } label: {
+                HStack(spacing: metrics.size(4)) {
+                    WebIcon("flowchart", lucide: "workflow").webProfileSized(12)
+                    Text("chat.orchestration.diagram")
+                }
+            }
+            .buttonStyle(ChatSmallButtonStyle(active: diagram))
+            .accessibilityAddTraits(diagram ? .isSelected : [])
+        }
+        if hasJobs {
+            Button(action: context.showBoard) {
+                WebIcon("sidebar.right", lucide: "panel-right").webProfileSized(12)
+            }
+                .buttonStyle(ChatSmallButtonStyle())
+                .help(Text("chat.orchestration.open"))
+                .accessibilityLabel(Text("chat.orchestration.open"))
+        }
     }
 
     private func workers(_ jobs: [JobSnapshot]) -> [ChatWorkerItem] {

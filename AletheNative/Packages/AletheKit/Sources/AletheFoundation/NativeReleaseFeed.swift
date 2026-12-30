@@ -6,6 +6,8 @@ public enum NativeReleaseFeed {
     }
 
     public static let repository = "Kc1t/alethe-agents-mac"
+    static let repositoryAfterTransfer = "aletheagents/alethe-agents-mac"
+    static let trustedRepositories = [repository, repositoryAfterTransfer]
     static let endpoint = "https://api.github.com/repos/\(repository)/releases?per_page=20"
 
     public static func load(session: URLSession = .shared) async throws -> [NativeRelease] {
@@ -34,7 +36,8 @@ public enum NativeReleaseFeed {
     }
 
     static func isTrusted(_ url: URL, under folder: String) -> Bool {
-        url.scheme == "https" && url.host == "github.com" && url.path.hasPrefix("/\(repository)/releases/\(folder)/")
+        url.scheme == "https" && url.host == "github.com"
+            && trustedRepositories.contains { url.path.hasPrefix("/\($0)/releases/\(folder)/") }
     }
 }
 

@@ -35,7 +35,7 @@ extension ChatSession {
             steerClaude(item)
             return
         }
-        steerCodex(item)
+        await steerCodex(item)
     }
 
     func flushQueue(resume: Bool = false) async {
@@ -103,13 +103,15 @@ extension ChatSession {
         }
     }
 
-    private func steerCodex(_ item: ChatQueuedMessage) {
-        guard let threadId = codex.threadId, let turnId = state.live.turnId else { return }
+    private func steerCodex(_ item: ChatQueuedMessage) async {
+        let skills = await skills(for: item.text)
+        guard let threadId = codex.threadId, let turnId = state.live.turnId, steering[item.id] == nil,
+              queued.contains(where: { $0.id == item.id }) else { return }
         let request = codex.takeRequest()
         steering[item.id] = turnId
         steerRequests[request] = item.id
         publish()
-        let input = ChatTurnInput.codexInput(item.text, attachments: item.attachments)
+        let input = ChatTurnInput.codexInput(item.text, attachments: item.attachments, skills: skills)
         do {
             try write(CodexChatThread.steer(request, threadId: threadId, input: input, turnId: turnId))
         } catch {

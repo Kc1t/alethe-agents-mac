@@ -23,7 +23,10 @@ extension WorkspaceDocument {
                            unrestricted: tab.unrestricted, extraArguments: tab.extraArguments)
         copy.useRouter9 = tab.useRouter9
         guard let created = addPane(to: project.id, tab: copy) else { return nil }
-        updatePane(created) { $0.gridID = source.gridID }
+        updatePane(created) {
+            $0.gridID = source.gridID
+            $0.orchestrate = source.orchestrate
+        }
         focusWebPane(created)
         return created
     }

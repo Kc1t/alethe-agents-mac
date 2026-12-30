@@ -1,4 +1,5 @@
 import AletheAgents
+import AletheChat
 import AletheDesign
 import AletheGit
 import AletheGitControl
@@ -16,6 +17,30 @@ struct SidebarFileRow: View {
     @State private var hovering = false
 
     private var path: String { pane.content.filePath ?? "" }
+
+    private var chat: ChatConversation? {
+        pane.content.chatConversationId.flatMap { environment.contentPanes.chats.shown($0) }
+    }
+
+    private var working: Bool {
+        guard let id = pane.content.chatConversationId,
+              let snapshot = environment.contentPanes.chats.snapshots[id] else { return false }
+        return snapshot.live.busy && snapshot.approvals.isEmpty
+    }
+
+    private var waiting: Bool {
+        guard let id = pane.content.chatConversationId else { return false }
+        return environment.contentPanes.chats.snapshots[id]?.approvals.isEmpty == false
+    }
+
+    private var hidden: Bool { !actions.workspace.document.webPaneIsVisible(pane.id) }
+
+    private var dimmed: Bool { !working && (hidden || pane.isDisabled) }
+
+    private var nameColor: ThemeToken {
+        guard metrics.isWebInterface, dimmed else { return .fg }
+        return pane.isDisabled ? .textQuaternary : .textTertiary
+    }
 
     private var symbol: String {
         if case .orchestrator = pane.content {
@@ -51,7 +76,7 @@ struct SidebarFileRow: View {
         } else if case .diff(let diffPath, _, _) = pane.content {
             return Text(verbatim: diffPath.map { URL(filePath: $0).lastPathComponent } ?? "Diff")
         } else if let conversation = pane.content.chatConversationId {
-            let title = environment.contentPanes.chats.snapshots[conversation]?.conversation.title ?? ""
+            let title = environment.contentPanes.chats.title(of: conversation)
             return title.isEmpty ? Text("chat.untitled") : Text(verbatim: title)
         } else if let jobId = pane.content.workerJobId {
             return Text(verbatim: String(format: String(localized: "workerPane.name"), jobId))
@@ -64,61 +89,102 @@ struct SidebarFileRow: View {
 
     var body: some View {
         HStack(spacing: metrics.size(9)) {
-            AletheSidebarItemIcon(symbol: symbol)
-                .foregroundStyle(theme[.fgMuted])
+            icon
             title
                 .font(metrics.font(size: 12.5))
+                .foregroundStyle(theme[nameColor])
                 .lineLimit(1)
-            Spacer(minLength: 0)
-            WebMenu {
-                if metrics.isWebInterface {
-                    SidebarMenuButton("terminalInspector.open", symbol: "info.circle") { environment.inspectedPaneID = pane.id }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            SidebarRowEndSlot(active: working || waiting, hovering: hovering) {
+                if waiting {
+                    Circle().fill(theme[.statusWaiting])
+                        .frame(width: metrics.size(7), height: metrics.size(7))
+                        .help(Text("chat.waitingApproval"))
+                        .accessibilityLabel(Text("chat.waitingApproval"))
+                } else if working {
+                    AletheSidebarSizeSpinner()
                 }
-                if metrics.isWebInterface, ["md", "markdown"].contains(URL(filePath: path).pathExtension.lowercased()) {
-                    SidebarMenuButton("rightSidebar.files.openMarkdown", symbol: "sidebar.right") {
-                        NotificationCenter.default.post(name: .sidebarOpenMarkdown, object: URL(filePath: path))
-                        environment.rightSidebarTab = DocsView.tabID
-                        environment.rightSidebarVisible = true
-                    }
+            } action: {
+                WebMenu { menu } label: {
+                    Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis").webProfileSized(13) }
                 }
-                if pane.content.filePath != nil {
-                    SidebarMenuButton("sidebar.revealInFinder", symbol: "folder") { OpenInActions.revealInFinder(path) }
-                }
-                SidebarMenuButton("terminal.close", symbol: "xmark") { actions.workspace.update { $0.closePane(pane.id) } }
-            } label: {
-                Label { Text("sidebar.rowMenu") } icon: { WebIcon("ellipsis").webProfileSized(14) }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .modifier(SidebarMenuAppearance(size: 13))
+                .fixedSize()
+                .help(Text("sidebar.rowMenu"))
             }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .modifier(SidebarMenuAppearance(size: 13))
-            .fixedSize()
-            .opacity(hovering ? 1 : 0)
-            .animation(nil, value: hovering)
-            .frame(width: metrics.size(hovering ? 20 : 0))
-            .animation(Motion.SidebarEffect.rowSlot.animation(reduceMotion: metrics.reducesMotion), value: hovering)
-            .help(Text("sidebar.rowMenu"))
         }
-        .foregroundStyle(theme[.fg])
         .contentShape(Rectangle())
-        .onTapGesture {
-            if metrics.isWebInterface {
-                actions.workspace.update {
-                    if pane.content == .orchestrator { $0.openWebPane(pane.id) } else { $0.focusWebPane(pane.id) }
-                }
-                environment.showingHome = false
-            } else {
-                actions.select(.project(project.id))
-                actions.workspace.update {
-                    $0.activateGrid(pane.gridID, in: project.id)
-                    $0.workspace.focusedPaneID = pane.id
-                }
-            }
-        }
         .modifier(SidebarWebRow(kind: .terminal,
-            focused: actions.workspace.document.workspace.focusedPaneID == pane.id, project: project.id))
-        .modifier(SidebarWebDragSource(payload: SidebarDrag.payload(pane.id), name: pane.content.filePath ?? project.name))
+            focused: actions.workspace.document.workspace.focusedPaneID == pane.id, project: project.id,
+            picked: SidebarPickModel.shared.pick.contains(pane.id)))
         .onHover { hovering = $0 }
-        .help(Text(verbatim: path))
+        .modifier(SidebarFileClick(web: click, webDouble: { show(individually: true) }, native: selectNative))
+        .modifier(SidebarRowKeys { show(individually: false) })
+        .modifier(SidebarWebDragSource(payload: SidebarDrag.payload(pane.id), name: path.isEmpty ? project.name : path))
+        .help(title)
+        .webContextMenu { menu }
+        .task(id: pane.content.chatConversationId) {
+            if pane.content.chatConversationId != nil { await environment.contentPanes.chats.prepareIndex(environment) }
+        }
         .accessibilityIdentifier("sidebar.file.\(pane.id.rawValue)")
+    }
+
+    private var menu: some View { SidebarFileMenu(pane: pane, project: project, actions: actions) }
+
+    @ViewBuilder private var icon: some View {
+        if metrics.isWebInterface, pane.content.chatConversationId != nil {
+            AgentLogo(agent: (chat?.agent ?? .claude).rawValue, size: 12)
+                .frame(width: metrics.size(15), height: metrics.size(15), alignment: .topLeading)
+                .overlay(alignment: .bottomTrailing) {
+                    WebIcon("bubble.left", lucide: "message-square").webProfileSized(8)
+                        .foregroundStyle(theme[.fg])
+                        .offset(x: metrics.size(1), y: metrics.size(1))
+                }
+                .saturation(dimmed ? 0 : 1)
+                .opacity(dimmed ? 0.6 : 1)
+        } else {
+            AletheSidebarItemIcon(symbol: symbol).foregroundStyle(theme[.fgMuted])
+        }
+    }
+
+    private func click() {
+        if SidebarPickModel.commandHeld {
+            SidebarPickModel.shared.toggle(pane.id)
+            return
+        }
+        SidebarPickModel.shared.clear()
+        show(individually: pane.content == .orchestrator)
+    }
+
+    private func show(individually: Bool) {
+        actions.workspace.update {
+            if individually { $0.openWebPane(pane.id) } else { $0.focusWebPane(pane.id) }
+        }
+        environment.showingHome = false
+    }
+
+    private func selectNative() {
+        actions.select(.project(project.id))
+        actions.workspace.update {
+            $0.activateGrid(pane.gridID, in: project.id)
+            $0.workspace.focusedPaneID = pane.id
+        }
+    }
+}
+
+private struct SidebarFileClick: ViewModifier {
+    let web: () -> Void
+    let webDouble: () -> Void
+    let native: () -> Void
+    @Environment(\.metrics) private var metrics
+
+    func body(content: Content) -> some View {
+        if metrics.isWebInterface {
+            content.modifier(SidebarWebClick(single: web, double: webDouble))
+        } else {
+            content.onTapGesture(perform: native)
+        }
     }
 }

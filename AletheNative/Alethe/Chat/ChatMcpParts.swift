@@ -14,16 +14,16 @@ struct ChatMcpRowActions: View {
     var body: some View {
         HStack(spacing: metrics.space(.xs)) {
             if !disabled {
-                Button { reconnect(server) } label: { Image(systemName: "arrow.triangle.2.circlepath") }
+                Button { reconnect(server) } label: { WebIcon("arrow.triangle.2.circlepath").webProfileSized(13) }
                     .help(Text(verbatim: String(format: String(localized: "chat.mcp.reconnect"), server.name)))
                     .accessibilityLabel(Text(verbatim: String(format: String(localized: "chat.mcp.reconnect"),
                                                               server.name)))
             }
-            Button { toggle(server) } label: { Image(systemName: disabled ? "power" : "poweroff") }
+            Button { toggle(server) } label: { WebIcon(disabled ? "power" : "poweroff").webProfileSized(13) }
                 .help(Text(verbatim: toggleLabel))
                 .accessibilityLabel(Text(verbatim: toggleLabel))
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(ChatIconButtonStyle(width: 24, height: 24, radius: 5))
         .disabled(working != nil)
     }
 

@@ -110,7 +110,8 @@ final class OrchestratorService {
     nonisolated func handleMcp(body: Data, planner: String?) async -> AgentHookServer.McpReply {
         guard let core = await coreIfEnabled() else { return .unavailable }
         let shells = await core.hasShellHost
-        let router = PlannerToolRouter(core: core, workspace: await workspaceControl(), shells: shells)
+        let asks = await !core.choseToOrchestrate(planner)
+        let router = PlannerToolRouter(core: core, workspace: await workspaceControl(), shells: shells, asks: asks)
         let reply = await waiting.answer(body, planner: planner) {
             await OrchestratorMCP.handle(body: body, planner: planner, handler: router,
                                          tools: router.tools(for: planner))

@@ -48,6 +48,7 @@ struct NewTerminalSheet: View {
     var canChat: Bool { metrics.isWebInterface && targetPane == nil && !plannerAgents.isEmpty }
     var chatting: Bool { canChat && mode == .chat }
     var orchestrating: Bool { canOrchestrate && (metrics.isWebInterface ? orchestrate : mode == .orchestration) }
+    var orchestrationChoice: Bool? { canOrchestrate && Self.plannerAgents.contains(agent) ? orchestrating : nil }
     var opensBoard: Bool { orchestrating && (withBoard || !metrics.isWebInterface) }
     var modeAgents: [AgentKind] { orchestrating || chatting ? plannerAgents : agents }
     var router9: Router9Controller { environment.router9 }

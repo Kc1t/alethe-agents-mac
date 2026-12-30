@@ -27,8 +27,7 @@ struct ContainerHeader: View {
     private var webContainerHeader: some View {
         HStack(spacing: metrics.size(6)) {
             if !isFullscreen {
-                Image(systemName: "circle.grid.2x3.fill")
-                    .font(metrics.font(size: 11))
+                WebIcon("circle.grid.2x3.fill").webProfileSized(11)
                     .foregroundStyle(theme[.fgFaint])
                     .frame(width: metrics.size(22), height: metrics.size(22))
             }

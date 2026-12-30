@@ -52,6 +52,14 @@ enum CodexChatThread {
         request(id, "turn/interrupt", ["threadId": .string(threadId), "turnId": .string(turnId)])
     }
 
+    static func revert(_ id: Int, threadId: String, beforeTurnId: String) -> JSONObject {
+        request(id, "thread/revert", ["threadId": .string(threadId), "beforeTurnId": .string(beforeTurnId)])
+    }
+
+    static func compact(_ id: Int, threadId: String) -> JSONObject {
+        request(id, "thread/compact/start", ["threadId": .string(threadId)])
+    }
+
     private static func request(_ id: Int, _ method: String, _ params: JSONObject) -> JSONObject {
         ["id": .number(Double(id)), "method": .string(method), "params": .object(params)]
     }

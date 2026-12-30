@@ -39,24 +39,27 @@ public struct Planner: Hashable, Sendable, Identifiable {
     public var label: String
     public var agent: String
     public var cwd: String?
+    public var orchestrate: Bool
 
-    public init(id: String, label: String, agent: String, cwd: String? = nil) {
+    public init(id: String, label: String, agent: String, cwd: String? = nil, orchestrate: Bool = false) {
         self.id = id
         self.label = label
         self.agent = agent
         self.cwd = cwd
+        self.orchestrate = orchestrate
     }
 
     public var json: OrderedJSON {
         var object: OrderedJSONObject = ["id": .string(id), "label": .string(label), "agent": .string(agent)]
         object["cwd"] = cwd.map(OrderedJSON.string)
+        if orchestrate { object["orchestrate"] = true }
         return .object(object)
     }
 
     public init?(json: OrderedJSON) {
         guard let object = json.objectValue, let id = object["id"]?.stringValue else { return nil }
         self.init(id: id, label: object["label"]?.stringValue ?? id, agent: object["agent"]?.stringValue ?? "",
-                  cwd: object["cwd"]?.stringValue)
+                  cwd: object["cwd"]?.stringValue, orchestrate: object["orchestrate"]?.boolValue ?? false)
     }
 
     public func placed(in folder: String?) -> Planner {

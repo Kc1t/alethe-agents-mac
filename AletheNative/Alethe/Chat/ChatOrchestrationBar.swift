@@ -37,22 +37,22 @@ struct ChatOrchestrationBar: View {
         return HStack(spacing: metrics.space(.s)) {
             Button { open.toggle() } label: {
                 HStack(spacing: metrics.space(.s)) {
-                    if running > 0 { ProgressView().controlSize(.mini) }
+                    if running > 0 { AletheActivitySpinner(.fgMuted) }
                     Text("chat.orchestration.title").foregroundStyle(theme[.textPrimary])
                     Text(verbatim: "·").foregroundStyle(theme[.textQuaternary])
                     Text(verbatim: String(format: String(localized: "chat.orchestration.workers"), activity.total))
                     Text(verbatim: "·").foregroundStyle(theme[.textQuaternary])
                     Text(verbatim: status(blocked: blocked, running: running))
                         .foregroundStyle(theme[blocked > 0 ? .statusWaiting : .textSecondary])
-                    if hasLatest { Image(systemName: open ? "chevron.down" : "chevron.up") }
+                    if hasLatest { WebIcon(open ? "chevron.down" : "chevron.up").webProfileSized(13) }
                 }
             }
             .buttonStyle(.plain)
             .disabled(!hasLatest)
             .help(Text(open ? Self.hide : Self.show))
             Spacer(minLength: metrics.space(.s))
-            Button(action: context.showBoard) { Image(systemName: "sidebar.right") }
-                .buttonStyle(.borderless)
+            Button(action: context.showBoard) { WebIcon("sidebar.right").webProfileSized(13) }
+                .buttonStyle(ChatIconButtonStyle(width: 24, height: 24, radius: 5))
                 .help(Text("chat.orchestration.open"))
                 .accessibilityLabel(Text("chat.orchestration.open"))
         }

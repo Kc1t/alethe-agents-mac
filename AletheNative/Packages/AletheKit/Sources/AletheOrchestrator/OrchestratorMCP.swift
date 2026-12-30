@@ -27,10 +27,18 @@ public enum OrchestratorMCP {
     public static let tools = toolList("orchestrator-tools")
     public static let shellTools = toolList("orchestrator-shell-tools")
 
-    public static func listedTools(shells: Bool) -> OrderedJSON {
-        guard shells else { return tools }
-        return .array((tools.arrayValue ?? []) + (shellTools.arrayValue ?? []))
+    public static func listedTools(shells: Bool, asks: Bool = false) -> OrderedJSON {
+        let listed = asks ? askingTools : tools
+        guard shells else { return listed }
+        return .array((listed.arrayValue ?? []) + (shellTools.arrayValue ?? []))
     }
+
+    private static let askingTools = OrderedJSON.array((tools.arrayValue ?? []).map { tool in
+        guard var object = tool.objectValue, object["name"] == "alethe_delegate",
+              let description = object["description"]?.stringValue else { return tool }
+        object["description"] = .string(description + PlannerInstructions.asksOnDelegate)
+        return .object(object)
+    })
 
     static func toolList(_ resource: String) -> OrderedJSON {
         guard let url = resourceBundle.url(forResource: resource, withExtension: "json"),

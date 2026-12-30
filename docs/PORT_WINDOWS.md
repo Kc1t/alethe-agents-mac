@@ -69,6 +69,6 @@ tag `v1.7.11`). One row per task; each PR marks its own row. States: `todo`, `in
 | C9 | Permissions, plans and questions | done |
 | C10 | Message queue | done |
 | C11 | Model, effort, commands and `!` | done |
-| C12 | Terminal becomes chat and back (rewind, "Voltar até aqui", not ported) | done |
+| C12 | Terminal becomes chat and back, with rewind ("Voltar até aqui") | done |
 | C13 | Search, outline, images and links | done |
 | C14 | Chat that orchestrates | done |

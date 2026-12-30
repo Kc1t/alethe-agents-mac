@@ -13,6 +13,7 @@ public struct ChatSessionEnvironment: Sendable {
     public var browser = ChatBrowserAccess.off
     public var shell: @Sendable () async -> ChatProgram? = { ChatShellJob.defaultShell() }
     public var shellTimeout = ChatShellJob.timeout
+    public var skills: @Sendable () async -> [ChatSkill] = { [] }
     public var tools: @Sendable (ChatConversation) async -> ChatToolLaunch = { _ in ChatToolLaunch() }
 
     public init(program: @escaping @Sendable (ChatAgent) -> ChatProgram?,

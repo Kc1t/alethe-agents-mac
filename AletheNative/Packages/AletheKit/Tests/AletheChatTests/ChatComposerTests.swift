@@ -15,6 +15,13 @@ struct ChatComposerTests {
         #expect(ChatMentions.mention(in: "@src/main.ts done", caret: 17) == nil)
     }
 
+    @Test func theCaretStaysInsideTheTextWhileTheSelectionRunsAhead() {
+        let typed = "/"
+        #expect(ChatMentions.caret(at: typed.endIndex, in: "") == 0)
+        #expect(ChatMentions.caret(at: "um texto longo".endIndex, in: "olá") == 3)
+        #expect(ChatMentions.caret(at: "olá".endIndex, in: "olá mundo") == 3)
+    }
+
     @Test func ranksFileNamesThatStartWithTheQueryFirst() {
         #expect(Array(ChatMentions.rank(Self.files, query: "main").prefix(2)) == ["src/main.ts", "docs/main-notes.md"])
         #expect(ChatMentions.rank(Self.files, query: "cvpane") == ["src/components/ChatView/ChatPane.tsx"])

@@ -29,18 +29,20 @@ extension NewTerminalSheet {
     }
 
     func addChat(in project: Project, folder: String) {
-        let conversation = ChatIdentifier.make()
         let start = ChatStart(agent: agent == .codex ? .codex : .claude,
-                              permissionMode: unrestricted ? .bypassPermissions : .standard,
+                              permissionMode: unrestricted ? .bypassPermissions : .acceptEdits,
                               folder: folder, projectId: project.id.rawValue)
+        let conversation = environment.contentPanes.chats.plan(start)
         if orchestrating, !environment.features.isOn(.orchestrator) {
             environment.preferences?.update { $0.features.set(.orchestrator, on: true) }
         }
         let grid = gridChoice
         let board = opensBoard
+        let choice = orchestrationChoice
         workspace.update(undoManager: undoManager, actionName: String(localized: "undo.addContent")) {
             $0.showGrid(for: grid, in: project.id)
             let chat = $0.addPane(to: project.id, content: .chat(conversationId: conversation))
+            if let chat { $0.updatePane(chat) { $0.orchestrate = choice } }
             guard board, let chat, let canvas = $0.addPane(to: project.id, content: .orchestrator) else { return }
             $0.updateProject(project.id) { $0.groupPanes([chat, canvas], kind: "orchestration", plannerId: chat) }
             $0.workspace.focusedPaneID = chat

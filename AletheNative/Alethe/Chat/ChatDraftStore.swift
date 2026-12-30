@@ -6,6 +6,7 @@ final class ChatDraftStore {
     private let defaults: UserDefaults
     private var drafts: ChatDrafts
     private var saveTask: Task<Void, Never>?
+    private var attachments: [String: [ChatAttachment]] = [:]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -29,6 +30,12 @@ final class ChatDraftStore {
             guard !Task.isCancelled else { return }
             self?.flush()
         }
+    }
+
+    func attachments(for composerKey: String) -> [ChatAttachment] { attachments[composerKey] ?? [] }
+
+    func save(_ files: [ChatAttachment], for composerKey: String) {
+        attachments[composerKey] = files.isEmpty ? nil : files
     }
 
     func flush() {

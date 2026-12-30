@@ -17,7 +17,7 @@ enum TestSeeds {
     static func apply(_ name: String, to preferences: inout PreferencesDocument) {
         if let style = UserDefaults.standard.string(forKey: "AletheUITestVisualStyle") { preferences.visualStyle = style }
         if let theme = UserDefaults.standard.string(forKey: "AletheUITestTheme") { preferences.themeID = theme }
-        if name == "parity" { seedParity(into: &preferences) }
+        if name.hasPrefix("parity") { seedParity(into: &preferences) }
         if case "gsdSync" = name {
             preferences.features.set(.gsdSync, on: true)
         } else if case orchestratorWorker = name {

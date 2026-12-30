@@ -11,35 +11,40 @@ struct ChatPaneView: View {
     let isFocused: Bool
     let onClose: () -> Void
     let onNewConversation: (String) -> Void
+    var onDrag: (CGSize?) -> Void = { _ in }
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
-    @State private var agent = ChatAgent.claude
-    @State private var fullAccess = false
     @State private var finding = false
     @State private var findFocus = 0
+    @State private var historyRequest = 0
     @State private var lightbox = ChatLightbox()
+    @State private var width: CGFloat = 1_000
+    @State private var insert = ChatDraftInsert()
 
     private var chats: ChatPaneSessions { environment.contentPanes.chats }
     private var snapshot: ChatSessionSnapshot? { chats.snapshots[conversationId] }
+    private var actions: ChatPaneActions {
+        ChatPaneActions(conversationId: conversationId, pane: paneID, project: project, environment: environment)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onStop: interrupt, onClose: onClose,
-                           paneID: paneID, projectId: project.id.rawValue, onOpen: open,
-                           onFind: findAction)
-            Divider()
+            ChatPaneHeader(snapshot: snapshot, isFocused: isFocused, onClose: onClose, paneID: paneID,
+                           project: project, actions: actions, onOpen: onNewConversation, onNew: startNew,
+                           onDrag: onDrag, historyRequest: historyRequest, finding: finding, onFind: findAction)
             thread
-            pendingApproval
-            terminalBanner
-            footer
-                .disabled(isInTerminal || isSwitching)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            dock
         }
-        .background(theme[.bgSunken])
+        .background(theme[.bg])
+        .overlay {
+            if let image = lightbox.image { ChatLightboxView(image: image) { lightbox.image = nil } }
+        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .environment(\.chatWidth, width)
+        .environment(\.chatActions, threadActions)
         .environment(\.chatLightbox, lightbox)
-        .sheet(item: $lightbox.image) { image in
-            ChatLightboxView(image: image) { lightbox.image = nil }
-        }
         .task(id: conversationId) { await attach() }
         .onDisappear { chats.hide(conversationId) }
         .accessibilityElement(children: .contain)
@@ -51,43 +56,65 @@ struct ChatPaneView: View {
             ChatFindThread(snapshot: snapshot, project: project, finding: $finding, focusRequest: findFocus)
                 .environment(\.chatOrchestration, orchestration(snapshot))
         } else if isSwitching {
-            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+            AletheActivitySpinner(.fgMuted).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ChatStartView(agent: $agent, fullAccess: $fullAccess)
+            Color.clear
         }
     }
 
-    @ViewBuilder private var pendingApproval: some View {
-        if let approval = snapshot?.approvals.first {
-            approvalCard(approval, waiting: max(0, (snapshot?.approvals.count ?? 1) - 1))
-                .padding(.horizontal, metrics.space(.m))
-                .id(approval.requestId)
+    private var dock: some View {
+        let narrow = width <= metrics.size(ChatLayout.narrow)
+        return VStack(spacing: metrics.size(8)) {
+            if let snapshot {
+                ChatDockNotices(snapshot: snapshot, actions: actions)
+                ChatOrchestrationBar(context: orchestration(snapshot))
+                let todos = ChatTodos.current(snapshot.conversation)
+                if !todos.isEmpty, snapshot.live.busy || todos.contains(where: { $0.status != .completed }) {
+                    ChatTodosCard(todos: todos)
+                }
+                if let approval = snapshot.approvals.first {
+                    approvalCard(approval, waiting: snapshot.approvals.count - 1)
+                        .id(approval.requestId)
+                        .padding(.bottom, metrics.size(10))
+                }
+            }
+            ChatComposerArea(conversationId: conversationId, snapshot: snapshot, isFocused: isFocused,
+                             insert: insert, actions: actions, dockWidth: width - metrics.size(narrow ? 24 : 56),
+                             onInsert: { write($0) }, onNewConversation: startNew, onHistory: { historyRequest += 1 })
+                .disabled(isSwitching)
         }
+        .frame(maxWidth: metrics.size(ChatLayout.column))
+        .padding(.horizontal, metrics.size(narrow ? 12 : 28))
+        .padding(.bottom, metrics.size(narrow ? 10 : 14))
+        .frame(maxWidth: .infinity)
     }
 
-    @ViewBuilder private var footer: some View {
-        if let snapshot { ChatOrchestrationBar(context: orchestration(snapshot)) }
-        ChatQueueView(conversationId: conversationId)
-        ChatComposerArea(conversationId: conversationId, folder: project.folder, snapshot: snapshot,
-                         isFocused: isFocused, onSend: send, onStop: interrupt,
-                         onNewConversation: { onNewConversation(ChatIdentifier.make()) })
+    private var threadActions: ChatThreadActions {
+        let actions = actions
+        var thread = ChatThreadActions(retry: retryAction)
+        thread.edit = { write($0) }
+        thread.signIn = { actions.signIn() }
+        thread.openSource = { onNewConversation($0) }
+        guard !isInTerminal else { return thread }
+        thread.rewind = { message in actions.rewind(to: message) { write($0) } }
+        return thread
+    }
+
+    private var retryAction: (@MainActor () -> Void)? {
+        guard let snapshot, !snapshot.live.busy, !isInTerminal,
+              let prompt = ChatRewind.lastPrompt(snapshot.conversation) else { return nil }
+        return { actions.send(prompt.text, attachments: prompt.attachments ?? []) }
     }
 
     private var isInTerminal: Bool { snapshot?.conversation.openedInTerminalAt != nil }
     private var isSwitching: Bool { snapshot == nil && chats.switching.contains(conversationId) }
 
-    private func open(_ id: String) {
-        if let conversation = snapshot?.conversation {
-            agent = conversation.agent
-            fullAccess = conversation.permissionMode == .bypassPermissions
-        }
-        onNewConversation(id)
+    private func write(_ text: String) {
+        insert = ChatDraftInsert(text: text, nonce: insert.nonce + 1)
     }
 
-    @ViewBuilder private var terminalBanner: some View {
-        if let conversation = snapshot?.conversation, isInTerminal {
-            ChatTerminalBanner(conversation: conversation)
-        }
+    private func startNew() {
+        onNewConversation(chats.planNext(after: conversationId, in: project))
     }
 
     private var findAction: (() -> Void)? {
@@ -107,49 +134,29 @@ struct ChatPaneView: View {
 
     private func attach() async {
         guard !conversationId.isEmpty else {
-            onNewConversation(ChatIdentifier.make())
+            startNew()
             return
         }
         await chats.attach(conversationId, pane: paneID, environment: environment)
+        await chats.begin(conversationId, in: project, environment: environment)
     }
 
     private func orchestration(_ snapshot: ChatSessionSnapshot) -> ChatOrchestrationContext {
-        ChatOrchestrationActions.context(snapshot, project: project, environment: environment) {
-            send($0, attachments: [])
-        }
-    }
-
-    private var start: ChatStart {
-        ChatStart(agent: agent, permissionMode: fullAccess ? .bypassPermissions : .standard,
-                  folder: project.folder, projectId: project.id.rawValue)
-    }
-
-    private func send(_ text: String, attachments: [ChatAttachment]) {
-        let start = start
-        Task {
-            if chats.session(conversationId) == nil {
-                await chats.start(conversationId, with: start, environment: environment)
-            }
-            await chats.session(conversationId)?.submit(text, attachments: attachments)
-        }
+        ChatOrchestrationActions.context(snapshot, project: project, environment: environment) { actions.send($0) }
     }
 
     @ViewBuilder
     private func approvalCard(_ approval: ChatApproval, waiting: Int) -> some View {
         if approval.questions != nil {
-            ChatQuestionCard(approval: approval, isFocused: isFocused) { answer(approval, with: $0) }
+            ChatQuestionCard(approval: approval, waiting: waiting, isFocused: isFocused) { answer(approval, with: $0) }
         } else {
             ChatApprovalCard(approval: approval, waiting: waiting, isFocused: isFocused) { answer(approval, with: $0) }
+                .environment(\.chatFolder, actions.folder)
         }
     }
 
     private func answer(_ approval: ChatApproval, with answer: ChatApprovalAnswer) {
-        guard let session = chats.session(conversationId) else { return }
+        guard let session = actions.session else { return }
         Task { await session.answer(approval.requestId, with: answer) }
-    }
-
-    private func interrupt() {
-        guard let session = chats.session(conversationId) else { return }
-        Task { await session.interrupt() }
     }
 }

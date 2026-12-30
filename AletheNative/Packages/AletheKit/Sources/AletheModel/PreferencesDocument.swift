@@ -102,14 +102,16 @@ public struct TerminalCreation: Codable, Hashable, Sendable {
     public var unrestricted: Bool
     public var extraArguments: [String]
     public var useRouter9: Bool?
+    public var orchestrate: Bool?
 
     public init(agent: String, folder: String? = nil, unrestricted: Bool = false, extraArguments: [String] = [],
-                useRouter9: Bool? = nil) {
+                useRouter9: Bool? = nil, orchestrate: Bool? = nil) {
         self.agent = agent
         self.folder = folder
         self.unrestricted = unrestricted
         self.extraArguments = extraArguments
         self.useRouter9 = useRouter9
+        self.orchestrate = orchestrate
     }
 
     public func tab() -> PaneTab {

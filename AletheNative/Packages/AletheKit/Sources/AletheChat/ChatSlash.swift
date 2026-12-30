@@ -12,9 +12,7 @@ public enum ChatSlash {
         "statusline", "vim",
     ]
 
-    public static let notInChatYet: Set<String> = [
-        "rename", "export", "rewind", "login", "code", "shell", "resume", "terminal", "reload-plugins",
-    ]
+    public static let sessionInTerminal: Set<String> = ["status", "diff", "branch", "btw", "tasks", "bashes"]
 
     public static func query(_ text: String) -> String? {
         guard text.hasPrefix("/"), !text.contains(where: \.isWhitespace) else { return nil }
@@ -53,10 +51,16 @@ public enum ChatSlash {
         return items.first { item in names(item).contains { $0.lowercased() == needle } }
     }
 
-    public static func agentCommands(_ commands: [ChatCatalogCommand], local: Set<String>) -> [ChatCatalogCommand] {
+    public static func agentCommands(_ commands: [ChatCatalogCommand], local: Set<String>,
+                                     terminal: Bool) -> [ChatCatalogCommand] {
         commands.filter { command in
-            !local.contains(command.name) && !command.name.hasPrefix("_") && !terminalOnly.contains(command.name)
-                && !notInChatYet.contains(command.name)
+            !local.contains(command.name) && !command.name.hasPrefix("_")
+                && (terminal || !terminalOnly.contains(command.name))
         }
+    }
+
+    public static func terminalInput(_ name: String, _ value: String) -> String {
+        let typed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return typed.isEmpty ? "/\(name)" : "/\(name) \(typed)"
     }
 }

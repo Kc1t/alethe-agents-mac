@@ -59,25 +59,26 @@ struct ChatImageView: View {
                     thumbnail(image.resizable(), width: nil, url: source)
                 } else if phase.error != nil {
                     Button(alt.isEmpty ? source.absoluteString : alt) { openURL(source) }
-                        .buttonStyle(.link)
+                        .buttonStyle(ChatButtonStyle(kind: .quiet))
                 } else {
-                    ProgressView().controlSize(.small)
+                    AletheActivitySpinner(.fgMuted)
                 }
             }
         } else {
             Button { loadRemote = true } label: {
-                HStack(spacing: metrics.space(.s)) {
-                    Image(systemName: "photo")
+                HStack(spacing: metrics.size(8)) {
+                    WebIcon("photo").webProfileSized(13)
                     Text(verbatim: alt.isEmpty ? (source.host() ?? source.absoluteString) : alt)
                         .lineLimit(1)
-                        .foregroundStyle(theme[.textSecondary])
-                    Text("chat.media.loadImage")
-                        .foregroundStyle(theme[.accent])
+                        .truncationMode(.tail)
+                    Text("chat.media.loadImage").foregroundStyle(theme[.fg])
                 }
-                .font(metrics.font(.footnote))
-                .padding(.horizontal, metrics.space(.m))
-                .padding(.vertical, metrics.space(.s))
-                .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
+                .font(metrics.font(size: 12))
+                .foregroundStyle(theme[.fgMuted])
+                .padding(.horizontal, metrics.size(10))
+                .frame(height: metrics.size(30))
+                .modifier(ChatCard(radius: metrics.radius(.md), fill: .bgSunken, dashed: true))
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help(Text(verbatim: source.absoluteString))
@@ -88,9 +89,10 @@ struct ChatImageView: View {
     private func thumbnail(_ image: Image, width: CGFloat?, url: URL) -> some View {
         Button { lightbox?.image = ChatLightboxImage(url: url, alt: alt) } label: {
             image.scaledToFit()
-                .frame(maxWidth: width.map { min($0, metrics.size(560)) } ?? metrics.size(560),
+                .frame(maxWidth: width.map { min($0, metrics.size(420)) } ?? metrics.size(420),
                        maxHeight: metrics.size(320))
-                .clipShape(RoundedRectangle(cornerRadius: metrics.radius(.md)))
+                .fixedSize(horizontal: false, vertical: true)
+                .modifier(ChatCard(radius: metrics.radius(.md), fill: .bgSunken))
         }
         .buttonStyle(.plain)
         .help(Text("chat.media.enlarge"))
@@ -99,11 +101,9 @@ struct ChatImageView: View {
     }
 
     private var placeholder: some View {
-        Label { Text(verbatim: alt.isEmpty ? (source?.lastPathComponent ?? "") : alt) } icon: {
-            Image(systemName: missing ? "photo.badge.exclamationmark" : "photo")
-        }
-        .font(metrics.font(.footnote))
-        .foregroundStyle(theme[.textTertiary])
+        Text(verbatim: missing ? (alt.isEmpty ? (source?.lastPathComponent ?? "") : alt) : "")
+            .font(metrics.font(size: 12).italic())
+            .foregroundStyle(theme[.fgFaint])
     }
 
     private func load() async {
@@ -111,89 +111,5 @@ struct ChatImageView: View {
         let data = await Task.detached { try? Data(contentsOf: file) }.value
         local = data.flatMap { NSImage(data: $0) }
         missing = local == nil
-    }
-}
-
-struct ChatLightboxView: View {
-    let image: ChatLightboxImage
-    let onClose: () -> Void
-    @Environment(\.theme) private var theme
-    @Environment(\.metrics) private var metrics
-    @State private var actualSize = false
-    @State private var file: NSImage?
-    @State private var missing = false
-
-    private var name: String {
-        image.alt.isEmpty ? image.url.lastPathComponent : image.alt
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: metrics.space(.s)) {
-                Text(verbatim: name.isEmpty ? String(localized: "chat.media.image") : name)
-                    .font(metrics.font(.footnote).weight(.medium))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(Text(verbatim: image.url.isFileURL ? image.url.path(percentEncoded: false)
-                        : image.url.absoluteString))
-                Spacer(minLength: 0)
-                Button(actualSize ? LocalizedStringKey("chat.media.fit") : "chat.media.actualSize") {
-                    actualSize.toggle()
-                }
-                    .accessibilityIdentifier("chat.media.zoom")
-                Button("chat.media.openSource") { NSWorkspace.shared.open(image.url) }
-                    .accessibilityIdentifier("chat.media.openSource")
-                Button("chat.media.close", action: onClose)
-                    .keyboardShortcut(.cancelAction)
-                    .accessibilityIdentifier("chat.media.close")
-            }
-            .padding(metrics.space(.m))
-            Divider()
-            ScrollView([.horizontal, .vertical]) {
-                picture
-                    .onTapGesture { actualSize.toggle() }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(theme[.bgSunken])
-        }
-        .frame(minWidth: metrics.size(480), idealWidth: metrics.size(960), minHeight: metrics.size(360),
-               idealHeight: metrics.size(720))
-        .background(theme[.bg])
-        .task(id: image.url) { await load() }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("chat.lightbox")
-    }
-
-    @ViewBuilder
-    private var picture: some View {
-        if let file {
-            shown(Image(nsImage: file))
-        } else if image.url.isFileURL {
-            Image(systemName: missing ? "photo.badge.exclamationmark" : "photo")
-                .foregroundStyle(theme[.textTertiary])
-                .padding(metrics.space(.huge))
-        } else {
-            AsyncImage(url: image.url) { phase in
-                if let loaded = phase.image { shown(loaded) } else { ProgressView() }
-            }
-        }
-    }
-
-    private func load() async {
-        guard image.url.isFileURL else { return }
-        let url = image.url
-        let data = await Task.detached { try? Data(contentsOf: url) }.value
-        file = data.flatMap { NSImage(data: $0) }
-        missing = file == nil
-    }
-
-    @ViewBuilder
-    private func shown(_ picture: Image) -> some View {
-        if actualSize {
-            picture
-        } else {
-            picture.resizable().scaledToFit()
-                .frame(maxWidth: metrics.size(960), maxHeight: metrics.size(660))
-        }
     }
 }

@@ -16,6 +16,7 @@ struct ChatCodexLink {
     var threadId: String?
     var nextRequest = Self.firstTurnRequest
     var threadWaiters: [CheckedContinuation<String, any Error>] = []
+    var replies: [Int: CheckedContinuation<Void, any Error>] = [:]
 
     mutating func takeRequest() -> Int {
         nextRequest += 1
@@ -24,5 +25,6 @@ struct ChatCodexLink {
 
     func fail(_ error: ChatSessionError) {
         threadWaiters.forEach { $0.resume(throwing: error) }
+        replies.values.forEach { $0.resume(throwing: error) }
     }
 }

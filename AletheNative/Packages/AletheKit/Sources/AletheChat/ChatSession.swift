@@ -86,9 +86,15 @@ public actor ChatSession {
         publish()
     }
 
-    public func setModel(_ model: String) {
+    public func setModel(_ model: String) async {
+        let hadEffort = state.conversation.effort?.isEmpty == false
         state.conversation.model = model
+        state.conversation.effort = nil
         publish()
+        guard !hadEffort, state.conversation.agent == .claude, process != nil else { return }
+        let running = process
+        let reply = await control(["subtype": .string("set_model"), "model": .string(model)])
+        if reply.response != nil, running === process { runningKey?.model = model }
     }
 
     public func setEffort(_ effort: String?) {

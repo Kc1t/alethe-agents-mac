@@ -40,6 +40,29 @@ extension ChatPaneSessions {
         return conversation.id
     }
 
+    func plan(_ start: ChatStart) -> String {
+        let id = ChatIdentifier.make()
+        plans[id] = start
+        return id
+    }
+
+    func planNext(after current: String, in project: Project) -> String {
+        let shown = shown(current)
+        return plan(ChatStart(agent: shown?.agent ?? .claude, permissionMode: .acceptEdits,
+                              folder: shown?.cwd ?? project.folder, projectId: shown?.projectId ?? project.id.rawValue,
+                              model: shown?.model))
+    }
+
+    func begin(_ conversationId: String, in project: Project, environment: AppEnvironment) async {
+        guard let store = loadStore(environment) else { return }
+        await loadIndex(store)
+        guard indexLoaded, session(conversationId) == nil, loads[conversationId] == nil,
+              !index.entries.contains(where: { $0.conversation.id == conversationId }) else { return }
+        let plan = plans[conversationId] ?? ChatStart(agent: .claude, permissionMode: .acceptEdits,
+                                                      folder: project.folder, projectId: project.id.rawValue)
+        await start(conversationId, with: plan, environment: environment)
+    }
+
     func continuation(of source: ChatConversation, in agent: ChatAgent,
                       environment: AppEnvironment) async -> String? {
         guard let store = loadStore(environment) else { return nil }
@@ -70,5 +93,26 @@ extension ChatPaneSessions {
             SessionCosts.transcript(.claude, sessionID: session.sessionId, cwd: session.cwd)
                 .map { ChatTranscript.read(atPath: $0) } ?? []
         }.value
+    }
+}
+
+extension ChatPaneSessions {
+    func prepareIndex(_ environment: AppEnvironment) async {
+        guard let store = loadStore(environment) else { return }
+        await loadIndex(store)
+    }
+
+    func title(of conversationId: String) -> String {
+        shown(conversationId)?.title ?? ""
+    }
+
+    func shown(_ conversationId: String) -> ChatConversation? {
+        snapshots[conversationId]?.conversation
+            ?? index.entries.first { $0.conversation.id == conversationId }?.conversation
+    }
+
+    func rename(_ conversationId: String, to name: String, environment: AppEnvironment) async {
+        if session(conversationId) == nil { await load(conversationId, environment: environment) }
+        await session(conversationId)?.rename(name)
     }
 }

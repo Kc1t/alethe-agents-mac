@@ -120,7 +120,8 @@ private struct FileCommands: Commands {
             return
         }
         workspace.update(undoManager: NSApp.keyWindow?.undoManager, actionName: String(localized: "undo.newTerminal")) {
-            $0.addPane(to: project, tab: last.tab())
+            guard let pane = $0.addPane(to: project, tab: last.tab()) else { return }
+            $0.updatePane(pane) { $0.orchestrate = last.orchestrate }
         }
     }
 

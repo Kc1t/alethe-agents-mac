@@ -1,4 +1,5 @@
 import AletheChat
+import AletheIntegrations
 import AletheOrchestrator
 import Foundation
 import Observation
@@ -14,6 +15,7 @@ final class ChatCatalogs {
 
     private(set) var entries: [String: Entry] = [:]
     private(set) var codexModels: [CodexModelOption]?
+    private(set) var codexSkills: [ChatSkill] = []
     @ObservationIgnored private var loadingCodex = false
 
     func entry(_ folder: String) -> Entry {
@@ -36,10 +38,28 @@ final class ChatCatalogs {
         }
     }
 
+    func loadCodexSkills() async {
+        codexSkills = await ChatCodexSkills.scan()
+    }
+
     func loadCodexModels(_ fetch: () async -> [CodexModelOption]?) async {
         guard codexModels == nil, !loadingCodex else { return }
         loadingCodex = true
         codexModels = await fetch()
         loadingCodex = false
+    }
+}
+
+enum ChatCodexSkills {
+    static func scan() async -> [ChatSkill] {
+        let snapshots = (try? await SkillStore().scan()) ?? []
+        var seen: Set<String> = []
+        return snapshots.filter { $0.agent == .codex || $0.agent == .shared }.flatMap(\.skills)
+            .filter { seen.insert($0.name).inserted }
+            .map { skill in
+                let file = URL(filePath: skill.resolvedPath).appending(path: SkillStore.skillFile)
+                return ChatSkill(name: skill.name, description: skill.description,
+                                 path: file.path(percentEncoded: false))
+            }
     }
 }

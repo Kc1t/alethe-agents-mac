@@ -2,6 +2,8 @@ import Foundation
 
 extension Pane {
     public var isMinimized: Bool { minimized == true }
+
+    public var canMinimize: Bool { content.isTerminal || content.chatConversationId != nil }
 }
 
 extension WorkspaceDocument {
@@ -11,7 +13,7 @@ extension WorkspaceDocument {
 
     @discardableResult
     public mutating func minimizePane(_ id: PaneID) -> PaneID? {
-        guard let (project, pane) = pane(id), pane.content.isTerminal, !pane.isMinimized else { return nil }
+        guard let (project, pane) = pane(id), pane.canMinimize, !pane.isMinimized else { return nil }
         let wasFocused = workspace.focusedPaneID == id
         let order = project.visiblePanes
         let slot = order.firstIndex { $0.id == id } ?? 0

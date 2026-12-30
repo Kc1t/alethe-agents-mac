@@ -16,6 +16,7 @@ enum ScreenTour {
             exit(0)
         }
         await shoot(window, "01-workspace")
+        if await script(window) { exit(0) }
         await menus(window)
         await dialogs(environment, window)
         await home(environment, window)
@@ -127,19 +128,25 @@ enum ScreenTour {
         }
     }
 
-    private static func click(_ point: CGPoint, _ window: NSWindow) async {
-        await send([.leftMouseDown, .leftMouseUp], point, window)
+    static func click(_ point: CGPoint, _ window: NSWindow) async {
+        guard let up = event(.leftMouseUp, point, window) else { return }
+        NSApp.postEvent(up, atStart: false)
+        await send([.leftMouseDown], point, window)
     }
 
-    private static func rightClick(_ point: CGPoint, _ window: NSWindow) async {
+    private static func event(_ type: NSEvent.EventType, _ point: CGPoint, _ window: NSWindow) -> NSEvent? {
+        NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
+                           timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                           context: nil, eventNumber: 0, clickCount: 1, pressure: 1)
+    }
+
+    static func rightClick(_ point: CGPoint, _ window: NSWindow) async {
         await send([.rightMouseDown, .rightMouseUp], point, window)
     }
 
-    private static func send(_ types: [NSEvent.EventType], _ point: CGPoint, _ window: NSWindow) async {
+    static func send(_ types: [NSEvent.EventType], _ point: CGPoint, _ window: NSWindow) async {
         for type in types {
-            guard let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                eventNumber: 0, clickCount: 1, pressure: 1) else { continue }
+            guard let event = event(type, point, window) else { continue }
             NSApp.sendEvent(event)
             try? await Task.sleep(for: .milliseconds(40))
         }
@@ -159,7 +166,7 @@ enum ScreenTour {
         return rep
     }
 
-    private static func shoot(_ window: NSWindow, _ name: String) async {
+    static func shoot(_ window: NSWindow, _ name: String) async {
         try? await Task.sleep(for: .milliseconds(450))
         guard let rep = capture(window) else { return }
         let root = URL(filePath: UserDefaults.standard.string(forKey: "AletheDataRoot") ?? NSTemporaryDirectory())

@@ -9,6 +9,16 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+### Orchestration
+- Orchestrate: No in New session now holds for that session: the agent opens without the worker tools, so it works alone
+  and spends no tokens on workers. Before, turning orchestration on once gave the tools to every new Claude and Codex
+  session. `[Mac-different]` See MD-050.
+- An agent that can use workers but was not opened to orchestrate now asks once before splitting a task between agents,
+  as on Windows. A session opened with Orchestrate: Yes, or with a board, still goes ahead without asking.
+
+### Updates
+- Update checks keep working if the Mac repository moves to the `aletheagents` organization on GitHub.
+
 ## [0.2.0] - 2026-12-28
 
 ### Interface parity with Windows

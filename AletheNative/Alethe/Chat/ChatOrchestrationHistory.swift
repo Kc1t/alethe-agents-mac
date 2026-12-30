@@ -47,13 +47,15 @@ struct ChatEarlierAttemptsView: View {
     @ViewBuilder
     private func handoff(_ attempt: ChatEarlierAttempt) -> some View {
         if let taken = attempt.takenBy {
-            Label { Text(verbatim: AgentLabels.name(for: taken.agent)) } icon: { Image(systemName: "arrow.right") }
+            Label { Text(verbatim: AgentLabels.name(for: taken.agent)) } icon: {
+                WebIcon("arrow.right").webProfileSized(13)
+            }
                 .foregroundStyle(theme[.textTertiary])
         } else if let nextRun {
             Label {
                 Text(verbatim: String(format: String(localized: "chat.orchestration.laterRun"), nextRun))
             } icon: {
-                Image(systemName: "arrow.right")
+                WebIcon("arrow.right").webProfileSized(13)
             }
             .foregroundStyle(theme[.textTertiary])
         } else {
@@ -73,7 +75,7 @@ struct ChatRetryOffer: View {
     var body: some View {
         if !failed.isEmpty, !context.busy {
             HStack(spacing: metrics.space(.s)) {
-                Image(systemName: "arrow.counterclockwise").foregroundStyle(theme[.textSecondary])
+                WebIcon("arrow.counterclockwise").webProfileSized(13).foregroundStyle(theme[.textSecondary])
                 Text(verbatim: question).foregroundStyle(theme[.textPrimary])
                 Spacer(minLength: metrics.space(.s))
                 ForEach(Self.agents, id: \.self) { agent in

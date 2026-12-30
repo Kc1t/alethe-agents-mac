@@ -35,7 +35,7 @@ struct ChatFindThread: View {
         VStack(spacing: 0) {
             if finding {
                 ChatFindBar(progress: $progress, matchTotal: matches.count, focusRequest: focusRequest, onClose: close)
-                Divider()
+                ChatRule()
             }
             ChatThreadView(snapshot: snapshot, find: marks)
                 .chatLinks(environment, project: project, cwd: snapshot.conversation.cwd)

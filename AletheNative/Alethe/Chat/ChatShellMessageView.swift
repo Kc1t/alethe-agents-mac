@@ -1,6 +1,5 @@
 import AletheChat
 import AletheDesign
-import AppKit
 import SwiftUI
 
 struct ChatShellMessageView: View {
@@ -15,6 +14,8 @@ struct ChatShellMessageView: View {
     let running: Bool
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
+    @Environment(\.chatActions) private var actions
+    @State private var hovering = false
 
     private var status: ChatShellStatus { ChatShell.settledStatus(shell, running: running) }
 
@@ -37,63 +38,91 @@ struct ChatShellMessageView: View {
     }
 
     private var tone: ThemeToken {
-        status == .done ? .statusActive : status == .running ? .statusWorking : .statusStopped
+        status == .done ? .statusActive : status == .running ? .statusWorking : .statusOffline
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.space(.xs)) {
-            head
-            if let error { Text(verbatim: error).foregroundStyle(theme[.statusStopped]) }
-            if shell.truncated == true { Text("chat.shell.truncated").foregroundStyle(theme[.textTertiary]) }
-            if let output = shell.output {
-                Text(verbatim: output)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(theme[.textSecondary])
-                    .textSelection(.enabled)
-            } else if status != .running, error == nil {
-                Text("chat.shell.noOutput").foregroundStyle(theme[.textTertiary])
+        VStack(alignment: .trailing, spacing: metrics.size(6)) {
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                if let error { section(Text(verbatim: error), tone: .statusOffline) }
+                if shell.truncated == true { section(Text("chat.shell.truncated"), tone: .fgFaint) }
+                if let output = shell.output, !output.isEmpty {
+                    ChatRule()
+                    ChatClippedScroll(limit: 320) {
+                        mono(Text(verbatim: output), tone: .fgMuted)
+                    }
+                } else if status != .running, error == nil {
+                    section(Text("chat.shell.noOutput"), tone: .fgFaint)
+                }
             }
+            .modifier(ChatCard(radius: metrics.radius(.md), fill: .bgSunken))
+            foot
         }
-        .font(metrics.font(.caption))
-        .padding(metrics.space(.m))
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("chat.shell.label"))
         .accessibilityIdentifier("chat.shell")
     }
 
+    @ViewBuilder private func section(_ text: Text, tone: ThemeToken) -> some View {
+        ChatRule()
+        mono(text, tone: tone)
+    }
+
+    private func mono(_ text: Text, tone: ThemeToken) -> some View {
+        text
+            .font(metrics.monoFont(size: 11.5))
+            .lineSpacing(metrics.size(4))
+            .foregroundStyle(theme[tone])
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, metrics.size(10))
+            .padding(.vertical, metrics.size(8))
+    }
+
     private var head: some View {
-        HStack(spacing: metrics.space(.s)) {
-            Image(systemName: "terminal")
+        HStack(spacing: metrics.size(8)) {
+            WebIcon("terminal").webProfileSized(13).foregroundStyle(theme[.fgMuted])
             Text(verbatim: command)
-                .font(.system(.caption, design: .monospaced).weight(.medium))
-                .foregroundStyle(theme[.textPrimary])
-                .lineLimit(2)
-            Spacer(minLength: 0)
-            if status == .running { ProgressView().controlSize(.mini) }
-            Text(verbatim: outcome + duration).foregroundStyle(theme[tone])
-            Button { copy(command) } label: { Image(systemName: "doc.on.doc") }
-                .buttonStyle(.borderless)
-                .help(Text("chat.shell.copyCommand"))
-                .accessibilityLabel(Text("chat.shell.copyCommand"))
-            if let output = shell.output {
-                Button { copy(output) } label: { Image(systemName: "doc.plaintext") }
-                    .buttonStyle(.borderless)
-                    .help(Text("chat.shell.copyOutput"))
-                    .accessibilityLabel(Text("chat.shell.copyOutput"))
+                .font(metrics.monoFont(size: 12))
+                .foregroundStyle(theme[.fg])
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if status == .running { AletheActivitySpinner(.statusWorking) }
+            Text(verbatim: outcome + duration)
+                .font(metrics.monoFont(size: 10.5))
+                .foregroundStyle(theme[tone])
+        }
+        .padding(.horizontal, metrics.size(10))
+        .padding(.vertical, metrics.size(7))
+    }
+
+    private var foot: some View {
+        HStack(spacing: metrics.size(6)) {
+            HStack(spacing: metrics.size(2)) {
+                ChatCopyButton(text: command, label: "chat.shell.copyCommand")
+                if let output = shell.output, !output.isEmpty {
+                    ChatCopyButton(text: output, label: "chat.shell.copyOutput")
+                }
+                if let edit = actions.edit {
+                    Button { edit(message.text) } label: { WebIcon("pencil").webProfileSized(12) }
+                        .buttonStyle(ChatIconButtonStyle(width: 24, height: 22, radius: 5))
+                        .help(Text("chat.shell.edit"))
+                        .accessibilityLabel(Text("chat.shell.edit"))
+                }
             }
+            .opacity(hovering ? 1 : 0)
+            Text(verbatim: ChatText.stamp(message.at))
+                .font(metrics.monoFont(size: 10.5))
+                .foregroundStyle(theme[.textQuaternary])
         }
     }
 
     private var duration: String {
         guard status != .running, let milliseconds = shell.durationMs else { return "" }
-        return " · " + Duration.milliseconds(milliseconds).formatted(.units(allowed: [.seconds, .milliseconds],
-                                                                                  width: .narrow, maximumUnitCount: 1))
-    }
-
-    private func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        return " · " + ChatText.seconds(milliseconds)
     }
 }

@@ -20,19 +20,24 @@ struct ChatSwitchMenuItem: View {
     @ViewBuilder private func item(_ pane: Pane, project: Project) -> some View {
         if let session = ChatTerminalActions.chatSession(of: tab, in: pane, project: project,
                                                          environment: environment) {
-            button("chat.switchToChat") {
+            button("chat.continueInChat", symbol: symbol.map { _ in "bubble.left.and.bubble.right" }) {
+                ChatTerminalActions.continueInChat(session, project: project, environment: environment)
+            }
+            .accessibilityIdentifier("chat.continueInChat")
+            button("chat.switchToChat", symbol: symbol) {
                 ChatTerminalActions.switchToChat(session, tab: tab.id, pane: pane.id, environment: environment)
             }
             .accessibilityIdentifier("chat.switchToChat")
         } else if ChatTerminalActions.isBlockedByWorktree(tab, in: pane, project: project,
                                                           environment: environment) {
-            button("chat.switchToChat.worktree") {}
+            button("chat.switchToChat.worktree", symbol: symbol) {}
                 .disabled(true)
                 .help(Text("chat.switchToChat.worktreeHint"))
         }
     }
 
-    @ViewBuilder private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    @ViewBuilder private func button(_ title: LocalizedStringKey, symbol: String?,
+                                     action: @escaping () -> Void) -> some View {
         if let symbol {
             SidebarMenuButton(title, symbol: symbol, action: action)
         } else {

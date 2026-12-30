@@ -40,21 +40,21 @@ struct ChatMcpCard: View {
 
     private var header: some View {
         HStack(spacing: metrics.space(.s)) {
-            Image(systemName: "puzzlepiece.extension")
+            WebIcon("puzzlepiece.extension").webProfileSized(13)
             Text("chat.tools.mcp").font(metrics.font(.footnote).weight(.medium))
             if catalog.catalog != nil || live != nil {
                 Text(verbatim: "\(servers.count)").foregroundStyle(theme[.textTertiary])
             }
             Spacer(minLength: 0)
             if agent == .claude {
-                Button(action: reload) { Image(systemName: "arrow.clockwise") }
-                    .buttonStyle(.borderless)
+                Button(action: reload) { WebIcon("arrow.clockwise").webProfileSized(13) }
+                    .buttonStyle(ChatIconButtonStyle(width: 24, height: 24, radius: 5))
                     .disabled(catalog.loading)
                     .help(Text("chat.tools.refresh"))
                     .accessibilityLabel(Text("chat.tools.refresh"))
             }
-            Button(action: onClose) { Image(systemName: "xmark") }
-                .buttonStyle(.borderless)
+            Button(action: onClose) { WebIcon("xmark").webProfileSized(13) }
+                .buttonStyle(ChatIconButtonStyle(width: 24, height: 24, radius: 5))
                 .help(Text("chat.tools.close"))
                 .accessibilityLabel(Text("chat.tools.close"))
         }

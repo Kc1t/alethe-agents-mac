@@ -161,6 +161,7 @@ public enum WebProjectFile {
                             laneVisible: boolean(terminal["laneVisible"]))
             pane.disabled = boolean(terminal["disabled"])
             pane.remoteShared = boolean(terminal["remoteShared"])
+            pane.orchestrate = boolean(terminal["orchestrate"])
             pane.gridID = terminal["gridId"]?.stringValue.flatMap { $0 == "default" ? nil : ProjectGridID(rawValue: $0) }
             return pane
     }
@@ -198,7 +199,7 @@ public enum WebProjectFile {
             terminal["activeTabId"] = .string(pane.activeTabID?.rawValue ?? "")
             terminal["disabled"] = .bool(pane.disabled ?? false)
             terminal["laneVisible"] = pane.laneVisible.map(JSONValue.bool) ?? .null
-            terminal["remoteShared"] = pane.remoteShared.map(JSONValue.bool)
+            pane.encodeChoices(into: &terminal)
             terminal["gridId"] = pane.gridID.map { .string($0.rawValue) }
             terminal["filePath"] = pane.content.filePath.map(JSONValue.string)
             if case .diff(let path, let staged, _) = pane.content {
@@ -259,5 +260,12 @@ public enum WebProjectFile {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .millisecondsSince1970
         return try JSONDecoder().decode(JSONValue.self, from: encoder.encode(value))
+    }
+}
+
+extension Pane {
+    fileprivate func encodeChoices(into terminal: inout JSONObject) {
+        terminal["remoteShared"] = remoteShared.map(JSONValue.bool)
+        terminal["orchestrate"] = orchestrate.map(JSONValue.bool)
     }
 }

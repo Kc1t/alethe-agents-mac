@@ -46,16 +46,19 @@ extension PaneView {
                                                        onClose: { context.closePane(pane.id) },
                                                        onDrag: onDrag))
         } else {
-            return context.hosted(fallbackPane(pane, project: project, focused: focused, context: context))
+            return context.hosted(fallbackPane(pane, project: project, focused: focused, context: context,
+                                               onDrag: onDrag))
         }
     }
 
     @ViewBuilder
-    private func fallbackPane(_ pane: Pane, project: Project, focused: Bool, context: PaneHostContext) -> some View {
+    private func fallbackPane(_ pane: Pane, project: Project, focused: Bool, context: PaneHostContext,
+                              onDrag: @escaping (CGSize?) -> Void) -> some View {
         if case .chat(let conversationId) = pane.content {
             ChatPaneView(conversationId: conversationId, paneID: pane.id, project: project, isFocused: focused,
                          onClose: { context.closePane(pane.id) },
-                         onNewConversation: { context.setContent(.chat(conversationId: $0), for: pane.id) })
+                         onNewConversation: { context.setContent(.chat(conversationId: $0), for: pane.id) },
+                         onDrag: onDrag)
         } else if let jobId = pane.content.workerJobId {
             WorkerPaneView(jobID: jobId, isFocused: focused, onClose: { context.closePane(pane.id) })
         } else if case .unknown(let kind, _) = pane.content {

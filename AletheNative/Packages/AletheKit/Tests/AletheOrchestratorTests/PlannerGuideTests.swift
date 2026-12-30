@@ -38,8 +38,11 @@ private func windowsTools() throws -> [OrderedJSONObject] {
     try OrderedJSON.parse(fixture("tools", "json")).arrayValue?.compactMap(\.objectValue) ?? []
 }
 
-private func windowsInstructions() throws -> String {
-    try fixture("planner-instructions", "txt").trimmingCharacters(in: .whitespacesAndNewlines)
+private func windowsInstructions(_ when: String = PlannerInstructions.asks) throws -> String {
+    let text = try fixture("planner-instructions", "txt").trimmingCharacters(in: .whitespacesAndNewlines)
+    let workers = "\nWorkers - other agents\n"
+    #expect(text.contains(workers))
+    return text.replacingOccurrences(of: workers, with: when + workers)
 }
 
 private func replacing(_ text: String?, _ pairs: [(String, String)]) -> OrderedJSON {
@@ -163,6 +166,37 @@ private func launchers(_ kinds: [String]) -> WorkerLaunchers {
         await core.applyWorkerRules(nil)
         let expected = try windowsInstructions()
         #expect(try await instructions(core) == expected)
+    }
+
+    @Test func aSessionOpenedToOrchestrateIsNotAskedAgain() async throws {
+        let workers = launchers(["codex", "claude"])
+        let core = OrchestratorCore(configuration: .init(launchers: workers, concurrencyLimit: 3))
+        await core.applyWorkerRules(nil)
+        await core.registerPlanner(Planner(id: "pty-1", label: "lead", agent: "claude", orchestrate: true))
+        #expect(await core.choseToOrchestrate("pty-1"))
+        #expect(try await instructions(core) == windowsInstructions(PlannerInstructions.wasChosen))
+        await core.registerPlanner(Planner(id: "pty-1", label: "lead", agent: "claude"))
+        #expect(await !core.choseToOrchestrate("pty-1"))
+        #expect(await !core.choseToOrchestrate(nil))
+        #expect(try await instructions(core) == windowsInstructions())
+    }
+
+    @Test func onlyAnAskingPlannerIsToldToAskOnTheDelegateTool() throws {
+        let description = { (router: PlannerToolRouter) in
+            router.tools(for: "pty-1").arrayValue?.compactMap(\.objectValue)
+                .first { $0["name"] == "alethe_delegate" }?["description"]?.stringValue
+        }
+        let plain = try #require(description(PlannerToolRouter(core: OrchestratorCore(), workspace: nil)))
+        let asking = description(PlannerToolRouter(core: OrchestratorCore(), workspace: nil, asks: true))
+        #expect(asking == plain + PlannerInstructions.asksOnDelegate)
+    }
+
+    @Test func theChoiceSurvivesTheSavedPlanner() {
+        let chosen = Planner(id: "a", label: "a", agent: "claude", orchestrate: true)
+        #expect(Planner(json: chosen.json) == chosen)
+        let undecided = Planner(id: "a", label: "a", agent: "claude")
+        #expect(undecided.json.objectValue?["orchestrate"] == nil)
+        #expect(Planner(json: undecided.json) == undecided)
     }
 
     @Test func withNoWorkerAndOnlyTheGeneralSetItSaysSoAndAsksForNoChoice() async throws {

@@ -19,6 +19,29 @@ enum PlannerInstructions {
 
         """
 
+    static let asks = """
+
+        Ask before you start - once per session
+        - When a request has two or more parts that could be done separately (tests and docs and a fix,
+          several screens, several services), do not start on it yet. First ask one short question, in the
+          person's language: split it between agents, saying which one would take each part, or do it all
+          here yourself? Use your question tool if you have one, then stop and wait for the answer.
+        - They may not know this session can use other agents, so ask even when you could do it alone.
+        - Do not ask about a single change or a question, nor when they already asked for agents or
+          workers, which is a yes. Their answer holds for the whole session: never ask twice.
+
+        """
+
+    static let wasChosen = """
+
+        When to orchestrate
+        - The person opened this session to orchestrate: delegate without asking whether to.
+
+        """
+
+    static let asksOnDelegate = " Ask the person once before the first call of the session, unless they already asked "
+        + "for agents."
+
     static let shellsSection = """
 
         Shells - plain terminals
@@ -82,11 +105,12 @@ enum PlannerInstructions {
 
     static func make(
         workers available: [String], limit: Int, ruleSets: [WorkerRuleSet],
-        sideChats: Bool = false, shells: Bool = false
+        sideChats: Bool = false, shells: Bool = false, chosen: Bool = false
     ) -> String {
         let parts: [String] = [
             opening, "\nThis session is a planner: besides your own tools, ", shells ? reachWithShells : reach, "\n",
-            workers, workersLine(available.sorted(), limit: limit), shells ? shellsSection : "", rules(ruleSets),
+            chosen ? wasChosen : asks, workers,
+            workersLine(available.sorted(), limit: limit), shells ? shellsSection : "", rules(ruleSets),
             sideChats ? ChatPlannerTools.instructions : "", playbooks, working,
         ]
         return parts.joined()

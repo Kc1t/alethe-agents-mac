@@ -13,83 +13,118 @@ struct ChatOfferCard: View {
     @Environment(\.metrics) private var metrics
     @State private var showsBrief = false
     @State private var pressed = false
+    @State private var linking = false
 
     private var answer: ChatOfferAnswer { ChatOffer.answer(offer.toolID, in: context.conversation) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.space(.s)) {
+        VStack(alignment: .leading, spacing: metrics.size(10)) {
             if answer == .waiting {
-                waiting
+                line(Text("chat.offer.fork"))
+                suggested
+                box
+                if showsBrief { briefText }
+            } else if case .opened(let id) = answer {
+                line(opened(id))
             } else {
-                answered
+                line(Text("chat.offer.kept"))
             }
         }
-        .font(metrics.font(.caption))
+        .padding(.top, metrics.size(6))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("chat.offer")
     }
 
-    @ViewBuilder
-    private var answered: some View {
-        if case .opened(let id) = answer {
-            HStack(spacing: metrics.space(.xs)) {
-                Text("chat.offer.forked").foregroundStyle(theme[.textTertiary])
-                Button { context.reveal(id) } label: {
-                    Label { Text(verbatim: openedTitle(id)) } icon: { Image(systemName: "arrow.up.right") }
+    private func line(_ content: some View) -> some View {
+        HStack(spacing: metrics.size(10)) {
+            theme[.borderStrong].frame(height: metrics.size(1))
+            content.fixedSize()
+            theme[.borderStrong].frame(height: metrics.size(1))
+        }
+        .font(metrics.monoFont(size: 11))
+        .foregroundStyle(theme[.fgFaint])
+    }
+
+    private func opened(_ id: String) -> some View {
+        HStack(spacing: metrics.size(10)) {
+            Text("chat.offer.forked")
+            Button { context.reveal(id) } label: {
+                HStack(spacing: metrics.size(5)) {
+                    AgentLogo(agent: (environment.contentPanes.chats.snapshots[id]?.conversation.agent
+                            ?? offer.agent).rawValue, size: 11)
+                    Text(verbatim: String(openedTitle(id).prefix(48)))
+                    WebIcon("arrow.up.right").webProfileSized(11)
                 }
-                .buttonStyle(.link)
+                .foregroundStyle(theme[linking ? .fg : .fgMuted])
+                .contentShape(Rectangle())
             }
-        } else {
-            Text("chat.offer.kept").foregroundStyle(theme[.textTertiary])
+            .buttonStyle(.plain)
+            .onHover { linking = $0 }
         }
     }
 
-    private var waiting: some View {
-        VStack(alignment: .leading, spacing: metrics.space(.s)) {
-            Text("chat.offer.fork").foregroundStyle(theme[.textTertiary])
-            HStack(alignment: .top, spacing: metrics.space(.s)) {
-                AgentLogo(agent: context.conversation.agent.rawValue, size: 14)
-                VStack(alignment: .leading, spacing: metrics.space(.xxs)) {
-                    Text(verbatim: suggestion).foregroundStyle(theme[.textPrimary])
-                    Text(verbatim: saves).foregroundStyle(theme[.textTertiary])
-                }
+    private var suggested: some View {
+        HStack(alignment: .top, spacing: metrics.size(9)) {
+            AgentLogo(agent: context.conversation.agent.rawValue, size: 14).padding(.top, metrics.size(2))
+            VStack(alignment: .leading, spacing: metrics.size(2)) {
+                Text("\(Text(verbatim: suggestion).fontWeight(.medium).foregroundStyle(theme[.fg]))\(reason)")
+                    .font(metrics.font(size: 12.5))
+                    .foregroundStyle(theme[.fgMuted])
+                Text(verbatim: saves).font(metrics.font(size: 11.5)).foregroundStyle(theme[.fgFaint])
             }
-            offerRow
-            if showsBrief { briefText }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var offerRow: some View {
-        HStack(spacing: metrics.space(.s)) {
+    private var box: some View {
+        HStack(spacing: metrics.size(12)) {
             AgentLogo(agent: offer.agent.rawValue, size: 18)
-            VStack(alignment: .leading, spacing: metrics.space(.xxs)) {
-                Text(verbatim: headline).foregroundStyle(theme[.textPrimary])
-                HStack(spacing: metrics.space(.s)) {
-                    if !offer.title.isEmpty { Text(verbatim: offer.title).foregroundStyle(theme[.textSecondary]) }
-                    Button(showsBrief ? Self.hideBrief : Self.showBrief) { showsBrief.toggle() }
-                        .buttonStyle(.link)
+                .frame(width: metrics.size(32), height: metrics.size(32))
+                .background(theme[.panelHover], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
+            VStack(alignment: .leading, spacing: metrics.size(1)) {
+                Text(verbatim: headline)
+                    .font(metrics.font(size: 13.5, weight: .medium))
+                    .foregroundStyle(theme[.fg])
+                HStack(spacing: metrics.size(8)) {
+                    if !offer.title.isEmpty {
+                        Text(verbatim: offer.title)
+                            .font(metrics.font(size: 12))
+                            .foregroundStyle(theme[.fgMuted])
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    ChatPlainButton(label: Text(showsBrief ? Self.hideBrief : Self.showBrief).underline()) {
+                        showsBrief.toggle()
+                    }
                 }
             }
-            Spacer(minLength: metrics.space(.s))
-            Button("chat.offer.dismiss") { respond(with: context.keepHere) }
-                .disabled(pressed || context.busy)
-            Button("chat.offer.accept") { respond(with: context.openBeside) }
-                .buttonStyle(.borderedProminent)
-                .disabled(pressed || context.busy)
+            Spacer(minLength: 0)
+            HStack(spacing: metrics.size(4)) {
+                Button("chat.offer.dismiss") { respond(with: context.keepHere) }
+                    .buttonStyle(ChatPillStyle())
+                Button("chat.offer.accept") { respond(with: context.openBeside) }
+                    .buttonStyle(ChatButtonStyle(kind: .filled, fontSize: 12.5))
+            }
+            .disabled(pressed)
         }
-        .padding(metrics.space(.s))
-        .background(theme[.panel], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
-        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.md)).stroke(theme[.borderSubtle]))
+        .padding(.leading, metrics.size(12))
+        .padding([.vertical, .trailing], metrics.size(10))
+        .background(theme[.bgElevated], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
     }
 
     private var briefText: some View {
-        Text(verbatim: offer.brief)
-            .font(metrics.font(.caption).monospaced())
-            .foregroundStyle(theme[.textSecondary])
-            .textSelection(.enabled)
-            .padding(metrics.space(.s))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
+        ChatClippedScroll(limit: 180) {
+            Text(verbatim: offer.brief)
+                .font(metrics.monoFont(size: 11.5))
+                .lineSpacing(metrics.size(3))
+                .foregroundStyle(theme[.fgMuted])
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, metrics.size(12))
+        .padding(.vertical, metrics.size(10))
+        .background(theme[.bgSunken], in: RoundedRectangle(cornerRadius: metrics.radius(.md)))
     }
 
     private func respond(with action: @escaping @MainActor (ChatOffer) async -> Bool) {
@@ -99,10 +134,10 @@ struct ChatOfferCard: View {
     }
 
     private var suggestion: String {
-        let agent = AgentLabels.name(for: context.conversation.agent.rawValue)
-        let line = String(format: String(localized: "chat.offer.suggestion"), agent)
-        return offer.reason.isEmpty ? line : line + " · " + offer.reason
+        format("chat.offer.suggestion", AgentLabels.name(for: context.conversation.agent.rawValue))
     }
+
+    private var reason: Text { Text(verbatim: offer.reason.isEmpty ? "" : " · " + offer.reason) }
 
     private var saves: String {
         let brief = ChatTokens.short(Double(offer.briefTokens))

@@ -6,23 +6,37 @@ import SwiftUI
 struct MarkdownBlocksView: View {
     let blocks: [MarkdownBlock]
     @Environment(\.metrics) private var metrics
+    @Environment(\.markdownChatStyle) private var chatStyle
+    @Environment(\.markdownCaret) private var caret
 
     var body: some View {
-        VStack(alignment: .leading, spacing: metrics.space(.l)) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                MarkdownBlockView(block: block)
+        VStack(alignment: .leading, spacing: chatStyle ? metrics.size(10) : metrics.space(.l)) {
+            ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
+                let last = caret && index == blocks.count - 1
+                MarkdownBlockView(block: block).environment(\.markdownCaret, last && Self.holdsCaret(block))
+                if last, !Self.holdsCaret(block) { ChatCaret() }
             }
         }
         .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private static func holdsCaret(_ block: MarkdownBlock) -> Bool {
+        if case .heading = block { return true }
+        if case .paragraph = block { return true }
+        if case .list = block { return true }
+        if case .quote = block { return true }
+        return false
+    }
 }
 
 private struct MarkdownBlockView: View {
     let block: MarkdownBlock
+    @Environment(\.markdownCaret) private var caret
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
     @Environment(\.markdownChatImages) private var chatImages
+    @Environment(\.markdownChatStyle) private var chatStyle
 
     var body: some View {
         if case .heading(let level, let text) = block {
@@ -30,7 +44,7 @@ private struct MarkdownBlockView: View {
                 MarkedText(text)
                     .font(headingFont(level))
                     .foregroundStyle(theme[.textPrimary])
-                if level <= 2 { Rectangle().fill(theme[.borderSubtle]).frame(height: metrics.size(1)) }
+                if level <= 2, !chatStyle { Rectangle().fill(theme[.borderSubtle]).frame(height: metrics.size(1)) }
             }
             .padding(.top, level <= 2 ? metrics.space(.s) : 0)
             .accessibilityAddTraits(.isHeader)
@@ -44,6 +58,8 @@ private struct MarkdownBlockView: View {
             ChatImageView(source: source, alt: alt)
         } else if case .image(let source, let alt) = block {
             MarkdownImage(source: source, alt: alt)
+        } else if case .code(let language, let code) = block, chatStyle {
+            ChatCodeBlock(language: language, code: code)
         } else if case .code(_, let code) = block {
             ScrollView(.horizontal) {
                 MarkedText(AttributedString(code))
@@ -67,11 +83,12 @@ private struct MarkdownBlockView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         } else if case .list(let ordered, let start, let items) = block {
-            VStack(alignment: .leading, spacing: metrics.space(.xs)) {
+            VStack(alignment: .leading, spacing: chatStyle ? metrics.size(6) : metrics.space(.xs)) {
                 ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                     HStack(alignment: .firstTextBaseline, spacing: metrics.space(.s)) {
                         marker(ordered: ordered, number: start + index, checkbox: item.checkbox)
                         MarkdownBlocksView(blocks: item.blocks)
+                            .environment(\.markdownCaret, caret && index == items.count - 1)
                     }
                 }
             }
@@ -100,6 +117,7 @@ private struct MarkdownBlockView: View {
     }
 
     private func headingFont(_ level: Int) -> Font {
+        if chatStyle { return metrics.font(size: 14.5, weight: .semibold) }
         if metrics.isWebInterface {
             let multiplier: CGFloat = level == 1 ? 1.7 : level == 2 ? 1.4 : level == 3 ? 1.18 : 1
             return metrics.font(size: 14 * multiplier, weight: .semibold)
@@ -125,6 +143,14 @@ private struct MarkdownBlockView: View {
             Text(verbatim: "\(number).")
                 .font(metrics.font(.body).monospacedDigit())
                 .foregroundStyle(theme[.textSecondary])
+        } else if chatStyle {
+            Text(verbatim: "•")
+                .font(metrics.font(size: 14))
+                .hidden()
+                .overlay {
+                    Circle().fill(theme[.fg]).frame(width: metrics.size(5.5), height: metrics.size(5.5))
+                }
+                .accessibilityHidden(true)
         } else {
             Text(verbatim: "•").foregroundStyle(theme[.textSecondary])
         }

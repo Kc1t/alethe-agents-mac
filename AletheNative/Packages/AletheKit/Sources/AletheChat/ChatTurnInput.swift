@@ -17,11 +17,14 @@ enum ChatTurnInput {
         return [textBlock(withPaths(prompt, listed))] + images
     }
 
-    static func codexInput(_ prompt: String, attachments: [ChatAttachment]) -> [JSONValue] {
+    static func codexInput(_ prompt: String, attachments: [ChatAttachment], skills: [ChatSkill] = []) -> [JSONValue] {
         let images = attachments.filter(\.image).map { attachment in
             JSONValue.object(["type": .string("localImage"), "path": .string(attachment.path)])
         }
-        return [textBlock(withPaths(prompt, attachments.filter { !$0.image }))] + images
+        let mentioned = ChatSkills.mentioned(in: prompt, skills).map { skill in
+            JSONValue.object(["type": .string("skill"), "name": .string(skill.name), "path": .string(skill.path)])
+        }
+        return [textBlock(withPaths(prompt, attachments.filter { !$0.image }))] + images + mentioned
     }
 
     static func withPaths(_ prompt: String, _ files: [ChatAttachment]) -> String {

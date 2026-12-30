@@ -124,7 +124,7 @@ extension NewTerminalSheet {
             environment.preferences?.update {
                 $0.lastTerminalCreation = TerminalCreation(agent: tab.agent, folder: worktree == nil ? tab.workingDirectory : nil,
                                                            unrestricted: tab.unrestricted, extraArguments: tab.extraArguments,
-                                                           useRouter9: tab.useRouter9)
+                                                           useRouter9: tab.useRouter9, orchestrate: orchestrationChoice)
             }
         }
         environment.preferences?.update { $0.lastAgent = agent.rawValue }
@@ -140,6 +140,7 @@ extension NewTerminalSheet {
         let orchestration = orchestrating
         let web = metrics.isWebInterface
         let board = opensBoard
+        let choice = orchestrationChoice
         if orchestration, !environment.features.isOn(.orchestrator) {
             environment.preferences?.update { $0.features.set(.orchestrator, on: true) }
         }
@@ -147,6 +148,7 @@ extension NewTerminalSheet {
         workspace.update(undoManager: undoManager, actionName: actionName) {
             $0.showGrid(for: grid, in: project.id)
             let planner = $0.addPane(to: project.id, tab: tab)
+            if let planner { $0.updatePane(planner) { $0.orchestrate = choice } }
             if board, let planner {
                 let canvas = $0.addPane(to: project.id, content: .orchestrator)
                 if web, let canvas {

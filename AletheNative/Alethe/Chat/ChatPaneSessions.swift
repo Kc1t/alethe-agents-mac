@@ -1,6 +1,7 @@
 import AletheAgents
 import AletheChat
 import AletheFoundation
+import AletheIntegrations
 import AletheModel
 import AletheTerminal
 import AppKit
@@ -12,6 +13,7 @@ struct ChatStart: Hashable {
     var permissionMode: ChatPermissionMode
     var folder: String
     var projectId: String?
+    var model: String?
 }
 
 @MainActor
@@ -25,14 +27,15 @@ final class ChatPaneSessions {
     @ObservationIgnored let catalogs = ChatCatalogs()
     @ObservationIgnored private var sessions: [String: ChatSession] = [:]
     @ObservationIgnored private var store: ChatStore?
-    @ObservationIgnored private(set) var index = ChatIndex()
+    private(set) var index = ChatIndex()
     @ObservationIgnored private var watchers: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var saves: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private var visible: Set<String> = []
     @ObservationIgnored private(set) var panes: [PaneID: String] = [:]
     @ObservationIgnored var loads: [String: Task<Void, Never>] = [:]
     var switching: Set<String> = []
-    @ObservationIgnored private var indexLoaded = false
+    @ObservationIgnored private(set) var indexLoaded = false
+    @ObservationIgnored var plans: [String: ChatStart] = [:]
     @ObservationIgnored private weak var notifier: AgentNotifier?
 
     func attach(_ conversationId: String, pane: PaneID, environment: AppEnvironment) async {
@@ -62,15 +65,19 @@ final class ChatPaneSessions {
         guard sessions[conversationId] == nil, !switching.contains(conversationId),
               let store = loadStore(environment) else { return }
         await loadIndex(store)
-        guard sessions[conversationId] == nil else { return }
+        guard let saved = try? await store.loadMessages(of: conversationId),
+              sessions[conversationId] == nil else { return }
         let now = (Date().timeIntervalSince1970 * 1_000).rounded()
         var conversation = ChatConversation(id: conversationId, agent: start.agent, title: "", cwd: start.folder,
-                                            model: start.agent == .claude ? "opus" : "",
+                                            model: start.model ?? (start.agent == .claude ? "opus" : ""),
                                             permissionMode: start.permissionMode, createdAt: now)
         conversation.projectId = start.projectId
         conversation.untitled = true
+        conversation.messages = saved
+        plans[conversationId] = nil
         index.entries.insert(ChatIndexEntry(conversation: conversation), at: 0)
         await open(conversation, environment: environment)
+        await save(conversation)
     }
 
     func prune(keeping kept: Set<PaneID>) {
@@ -164,8 +171,10 @@ final class ChatPaneSessions {
         guard let approval = snapshot.approvals.last,
               !visible.contains(snapshot.conversation.id) || !NSApp.isActive else { return }
         let agent = approval.agent == .codex ? "Codex" : "Claude"
-        let title = String(format: String(localized: "chat.approval.asks"), agent, approval.tool)
-        let body = [snapshot.conversation.title, String(approval.detail.prefix(Self.noticeLength))]
+        let question = approval.questions?.first?.question
+        let title = question == nil ? format("chat.approval.asks", agent, approval.tool)
+            : format("chat.question.title", agent)
+        let body = [snapshot.conversation.title, String((question ?? approval.detail).prefix(Self.noticeLength))]
             .filter { !$0.isEmpty }.joined(separator: " · ")
         notifier?.post(title: title, body: body, agent: approval.agent.rawValue)
     }
@@ -206,6 +215,7 @@ final class ChatPaneSessions {
             paths[agent].map { loginShell(running: $0, environment: variables) }
         })
         session.tools = ChatOrchestrationLaunch.tools(environment)
+        session.skills = { await ChatCodexSkills.scan() }
         session.shell = { await chatShell(environment: variables) }
         return session
     }

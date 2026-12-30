@@ -81,10 +81,12 @@ struct ChatOutlineHost: View {
     let messages: [ChatMessage]
     let tracker: ChatOutlineTracker
     let onJump: (String) -> Void
+    @Environment(\.metrics) private var metrics
+    @Environment(\.chatWidth) private var width
 
     var body: some View {
         let items = ChatOutline.items(messages)
-        if ChatOutline.shows(items) {
+        if width > metrics.size(760), ChatOutline.shows(items) {
             GeometryReader { geometry in
                 ChatOutlineView(items: items, active: ChatOutline.active(items, tops: tracker.tops,
                                                                           height: tracker.height), onJump: onJump)

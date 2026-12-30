@@ -18,6 +18,10 @@ public struct ChatMentionEdit: Hashable, Sendable {
 public enum ChatMentions {
     public static let resultLimit = 30
 
+    public static func caret(at index: String.Index, in text: String) -> Int {
+        index < text.endIndex ? index.utf16Offset(in: text) : text.utf16.count
+    }
+
     public static func mention(in text: String, caret: Int) -> ChatMention? {
         let end = String.Index(utf16Offset: min(max(caret, 0), text.utf16.count), in: text)
         let before = text[..<end]

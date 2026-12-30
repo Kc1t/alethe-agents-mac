@@ -62,12 +62,12 @@ struct ChatOrchestrationDiagram: View {
     }
 
     private var arrow: some View {
-        Image(systemName: "arrow.down").font(metrics.font(size: 10)).foregroundStyle(theme[.textQuaternary])
+        WebIcon("arrow.down").webProfileSized(13).font(metrics.font(size: 10)).foregroundStyle(theme[.textQuaternary])
     }
 
     private func node(icon: String, tone: ThemeToken, @ViewBuilder content: () -> some View) -> some View {
         HStack(alignment: .top, spacing: metrics.space(.s)) {
-            Image(systemName: icon).foregroundStyle(theme[tone])
+            WebIcon(icon).webProfileSized(13).foregroundStyle(theme[tone])
             content()
             Spacer(minLength: 0)
         }

@@ -22,11 +22,13 @@ struct ChatToolBlockView: View {
     @Environment(\.chatOrchestration) private var context
     @Environment(\.chatOrchestrationFold) private var fold
 
+    static func isOffer(_ tool: ChatToolBlock) -> Bool {
+        ChatOrchestration.action(tool.name) == "offer_chat" && tool.isError != true
+    }
+
     var body: some View {
         if let context, ChatOrchestration.action(tool.name) == ChatOrchestration.delegate {
             ChatOrchestrationCard(tool: tool, checks: fold.checks[tool.id] ?? 0, context: context)
-        } else if let context, let offer = ChatOffer(tool: tool, in: context.conversation) {
-            ChatOfferCard(offer: offer, context: context)
         } else {
             ChatToolStepView(tool: tool)
         }

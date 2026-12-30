@@ -4,15 +4,18 @@ public struct PlannerToolRouter: OrchestratorToolHandler {
     private let core: any OrchestratorToolHandler
     private let workspace: WorkspaceControl?
     private let shells: Bool
+    private let asks: Bool
 
-    public init(core: any OrchestratorToolHandler, workspace: WorkspaceControl?, shells: Bool = false) {
+    public init(core: any OrchestratorToolHandler, workspace: WorkspaceControl?, shells: Bool = false,
+                asks: Bool = false) {
         self.core = core
         self.workspace = workspace
         self.shells = shells
+        self.asks = asks
     }
 
     public var tools: OrderedJSON {
-        let orchestrator = OrchestratorMCP.listedTools(shells: shells)
+        let orchestrator = OrchestratorMCP.listedTools(shells: shells, asks: asks)
         guard workspace != nil else { return orchestrator }
         return .array((orchestrator.arrayValue ?? []) + (WorkspaceControl.tools.arrayValue ?? []))
     }

@@ -46,9 +46,9 @@ struct ChatWorkerPhaseMark: View {
 
     var body: some View {
         if phase == .running {
-            ProgressView().controlSize(.mini)
+            AletheActivitySpinner(.fgMuted)
         } else if phase == .done {
-            Image(systemName: "checkmark").font(metrics.font(size: 10)).foregroundStyle(theme[.statusActive])
+            WebIcon("checkmark").webProfileSized(13).font(metrics.font(size: 10)).foregroundStyle(theme[.statusActive])
         } else {
             Circle().fill(theme[Self.color(phase)]).frame(width: metrics.size(7), height: metrics.size(7))
         }
@@ -98,7 +98,7 @@ struct ChatWorkerRow: View {
             if let seconds = worker.job?.seconds, seconds > 0 {
                 Text(verbatim: "\(Int(seconds.rounded()))s").foregroundStyle(theme[.textTertiary])
             }
-            Image(systemName: expanded ? "chevron.down" : "chevron.right")
+            WebIcon(expanded ? "chevron.down" : "chevron.right").webProfileSized(13)
                 .font(metrics.font(size: 10))
                 .foregroundStyle(theme[.textTertiary])
         }

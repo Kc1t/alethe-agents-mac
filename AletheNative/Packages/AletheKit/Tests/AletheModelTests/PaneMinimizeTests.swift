@@ -72,4 +72,18 @@ import Testing
         #expect(decoded == fixture.doc)
         #expect(decoded.pane(panes[0])?.pane.isMinimized == true)
     }
+
+    @Test func aChatPaneLeavesTheGridAndComesBackButAFileDoesNot() throws {
+        var fixture = try Fixture()
+        let project = fixture.project
+        let addedChat = fixture.doc.addPane(to: project, content: .chat(conversationId: "c1"))
+        let addedFile = fixture.doc.addPane(to: project, content: .markdown(path: "/a/readme.md"))
+        let chat = try #require(addedChat), file = try #require(addedFile)
+        fixture.doc.minimizePane(chat)
+        fixture.doc.minimizePane(file)
+        #expect(fixture.doc.minimizedPaneIDs == [chat])
+        fixture.doc.focusWebPane(chat)
+        #expect(fixture.doc.minimizedPaneIDs.isEmpty)
+        #expect(fixture.doc.workspace.focusedPaneID == chat)
+    }
 }

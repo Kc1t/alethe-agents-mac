@@ -20,26 +20,26 @@ struct ChatFindBar: View {
     }
 
     var body: some View {
-        HStack(spacing: metrics.space(.s)) {
-            Image(systemName: "magnifyingglass")
-                .font(metrics.font(.caption))
-                .foregroundStyle(theme[.textTertiary])
+        HStack(spacing: metrics.size(4)) {
+            WebIcon("magnifyingglass").webProfileSized(13).foregroundStyle(theme[.fgFaint])
             field
             Text(verbatim: label)
-                .font(metrics.font(.caption).monospacedDigit())
-                .foregroundStyle(theme[.textTertiary])
+                .font(metrics.font(size: 11).monospacedDigit())
+                .foregroundStyle(theme[.fgFaint])
+                .frame(minWidth: metrics.size(52), alignment: .trailing)
                 .accessibilityIdentifier("chat.find.count")
             button("chevron.up", help: "chat.find.previous") { step(-1) }
             button("chevron.down", help: "chat.find.next") { step(1) }
-            Button(action: onClose) { Image(systemName: "xmark") }
-                .buttonStyle(.borderless)
+            Button(action: onClose) { WebIcon("xmark").webProfileSized(14) }
+                .buttonStyle(ChatIconButtonStyle(width: 24, height: 24, radius: 4))
                 .help(Text("chat.find.close"))
                 .accessibilityLabel(Text("chat.find.close"))
                 .accessibilityIdentifier("chat.find.close")
         }
-        .padding(.horizontal, metrics.space(.m))
-        .padding(.vertical, metrics.space(.xs))
-        .background(theme[.panel])
+        .padding(.leading, metrics.size(12))
+        .padding(.trailing, metrics.size(8))
+        .frame(height: metrics.size(34))
+        .background(theme[.bgElevated])
         .onAppear { focused = true }
         .onChange(of: focusRequest) { focused = true }
         .accessibilityElement(children: .contain)
@@ -49,8 +49,14 @@ struct ChatFindBar: View {
     private var field: some View {
         TextField("chat.find.placeholder", text: Binding(get: { progress.query }, set: { progress.search($0) }))
             .textFieldStyle(.plain)
-            .font(metrics.font(.footnote))
+            .font(metrics.font(size: 12))
+            .foregroundStyle(theme[.fg])
             .focused($focused)
+            .padding(.horizontal, metrics.size(8))
+            .frame(height: metrics.size(24))
+            .background(theme[.bg], in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
+            .overlay(RoundedRectangle(cornerRadius: metrics.radius(.sm))
+                .strokeBorder(theme[focused ? .borderStrong : .borderSubtle], lineWidth: metrics.size(1)))
             .onSubmit { step(1) }
             .onKeyPress(.return, phases: .down) { press in
                 guard press.modifiers.contains(.shift) else { return .ignored }
@@ -66,8 +72,8 @@ struct ChatFindBar: View {
     }
 
     private func button(_ symbol: String, help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol) }
-            .buttonStyle(.borderless)
+        Button(action: action) { WebIcon(symbol).webProfileSized(14) }
+            .buttonStyle(ChatIconButtonStyle(width: 24, height: 24, radius: 4))
             .disabled(matchTotal == 0)
             .help(Text(help))
             .accessibilityLabel(Text(help))

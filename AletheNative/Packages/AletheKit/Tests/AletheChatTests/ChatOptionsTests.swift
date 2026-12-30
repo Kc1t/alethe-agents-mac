@@ -78,6 +78,11 @@ struct ChatOptionsTests {
         let listed = ["review", "model", "_hidden", "doctor", "compact", "resume", "rewind", "export"].map {
             ChatCatalogCommand(name: $0, description: "")
         }
-        #expect(ChatSlash.agentCommands(listed, local: ["model"]).map(\.name) == ["review", "compact"])
+        let chat = ChatSlash.agentCommands(listed, local: ["model"], terminal: false).map(\.name)
+        let all = ChatSlash.agentCommands(listed, local: ["model"], terminal: true).map(\.name)
+        #expect(chat.allSatisfy { !ChatSlash.terminalOnly.contains($0) })
+        #expect(all.filter { !ChatSlash.terminalOnly.contains($0) } == chat)
+        #expect(all.contains("doctor") && !all.contains("model"))
+        #expect(chat.contains("review") && chat.contains("compact"))
     }
 }

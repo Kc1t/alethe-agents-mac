@@ -73,6 +73,7 @@ public struct Pane: Codable, Hashable, Sendable, Identifiable {
     public var remoteShared: Bool?
     public var lastUsedAt: Double?
     public var minimized: Bool?
+    public var orchestrate: Bool?
 
     public init(id: PaneID = .make(), content: PaneContent = .terminal, tabs: [PaneTab] = [],
                 activeTabID: TabID? = nil, laneVisible: Bool? = nil) {

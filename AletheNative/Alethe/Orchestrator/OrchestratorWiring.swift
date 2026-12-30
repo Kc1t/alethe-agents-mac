@@ -36,11 +36,14 @@ enum OrchestratorWiring {
     private static func servers(for context: McpLaunchContext, environment: AppEnvironment) -> [McpLaunchServer] {
         guard environment.features.isOn(.orchestrator), OrchestratorPlannerLaunch.supports(context.kind),
               let connection = environment.terminals.hooks.connection else { return [] }
+        let choice = choice(of: context)
+        guard choice != .declined else { return [] }
         let tab = context.project.panes.lazy.flatMap(\.tabs).first { $0.id == context.tab }
         let label = tab.map(environment.terminals.displayName(of:)) ?? chatTitle(of: context, environment: environment)
             ?? AgentLabels.name(for: context.kind.rawValue)
-        guard let planner = OrchestratorPlannerLaunch.planner(tab: context.tab.rawValue, label: label, kind: context.kind)
-        else { return [] }
+        guard var planner = OrchestratorPlannerLaunch.planner(tab: context.tab.rawValue, label: label,
+                                                              kind: context.kind) else { return [] }
+        planner.orchestrate = choice == .chosen
         guard OrchestratorPlannerLaunch.usesBridge(context.kind) else {
             environment.orchestrator.registerPlanner(planner.placed(in: context.workingDirectory))
             return [OrchestratorPlannerLaunch.server(endpoint: connection.endpoint, token: connection.token, planner: planner.id)]
@@ -49,6 +52,13 @@ enum OrchestratorWiring {
         else { return [] }
         environment.orchestrator.registerPlanner(planner.placed(in: context.workingDirectory))
         return [server]
+    }
+
+    private static func choice(of context: McpLaunchContext) -> OrchestrationChoice {
+        guard let id = ChatPlannerTools.conversation(ofPlanner: context.tab.rawValue) else {
+            return context.project.orchestrationChoice(tab: context.tab)
+        }
+        return context.project.orchestrationChoice(conversation: id)
     }
 
     private static func chatTitle(of context: McpLaunchContext, environment: AppEnvironment) -> String? {
