@@ -9,6 +9,12 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+### Interface parity with Windows
+- The loading screen is simpler: the squares from Home fill the window and light up in a green wave from the middle
+  outwards, some of them turn into agent logos, and the screen fades into the app. The card with the name, the text and
+  the row of dots is gone. When the app is ready at once, the wave is skipped. With Reduce Motion the squares stand
+  still.
+
 ## [0.2.0] - 2026-12-28
 
 ### Interface parity with Windows

@@ -61,7 +61,10 @@ struct MainWindow: View {
         }
         .accessibilityHidden(!environment.startupFinished)
         .overlay {
-            if !environment.startupFinished { StartupLoadingView() }
+            ZStack {
+                if !environment.startupFinished { StartupLoadingView().transition(.opacity) }
+            }
+            .animation(metrics.reducesMotion ? nil : .easeOut(duration: 0.2), value: environment.startupFinished)
         }
         .frame(minWidth: metrics.isWebInterface ? metrics.size(800 / metrics.scale) : 800,
                minHeight: metrics.isWebInterface ? metrics.size(500 / metrics.scale) : 500)
