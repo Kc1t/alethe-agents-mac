@@ -7,6 +7,8 @@ import SwiftUI
 struct QuickLaunch: View {
     let workspace: WorkspaceModel
     var compactToolbar = false
+    var placeholder: LocalizedStringKey = "home.quick.placeholder"
+    var onTyping: () -> Void = {}
     @Environment(AppEnvironment.self) private var environment
     @Environment(\.theme) private var theme
     @Environment(\.metrics) private var metrics
@@ -34,16 +36,9 @@ struct QuickLaunch: View {
         kind == .claude ? "Claude" : AgentLabels.name(for: kind.rawValue)
     }
 
-    private func compactWebPath(_ path: String) -> String {
-        let parts = path.split(whereSeparator: { $0 == "/" || $0 == "\\" })
-        guard parts.count > 4 else { return path }
-        let separator = path.contains("\\") ? "\\" : "/"
-        return (path.hasPrefix("~") ? "~" + separator : "") + "…" + separator
-            + parts.suffix(3).joined(separator: separator)
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: metrics.size(4)) {
+            if !metrics.isWebInterface {
             HStack(spacing: metrics.size(6)) {
                 AletheStatusDot(.statusOffline, side: 7)
                 AletheStatusDot(.statusWaiting, side: 7)
@@ -61,12 +56,15 @@ struct QuickLaunch: View {
             .padding(.horizontal, -metrics.size(7))
             .padding(.top, -metrics.size(7))
             .overlay(alignment: .bottom) { theme[.border].frame(height: metrics.size(1)) }
+            }
             HStack(spacing: metrics.size(8)) {
-                Text(verbatim: "›").font(metrics.monoFont(size: 17)).foregroundStyle(theme[.accent])
+                if !metrics.isWebInterface {
+                    Text(verbatim: "›").font(metrics.monoFont(size: 17)).foregroundStyle(theme[.accent])
+                }
                 Group {
                     if metrics.isWebInterface {
                         TextField(text: $prompt) {
-                            Text("home.quick.placeholder").foregroundStyle(theme[.fg])
+                            Text(placeholder).foregroundStyle(theme[.fgFaint])
                         }
                         .lineLimit(1)
                         .foregroundStyle(theme[.fg])
@@ -76,14 +74,17 @@ struct QuickLaunch: View {
                     }
                 }
                 .textFieldStyle(.plain)
-                .font(metrics.monoFont(size: 12))
+                .font(metrics.isWebInterface ? metrics.font(size: 15) : metrics.monoFont(size: 12))
                 .focused($focused)
                 .onSubmit(send)
                 .accessibilityIdentifier("home.quick.prompt")
             }
             .padding(.horizontal, metrics.size(9))
+            .padding(.trailing, metrics.isWebInterface ? metrics.size(110) : 0)
             .frame(minHeight: metrics.size(42))
-            .overlay(alignment: .bottom) { theme[.border].frame(height: metrics.size(1)) }
+            .overlay(alignment: .bottom) {
+                if !metrics.isWebInterface { theme[.border].frame(height: metrics.size(1)) }
+            }
             if metrics.isWebInterface {
                 toolbar(horizontal: !compactToolbar)
             } else {
@@ -92,8 +93,10 @@ struct QuickLaunch: View {
         }
         .padding(metrics.size(7))
         .frame(maxWidth: metrics.size(620))
-        .background(theme[.bg], in: RoundedRectangle(cornerRadius: metrics.radius(.lg)))
-        .overlay(RoundedRectangle(cornerRadius: metrics.radius(.lg)).strokeBorder(theme[.border], lineWidth: metrics.size(1)))
+        .background(theme[.fg].opacity(metrics.isWebInterface ? 0.04 : 0), in: RoundedRectangle(cornerRadius: corner))
+        .background(theme[.bg], in: RoundedRectangle(cornerRadius: corner))
+        .overlay(RoundedRectangle(cornerRadius: corner)
+            .strokeBorder(theme[metrics.isWebInterface ? .borderStrong : .border], lineWidth: metrics.size(1)))
         .shadow(color: metrics.isWebInterface
                 ? (metrics.style == .clean ? .clear : theme[.bg].opacity(0.48)) : theme.shadow(.lg).color.color,
                 radius: metrics.size(metrics.isWebInterface ? 36 : theme.shadow(.lg).blur),
@@ -101,6 +104,7 @@ struct QuickLaunch: View {
                 y: metrics.size(metrics.isWebInterface ? 14 : theme.shadow(.lg).y))
         .overlay(RoundedRectangle(cornerRadius: metrics.radius(.lg)).strokeBorder(focused && !metrics.isWebInterface ?
             theme[.accentBorder] : .clear))
+        .onChange(of: prompt) { onTyping() }
         .onAppear {
             if metrics.isWebInterface {
                 agent = agents.contains(.claude) ? .claude : agents.first ?? .claude
@@ -115,12 +119,15 @@ struct QuickLaunch: View {
         .accessibilityIdentifier("home.quick")
     }
 
+    private var corner: CGFloat { metrics.isWebInterface ? metrics.size(12) : metrics.radius(.lg) }
+
     @ViewBuilder private func toolbar(horizontal: Bool) -> some View {
         if horizontal {
             HStack(spacing: metrics.size(5)) {
                 agentControl
                 projectControl
                 modeControl
+                if metrics.isWebInterface { Spacer(minLength: 0) }
                 sendControl
             }
             .labelsHidden()
@@ -150,11 +157,9 @@ struct QuickLaunch: View {
                         AgentLogo(agent: value.rawValue, size: 15,
                                   templateColor: theme[AgentTokens.accent(for: value.rawValue)])
                             .frame(width: metrics.size(15), height: metrics.size(15)).clipped()
-                        Text("home.web.agent").foregroundStyle(theme[.fgMuted]).fixedSize()
                         Text(verbatim: webAgentName(value)).lineLimit(1)
-                        Spacer(minLength: 0)
                         WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
-                    }.modifier(HomeChoiceTrigger(open: state.open, agent: true)))
+                    }.modifier(HomeChoiceTrigger(open: state.open)))
                 }) { kind in
                     HStack(spacing: metrics.size(9)) {
                         AgentLogo(agent: kind.rawValue, size: 19)
@@ -171,7 +176,8 @@ struct QuickLaunch: View {
                 }
             }
         }
-        .frame(width: metrics.size(145))
+        .frame(width: metrics.isWebInterface ? nil : metrics.size(145))
+        .fixedSize(horizontal: metrics.isWebInterface, vertical: false)
         .modifier(HomeWebHelp(text: String(localized: "home.quick.agent")))
         .accessibilityLabel(Text("home.quick.agent"))
         .accessibilityIdentifier("home.quick.agent")
@@ -180,18 +186,15 @@ struct QuickLaunch: View {
     @ViewBuilder private var projectControl: some View {
         Button(action: chooseFolder) {
             if metrics.isWebInterface {
-            HStack(spacing: metrics.size(5)) {
-                WebIcon("folder").webProfileSized(13).font(metrics.font(size: 13))
-                if metrics.isWebInterface { Text("home.web.path").foregroundStyle(theme[.fgMuted]).fixedSize() }
-                if let folder = workingDirectory ?? project?.folder {
-                    Text(verbatim: compactWebPath(folder))
-                        .lineLimit(1).truncationMode(.tail)
-                } else { Text("home.quick.project") }
-                if metrics.isWebInterface {
-                    Spacer(minLength: 0)
-                    WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
+                HStack(spacing: metrics.size(6)) {
+                    WebIcon("folder").webProfileSized(13)
+                    if let folder = workingDirectory ?? project?.folder {
+                        Text(verbatim: URL(fileURLWithPath: folder).lastPathComponent)
+                            .lineLimit(1).truncationMode(.tail)
+                    } else { Text("home.quick.project") }
+                    WebIcon("chevron.down").webProfileSized(10)
                 }
-            }
+                .modifier(HomeChoiceTrigger(open: false))
             } else {
                 Label {
                     if let folder = workingDirectory ?? project?.folder {
@@ -213,18 +216,16 @@ struct QuickLaunch: View {
                 if metrics.isWebInterface {
                     WebDropdown(selection: $unrestricted, options: [false, true], menuStyle: .homeMode, trigger: { value, state in
                         AnyView(HStack(spacing: metrics.size(5)) {
-                            AletheStatusDot(.accent, side: 5)
-                            Text("home.web.mode").foregroundStyle(theme[.fgMuted]).fixedSize()
+                            Image(systemName: "lock").font(metrics.font(size: 11))
                             Text(value ? "home.web.unrestricted" : "home.quick.normal").lineLimit(1)
-                            Spacer(minLength: 0)
                             WebIcon("chevron.down").webProfileSized(10).font(metrics.font(size: 10))
                         }.modifier(HomeChoiceTrigger(open: state.open)))
                     }) { value in
                         HStack(spacing: metrics.size(8)) {
-                            AletheStatusDot(.accent, side: 5)
+                            Image(systemName: "lock").font(metrics.font(size: 11))
                             Text(value ? "home.web.unrestricted" : "home.quick.normal")
                         }
-                    }.frame(width: compactToolbar ? nil : metrics.size(132))
+                    }
                 } else {
                     Picker("home.quick.mode", selection: $unrestricted) {
                         Text("home.quick.normal").tag(false)
@@ -232,16 +233,18 @@ struct QuickLaunch: View {
                     }
                 }
             }
-            .fixedSize(horizontal: !metrics.isWebInterface || !compactToolbar, vertical: true)
+            .fixedSize()
             .accessibilityLabel(Text("home.quick.mode"))
             .accessibilityIdentifier("home.quick.mode")
         }
     }
+}
 
+extension QuickLaunch {
     @ViewBuilder private var sendControl: some View {
         if metrics.isWebInterface {
             Button(action: send) {
-                WebIcon("paperplane").webProfileSized(14)
+                WebIcon("arrow.up").webProfileSized(14)
             }
             .buttonStyle(HomeQuickSendStyle())
             .keyboardShortcut(.return, modifiers: .command)

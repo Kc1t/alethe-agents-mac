@@ -25,6 +25,7 @@ final class TerminalRegistry {
     private(set) var generations: [TabID: Int] = [:]
     private(set) var hibernated: Set<TabID> = []
     private(set) var activity: [TabID: AgentActivity] = [:]
+    private(set) var activityChangedAt: [TabID: Date] = [:]
     @ObservationIgnored var onActivityChange: ((TabID, AgentActivity, AgentHookEvent?) -> Void)?
     @ObservationIgnored let hooks = AgentHookHub()
     @ObservationIgnored let mcp = McpLaunchWiring()
@@ -104,17 +105,12 @@ final class TerminalRegistry {
     private func setActivity(_ next: AgentActivity, for tab: TabID, event: AgentHookEvent? = nil) {
         guard activity[tab] != next else { return }
         activity[tab] = next
+        activityChangedAt[tab] = Date()
         if next == .done || next == .needsInput {
             if !isInFront(tab) { unread.insert(tab) }
             refreshTitle(tab)
         }
         onActivityChange?(tab, next, event)
-    }
-
-    func isInFront(_ tab: TabID) -> Bool {
-        guard NSApp.isActive, let document = hookEnvironment?.workspace?.document,
-              let pane = document.workspace.focusedPaneID else { return false }
-        return document.pane(pane)?.pane.activeTab?.id == tab
     }
 
     func markRead(_ tab: TabID) {

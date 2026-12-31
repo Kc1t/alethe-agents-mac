@@ -14,18 +14,9 @@ struct HomeHero: View {
 
     var body: some View {
         TimelineView(.everyMinute) { context in
-            VStack(spacing: metrics.size(7)) {
-                if metrics.isWebInterface {
-                    avatar
-                        .frame(width: metrics.size(116), height: metrics.size(46))
-                        .overlay(alignment: .center) {
-                            WebHomeNowPlaying(homeDockInfoWidth: min(metrics.size(126), max(0, availableWidth / 2 - metrics.size(69))))
-                                .fixedSize()
-                                .frame(width: 0, alignment: .leading)
-                                .offset(x: metrics.size(21))
-                        }
-                        .padding(.bottom, metrics.size(4))
-                } else { ViewThatFits(in: .horizontal) {
+            VStack(alignment: metrics.isWebInterface && availableWidth < metrics.size(500) ? .leading : .center,
+                   spacing: metrics.size(7)) {
+                if !metrics.isWebInterface { ViewThatFits(in: .horizontal) {
                     HStack(spacing: metrics.space(.xl)) {
                         avatar
                         NowPlayingCard()
@@ -36,7 +27,7 @@ struct HomeHero: View {
                     }
                 }
                 }
-                Text(verbatim: "\(greeting(context.date)), \(metrics.isWebInterface ? firstName.lowercased() : firstName).")
+                Text(verbatim: "\(greeting(context.date)), \(firstName).")
                     .font(metrics.font(size: metrics.isWebInterface
                                        ? max(25, min(34, (NSApp.keyWindow?.frame.width ?? availableWidth) / metrics.scale * 0.03))
                                        : 34, weight: .medium))
@@ -57,6 +48,7 @@ struct HomeHero: View {
                     .padding(.horizontal, metrics.size(8))
                     .background(theme[.bg].opacity(metrics.isWebInterface ? 0.52 : 1),
                         in: RoundedRectangle(cornerRadius: metrics.radius(.sm)))
+                if metrics.isWebInterface { WebHomeNowPlaying(homeDockInfoWidth: metrics.size(126)) }
             }
         }
         .accessibilityElement(children: .contain)
@@ -75,8 +67,8 @@ struct HomeHero: View {
     private func webDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale.current
-        formatter.dateFormat = "EEE, d MMM · HH:mm"
-        return formatter.string(from: date).replacingOccurrences(of: ".", with: "").lowercased()
+        formatter.dateFormat = "EEEE, d MMMM"
+        return formatter.string(from: date).replacingOccurrences(of: ".", with: "")
     }
 
     private var firstName: String {

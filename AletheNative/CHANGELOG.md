@@ -9,6 +9,16 @@ baseline lacks is tagged `[Mac-only]`, one about a baseline feature that works d
 
 ## [Unreleased]
 
+### Home
+- Home is shorter: the greeting, the box to ask for a task, and Continue, which lists up to four projects with the logo
+  of the agent used last. Projects waiting for you come first, then the ones working. The background is the same.
+- The state of each project is a small mark made of dots, like the loadings, with the state in words beside it.
+- Alethe sits on the box in pixel art. She waves, drinks coffee and sleeps at night. Click her to open Learn to use
+  Alethe: four short lessons and what is new. The news are the ones of this app. `[Mac-different]` See MD-053.
+- Report a bug is at the bottom of Home. It opens a short form for a bug or an idea and continues on GitHub.
+- Usage, activity and time moved to a window, opened from the bottom of Home.
+- With no projects or no agent installed, Home shows what will be there and the next step.
+
 ### Terminal
 - Right-click an image that an agent shows in the terminal to open it full screen in Alethe or in the browser. See more
   also opens it in the grid, copies it or saves it. In Claude Code sessions Alethe shows the full-size image of the

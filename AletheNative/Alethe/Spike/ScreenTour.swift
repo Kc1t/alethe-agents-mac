@@ -15,6 +15,10 @@ enum ScreenTour {
             await welcome(environment, window)
             exit(0)
         }
+        if UserDefaults.standard.bool(forKey: "debug.tourHome") {
+            await homeWindows(environment, window)
+            exit(0)
+        }
         await shoot(window, "01-workspace")
         await menus(window)
         await dialogs(environment, window)
@@ -95,6 +99,24 @@ enum ScreenTour {
         NotificationCenter.default.post(name: .aletheOpenTitleBarNews, object: nil)
         try? await Task.sleep(for: .seconds(2))
         await shoot(window, "09-home-news")
+    }
+
+    private static func homeWindows(_ environment: AppEnvironment, _ window: NSWindow) async {
+        environment.showingHome = true
+        try? await Task.sleep(for: .seconds(2))
+        await shoot(window, "12-home")
+        let height = window.contentView?.bounds.height ?? 0
+        for (index, point) in points("debug.tourClicks").enumerated() {
+            let target = window.attachedSheet ?? window
+            let base = target === window ? height : target.contentView?.bounds.height ?? 0
+            await click(CGPoint(x: point.x, y: base - point.y), target)
+            try? await Task.sleep(for: .milliseconds(700))
+            await shoot(window.attachedSheet ?? window, "12-home-\(index)")
+            let keepsSheet = UserDefaults.standard.bool(forKey: "debug.tourKeep")
+            guard !keepsSheet, let sheet = window.attachedSheet else { continue }
+            window.endSheet(sheet)
+            try? await Task.sleep(for: .milliseconds(500))
+        }
     }
 
     private static func area(_ view: NSView) -> CGFloat { view.bounds.width * view.bounds.height }
